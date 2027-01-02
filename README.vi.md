@@ -128,6 +128,8 @@ Mọi đoạn động dưới đây là giao diện do chính Pilune vẽ ra. G�
 
 #### Start
 
+Chọn **Gỡ cài đặt** trong Start để mở trình gỡ cài đặt của ứng dụng hoặc Steam. Gói từ Store cần được xác nhận trước khi gỡ. Nếu không xác định được ứng dụng, Windows sẽ mở danh sách ứng dụng đã cài đặt.
+
 Trong **Cài đặt → Start và tìm kiếm**, chọn **Mở Start từ nút trên thanh** để giữ nguyên vị trí các biểu tượng.
 
 <img src="docs/media/start.webp" width="100%" alt="Tìm kiếm, tính toán và thêm sự kiện trong Start">

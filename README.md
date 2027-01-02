@@ -128,6 +128,8 @@ Every animation below is Pilune drawing its own interface. Almost everything can
 
 #### Start
 
+Choose **Uninstall** in Start to open the registered uninstaller or Steam. Store packages require confirmation. If the match is uncertain, Windows shows the installed apps list.
+
 In **Settings → Start and search**, enable **Open Start from its taskbar button** to keep taskbar icons in place.
 
 <img src="docs/media/start.webp" width="100%" alt="Searching, calculating and adding an event from Start">

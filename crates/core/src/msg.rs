@@ -477,7 +477,7 @@ pub enum Verb {
     Admin,
     /// Mở thư mục chứa app.
     Location,
-    /// Mở trang gỡ cài đặt của Windows.
+    /// Open the registered uninstaller when the app can be identified.
     Uninstall,
 }
 

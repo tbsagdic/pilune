@@ -4661,7 +4661,10 @@ impl Shell {
                 }
             }
             Effect::FindFiles(seq, query) => self.src.finder.find(seq, query, self.app.start.repos.clone()),
-            Effect::AppVerb(id, verb) => self.aside("app", move || catalog::verb(&id, verb)),
+            Effect::AppVerb(id, verb) => {
+                let name = self.app.start.apps.iter().find(|a| a.id == id).map(|a| a.name.clone()).unwrap_or_default();
+                self.aside("app", move || catalog::verb(&id, verb, &name));
+            }
             Effect::OpenRepo(path, pilune_core::msg::RepoIn::Terminal) if self.app.config.pilune_terminal() => {
                 self.term_open(path);
                 self.term_refresh();
