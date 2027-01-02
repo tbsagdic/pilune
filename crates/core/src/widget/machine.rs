@@ -198,6 +198,8 @@ pub struct AboutInfo {
 pub struct State {
     editing_limit: Option<String>,
     limit_prompt: Option<(String, String, i64)>,
+    charge_told: bool,
+    pub speed: speed::State,
     pub net: Option<NetSample>,
     pub down_history: VecDeque<u64>,
     pub up_history: VecDeque<u64>,
@@ -246,6 +248,10 @@ pub struct UsageDay {
 #[serde(default)]
 pub struct Kept {
     pub limits: std::collections::BTreeMap<String, limits::Limit>,
+    /// Remind to unplug at this battery level. 0 is off.
+    pub charge_at: u8,
+    /// Newest first.
+    pub speeds: Vec<speed::Reading>,
     /// Tám ngày gần nhất, cũ nhất trước.
     pub usage: Vec<UsageDay>,
 }
@@ -255,6 +261,7 @@ pub struct Kept {
 pub enum Data {
     Net(NetSample),
     PublicIp(Result<PublicIp, String>),
+    Speed(speed::News),
     Ping(Option<u32>),
     Drives(Vec<Drive>),
     DiskActivity(Option<DiskActivity>),
@@ -284,6 +291,9 @@ pub enum Do {
     EditLimit(String),
     SetLimit(String, u32),
     Extend(String, i64, bool),
+    ChargeAt(u8),
+    /// Start the speed test, or stop it.
+    Speed,
 }
 
 /// Việc `platform` phải làm.
@@ -291,6 +301,7 @@ pub enum Do {
 pub enum Ask {
     DeviceInfo,
     PublicIp,
+    Speed(bool),
     OpenBin,
     EmptyBin(std::sync::Arc<Vec<Vec<u8>>>),
     ShowDesktop,
@@ -345,6 +356,7 @@ pub(crate) fn event(app: &mut App, _now: Ms, data: Data, fx: &mut Vec<Effect>) {
                 Err(why) => PublicIpState::Failed(why),
             };
         }
+        Data::Speed(news) => speed::news(app, news),
         Data::Ping(ms) => {
             push_capped(&mut st.ping_history, ms, PING_HISTORY);
         }
@@ -436,6 +448,11 @@ pub(crate) fn act(app: &mut App, now: Ms, what: Do, fx: &mut Vec<Effect>) {
         Do::EditLimit(name) => app.widgets.machine.editing_limit = Some(name),
         Do::SetLimit(name, minutes) => limits::set(app, name, minutes),
         Do::Extend(name, day, skip) => limits::extend(app, name, day, skip),
+        Do::ChargeAt(level) => {
+            app.saved.widgets.machine.charge_at = level.min(100);
+            fx.push(Effect::Save(Box::new(app.saved.clone())));
+        }
+        Do::Speed => speed::toggle(app, fx),
         Do::PickUsageDay(day) => {
             app.widgets.machine.editing_limit = None;
             let today = usage_today_num(app);
@@ -490,7 +507,9 @@ pub(crate) fn count(app: &mut App, now: Ms) {
     limits::check(app, &name, day, used, now);
 }
 
+pub mod charge;
 pub mod limits;
+pub mod speed;
 
 /// Nhận icon đã nạp từ `catalog` cho các app đang hiện trong thẻ `thoi_gian_may`.
 pub(crate) fn on_icons(app: &mut App, list: &[(String, Pic)]) {
@@ -675,6 +694,7 @@ fn traffic_face(app: &App) -> Face {
     };
     btns.push(Button::new(lookup_label, Action::Widget(super::Do::Machine(Do::LookupPublicIp))));
     card.push(Block::Buttons(btns));
+    speed::section(app, &mut card);
 
     Face { chip, card }
 }
@@ -944,6 +964,7 @@ fn battery_face(app: &App) -> Face {
     if !lines.is_empty() {
         card.push(Block::Lines(lines));
     }
+    card.extend(charge::choices(app));
 
     Face { chip, card }
 }
@@ -1819,6 +1840,61 @@ mod tests {
         let dump = format!("{:?}", f.card);
         assert!(dump.contains("Windows 11 Pro"));
         assert!(dump.contains("26100"));
+    }
+
+    #[test]
+    fn the_charge_reminder_comes_once_per_charge_and_only_when_chosen() {
+        use crate::app::Pill;
+        use crate::data::Battery;
+        let mut app = app_with_bar(&[]);
+        let mut now = 0;
+        let mut told = |app: &mut App, percent, charging| {
+            now += 20_000;
+            app.on(now, Msg::Event(Event::Battery(Some(Battery { percent, charging }))));
+            matches!(&app.pill, Pill::Said(s) if s.contains("rút sạc"))
+        };
+        told(&mut app, 78, true);
+        assert!(!told(&mut app, 81, true), "off at first");
+        let fx = app.on(1, Msg::Do(0, charge::action(80)));
+        assert!(fx.iter().any(|e| matches!(e, Effect::Save(_))));
+        assert!(!told(&mut app, 82, true), "already above the level");
+        assert!(!told(&mut app, 75, false));
+        assert!(!told(&mut app, 79, true));
+        assert!(told(&mut app, 80, true));
+        assert!(!told(&mut app, 79, true));
+        assert!(!told(&mut app, 80, true), "once per charge");
+        told(&mut app, 70, false);
+        told(&mut app, 70, true);
+        assert!(told(&mut app, 85, true));
+    }
+
+    #[test]
+    fn the_speed_test_runs_only_on_request_and_keeps_its_last_results() {
+        use speed::{News, Stage, State as Speed};
+        let mut app = app_with_bar(&["network"]);
+        let press = |app: &mut App| {
+            let fx = app.on(0, Msg::Do(0, Action::Widget(crate::widget::Do::Machine(Do::Speed))));
+            fx.iter().find_map(|e| if let Effect::Widget(crate::widget::Ask::Machine(Ask::Speed(on))) = e { Some(*on) } else { None })
+        };
+        let hear = |app: &mut App, news| { app.on(0, Msg::Event(Event::Widget(crate::widget::Data::Machine(Data::Speed(news))))); };
+        let done = |down| News::Done { ping: 9, down, up: 40_000 };
+        hear(&mut app, done(1));
+        assert!(app.saved.widgets.machine.speeds.is_empty(), "nobody asked");
+        assert_eq!(press(&mut app), Some(true));
+        hear(&mut app, News::Live(Stage::Down, 93_000));
+        assert_eq!(app.widgets.machine.speed, Speed::Running { stage: Some(Stage::Down), down: 93_000, up: 0 });
+        assert_eq!(press(&mut app), Some(false));
+        hear(&mut app, done(2));
+        assert!(app.saved.widgets.machine.speeds.is_empty(), "stopped");
+        for down in 1..=7 {
+            press(&mut app);
+            hear(&mut app, done(down * 1_000));
+        }
+        assert_eq!(app.saved.widgets.machine.speeds.iter().map(|r| r.down).collect::<Vec<_>>(), [7_000, 6_000, 5_000, 4_000, 3_000]);
+        press(&mut app);
+        hear(&mut app, News::Failed("no".into()));
+        assert_eq!(app.widgets.machine.speed, Speed::Failed("no".into()));
+        assert_eq!(press(&mut app), Some(true));
     }
 
     #[test]

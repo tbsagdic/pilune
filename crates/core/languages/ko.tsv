@@ -1108,7 +1108,6 @@ Color picker	색 선택기
 Pick a screen color and copy its code	화면에서 색을 선택하고 색상 코드 복사
 Network	네트워크
 Transfer speed and IP address	전송 속도 및 IP 주소
-ipwho.is when you check your public IP	공인 IP 확인 시 ipwho.is에 연결
 Latency	지연 시간
 Network response time	네트워크 응답 시간
 Scan for junk files	불필요한 파일 검색
@@ -4010,3 +4009,13 @@ No limit today	오늘 제한 없음
 {name} · Time is up	{name} · 시간 종료
 {name} · 5 min left	{name} · 5분 남음
 Pick an app to set a daily limit	앱을 선택해 일일 제한 설정
+ipwho.is when you check your public IP, speed.cloudflare.com when you test the speed	공인 IP를 확인할 때 ipwho.is, 속도를 측정할 때 speed.cloudflare.com
+Remind me to unplug at	충전기를 뽑으라고 알릴 잔량
+Battery at {}%. You can unplug	배터리 {}%. 충전기를 뽑아도 됩니다
+Speed test	속도 측정
+Tests against speed.cloudflare.com and uses up to 200 MB of data	speed.cloudflare.com과 측정하며 최대 200MB의 데이터를 사용합니다
+Stop test	측정 중지
+Test speed	속도 측정하기
+Test again	다시 측정
+Cannot reach {host}	{host}에 연결할 수 없습니다
+The server refused the test for now ({status})	서버가 지금은 측정을 거부했습니다({status})

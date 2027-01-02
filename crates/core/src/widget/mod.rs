@@ -396,7 +396,7 @@ pub static ALL: crate::lang::Table<Info> = crate::lang::table!(label, [
     info("coding_time", label("Thời gian code", "Coding time"), Group::Code, "f-code", label("Hôm nay viết code bao lâu", "Time spent coding today")).page(Page::Code),
     info("dev_tools", label("Đồ nghề", "Tools"), Group::Code, "k-wrench-screwdriver", label("JSON, Base64, URL, băm, UUID, giờ Unix, hệ cơ số", "JSON, Base64, URL, hashes, UUID, Unix time and bases")),
     info("color_picker", label("Lấy màu", "Color picker"), Group::Code, "k-paint-brush", label("Lấy màu ở bất kỳ đâu trên màn hình rồi chép mã", "Pick a screen color and copy its code")),
-    info("network", label("Mạng", "Network"), Group::Machine, "k-data-trending", label("Tốc độ tải và địa chỉ IP", "Transfer speed and IP address")).net(label("ipwho.is, khi bấm xem địa chỉ ngoài", "ipwho.is when you check your public IP")),
+    info("network", label("Mạng", "Network"), Group::Machine, "k-data-trending", label("Tốc độ tải và địa chỉ IP", "Transfer speed and IP address")).net(label("ipwho.is khi bấm xem địa chỉ ngoài, speed.cloudflare.com khi bấm đo tốc độ", "ipwho.is when you check your public IP, speed.cloudflare.com when you test the speed")),
     info("ping", label("Độ trễ", "Latency"), Group::Machine, "k-heart", label("Mạng phản hồi nhanh hay chậm", "Network response time")).net("1.1.1.1"),
     info("cleanup", label("Dọn máy", "Clean up PC"), Group::Machine, "f-broom", label("Quét file rác trên ổ đĩa", "Scan for junk files")).page(Page::Sweep),
     info("disks", label("Ổ đĩa", "Drives"), Group::Machine, "f-hard-drive", label("Còn trống bao nhiêu, đang đọc ghi thế nào", "Free space and read/write speeds")),

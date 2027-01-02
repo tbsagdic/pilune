@@ -3133,7 +3133,6 @@ invalid server greeting	geçersiz sunucu karşılaması
 invalid setting name	geçersiz ayar adı
 invalid stored field name	geçersiz kayıtlı alan adı
 ipwho.is returned {}	ipwho.is {} döndürdü
-ipwho.is when you check your public IP	genel IP'ni denetlediğinde ipwho.is
 is	eşittir
 is not	eşit değildir
 items · {}	öğe · {}
@@ -4010,3 +4009,13 @@ No limit today	Bugün sınırsız
 {name} · Time is up	{name} · Süre doldu
 {name} · 5 min left	{name} · 5 dk kaldı
 Pick an app to set a daily limit	Günlük sınır için uygulama seçin
+ipwho.is when you check your public IP, speed.cloudflare.com when you test the speed	genel IP'nize baktığınızda ipwho.is, hızı ölçtüğünüzde speed.cloudflare.com
+Remind me to unplug at	Fişten çekmeyi şu seviyede hatırlat
+Battery at {}%. You can unplug	Pil %{}. Fişten çekebilirsiniz
+Speed test	Hız testi
+Tests against speed.cloudflare.com and uses up to 200 MB of data	speed.cloudflare.com ile ölçer ve en fazla 200 MB veri kullanır
+Stop test	Testi durdur
+Test speed	Hızı ölç
+Test again	Yeniden ölç
+Cannot reach {host}	{host} adresine ulaşılamıyor
+The server refused the test for now ({status})	Sunucu testi şimdilik reddetti ({status})

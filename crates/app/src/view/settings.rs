@@ -1483,6 +1483,13 @@ fn widget_options(cx: &Cx, s: &Settings, id: WidgetId) -> Vec<N> {
         "dev_ports" => vec![ports_group(cx, s)],
         "coding_time" => vec![group(t!("Thời gian", "Time"), coding_rows(cx, s))],
         "screen_time" => vec![screen_time_group(cx)],
+        "battery" => {
+            use pilune_core::widget::machine::charge;
+            let kept = cx.app.saved.widgets.machine.charge_at;
+            let levels = charge::LEVELS.map(|level| (charge::name(level), level == kept, charge::action(level)));
+            let levels = levels.each_ref().map(|(name, on, action)| (name.as_str(), *on, action.clone()));
+            vec![group("", vec![setting(charge::label(), "", segments(cx, charge::label(), &levels))])]
+        }
         "cleanup" => vec![sweep_group(cx), kept_folders(cx, s)],
         "calendar" => calendar(cx, s),
         "world_clock" => vec![group(t!("Giờ thế giới", "World clock"), world_rows(cx, s))],

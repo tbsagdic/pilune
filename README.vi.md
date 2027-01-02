@@ -281,6 +281,8 @@ Mở Pilune lần nữa để vào Cài đặt hoặc quay lại trang đang xem
 - **Hiệu năng:** CPU có phân biệt nhân mạnh và nhân tiết kiệm, bộ nhớ, ổ đĩa, mạng và GPU.
 - **Lịch sử:** tối đa 30 ngày, đánh dấu lúc ngủ và tắt máy. Bấm một điểm để xem năm app dùng nhiều nhất.
 - **Kết nối:** TCP và UDP, kèm tiến trình đứng sau.
+- **Đo tốc độ mạng:** tải xuống, tải lên và độ trễ ngay trong thẻ Mạng, kèm các lần đo gần nhất. Dùng speed.cloudflare.com và chỉ chạy khi bạn bấm nút.
+- **Nhắc rút sạc:** pill nhắc rút sạc khi pin đạt 80, 90 hoặc 100%. Chọn mức trong thẻ Pin.
 - **Khởi động:** bật, tắt, xoá mục, và dọn các mục đã mất file.
 
 #### Dọn máy

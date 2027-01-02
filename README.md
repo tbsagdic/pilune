@@ -281,6 +281,8 @@ Launch Pilune again to open Settings or return to the page you were using.
 - **Performance:** CPU with performance and efficiency cores, memory, disks, network and GPU.
 - **History:** up to 30 days, with sleep and shutdown marked. Click a point to see the top five apps.
 - **Connections:** TCP and UDP, with the process behind each one.
+- **Speed test:** download, upload and latency from the Network card, with your last results. It uses speed.cloudflare.com and runs only when you press the button.
+- **Charge reminder:** the pill tells you to unplug at 80, 90 or 100%. Choose the level in the battery card.
 - **Startup:** enable, disable and remove entries, and clear the ones whose file is gone.
 
 #### Clean up

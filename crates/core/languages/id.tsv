@@ -1108,7 +1108,6 @@ Color picker	Pemilih warna
 Pick a screen color and copy its code	Ambil warna di layar dan salin kodenya
 Network	Jaringan
 Transfer speed and IP address	Kecepatan transfer dan alamat IP
-ipwho.is when you check your public IP	ipwho.is saat Anda memeriksa IP publik
 Latency	Latensi
 Network response time	Waktu respons jaringan
 Scan for junk files	Pindai file sampah
@@ -4010,3 +4009,13 @@ No limit today	Hari ini bebas
 {name} · Time is up	{name} · Waktu habis
 {name} · 5 min left	{name} · Sisa 5 menit
 Pick an app to set a daily limit	Pilih aplikasi untuk membatasi waktu harian
+ipwho.is when you check your public IP, speed.cloudflare.com when you test the speed	ipwho.is saat Anda memeriksa IP publik, speed.cloudflare.com saat Anda menguji kecepatan
+Remind me to unplug at	Ingatkan untuk mencabut pengisi daya pada
+Battery at {}%. You can unplug	Baterai {}%. Pengisi daya bisa dicabut
+Speed test	Uji kecepatan
+Tests against speed.cloudflare.com and uses up to 200 MB of data	Menguji dengan speed.cloudflare.com dan memakai hingga 200 MB data
+Stop test	Hentikan uji
+Test speed	Uji kecepatan
+Test again	Uji lagi
+Cannot reach {host}	Tidak dapat terhubung ke {host}
+The server refused the test for now ({status})	Server menolak uji untuk saat ini ({status})

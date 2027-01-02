@@ -2,11 +2,11 @@
 use pilune::{frames, view::{self, Cx}};
 use pilune_core::{
     app::App,
-    coding::{ClipBody, ClipDo},
+    coding::ClipDo,
     color::{Color, WHITE},
     config::Config,
     control::Hotspot,
-    data::{Bitmap, Clip, ClipKind, Saved, Secret},
+    data::{Bitmap, Clip, ClipBody, ClipKind, Saved, Secret},
     msg::{Action, ControlPage, Event, Msg, Page, Place},
     sample,
     wifi::KeyView,

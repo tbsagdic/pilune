@@ -1108,7 +1108,6 @@ Color picker	色彩選擇器
 Pick a screen color and copy its code	選取螢幕上的顏色並複製色碼
 Network	網路
 Transfer speed and IP address	傳輸速度與 IP 位址
-ipwho.is when you check your public IP	查詢公用 IP 時會連線至 ipwho.is
 Latency	延遲
 Network response time	網路回應時間
 Scan for junk files	掃描垃圾檔案
@@ -4010,3 +4009,13 @@ No limit today	今天不限時
 {name} · Time is up	{name} · 時間到
 {name} · 5 min left	{name} · 還剩 5 分鐘
 Pick an app to set a daily limit	選擇應用程式以設定每日上限
+ipwho.is when you check your public IP, speed.cloudflare.com when you test the speed	查看公用 IP 時使用 ipwho.is，測速時使用 speed.cloudflare.com
+Remind me to unplug at	提醒我拔除電源的電量
+Battery at {}%. You can unplug	電量已達 {}%，可以拔除電源
+Speed test	網速測試
+Tests against speed.cloudflare.com and uses up to 200 MB of data	透過 speed.cloudflare.com 測速，最多使用 200 MB 流量
+Stop test	停止測速
+Test speed	開始測速
+Test again	重新測速
+Cannot reach {host}	無法連線到 {host}
+The server refused the test for now ({status})	伺服器暫時拒絕測速（{status}）

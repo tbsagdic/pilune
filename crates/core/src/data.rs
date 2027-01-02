@@ -1286,6 +1286,7 @@ impl Saved {
             }
         }
         self.code.sort_by_key(|d| d.day);
+        if self.widgets.machine.charge_at == 0 { self.widgets.machine.charge_at = old.widgets.machine.charge_at; }
         for (name, limit) in old.widgets.machine.limits {
             self.widgets.machine.limits.entry(name).or_insert(limit);
         }

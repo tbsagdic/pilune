@@ -1108,7 +1108,6 @@ Color picker	Пипетка
 Pick a screen color and copy its code	Возьмите цвет с экрана и скопируйте его код
 Network	Сеть
 Transfer speed and IP address	Скорость передачи и IP-адрес
-ipwho.is when you check your public IP	ipwho.is, когда вы проверяете внешний IP
 Latency	Задержка
 Network response time	Время ответа сети
 Scan for junk files	Поиск ненужных файлов
@@ -4010,3 +4009,13 @@ No limit today	Сегодня без лимита
 {name} · Time is up	{name} · Время вышло
 {name} · 5 min left	{name} · Осталось 5 мин
 Pick an app to set a daily limit	Выберите приложение для дневного лимита
+ipwho.is when you check your public IP, speed.cloudflare.com when you test the speed	ipwho.is при проверке внешнего IP, speed.cloudflare.com при измерении скорости
+Remind me to unplug at	Напомнить отключить зарядку при
+Battery at {}%. You can unplug	Заряд {} %. Можно отключить зарядку
+Speed test	Тест скорости
+Tests against speed.cloudflare.com and uses up to 200 MB of data	Измеряет через speed.cloudflare.com и тратит до 200 МБ трафика
+Stop test	Остановить тест
+Test speed	Измерить скорость
+Test again	Измерить снова
+Cannot reach {host}	Не удалось подключиться к {host}
+The server refused the test for now ({status})	Сервер пока отклонил тест ({status})

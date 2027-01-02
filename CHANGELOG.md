@@ -47,6 +47,8 @@
 - Ask AI works with the current Antigravity CLI again. Thanks to swiftiecoder (#160).
 - Stop the music after 15, 30 or 60 minutes or at the end of the song, from the clock button on the lyrics page or by typing “stop music in 30 minutes” in Start.
 - Show a QR code for your Wi-Fi or hotspot password, so a phone can join without typing. Copied text and links have one in their preview too.
+- A reminder to unplug once the battery reaches 80, 90 or 100%. Off until you choose a level in the battery card.
+- Test the speed of your internet connection from the Network card. It uses speed.cloudflare.com and runs only when you press the button.
 - Set daily app limits in Screen time or its settings. The pill warns five minutes before time runs out, then offers 15 more minutes or the rest of the day. Apps stay open.
 
 ## 0.2.5 (2027-01-02)

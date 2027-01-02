@@ -1108,7 +1108,6 @@ Color picker	カラー ピッカー
 Pick a screen color and copy its code	画面上の色を選んでカラー コードをコピー
 Network	ネットワーク
 Transfer speed and IP address	転送速度と IP アドレス
-ipwho.is when you check your public IP	パブリック IP の確認時に ipwho.is に接続
 Latency	遅延
 Network response time	ネットワークの応答時間
 Scan for junk files	不要ファイルを検索
@@ -4010,3 +4009,13 @@ No limit today	今日は制限なし
 {name} · Time is up	{name} · 時間です
 {name} · 5 min left	{name} · あと5分
 Pick an app to set a daily limit	アプリを選んで1日の上限を設定
+ipwho.is when you check your public IP, speed.cloudflare.com when you test the speed	グローバルIPの確認時は ipwho.is、速度の測定時は speed.cloudflare.com
+Remind me to unplug at	電源を外すよう知らせる残量
+Battery at {}%. You can unplug	バッテリー残量 {}%。電源を外せます
+Speed test	速度テスト
+Tests against speed.cloudflare.com and uses up to 200 MB of data	speed.cloudflare.com と通信して測定し、最大 200 MB のデータを使います
+Stop test	測定を停止
+Test speed	速度を測定
+Test again	もう一度測定
+Cannot reach {host}	{host} に接続できません
+The server refused the test for now ({status})	サーバーが測定を受け付けていません（{status}）

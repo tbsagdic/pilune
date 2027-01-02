@@ -34,7 +34,7 @@ use pilune_core::config::{Edge, Shape};
 use pilune_core::data::{MonitorId, Net, Tool, TrayIcon, Volume};
 use pilune_core::msg::Action;
 use pilune_ui::Ink;
-use pilune_ui::node::{Align, Key, Kind, Len, Motion, Node, Shape, icon, pic, row, stack, text};
+use pilune_ui::node::{Align, Key, Kind, Len, Motion, Node, icon, pic, row, stack, text};
 
 pub(crate) use bar::{bar_wheel, dock_height, free_sides};
 pub use bar::{ARROW, BELL, Cluster, DOCK_H, apps_limit, bar, cluster, dock_pointer, lyric_room, movable, notch_bar, tray_key};
@@ -230,7 +230,7 @@ pub fn small_button(label: impl Into<String>, action: Action) -> Node<Action> {
 /// `None` when the text is empty or too long for a phone to read from the screen.
 pub(crate) fn qr_code(text: &str, side: f32) -> Option<Node<Action>> {
     let code = pilune_core::qr::encode(text)?;
-    Some(Node::new(Kind::Shape(Shape::Qr(code))).size(side, side).radius(12.0))
+    Some(Node::new(Kind::Shape(pilune_ui::node::Shape::Qr(code))).size(side, side).radius(12.0))
 }
 
 /// Nút icon vuông nhỏ 28×28 px (kiểu `.sm.sq1`).

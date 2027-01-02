@@ -744,7 +744,7 @@ fn clip_preview_page(cx: &Cx, preview: &ClipPreview, max_h: f32) -> Node<Action>
                 }
                 None => orig.as_str(),
             };
-            items.push(match preview.qr.then(|| super::qr_code(shown_text, 236.0)).flatten() {
+            items.push(match preview.qr.then(|| super::qr_code(shown_text, 240.0)).flatten() {
                 Some(code) => col([code, text(t!("Quét bằng camera điện thoại", "Scan with a phone camera"), 13.0, 500).color(MUTED)])
                     .gap(8.0).align(Align::Center).pad(0.0, 4.0, 0.0, 4.0),
                 None => clip_text_box(shown_text, if *cut { 320.0 } else { 196.0 }),

@@ -1108,7 +1108,6 @@ Color picker	Seletor de cores
 Pick a screen color and copy its code	Escolha uma cor da tela e copie o código
 Network	Rede
 Transfer speed and IP address	Velocidade de transferência e endereço IP
-ipwho.is when you check your public IP	ipwho.is ao consultar seu IP público
 Latency	Latência
 Network response time	Tempo de resposta da rede
 Scan for junk files	Procure arquivos desnecessários
@@ -4010,3 +4009,13 @@ No limit today	Hoje sem limite
 {name} · Time is up	{name} · Tempo esgotado
 {name} · 5 min left	{name} · Restam 5 min
 Pick an app to set a daily limit	Escolha um app para definir um limite diário
+ipwho.is when you check your public IP, speed.cloudflare.com when you test the speed	ipwho.is ao consultar seu IP público, speed.cloudflare.com ao testar a velocidade
+Remind me to unplug at	Lembrar de tirar da tomada em
+Battery at {}%. You can unplug	Bateria em {}%. Você já pode tirar da tomada
+Speed test	Teste de velocidade
+Tests against speed.cloudflare.com and uses up to 200 MB of data	Mede com speed.cloudflare.com e usa até 200 MB de dados
+Stop test	Parar teste
+Test speed	Testar velocidade
+Test again	Testar de novo
+Cannot reach {host}	Não foi possível conectar a {host}
+The server refused the test for now ({status})	O servidor recusou o teste por enquanto ({status})

@@ -2746,6 +2746,7 @@ impl App {
                 }
             }
             Event::Battery(b) => {
+                crate::widget::machine::charge::check(self, now, self.battery, b);
                 match (self.battery, b) {
                     (Some(old), Some(new)) if old.charging != new.charging => {
                         self.state.lowest_battery = new.percent;

@@ -9,6 +9,7 @@ pub(crate) mod bin;
 pub(crate) mod disks;
 mod ping;
 mod receiver;
+mod speed;
 mod traffic;
 
 use std::path::PathBuf;
@@ -82,6 +83,7 @@ pub struct Widgets {
     mail: mail::Mail,
     dl: crate::dl::manager::Manager,
     sounds: crate::sounds::Sounds,
+    speed: Option<speed::Test>,
     ctx: Ctx,
     /// Cùng thứ tự với [`KINDS`].
     running: Vec<Option<(Box<dyn Source>, bool)>>,
@@ -90,7 +92,7 @@ pub struct Widgets {
 impl Widgets {
     pub fn new(ctx: Ctx) -> Self {
         let dl = crate::dl::manager::Manager::new(ctx.worker.clone(), ctx.emit.clone(), &ctx.config);
-        Self { mail: mail::Mail::new(&ctx), dl, sounds: crate::sounds::Sounds::new(ctx.emit.clone()), ctx, running: KINDS.iter().map(|_| None).collect() }
+        Self { mail: mail::Mail::new(&ctx), dl, sounds: crate::sounds::Sounds::new(ctx.emit.clone()), speed: None, ctx, running: KINDS.iter().map(|_| None).collect() }
     }
 
     /// `on` là các tiện ích trên thanh, `open` là tiện ích đang mở thẻ.
@@ -152,6 +154,7 @@ impl Widgets {
                     self.ctx.worker.slow(move || receiver::device_info(&emit));
                 }
                 MachineAsk::PublicIp => traffic::lookup_public_ip(&self.ctx.worker, self.ctx.emit.clone()),
+                MachineAsk::Speed(on) => self.speed = on.then(|| speed::start(self.ctx.emit.clone())),
                 MachineAsk::OpenBin => bin::open(),
                 MachineAsk::EmptyBin(snapshot) => bin::empty(snapshot, &self.ctx.worker, self.ctx.emit.clone()),
                 MachineAsk::ShowDesktop => about::show_desktop(),
