@@ -534,43 +534,43 @@ fn unfinished_downloads_ignored_and_watcher_sorts_renamed_and_batches() {
     std::thread::sleep(Duration::from_millis(60));
     fs::rename(src.join("new.pdf.crdownload"), src.join("new.pdf")).unwrap();
 
-    let mut sorted_id = None;
-    let deadline = Instant::now() + Duration::from_secs(4);
-    while Instant::now() < deadline {
-        if let Ok(Event::Sort(Batch::Applied { entry, auto: true, .. })) =
-            rx.recv_timeout(Duration::from_millis(100))
-            && entry.moves.iter().any(|m| m.from.ends_with("new.pdf"))
-        {
-            sorted_id = Some(entry.id);
-            break;
+    // Applied is sent only after the journal has been flushed for every move.
+    // Bound the wait for a stalled watcher separately from the file settling interval.
+    let next_batch = |phase: &str| {
+        let deadline = Instant::now() + Duration::from_secs(30);
+        loop {
+            match rx.recv_timeout(deadline.saturating_duration_since(Instant::now())) {
+                Ok(Event::Sort(Batch::Applied { entry, auto: true, .. })) => break entry,
+                Ok(Event::Sort(Batch::WatchNotice { message: Some(reason), .. })) => {
+                    panic!("{phase}: watcher stopped: {reason}");
+                }
+                Ok(_) => {}
+                Err(e) => panic!("{phase}: no completed batch: {e}"),
+            }
         }
-    }
-    assert!(sorted_id.is_some(), "file tải dở đổi tên xong phải được tự xếp");
+    };
+    let download = next_batch("renamed download");
+    assert_eq!(download.moves.len(), 1);
+    assert!(download.moves[0].from.ends_with("new.pdf"));
     assert!(src.join("existing.pdf").exists(), "file có sẵn lúc bật phải ở yên");
     assert!(src.join(r"Tài liệu\new.pdf").exists());
 
     // 2. Người dùng đặt lại `new.pdf` về chỗ cũ -> watcher KHÔNG được xếp lại nữa.
     fs::rename(src.join(r"Tài liệu\new.pdf"), src.join("new.pdf")).unwrap();
-    std::thread::sleep(Duration::from_millis(350));
-    assert!(src.join("new.pdf").exists(), "file người dùng đặt lại chỗ cũ phải ở yên");
 
-    // 3. Từ 20 file tới cùng lúc -> gộp thành một lần xếp.
-    for i in 0..22 {
-        fs::write(src.join(format!("lo-{i:02}.jpg")), b"pic").unwrap();
+    // The next completed batch is also a synchronization point for the put-back.
+    // Never combine partial batches or discard an unexpected earlier move.
+    let expected: Vec<_> = (0..22).map(|i| format!("lo-{i:02}.jpg")).collect();
+    for name in &expected {
+        fs::write(src.join(name), b"pic").unwrap();
     }
-    let mut batch_count = 0usize;
-    let deadline = Instant::now() + Duration::from_secs(5);
-    while Instant::now() < deadline {
-        if let Ok(Event::Sort(Batch::Applied { entry, auto: true, .. })) =
-            rx.recv_timeout(Duration::from_millis(100))
-        {
-            batch_count = entry.moves.len();
-            if batch_count >= 20 {
-                break;
-            }
-        }
-    }
-    assert_eq!(batch_count, 22, "22 file tới cùng lúc phải gộp thành một lần xếp");
+    let batch = next_batch("22 photos");
+    let mut moved: Vec<_> = batch.moves.iter().map(|m| {
+        Path::new(&m.from).file_name().unwrap().to_str().unwrap()
+    }).collect();
+    moved.sort_unstable();
+    assert_eq!(moved, expected, "all 22 photos must move together");
+    assert!(src.join("new.pdf").exists(), "file người dùng đặt lại chỗ cũ phải ở yên");
 }
 
 #[test]
