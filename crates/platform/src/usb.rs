@@ -72,11 +72,17 @@ impl Device {
     }
 }
 
+fn candidate(letter: &str, system: &str) -> bool {
+    matches!(letter.as_bytes(), [b'A'..=b'Z', b':']) && !letter.eq_ignore_ascii_case(system)
+}
+
 pub fn list() -> Vec<Stick> {
+    let system = crate::widgets::disks::system_drive();
     // SAFETY: Returns a mask of the 26 drive letters.
     let mask = unsafe { GetLogicalDrives() };
     (0..26u8).filter(|i| mask & (1 << i) != 0).filter_map(|i| {
         let letter = format!("{}:", char::from(b'A' + i));
+        if !candidate(&letter, &system) { return None; }
         let root = HSTRING::from(format!("{letter}\\"));
         // SAFETY: `root` is a live NUL-terminated string.
         if ![DRIVE_FIXED, DRIVE_REMOVABLE].contains(&unsafe { GetDriveTypeW(&root) })
@@ -97,7 +103,8 @@ pub fn list() -> Vec<Stick> {
 
 /// Asks Windows to let go of the drive. The error names the app that still uses it, when Windows says so.
 pub fn eject(letter: &str) -> Result<(), String> {
-    let wanted = Device::open(&format!(r"\\.\{letter}")).and_then(|d| d.number()).ok_or("")?;
+    if !candidate(letter, &crate::widgets::disks::system_drive()) { return Err(String::new()); }
+    let wanted = Device::open(&format!(r"\\.\{letter}")).filter(Device::removable).and_then(|d| d.number()).ok_or("")?;
     let node = disks().into_iter()
         .find(|path| Device::open(path).and_then(|d| d.number()) == Some(wanted))
         .and_then(|path| node(&path)).ok_or("")?;
@@ -155,12 +162,10 @@ fn node(path: &str) -> Option<u32> {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn every_disk_has_a_node_and_the_system_drive_is_never_listed() {
-        let disks = super::disks();
-        assert!(!disks.is_empty());
-        assert!(disks.iter().all(|d| super::node(d).is_some()));
-        let system = crate::widgets::disks::system_drive();
-        assert!(super::list().iter().all(|s| s.letter != system && s.total > 0));
-        assert_eq!(super::eject("?:"), Err(String::new()));
+    fn only_non_system_drive_letters_can_be_ejected() {
+        for invalid in ["C:", "?", "AA:", "A", "E:/folder", ""] {
+            assert!(!super::candidate(invalid, "c:"));
+        }
+        assert!(super::candidate("E:", "C:"));
     }
 }

@@ -54,6 +54,35 @@ fn words(n: &Node<Action>, l: &Laid) -> String {
 }
 
 #[test]
+fn removable_drives_open_and_eject_only_on_request() {
+    use pilune_core::{data::Stick, msg::{Effect, Event, Msg}};
+    let ink = Ink::new().unwrap();
+    let mut app = app(&ink, ControlPage::Main);
+    let drive = |letter: &str, name: &str| Stick { letter: letter.into(), name: name.into(), total: 64 << 30 };
+    app.on(1, Msg::Event(Event::Sticks(vec![drive("E:", "Field notes"), drive("F:", "")])));
+    let (node, laid) = view(&ink, &app, ControlPage::Main);
+    let nodes = all(&node, &laid);
+    for expected in [Action::FileOpen("E:\\".into()), Action::Eject("F:".into())] {
+        assert!(nodes.iter().any(|(n, r)| r.w >= 28. && n.on.iter().any(|(_, a)| a == &expected)));
+    }
+    if let Some(out) = std::env::var_os("PILUNE_OUT") {
+        save_png(&paint(&ink, &node, &laid, 1.), &std::path::PathBuf::from(out).join("usb.png")).unwrap();
+    }
+    let eject = |letter: &str| Msg::Do(0, Action::Eject(letter.into()));
+    assert!(!app.on(2, eject("Z:")).contains(&Effect::Eject("Z:".into())));
+    assert!(app.on(3, eject("E:")).contains(&Effect::Eject("E:".into())));
+    assert!(!app.on(4, eject("F:")).contains(&Effect::Eject("F:".into())));
+    app.on(5, Msg::Event(Event::Ejected("E:".into(), Err("Editor".into()))));
+    assert_eq!(app.control.sticks.len(), 2);
+    app.on(6, eject("E:"));
+    app.on(7, Msg::Event(Event::Ejected("E:".into(), Ok(()))));
+    assert_eq!(app.control.sticks, [drive("F:", "")]);
+    app.on(8, eject("F:"));
+    app.on(9, Msg::Event(Event::Sticks(vec![])));
+    assert!(app.control.ejecting.is_none());
+}
+
+#[test]
 fn long_network_name_wraps_and_keeps_the_detail_action() {
     use pilune_core::msg::{Card, Place};
     use pilune_ui::node::Gesture;

@@ -2788,6 +2788,7 @@ impl App {
                 self.control.sticks = list;
             }
             Event::Ejected(letter, result) => {
+                if self.control.ejecting.as_ref().is_some_and(|pending| *pending != letter) { return; }
                 self.control.ejecting = None;
                 let said = match result {
                     Ok(()) => {
