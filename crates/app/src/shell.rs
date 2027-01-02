@@ -14,7 +14,7 @@ use pilune_core::config::{Config, Edge, Edit, FullscreenBar, MotionFeel, SnapToo
 use pilune_core::data::{MonitorId, Ms, Rect, Tool, TrayClick, TrayId, WindowId};
 use pilune_core::coding::ClipDo;
 use pilune_core::msg::{Action, Card, Effect, Emit, Event, Hot, Menu, Msg, Place, Why};
-use pilune_core::update::{Update, ready_notice};
+use crate::view::pill::{admin_hint, admin_update};
 use pilune_core::{layout, procs, record, settings, snap as core_snap, taskmgr, widget};
 use pilune_platform::agents::T3;
 use pilune_platform::apps::{self, Apps};
@@ -208,14 +208,6 @@ mod diagnostics;
 mod float;
 mod desktop_widgets;
 mod corners;
-
-fn admin_update() -> &'static str {
-    pilune_core::t!("Bấm để cập nhật trợ thủ quản trị", "Click to update the administrator helper")
-}
-
-fn admin_hint() -> &'static str {
-    pilune_core::t!("Game này chạy quyền quản trị nên Windows giữ Alt+Tab", "This game runs as administrator, so Windows keeps Alt+Tab")
-}
 
 enum Item {
     Pad(isize, PadGesture),
@@ -2042,13 +2034,6 @@ impl Shell {
                 (self.emit)(Event::Say(hint.into()));
             }
         }
-        let msg = match msg {
-            Msg::Do(m, Action::PillClick) if matches!(&self.app.pill, Pill::Said(s) if s == admin_hint() || s == admin_update()) =>
-                Msg::Do(m, Action::Settings(settings::Do::Open(settings::Tab::Startup))),
-            Msg::Do(m, Action::PillClick) if matches!((&self.app.pill, &self.app.update), (Pill::Said(s), Update::Ready(v)) if *s == ready_notice(v)) =>
-                Msg::Do(m, Action::Settings(settings::Do::Open(settings::Tab::About))),
-            msg => msg,
-        };
         let msg = match msg {
             Msg::Do(MonitorId::MAX, action) => Msg::Do(self.pop_on.unwrap_or(0), action),
             msg => msg,

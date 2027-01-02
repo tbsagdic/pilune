@@ -214,6 +214,7 @@ In **Settings → Notifications and focus → Focus and screen time → Modes**,
 - **File shelf:** drop files on the pill and drag them out later, one or several at once. Press Space to preview pictures, text, PDF and video. Only paths are kept, and a file you rename or move is still found.
 - **Sort files:** see what waits, pick by type or by month, and read which files go where. Add your own rules by type, name, age, size and the site a file came from. Preview before moving, sort new files at once, undo, and recover if a run was interrupted.
 - **Downloads:** several connections per file, pause and resume. Magnet and torrent links go to hyperdownload when it is running. Browser downloads show on the pill: click a finished one to open it, or find the last five in the Clipboard panel.
+- The expanded pill keeps release notes and ready updates clickable. The active notification stays at the same height as the collapsed pill. Scroll over it to move the widget list.
 - Expand the pill to see active downloads on its home page. Steam and Epic Games are included. Turn either one off in **Settings → Plugins and services**. These two local integrations only use the pill and need **Downloads on pill**.
 
 ### Make it yours

@@ -381,6 +381,7 @@ pub fn holding<A>(tree: &HitTree<A>, x: f32, y: f32, want: impl Fn(&Target<A>) -
 
 pub(crate) fn grip_at<A>(tree: &HitTree<A>, scrolls: &HashMap<Key, f32>, x: f32, y: f32) -> Option<(Key, f32)> {
     let t = at_wheel(tree, x, y)?;
+    if !rect_contains(t.rect, x, y) { return None; }
     let key = t.scroll_key?;
     let dx = t.rect.x + t.rect.w - x;
     if t.scroll_max <= 0. || t.rect.h <= 22. || dx > 10. { return None; }
@@ -413,6 +414,9 @@ pub fn at_wheel<'a, A>(tree: &'a HitTree<A>, x: f32, y: f32) -> Option<&'a Targe
                 best = Some(t);
             }
         }
+    }
+    if let Some(crate::node::Wheel::Scroll(key)) = &best?.wheel {
+        return tree.targets.iter().find(|t| t.scroll_key == Some(*key));
     }
     best
 }

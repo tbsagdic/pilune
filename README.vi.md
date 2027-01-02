@@ -214,6 +214,7 @@ Trong **Cài đặt → Thông báo và tập trung → Tập trung và thời g
 - **Kệ file:** thả file vào pill rồi kéo ra sau, từng file hoặc nhiều file cùng lúc. Nhấn phím cách để xem nhanh ảnh, văn bản, PDF và video. Chỉ lưu đường dẫn, file bị đổi tên hay chuyển chỗ vẫn tìm được.
 - **Sắp xếp file:** xem file nào đang chờ, chọn xếp theo loại hoặc theo tháng, và đọc ngay file nào sẽ vào đâu. Thêm luật riêng theo loại, tên, tuổi, dung lượng và trang đã tải file về. Xem trước khi chuyển, tự xếp file mới, hoàn tác, và khôi phục nếu lần trước bị ngắt giữa chừng.
 - **Tải xuống:** nhiều kết nối cho mỗi file, tạm dừng và nối tiếp. Liên kết magnet và torrent chuyển cho hyperdownload khi app đó đang chạy. Lượt tải của trình duyệt hiện trên pill: tải xong thì bấm để mở, hoặc tìm năm file gần nhất trong Kho tạm.
+- Sau khi mở pill, bạn vẫn có thể bấm vào mục Có gì mới và bản cập nhật đã tải. Thông báo đang hiển thị vẫn ở vị trí của pill thu gọn. Lăn chuột trên thông báo để cuộn danh sách tiện ích.
 - Mở pill để xem các lượt tải trên trang chính. Có sẵn cả Steam và Epic Games, tắt riêng từng nguồn trong **Cài đặt → Plugin và dịch vụ**. Hai nguồn này chỉ hiện trên pill và cần bật **Báo tải file trên pill**.
 
 ### Theo ý bạn

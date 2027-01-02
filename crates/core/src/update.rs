@@ -45,7 +45,7 @@ impl Update {
     }
 }
 
-/// Câu báo trên pill. `shell` so lại đúng câu này để bấm vào thì mở trang Giới thiệu.
+/// Clicking this notification opens About.
 pub fn ready_notice(version: &str) -> String {
     tf!("Có Pilune {version}, bấm để cập nhật", "Pilune {version} is ready. Click to update")
 }

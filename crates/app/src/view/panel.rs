@@ -450,6 +450,7 @@ fn page_home(cx: &Cx, max_h: f32) -> Node<Action> {
     let hover = cx.app.config.pill.panel_menu && cx.app.config.pill.open_by == pilune_core::config::OpenBy::Hover;
     let footer = if count > 1 || hover { 38.0 } else { 0.0 };
     let lyrics = cx.app.extra_page().is_some_and(|p| p.id == "lyrics");
+    let mut pinned = Vec::new();
     let mut kids = if lyrics { vec![super::lyrics(cx, PANEL_W, max_h - footer)] } else {
         let mut grid = home_grid(cx);
         if page == 0 && cx.app.config.pill.download_notices {
@@ -463,13 +464,37 @@ fn page_home(cx: &Cx, max_h: f32) -> Node<Action> {
                 grid = col([list, grid]).gap(10.);
             }
         }
+        let key = Key::at("home-scroll", page);
+        let mut header = home_header(cx);
+        let h = super::pill::pill_h(cx);
+        let room = (max_h - home_header_h(cx) - footer).max(0.);
+        let mut hints: Vec<_> = super::pill::panel_hints(cx, PANEL_W - 36., h).into_iter()
+            .map(|hint| hint.size(PANEL_W - 36., h).align(Align::Center).bg(WHITE.alpha(0.08)).radius(15.))
+            .collect();
+        if !hints.is_empty() {
+            header.wheel = Some(pilune_ui::node::Wheel::Scroll(key));
+        }
+        // Keep the active hint under the pointer and leave room to scroll on short screens.
+        let limit = ((room - 32.) / (h + 6.)).max(0.) as usize;
+        let mut remaining = hints.split_off(limit.min(hints.len()));
+        if !remaining.is_empty() {
+            remaining.push(grid);
+            grid = col(remaining).gap(8.);
+        }
+        let viewport = room - (h + 6.) * hints.len() as f32;
+        for hint in hints {
+            let (top, bottom) = if cx.below() { (6., 0.) } else { (0., 6.) };
+            let mut strip = row([hint]).pad(18., top, 18., bottom);
+            strip.wheel = Some(pilune_ui::node::Wheel::Scroll(key));
+            pinned.push(strip);
+        }
         let mut body = grid
             .pad(18.0, 0.0, 18.0, if footer > 0.0 { 3.0 } else { 14.0 })
-            .max_h((max_h - home_header_h(cx) - footer).max(0.0))
+            .max_h(viewport)
             .scroll()
-            .key(Key::at("home-scroll", page), Motion::Slide);
+            .key(key, Motion::Slide);
         body.spring_wheel = cx.app.config.bar.slide != 0;
-        vec![home_header(cx), body]
+        vec![header, body]
     };
     let mut dots = vec![];
     if count > 1 && !(hover && cx.app.quit_asked) {
@@ -483,19 +508,21 @@ fn page_home(cx: &Cx, max_h: f32) -> Node<Action> {
                 .button(tf!("{name}, trang {n} trên {count}", "{name}, page {n} of {count}"), Action::Settings(settings::Do::PillPage(i)))
         }).collect::<Vec<_>>();
     }
-    if footer == 0.0 {
-        return col(kids).w(Len::Px(PANEL_W));
-    }
-    if !hover {
+    if hover {
+        let [left, right] = pill_actions(cx, count > 1);
+        // Both ends are as wide as the longer one, so the dots stay in the middle.
+        let side = |n: Node<Action>, at| if cx.app.quit_asked { n } else { row([n]).w(Len::Px(4.0 * 28.0)).justify(at) };
+        kids.push(row([side(left, Align::Start), space().grow(), row(dots), space().grow(), side(right, Align::End)])
+            .pad(18.0, 0.0, 18.0, 7.0).h(Len::Px(footer)).align(Align::Center));
+    } else if count > 1 {
         kids.push(row([space().grow(), row(dots), space().grow(), add_tile()])
             .pad(46.0, 0.0, 18.0, 7.0).h(Len::Px(footer)).align(Align::Center));
-        return col(kids).w(Len::Px(PANEL_W));
     }
-    let [left, right] = pill_actions(cx, count > 1);
-    // Both ends are as wide as the longer one, so the dots stay in the middle.
-    let side = |n: Node<Action>, at| if cx.app.quit_asked { n } else { row([n]).w(Len::Px(4.0 * 28.0)).justify(at) };
-    kids.push(row([side(left, Align::Start), space().grow(), row(dots), space().grow(), side(right, Align::End)])
-        .pad(18.0, 0.0, 18.0, 7.0).h(Len::Px(footer)).align(Align::Center));
+    if cx.below() {
+        kids.extend(pinned.into_iter().rev());
+    } else {
+        kids.splice(0..0, pinned);
+    }
     col(kids).w(Len::Px(PANEL_W))
 }
 

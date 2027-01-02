@@ -1586,6 +1586,9 @@ impl App {
             } else if self.open.is_none() && let Pill::Notice(n) = &self.pill && !n.toast.buttons.is_empty() {
                 self.set_open(Some(Open { monitor: mon, place: Place::Panel(Page::Reply(n.id)), held: false }), fx);
             } else if self.config.pill.open_by == OpenBy::Hover && !self.pill.is_news() {
+                if (self.release_hint_on(mon) && matches!(self.pill, Pill::Date)) || self.update_hint() {
+                    self.select_page(0);
+                }
                 self.set_open(Some(Open { monitor: mon, place: Place::Panel(Page::Home), held: false }), fx);
             }
         }
@@ -4061,6 +4064,13 @@ impl App {
                 self.sending = Some(id);
                 fx.push(Effect::InvokeNotice(Box::new(n.clone()),index,values));
             }
+            Action::NoticeClick(POPUP_NOTICE) => {
+                // App popups and digests have no Windows toast ID. Use the same action as the collapsed pill.
+                if matches!(&self.pill, Pill::Notice(n) if n.id == POPUP_NOTICE) && self.pill_visible_on(mon) {
+                    self.set_open(None, fx);
+                    self.on_action(now, mon, Action::PillClick, fx);
+                }
+            }
             Action::NoticeClick(id) => {
                 self.state.pill.retain_notices(|n| n.id != id);
                 self.notices.retain(|n| n.id != id);
@@ -4749,6 +4759,14 @@ impl App {
 
     pub fn fullscreen_feedback(&self) -> bool {
         !self.away && self.state.pill.feedback() && matches!(self.pill, Pill::Volume(_) | Pill::Brightness(_) | Pill::Said(_) | Pill::Game(..))
+    }
+
+    pub fn release_hint_on(&self, monitor: MonitorId) -> bool {
+        self.release_hint && monitor == 0 && !self.any_fullscreen()
+    }
+
+    pub fn update_hint(&self) -> bool {
+        matches!((&self.pill, &self.update), (Pill::Said(s), crate::update::Update::Ready(v)) if *s == crate::update::ready_notice(v))
     }
 
     pub fn pill_visible_on(&self, monitor: MonitorId) -> bool {
@@ -6725,6 +6743,19 @@ mod tests {
     }
 
     #[test]
+    fn expanded_popup_opens_the_chat_without_a_windows_toast() {
+        let mut app = mk_app();
+        let id = r"C:\Programs\Zalo\Zalo.exe";
+        app.on(0, Msg::Do(0, Action::Open(Place::Panel(Page::Home))));
+        app.on(1, Msg::Event(Event::AppPopup(id.into())));
+        let effects = app.on(2, Msg::Do(0, Action::NoticeClick(POPUP_NOTICE)));
+        assert!(effects.contains(&Effect::Launch(id.into())));
+        assert!(app.open.is_none());
+        assert!(!app.on(3, Msg::Do(0, Action::NoticeClick(POPUP_NOTICE))).iter()
+            .any(|e| matches!(e, Effect::Launch(_) | Effect::OpenNotice(_))));
+    }
+
+    #[test]
     fn a_popup_drawn_by_a_chat_app_reaches_the_pill() {
         let mut app = mk_app();
         let zalo = r"C:\Programs\Zalo\Zalo.exe";
@@ -6847,6 +6878,24 @@ mod tests {
             assert!(app.open.is_none());
             app.on(start + delay, Msg::Event(Event::Wake));
             assert!(app.panel_open());
+        }
+    }
+
+    #[test]
+    fn hovering_release_or_update_returns_to_the_actionable_home_page() {
+        for update in [false, true] {
+            let mut app = mk_app();
+            app.config.pill.pages.push(Default::default());
+            app.select_page(1);
+            if update {
+                app.on(0, Msg::Event(Event::Update(crate::update::Update::Ready("1.2.3".into()))));
+            } else {
+                app.release_hint = true;
+            }
+            app.on(1, Msg::Do(0, Action::PillEnter));
+            app.on(251, Msg::Event(Event::Wake));
+            assert!(app.panel_open());
+            assert_eq!(app.page_index(), 0);
         }
     }
 

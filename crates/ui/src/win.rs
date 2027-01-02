@@ -6603,6 +6603,7 @@ impl<A: Clone + PartialEq + 'static> WinInner<A> {
                 out.push(Input::Do(match wf {
                     crate::node::Wheel::Plain(make) | crate::node::Wheel::Pan(make) => make(steps),
                     crate::node::Wheel::Named(id, make) => make(id, steps),
+                    crate::node::Wheel::Scroll(_) => return out, // Resolved by at_wheel.
                 }));
             }
         } else if let Some(sk) = scroll_key

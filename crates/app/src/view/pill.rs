@@ -22,7 +22,7 @@ use pilune_ui::layout;
 use super::{Cx, digits, ellipsis, single_line, speaker_icon, tool_logo};
 
 /// Chiều cao viên pill ở trạng thái thu gọn: luôn khớp với chiều cao thanh đang đặt (Nổi và Notch).
-fn pill_h(cx: &Cx) -> f32 {
+pub(super) fn pill_h(cx: &Cx) -> f32 {
     let h = f32::from(cx.app.bar_size(true));
     if cx.app.terminal_alert.is_none() && cx.app.pill_visible_on(cx.monitor) && matches!(cx.app.pill, Pill::Notice(_)) {
         h.max(60.)
@@ -110,6 +110,57 @@ pub fn pill_body(cx: &Cx) -> Node<Action> {
     body
 }
 
+pub(crate) fn admin_update() -> &'static str {
+    pilune_core::t!("Bấm để cập nhật trợ thủ quản trị", "Click to update the administrator helper")
+}
+
+pub(crate) fn admin_hint() -> &'static str {
+    pilune_core::t!("Game này chạy quyền quản trị nên Windows giữ Alt+Tab", "This game runs as administrator, so Windows keeps Alt+Tab")
+}
+
+fn hint_action(cx: &Cx) -> Option<Action> {
+    use pilune_core::settings::{Do, Tab};
+    match &cx.app.pill {
+        Pill::Date if cx.app.release_hint_on(cx.monitor) => Some(Action::Settings(Do::ReleaseNotes(true))),
+        Pill::Said(s) if s == admin_hint() || s == admin_update() => Some(Action::Settings(Do::Open(Tab::Startup))),
+        Pill::Said(_) if cx.app.update_hint() => Some(Action::Settings(Do::Open(Tab::About))),
+        _ => None,
+    }
+}
+
+pub(super) fn panel_hints(cx: &Cx, w: f32, h: f32) -> Vec<Node<Action>> {
+    use pilune_core::{settings::{Do, Tab}, update::Update};
+    let mut hints = vec![];
+    if cx.app.pill_visible_on(cx.monitor) {
+        match &cx.app.pill {
+            Pill::Notice(n) => hints.push(pill_notice(cx, n, w, h).button(&n.title, Action::NoticeClick(n.id))),
+            Pill::Said(s) if s == admin_hint() || s == admin_update() =>
+                hints.push(pill_said(s, h).button(s, Action::Settings(Do::Open(Tab::Startup)))),
+            _ => {}
+        }
+    }
+    if cx.app.release_hint_on(cx.monitor) {
+        let title = t!("Có gì mới", "What's new");
+        let close = t!("Đóng", "Dismiss");
+        hints.push(row([
+            row([icon("f-star", 17.), text(title, 15., 600)]).gap(10.).pad(14.,0.,0.,0.).grow().h(Len::Px(h))
+                .button(title, Action::Settings(Do::ReleaseNotes(true))),
+            row([icon("f-dismiss", 15.)]).size(40., h).center().button(close, Action::Settings(Do::ReleaseNotes(false))),
+        ]));
+    }
+    if let Update::Ready(_) = cx.app.update {
+        let title = cx.app.update.text();
+        let install = t!("Cập nhật ngay", "Update now");
+        let index = if cx.app.update_hint() { 0 } else { hints.len() };
+        hints.insert(index, row([
+            row([ellipsis(&title, 14., 600).grow()]).pad(14.,0.,6.,0.).grow().h(Len::Px(h))
+                .button(title, Action::Settings(Do::Open(Tab::About))),
+            action_chip(cx, install).button(install, Action::InstallUpdate),
+        ]).pad(0.,0.,10.,0.));
+    }
+    hints
+}
+
 fn pill_content(cx: &Cx) -> Node<Action> {
     let base_h = pill_h(cx);
     if let Some(id) = cx.app.terminal_alert {
@@ -130,7 +181,7 @@ fn pill_content(cx: &Cx) -> Node<Action> {
 
     let pill = if cx.app.pill_visible_on(cx.monitor) { &cx.app.pill } else { &Pill::Date };
     let (name, content, fixed_w, edge) = match pill {
-        Pill::Date if cx.app.release_hint && cx.monitor == 0 && !cx.app.fullscreen.iter().any(|&v| v) => {
+        Pill::Date if cx.app.release_hint_on(cx.monitor) => {
             let title = t!("Có gì mới", "What's new");
             let action = |show| Action::Settings(pilune_core::settings::Do::ReleaseNotes(show));
             let body = row([
@@ -308,7 +359,7 @@ fn pill_content(cx: &Cx) -> Node<Action> {
         let (top, bottom, end) = album_colors(cx).map_or((theme.top, theme.surface.bottom, 210.), |(a, b)| (a, b, h));
         body = body.fill(Fill::Down(vec![(0.0, top), (end, bottom)])).radius(round(cx, h));
     }
-    let body = body.button("Pill", Action::PillClick).on(Gesture::Right, Action::Open(Place::Menu(Menu::Pill)));
+    let body = body.button("Pill", hint_action(cx).unwrap_or(Action::PillClick)).on(Gesture::Right, Action::Open(Place::Menu(Menu::Pill)));
     match pill {
         Pill::Recorded(file) => body.drag_file(&file.path).tip(t!("Bấm để xem, kéo để đưa vào app khác", "Click to play, drag to another app")),
         Pill::SnapCopied(CopiedShot::History(path, _)) => body.drag_file(path).tip(t!("Bấm để vẽ lại", "Click to redraw")),

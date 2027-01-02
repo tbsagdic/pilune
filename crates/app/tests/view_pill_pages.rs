@@ -194,10 +194,80 @@ fn release_pill_has_even_margins() {
     let tree = hit::build(&n, &laid, (0., 0.), &Default::default());
     let rect = |show| {
         let action = Action::Settings(Do::ReleaseNotes(show));
-        tree.targets.iter().find(|t| t.on.iter().any(|(_, a)| *a == action)).unwrap().rect
+        tree.targets.iter().filter(|t| t.on.iter().any(|(_, a)| *a == action)).max_by_key(|t| t.depth).unwrap().rect
     };
     let (open, close) = (rect(true), rect(false));
     assert!(open.x - laid.rect.x >= 12., "{open:?} {:?}", laid.rect);
     assert!(laid.rect.x + laid.rect.w - close.x - close.w >= 5.);
     assert!((close.y + close.h / 2. - laid.rect.y - laid.rect.h / 2.).abs() < 0.6);
+}
+
+#[test]
+fn expanded_pill_keeps_hint_actions_and_forwards_the_wheel() {
+    use pilune_core::{app::Pill, data::{MonitorInfo, Rect}, msg::Effect, settings::Tab, update::{Update, ready_notice}};
+    use pilune_ui::node::Gesture;
+    let ink = Ink::new().unwrap();
+    let mut app = example(&ink);
+    app.monitors = vec![MonitorInfo { rect: Rect { x: 0, y: 0, w: 1280, h: 430 }, scale: 1., hz: 60 }];
+    app.release_hint = true;
+    app.update = Update::Ready("1.2.3".into());
+    app.pill = Pill::Said(ready_notice("1.2.3"));
+    let about = Action::Settings(Do::Open(Tab::About));
+    let collapsed = view::pill::pill_body(&Cx::new(&app, 0, &ink));
+    assert!(collapsed.on.iter().any(|(_, a)| a == &about));
+    let n = frame(&mut app, &ink, 0).content;
+    let l = layout(&ink, &n, 1200., 1800.);
+    save(&ink, "panel-hints", &n, &l);
+    assert!(l.rect.h <= 374.1);
+    let tree = hit::build(&n, &l, (0., 0.), &Default::default());
+    let notes = |show| Action::Settings(Do::ReleaseNotes(show));
+    for action in [notes(true), notes(false), about, Action::InstallUpdate] {
+        let r = tree.targets.iter().find(|t| t.gesture(Gesture::Click) == Some(&action)).unwrap().rect;
+        let (x, y) = (r.x + r.w / 2., r.y + r.h / 2.);
+        assert_eq!(hit::at(&tree, x, y).unwrap().gesture(Gesture::Click), Some(&action));
+        assert!(hit::at_wheel(&tree, x, y).is_some_and(|t| t.scroll_max > 0.), "{action:?}");
+    }
+    assert!(app.on(200, Msg::Do(0, Action::InstallUpdate)).contains(&Effect::InstallUpdate));
+    app.on(201, Msg::Do(0, notes(true)));
+    assert!(app.settings.as_ref().is_some_and(|s| s.release_notes));
+    assert!(!app.release_hint);
+}
+
+#[test]
+fn active_hint_stays_at_the_collapsed_pill() {
+    use pilune_core::{app::Pill, config::OpenBy, settings::Tab, update::{Update, ready_notice}};
+    use pilune_ui::node::Gesture;
+    let ink = Ink::new().unwrap();
+    let mut app = example(&ink);
+    app.config.pill.open_by = OpenBy::Hover;
+    app.release_hint = true;
+    app.update = Update::Ready("1.2.3".into());
+    for (edge, shape, height, menu) in [
+        (Edge::Bottom, Shape::Floating, 45, true),
+        (Edge::Bottom, Shape::Notch, 30, false),
+        (Edge::Top, Shape::Floating, 50, true),
+    ] {
+        app.config.bar.position = edge;
+        app.config.bar.height = height;
+        app.config.pill.shape = shape;
+        app.config.pill.panel_menu = menu;
+        for (pill, action) in [
+            (Pill::Date, Action::Settings(Do::ReleaseNotes(true))),
+            (Pill::Said(ready_notice("1.2.3")), Action::Settings(Do::Open(Tab::About))),
+        ] {
+            app.pill = pill;
+            let open = app.open.take();
+            let closed = frame(&mut app, &ink, 0).rect;
+            app.open = open;
+            let expanded = frame(&mut app, &ink, 0);
+            let l = layout(&ink, &expanded.content, 1200., 1800.);
+            let tree = hit::build(&expanded.content, &l, (0., 0.), &Default::default());
+            let target = tree.targets.iter().find(|t| t.gesture(Gesture::Click) == Some(&action)).unwrap();
+            assert!((expanded.rect.y + target.rect.y - closed.y).abs() < 0.1, "{edge:?} {action:?}");
+            assert_eq!(target.rect.h, closed.h);
+            let x = closed.x + closed.w / 2. - expanded.rect.x;
+            let y = closed.y + closed.h / 2. - expanded.rect.y;
+            assert_eq!(hit::at(&tree, x, y).unwrap().gesture(Gesture::Click), Some(&action));
+        }
+    }
 }

@@ -261,6 +261,8 @@ pub enum Wheel<A> {
     Pan(fn(i32) -> A),
     Plain(fn(i32) -> A),
     Named(String, fn(String, i32) -> A),
+    /// A fixed header can forward the wheel to its scrolling list.
+    Scroll(Key),
 }
 
 /// Đồng hồ và mốc ký tự của lớp chữ. Thay đổi chúng không làm bẩn mặt vẽ.
