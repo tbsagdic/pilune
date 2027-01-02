@@ -95,7 +95,17 @@ fn everyday_faces_are_distinct_at_every_size() {
             lunar: false,
         });
     }
-    for code in ["vi", "de", "ja"] {
+    let media = app.media.as_mut().unwrap();
+    media.title = "Paper Clouds".into();
+    media.artist = "Pilune".into();
+    media.position = 5_000;
+    media.at = app.now;
+    let key = pilune_core::lyrics::track_key(media).unwrap();
+    app.lyrics.insert(key, Some(pilune_core::lyrics::parse_lrc(
+        "[00:01]One more step\n[00:03]High above\n[00:05]Clouds drift by\n[00:08]Sun on the roof\n[00:12]Morning light"
+    )));
+    app.config.clock.twelve_hour = true;
+    for code in ["vi", "en", "de", "ja"] {
         lang::set(code);
         for (id, count) in [
             ("weather", 4),
@@ -108,9 +118,13 @@ fn everyday_faces_are_distinct_at_every_size() {
             ("countdown", 2),
             ("world_clock", 2),
             ("music", 2),
+            ("lyrics", 3),
             ("clock", 4),
         ] {
             assert_eq!(faces(id).len(), count);
+            let light = code == "en" || code == "ja";
+            use pilune_core::desktop::Preset;
+            app.saved.desktop_look.style = if light { Preset::Paper } else { Preset::Night }.style();
             let mut rows = vec![];
             let mut previous = vec![];
             for face in 0..count {
@@ -158,7 +172,20 @@ fn everyday_faces_are_distinct_at_every_size() {
             }
             let h = 360. * count as f32 + 16.;
             let sheet = col(rows).gap(16.).pad(16., 16., 16., 16.).size(916., h).bg(Color::rgb(0x263747));
-            save(&ink, sheet, &format!("{code}-{id}"), 916., h);
+            if id == "lyrics" {
+                app.open = Some(pilune_core::app::Open {
+                    monitor: 0, place: pilune_core::msg::Place::Panel(pilune_core::msg::Page::Lyrics), held: true,
+                });
+                let cx = Cx::new(&app, 0, &ink);
+                let chip = pilune::view::cluster(&cx, pilune::view::Cluster::Widget(id));
+                let card = pilune::view::lyrics(&cx, 410., 620.);
+                let side = col([chip, card]).gap(24.).pad(16., 32., 16., 16.);
+                let sheet = row([sheet, side]).size(1370., h).bg(Color::rgb(0x182438));
+                save(&ink, sheet, &format!("{code}-{id}"), 1370., h);
+                app.open = None;
+            } else {
+                save(&ink, sheet, &format!("{code}-{id}"), 916., h);
+            }
         }
     }
 }

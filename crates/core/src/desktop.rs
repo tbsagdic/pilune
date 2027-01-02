@@ -256,6 +256,7 @@ pub fn faces(id: &str) -> Vec<&'static str> {
         "progress" => vec![crate::t!("Vòng", "Rings"), crate::t!("Chấm", "Dots")],
         "countdown" => vec![crate::t!("Ngày", "Days"), crate::t!("Danh sách", "List")],
         "machine" => vec![crate::t!("Vòng", "Rings"), crate::t!("Thanh", "Bars")],
+        "lyrics" => vec![crate::t!("Bây giờ", "Now"), crate::t!("Danh sách", "List"), crate::t!("Bìa", "Cover")],
         "music" => vec![crate::t!("Bìa", "Cover"), crate::t!("Bìa tràn khung", "Full cover")],
         _ => vec![],
     }

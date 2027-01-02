@@ -429,6 +429,7 @@ pub static ALL: crate::lang::Table<Info> = crate::lang::table!(label, [
     info("downloads", label("Tải xuống", "Downloads"), Group::Work, "f-arrow-download", label("Tải nhiều kết nối, tạm dừng và nối tiếp, dùng chung với hyperdownload", "Parallel downloads, pause and resume with hyperdownload"))
         .net(label("các địa chỉ bạn tải", "download URLs")),
     info("unit_converter", label("Đổi đơn vị", "Unit converter"), Group::Work, "f-scales", label("Dài, nặng, dung lượng, nhiệt độ và hơn thế", "Length, weight, storage, temperature and more")),
+    info("lyrics", label("Lời bài hát", "Lyrics"), Group::Work, "f-mic", label("Nhạc và lời bài hát", "Music and lyrics")).page(Page::Lyrics),
     info("quote", label("Mỗi ngày một câu", "Daily quote"), Group::Work, "f-sparkle", label("Ca dao, tục ngữ và danh ngôn mỗi ngày", "A proverb or quote each day")),
     info("currency", label("Tỷ giá", "Exchange rates"), Group::Online, "k-coin-multiple", label("Đổi tiền, có đồng Việt Nam", "Convert currencies including VND")).net("cdn.jsdelivr.net"),
     info("news", label("Tin tức", "News"), Group::Online, "k-news", label("Tin mới từ các trang RSS bạn chọn", "Latest stories from your RSS feeds")).net(label("các trang bạn chọn", "feeds you choose")),
@@ -681,6 +682,8 @@ impl App {
                 let secs: u32 = self.code_today().iter().map(|a| a.1).sum();
                 vec![Bit::Number(format!("{}:{:02}", secs / 3_600, secs / 60 % 60))]
             }
+            "lyrics" => vec![plain(self.current_lyric().unwrap_or_else(|| self.media.as_ref()
+                .map_or(crate::t!("Chưa phát nhạc", "No music playing"), |m| &m.title)).chars().take(36).collect())],
             "timer" => left(TimerKind::Timer),
             "focus" => left(TimerKind::Focus),
             "todos" => {

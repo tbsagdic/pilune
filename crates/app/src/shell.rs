@@ -1834,6 +1834,7 @@ impl Shell {
                     }
                 }
                 if let Some((lyrics, status)) = quiet_changes
+                    && !(lyrics && self.app.config.bar.zones().into_iter().flatten().any(|id| id == "lyrics"))
                     && self.refresh_clusters(status, machine_changed)
                 {
                     if lyrics {

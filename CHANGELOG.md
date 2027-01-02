@@ -23,6 +23,8 @@
 - See Bluesky follower counts and open recent posts.
 
 - Check your Codeforces rating and next contest.
+- Follow lyrics on the desktop with two lines, a scrolling list or words over the cover. Click to open the lyrics page.
+
 - The 12 or 24 hour clock setting now applies to events, reminders, forecasts, world clocks and other times throughout Pilune.
 
 ## 0.2.5 (2027-01-02)

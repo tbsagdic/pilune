@@ -1315,8 +1315,12 @@ impl App {
         if !self.config.music.lyrics || self.away || self.pill_hidden() {
             return (false, false);
         }
-        let (mut pill, mut page) = (false, false);
+        let mut pill = self.tile_visible("lyrics");
+        let mut page = false;
+        let chip = self.config.bar.zones().into_iter().flatten().any(|id| id == "lyrics");
         for mon in 0..self.monitors.len().max(1) {
+            pill |= chip && self.has_bar(mon) && !self.bar_tucked(mon)
+                && self.fullscreen.get(mon) != Some(&true) && self.cluster_enabled(mon, "lyrics");
             if !self.lyric_screen(mon) {
                 continue;
             }
@@ -1342,11 +1346,9 @@ impl App {
         // Nạp trước cả khi bảng chính đang che pill. Chỉ hẹn câu kế cho nơi thực sự hiện lời.
         if self.config.music.lyrics && !self.away && !self.pill_hidden()
             && let Some(m) = self.media.as_ref().filter(|m| m.playing)
-            && (if self.config.pill.pages.iter().any(|p| p.id == "lyrics") {
-                (0..self.monitors.len().max(1)).any(|i| self.lyric_screen(i))
-            } else {
-                self.lyric_views() != (false, false)
-            })
+            && (self.lyric_views() != (false, false)
+                || self.config.pill.pages.iter().any(|p| p.id == "lyrics")
+                    && (0..self.monitors.len().max(1)).any(|i| self.lyric_screen(i)))
             && let Some(key) = lyrics::track_key(m)
             && let Some(ask) = self.lyrics.request_if_needed(key)
         {

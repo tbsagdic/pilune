@@ -703,6 +703,30 @@ mod tests {
     }
 
     #[test]
+    fn desktop_lyrics_only_wake_for_visible_playback() {
+        let mut app = App::new(Config::default(), Saved::default());
+        app.config.pill.pages.clear();
+        app.saved.desktop.insert("lyrics".into(), Default::default());
+        let m = sample_media("Sample", 5_000, 1_000, true);
+        let key = track_key(&m).unwrap();
+        app.media = Some(m);
+        app.lyrics.insert(key, Some(parse_lrc("[00:01]One\n[00:10]Two")));
+        assert_eq!(app.render_deadlines(1000)[0], Some(6000));
+        assert_eq!(app.render_deadlines(6000)[0], None);
+        app.away = true;
+        assert_eq!(app.render_deadlines(1000)[0], None);
+        app.away = false;
+        app.fullscreen = vec![true];
+        assert_eq!(app.render_deadlines(1000)[0], None);
+        app.fullscreen.clear();
+        app.media.as_mut().unwrap().playing = false;
+        assert_eq!(app.render_deadlines(1000)[0], None);
+        app.media.as_mut().unwrap().playing = true;
+        app.saved.desktop.clear();
+        assert_eq!(app.render_deadlines(1000)[0], None);
+    }
+
+    #[test]
     fn app_fetches_lyrics_wakes_on_line_change_respects_seek_pause_away_and_toggle() {
         let mut app = App::new(Config::default(), Saved::default());
         let m = sample_media("Đêm mưa", 5_000, 1_000, true);
