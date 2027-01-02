@@ -44,14 +44,12 @@ Every animation below is Pilune drawing its own interface. Almost everything can
 | **Time and plans** | [Focus and time](#focus-and-time) · [Calendar, mail and subscriptions](#calendar-mail-and-subscriptions) |
 | **Looking after the PC** | [Task manager](#task-manager) · [Clean up](#clean-up) |
 | **More tools** | [Ask AI](#ask-ai) · [Terminal](#terminal) · [Coding](#coding) |
-| **Widgets and plugins** | [All 59 widgets](#all-59-widgets) · [All 46 plugins](#all-46-plugins) |
+| **Widgets and plugins** | [All 60 widgets](#all-60-widgets) · [All 47 plugins](#all-47-plugins) |
 | **Shortcuts, privacy and recovery** | [Shortcuts](#shortcuts) · [Privacy and recovery](#privacy-and-recovery) |
 
 ### Every day
 
 #### Bar
-
-Under Displays, choose an action for each corner. Hold the pointer there briefly to run it. Corners stay off in fullscreen and where displays meet.
 
 <img src="docs/media/bar.webp" width="100%" alt="Window previews, the app menu, the system tray and the quick menu">
 
@@ -63,19 +61,21 @@ Under Displays, choose an action for each corner. Hold the pointer there briefly
 - Drop files on an app icon to open them with that app. Hold over the icon to bring its window forward. If several windows are open, hold over a preview, then drag into that window.
 - Choose **In use** to follow the active window across displays. Touch another display’s edge with the pointer to bring its bar out temporarily. The space reserved for each bar stays the same.
 - The bar can turn solid while a window is maximized on that display and return to its usual background when you restore the window.
-- Window previews on hover, also for minimized windows. Drag to reorder, or drop apps into named groups that open together. A click on an app minimizes or restores it, and can do so for all its windows.
+- Window previews on hover, also for minimized windows. Turn on **Show the whole window** to see it in its own place while you rest on a preview. Drag to reorder, or drop apps into named groups that open together. A click on an app minimizes or restores it, and can do so for all its windows.
 - Pin folders next to your apps: drop one on free space, then click it to see its newest files, open them or drag them out.
 - App icons show unread counts, and browsers with several profiles show the picture of each profile.
 - Put widgets in four areas of the bar and lock them in place. Apps sit at the start, center or end, or anywhere a slider puts them.
 - App menu: the app's own Jump List tasks, new window, run as administrator, open file location, pin, hide, keep a window always on top, move it to another display, uninstall, close all windows, force quit.
 - Its own system tray, with icons you can hide, keep visible or walk through with the arrow keys.
 - Shows which app is using the microphone or camera.
-- Status icons for Wi-Fi, sound, battery, keyboard and notifications, each of which can be hidden. Click the input language to switch it in every app. Vietnamese typing apps such as UniKey, EVKey and OpenKey stay on the bar with their own icon.
-- Auto-hide never, always, when a window is maximized or when one overlaps the bar. It can stay visible while music plays.
+- CPU, GPU, memory and disk numbers can stay away until they pass a limit you set.
+- Status icons for Wi-Fi, sound, battery, keyboard and notifications. Hide any of them, or put them in the order you like. Click the input language to switch it in every app. Vietnamese typing apps such as UniKey, EVKey and OpenKey stay on the bar with their own icon.
+- Auto-hide never, always, when a window is maximized or when one overlaps the bar. It can stay visible while music plays. Right-click the bar to turn auto-hide on or off.
 - In fullscreen apps the bar hides completely, or appears after touching the edge for 0.3 s without taking input from a game.
-- Scroll over a playing app to change its volume, with Ctrl for brightness and Shift for 1 % steps.
+- Scroll over a playing app to change its volume, with Ctrl for brightness and Shift for 1 % steps. The wheel and the touchpad can each be reversed.
 - Wi-Fi, sound, battery and the clock can each open their own page. Turn it on in Settings.
 - Double-click or middle-click empty space to show the desktop, open Task manager, mute, take a screenshot, open Start or hide the bar.
+- Under **Displays**, choose an action for each corner of the screen. Hold the pointer there briefly to run it. Corners stay off in fullscreen and where displays meet.
 - Clock with 12 or 24 hours, seconds, weekday, lunar date, several date formats, on one line or two. The 12 or 24 hour choice also applies to widgets, reminders and Settings.
 - Your own command buttons, with the open project folder as a variable.
 - Experimental workspaces with optional tiling and your own shortcuts, and a preview before taking over GlazeWM settings. The bar can also list the workspaces of a running GlazeWM. Off by default.
@@ -107,6 +107,7 @@ Under Displays, choose an action for each corner. Hold the pointer there briefly
 - Synced lyrics from Better Lyrics with LRCLIB fallback that light up word by word, on the pill or as a full page. When a song has only line timing, word timing is estimated.
 - With lyrics enabled, Pilune asks [Better Lyrics](https://docs.betterlyrics.org/) for cached lyrics by title, artist, album and duration. LRCLIB receives title, artist and duration if word timing is unavailable or the answer has to be checked against a second source. Pilune stores the track details and any lyrics in plain JSON in `%LOCALAPPDATA%\Pilune\lyrics` (up to 32 MiB). It stops using cached lyrics after seven days and empty results after 15 minutes. Files remain until overwritten or deleted.
 - Drag to scroll the lyrics, follow again, copy a line or the whole song.
+- Lyrics running early or late? Scroll to the line being sung and press **Sync now**. Pilune remembers the timing for that recording.
 - Show the original script, a romanization or both. Chinese and Korean lyrics without a romanization get one on your PC, using a library that ships with Windows.
 - Optional animated covers from Apple Music, with three quality levels and a local cache.
 - Optional live picture of the browser or player window while a video plays, in the music tile. Nothing is recorded or sent.
@@ -120,6 +121,7 @@ Under Displays, choose an action for each corner. Hold the pointer there briefly
 - Open a notification to reply, choose an option or press the app's own buttons. Calls, alarms and reminders stay until you act.
 - List of recent notifications, with dismiss, clear all, muted apps and a display time from 3 to 15 seconds. Press and hold one to pick several, then mark them read or delete them.
 - Hold notifications while an app is fullscreen, then see one short summary when you leave. Off by default.
+- Turn on Do not disturb for an hour, until this evening, until tomorrow morning or until you turn it off. The bell on the bar is crossed out meanwhile.
 - Quiet mode, and a Messages widget for Zalo, Messenger, WhatsApp, Telegram and other chat apps, with the number of unread messages.
 
 #### Start
@@ -156,12 +158,11 @@ In **Settings → Start and search**, enable **Open Start from its taskbar butto
 - Three styles: live previews, icons or a list. Adjust the size, dimming, titles and key hints. Minimized windows show their last picture.
 - Type to filter, press 1–9 to jump, Delete to close.
 - A quick tap switches directly and never draws the panel. The delay is adjustable.
+- It can stay open after you release Alt: choose with the arrow keys, Enter or a click.
 - Show windows from all displays or only the one under the pointer.
 - Arrange windows in two columns, three columns, one large and two small, or a grid. Save positions under a name and restore them.
 
 #### Control Center
-
-In Sound, save the current output, volume and microphone settings under a name. Apply them from Sound or search for the name in Start. A missing device shows an error.
 
 <img src="docs/media/control.webp" width="100%" alt="Volume, Wi-Fi, Bluetooth, sound and displays">
 
@@ -170,8 +171,9 @@ In Sound, save the current output, volume and microphone settings under a name. 
 - **Bluetooth:** scan, pair with a code or PIN, connect, disconnect, forget.
 - **Switches:** airplane mode, quiet, night light, dark mode.
 - **Stay awake:** for an hour, until you turn it off, or until the coding agent finishes.
-- **Displays:** duplicate, extend or one screen only. Brightness per display, including external monitors that support it. A new refresh rate reverts by itself if you do not keep it.
-- **Sound:** output device, volume per app, microphone mute and sensitivity.
+- **Displays:** duplicate, extend or one screen only. Brightness per display, including external monitors that support it, or one slider for all of them. A new refresh rate reverts by itself if you do not keep it.
+- **Sound:** output device, volume per app, microphone mute and sensitivity. Save the output, volume and microphone under a name, then apply them here or by searching for the name in Start. A missing device shows an error.
+- Volume and brightness sliders can show their percentage.
 - **Power:** saver, balanced, performance, and every Windows power plan.
 - **Batteries** of the PC and of connected mice, keyboards, headphones and game controllers, such as Xbox, DualSense, DualShock 4, Switch Pro and Joy-Con. A bolt marks the ones that are charging.
 - Screenshot, clipboard, settings, lock, sleep and shut down.
@@ -183,7 +185,7 @@ In Sound, save the current output, volume and microphone settings under a name. 
 - Win+V opens the last 30 items: text, code, commands, links, colors, images and files.
 - Use the emoji button by the search box or type `:` first to find an emoji. Enter types it without changing the clipboard. Ctrl+Enter copies the selected emoji or clipboard item without pasting.
 - Drag an image from its row or preview to another app or folder as a full-size PNG. A copied screenshot flies to the pill, where you can drag it straight away. Pilune screenshots are also draggable from screenshot history.
-- Search, filter by type, preview with Space, paste with 1–9. Up to 50 pinned text items are stored encrypted.
+- Search, filter by type, preview with Space, paste with 1–9. Ctrl+click or Shift+click picks several items to paste together. Up to 50 pinned text items are stored encrypted.
 - Fix text before pasting: format or minify JSON, Base64, URL encoding, trim, change case, sort lines, remove duplicates.
 
 #### Screenshots and images
@@ -246,6 +248,7 @@ Launch Pilune again to open Settings or return to the page you were using.
 - Focus for 15, 25, 50 or any number of minutes, linked to a task. Optional breaks of 5 minutes, or 15 after four sessions.
 - Minimizes the apps and websites you list while a session runs. Five-minute exceptions from the pill. Seven-day chart.
 - Timer, stopwatch with laps, countdown to a date, world clock, eye break reminders, screen time, and how much of the day, month and year is gone.
+- **Background sounds:** rain, waves, wind, and brown, pink or white noise, with their own volume. They can stop after 15 to 60 minutes or with your focus session. Pilune makes them on your PC.
 - **Teleprompter:** a script under the webcam, with speed control, optional pause when you stop speaking, and hiding from screen sharing.
 
 #### Calendar, mail and subscriptions
@@ -323,7 +326,7 @@ Launch Pilune again to open Settings or return to the page you were using.
 
 ### Widgets and plugins
 
-#### All 59 widgets
+#### All 60 widgets
 
 **Habits** lets you choose weekdays, check off today’s tasks and track streaks. Pick Today, Grid or Year on the desktop. Click **Touch keyboard** on the bar to open the Windows keyboard.
 
@@ -351,10 +354,10 @@ Dress them all alike or one by one: frosted glass, liquid glass, acrylic, a soli
 | PC | PC, Network, Latency, Clean up PC, Drives, Recycle bin, Battery, Device batteries, Uptime, Screen time, Shortcuts, Touch keyboard |
 | Time | Subscriptions, Clock, Calendar, World clock, Timer, Focus timer, Stopwatch, Countdown, Eye breaks, Time progress |
 | Weather | Weather, Air quality, Sun, Moon |
-| Work | Wallpaper, Apps, Workspaces, Habits, To-do, Teleprompter, Notes, Clipboard, File shelf, Sort files, Screenshots, Downloads, Unit converter, Daily quote, Lyrics, Now playing*, Notifications*, Layouts*, Photos* |
+| Work | Background sounds, Wallpaper, Apps, Workspaces, Habits, To-do, Teleprompter, Notes, Clipboard, File shelf, Sort files, Screenshots, Downloads, Unit converter, Daily quote, Lyrics, Now playing*, Notifications*, Layouts*, Photos* |
 | Online | Exchange rates, News, Mail, Messages, Discord |
 
-#### All 46 plugins
+#### All 47 plugins
 
 [Local plugins](docs/plugins.md#local-plugins-in-this-build)
 
@@ -393,6 +396,7 @@ Services that support it offer browser sign-in or reuse the official command-lin
 |---|---|
 | Win | Start |
 | Win+S, Win+Q | Search |
+| Alt+Space | Search, if you turn it on |
 | Win+A | Control Center |
 | Win+N | Notifications |
 | Win+V | Clipboard |
@@ -426,10 +430,9 @@ On the icons of the bar:
 
 #### Privacy and recovery
 
-In Privacy and data, hide Pilune from screen shares, recordings and screenshots that respect Windows capture settings.
-
 - No telemetry and no Pilune account. Settings → System → Privacy and data lists every address your current setup contacts. Details in [PRIVACY.md](PRIVACY.md).
 - Keys and passwords live in Windows Credential Manager.
+- Hide Pilune from screen shares, recordings and screenshots that respect Windows capture settings, under **Privacy and data**.
 - Administrator rights are optional. One helper, approved once, handles shortcuts in elevated apps and deeper RAM cleanup. Details in [SECURITY.md](SECURITY.md).
 - A second process watches the bar. If the bar stops unexpectedly, the Windows taskbar comes back and Pilune restarts.
 - `pilune.exe --restore` brings the Windows taskbar back at any time.
