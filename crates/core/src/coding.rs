@@ -955,6 +955,21 @@ mod tests {
     }
 
     #[test]
+    fn ctrl_enter_only_copies_from_the_list_or_preview() {
+        for preview in [false, true] {
+            let mut app = app();
+            app.on(0, Msg::Event(Event::Clips(sample_clips())));
+            app.on(1, Msg::Do(0, Action::Hot(Hot::Clips)));
+            let id = app.coding.clip_ui.selected.unwrap();
+            if preview { app.on(2, Msg::Do(0, Action::Clip(ClipDo::Preview(id)))); }
+            let fx = app.on(3, Msg::Do(0, Action::Clip(ClipDo::Nav(Nav::Enter { ctrl: true, shift: false }))));
+            assert!(app.open.is_none());
+            assert!(fx.contains(&Effect::ClipCopy(id)));
+            assert!(!fx.iter().any(|e| matches!(e, Effect::ClipPaste { .. })));
+        }
+    }
+
+    #[test]
     fn clip_keyboard_nav_quick_paste_pin_delete_undo_and_preview() {
         let mut app = app();
         app.on(0, Msg::Event(Event::Clips(sample_clips())));

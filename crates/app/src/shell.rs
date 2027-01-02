@@ -1009,6 +1009,20 @@ fn hidden_settings_skip_frames_until_restored() {
     assert!(settings_should_render(false, true, || panic!()));
 }
 
+fn restart_in_recovery(what: pilune_core::msg::Sys, shift: bool) -> bool {
+    what == pilune_core::msg::Sys::Restart && shift
+}
+
+#[test]
+fn shift_only_changes_restart() {
+    use pilune_core::msg::Sys;
+    assert!(restart_in_recovery(Sys::Restart, true));
+    assert!(!restart_in_recovery(Sys::Restart, false));
+    for what in [Sys::ShutDown, Sys::Sleep, Sys::SignOut, Sys::Hibernate] {
+        assert!(!restart_in_recovery(what, true));
+    }
+}
+
 fn system_failure(what: pilune_core::msg::Sys) -> Option<Event> {
     if what.closes_apps() { return Some(session_stopped()); }
     matches!(what, pilune_core::msg::Sys::Sleep | pilune_core::msg::Sys::Hibernate).then_some(Event::SleepFailed)
@@ -4903,7 +4917,7 @@ impl Shell {
                 let emit = self.emit.clone();
                 // Shift while choosing Restart opens the recovery options, as in the Windows Start menu.
                 // SAFETY: Reads one key state and passes no pointers.
-                let recovery = what == pilune_core::msg::Sys::Restart && unsafe { GetAsyncKeyState(i32::from(VK_SHIFT.0)) < 0 };
+                let recovery = restart_in_recovery(what, unsafe { GetAsyncKeyState(i32::from(VK_SHIFT.0)) < 0 });
                 self.aside("system", move || {
                     let result = if recovery { system::restart_to_recovery() } else { system::run(what) }.inspect_err(diagnostics::record);
                     if result.is_err() && let Some(event) = system_failure(what) {
