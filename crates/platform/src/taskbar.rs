@@ -1027,6 +1027,18 @@ fn hide_all_taskbars() {
     }
 }
 
+fn schedule_fit(h: HWND) {
+    if !h.0.is_null() {
+        // Let launch animations and monitor DPI transitions finish before measuring.
+        FIT_DUE.set(Some((Instant::now() + Duration::from_millis(350), h, true)));
+    }
+}
+
+fn recheck_foreground() {
+    // SAFETY: Only read the active handle. fit_foreground checks it again before moving anything.
+    schedule_fit(unsafe { windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow() });
+}
+
 unsafe extern "system" fn on_window_shown(
     _: HWINEVENTHOOK,
     event: u32,
@@ -1037,9 +1049,8 @@ unsafe extern "system" fn on_window_shown(
     _: u32,
 ) {
     // Ẩn ngay trong callback khiến Explorer vừa hiện xong lại phải xử lý tin ẩn.
-    if event == EVENT_SYSTEM_FOREGROUND && !h.0.is_null() {
-        // Let launch animations and monitor DPI transitions finish before measuring.
-        FIT_DUE.set(Some((Instant::now() + Duration::from_millis(350), h, true)));
+    if event == EVENT_SYSTEM_FOREGROUND {
+        schedule_fit(h);
     }
     if object == 0 && child == 0 && taskbar(h) && visible(h) {
         TRAY_SHOWN.with_borrow_mut(|list| {
@@ -1702,6 +1713,7 @@ impl Wanted {
         // Explorer có thể nhận lời rồi vẫn chưa đổi vùng làm việc, nên xem lại vùng đó chứ không chỉ tin kết quả trả về.
         let settled = result.is_ok() && monitors().is_ok_and(|ms| bars_all_reserved(bars, &ms));
         if settled {
+            if !bars.is_empty() { recheck_foreground(); }
             self.tries = 0;
             *busy_reported = None;
             return;
@@ -1955,6 +1967,8 @@ fn run_hidden_thread(
                     RECHECK.set(Some(Instant::now() + LEFTOVER_WAIT));
                     wanted = Wanted { screens, reservations, tries: RETRIES };
                     wanted.apply(&keeper, &mut bars, &emit, &mut busy_reported);
+                } else if !bars.is_empty() {
+                    recheck_foreground();
                 }
             }
             Wake::ExplorerExit => {
@@ -2091,6 +2105,8 @@ fn run_hidden_thread(
             }
             if !any_conflict {
                 busy_reported = None;
+                // Wait for the shell to confirm the new work area before fitting a stale window.
+                if !bars.is_empty() && bars_all_reserved(&bars, &cur_ms) { recheck_foreground(); }
             }
             let areas = leftovers(&cur_ms, &bars);
             if leftover.clean_now(!areas.is_empty(), Instant::now()) {
@@ -2200,6 +2216,11 @@ impl Hidden {
 
     pub fn stopped(&self) -> bool {
         self.thread.as_ref().is_none_or(JoinHandle::is_finished)
+    }
+
+    /// Wake the worker without replacing a pending display update.
+    pub fn request_fit(&self) {
+        self.update_event.signal();
     }
 
     pub fn update(&mut self, screens: &[Screen], reservations: &[Reservation]) {
@@ -2485,6 +2506,31 @@ mod tests {
             assert_eq!(still_needed(offered, m, all, &[tray]).map(|b| b.px), None);
             let placed = strip(offered, Band { edge, px: 36 });
             assert_eq!(inset(placed, m, edge), 72);
+        }
+    }
+
+    #[test]
+    fn restored_top_reservation_leaves_fullscreen_alone() {
+        use pilune_core::config::{Config, Shape, UiSize};
+        use windows::Win32::UI::WindowsAndMessaging::{WS_CAPTION, WS_MAXIMIZE, WS_THICKFRAME};
+        let mut cfg = Config::default();
+        cfg.bar.height = 50;
+        cfg.bar.gap = 10;
+        cfg.pill.shape = Shape::Floating;
+        let px = physical_height(cfg.reserved_at(Edge::Top), 1.5 * UiSize::Large.factor());
+        assert_eq!(px, 108);
+        let style = WS_CAPTION.0 | WS_MAXIMIZE.0 | WS_THICKFRAME.0;
+        for left in [0, -2560] {
+            let monitor = RECT { left, top: 0, right: left + 2560, bottom: 1440 };
+            let old = RECT { top: 48, ..monitor };
+            let work = RECT { top: px, ..monitor };
+            let band = Band { edge: Edge::Top, px };
+            let tray = strip(monitor, Band { edge: Edge::Top, px: 48 });
+            assert_eq!(still_needed(old, monitor, band, &[tray]).unwrap().px, 60);
+            assert!(still_needed(old, monitor, band, &[]).is_none());
+            assert!(overlaps_bar(style, old, work, monitor, &[Edge::Top]));
+            assert!(!overlaps_bar(style, work, work, monitor, &[Edge::Top]));
+            assert!(!overlaps_bar(WS_MAXIMIZE.0, monitor, work, monitor, &[Edge::Top]));
         }
     }
 

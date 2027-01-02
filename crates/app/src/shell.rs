@@ -2085,6 +2085,10 @@ impl Shell {
             msg => msg,
         };
         match &msg {
+            Msg::Event(Event::ForegroundMaximized) => {
+                if let Some(hidden) = &self.src.hidden { hidden.request_fit(); }
+                return;
+            }
             Msg::Event(Event::ReducedMotion(on)) => {
                 self.ui.reduced_motion(*on);
                 if *on {

@@ -93,6 +93,7 @@ pub enum Event {
     Quiet(bool),
     /// No speaker could play the background sound.
     SoundsFailed,
+    ForegroundMaximized,
     BarWindows(Vec<(MonitorId, bool, Rect)>),
     Battery(Option<Battery>),
     Privacy(Privacy),

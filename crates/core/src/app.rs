@@ -2729,6 +2729,7 @@ impl App {
                 self.net = net;
             }
             Event::DesktopFront(front) => self.desktop_front = front,
+            Event::ForegroundMaximized => {}
             Event::BarWindows(list) => {
                 self.state.bar_pending = list;
                 self.state.bar_settle = Some(now.saturating_add(BAR_SETTLE_MS));
