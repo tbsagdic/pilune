@@ -5,15 +5,105 @@ use std::{
     hash::{DefaultHasher, Hash, Hasher},
     io::{self, Read, Write},
     os::windows::{fs::OpenOptionsExt, io::FromRawHandle},
-    sync::Arc,
+    path::{Path, PathBuf},
 };
 use base64::{Engine, engine::general_purpose::STANDARD};
-use pilune_core::data::{Bitmap, Pic};
-use windows::Win32::{Storage::FileSystem::SECURITY_ANONYMOUS, System::Console::*};
+use pilune_core::data::Pic;
+use windows::{
+    Win32::{
+        Foundation::ERROR_SUCCESS,
+        Storage::FileSystem::SECURITY_ANONYMOUS,
+        System::{Console::*, Registry::*},
+    },
+    core::HSTRING,
+};
 use crate::hooks::pipe;
 
 pub const ORIGIN: &str = "chrome-extension://kdmfjcdlechkdpohcbgbpmbmfddclekh/";
-const BYTES: usize = 384 * 216 * 4;
+/// The longer side of a frame, and the most a JPEG of that size may take.
+const SIDE: u32 = 640;
+const BYTES: usize = 320 * 1024;
+/// Where browsers look for the program an extension may talk to. Edge reads the Chrome one too.
+const KEYS: [&str; 2] = [
+    r"Software\Google\Chrome\NativeMessagingHosts\org.pilune.youtube",
+    r"Software\Chromium\NativeMessagingHosts\org.pilune.youtube",
+];
+const EXTENSION: [(&str, &str); 3] = [
+    ("manifest.json", include_str!("../../../tools/youtube/manifest.json")),
+    ("player.js", include_str!("../../../tools/youtube/player.js")),
+    ("worker.js", include_str!("../../../tools/youtube/worker.js")),
+];
+
+/// Holds the extension folder to load in the browser, next to the program it talks to.
+pub fn folder(local: &Path) -> PathBuf {
+    local.join("youtube")
+}
+
+fn host_exe(local: &Path) -> PathBuf {
+    folder(local).join("pilune-youtube.exe")
+}
+
+pub fn installed() -> bool {
+    KEYS.iter().any(|key| {
+        // SAFETY: Only asks whether the default value is there.
+        unsafe { RegGetValueW(HKEY_CURRENT_USER, &HSTRING::from(*key), None, RRF_RT_REG_SZ, None, None, None) == ERROR_SUCCESS }
+    })
+}
+
+/// For this Windows user only. The browser still asks the person to load the extension.
+pub fn install(local: &Path) -> io::Result<()> {
+    write(local, &std::env::current_exe()?)?;
+    let manifest = HSTRING::from(folder(local).join("host.json").as_os_str());
+    for key in KEYS {
+        // SAFETY: The value is a UTF-16 string with its closing zero, alive for the call.
+        unsafe {
+            RegSetKeyValueW(HKEY_CURRENT_USER, &HSTRING::from(key), None, REG_SZ.0, Some(manifest.as_ptr().cast()), (manifest.len() as u32 + 1) * 2)
+        }.ok().map_err(io::Error::other)?;
+    }
+    Ok(())
+}
+
+fn write(local: &Path, exe: &Path) -> io::Result<()> {
+    let extension = folder(local).join("Pilune YouTube");
+    std::fs::create_dir_all(&extension)?;
+    for (name, text) in EXTENSION {
+        std::fs::write(extension.join(name), text)?;
+    }
+    // A copy, so a browser that stays connected never locks the bar's own file during an update.
+    let host = host_exe(local);
+    let old = host.with_extension("old");
+    let _ = std::fs::remove_file(&old);
+    let _ = std::fs::rename(&host, &old);
+    std::fs::copy(exe, &host)?;
+    let _ = std::fs::remove_file(&old);
+    std::fs::write(folder(local).join("host.json"), serde_json::json!({
+        "name": "org.pilune.youtube",
+        "description": "Pilune YouTube panel",
+        "path": host,
+        "type": "stdio",
+        "allowed_origins": [ORIGIN],
+    }).to_string())
+}
+
+/// After an update of Pilune, its copy has to follow.
+pub fn refresh(local: &Path) {
+    let stamp = |path: &Path| path.metadata().and_then(|m| Ok((m.len(), m.modified()?))).ok();
+    if let Ok(exe) = std::env::current_exe() && stamp(&exe) != stamp(&host_exe(local)) {
+        let _ = write(local, &exe);
+    }
+}
+
+pub fn remove(local: &Path) {
+    for key in KEYS {
+        // SAFETY: Only the key made by `install`.
+        let _ = unsafe { RegDeleteTreeW(HKEY_CURRENT_USER, &HSTRING::from(key)) };
+    }
+    // A connected browser still runs the copy. It can move out of the way, so the folder can go.
+    let old = std::env::temp_dir().join(format!("pilune-youtube-{}.old", std::process::id()));
+    let _ = std::fs::rename(host_exe(local), &old);
+    let _ = std::fs::remove_dir_all(folder(local));
+    let _ = std::fs::remove_file(&old);
+}
 
 fn name(user: &str, title: &str, video: bool) -> String {
     let mut hash = DefaultHasher::new();
@@ -28,19 +118,11 @@ pub struct Receiver {
 pub fn listen(title: &str, length: u64, video: bool, mut push: impl FnMut(u64, Option<Pic>) + Send + 'static) -> Option<Receiver> {
     let path = name(&pipe::user().ok()?, title, video);
     let server = pipe::listen_sized(&path, if video { BYTES + 16 } else { 16 }, move |data| {
-        if data.len() != 16 && data.len() != BYTES + 16 { return; }
-        let at = u64::from_le_bytes(data[..8].try_into().unwrap());
-        let duration = u64::from_le_bytes(data[8..16].try_into().unwrap());
+        let Some((head, picture)) = data.split_at_checked(16) else { return };
+        let at = u64::from_le_bytes(head[..8].try_into().unwrap());
+        let duration = u64::from_le_bytes(head[8..].try_into().unwrap());
         if duration == 0 || at > duration || (length > 0 && duration.abs_diff(length) > 1500) { return; }
-        let pic = (video && data.len() > 16).then(|| {
-            let mut px = data[16..].to_vec();
-            for pixel in px.as_chunks_mut::<4>().0 {
-                pixel.swap(0, 2);
-                pixel[3] = 255;
-            }
-            Pic(Arc::new(Bitmap { w: 384, h: 216, px }))
-        });
-        push(at, pic);
+        push(at, if video { crate::icons::decode_wic_bytes(picture, SIDE) } else { None });
     }).ok()?;
     Some(Receiver { _server: server })
 }
@@ -51,8 +133,9 @@ struct Sample {
     artist: String,
     at: u64,
     duration: u64,
+    /// JPEG in base64.
     #[serde(default)]
-    pixels: String,
+    picture: String,
 }
 
 fn forward(user: &str, sample: Sample) -> u8 {
@@ -66,9 +149,7 @@ fn forward(user: &str, sample: Sample) -> u8 {
             if pipe::owner(&file).ok().as_deref() != Some(user) { continue; }
             let mut data = Vec::from(sample.at.to_le_bytes());
             data.extend(sample.duration.to_le_bytes());
-            if video && !sample.pixels.is_empty()
-                && (sample.pixels.len() != BYTES / 3 * 4 || STANDARD.decode_vec(&sample.pixels, &mut data).is_err()
-                    || data.len() != BYTES + 16) { return 0; }
+            if video && (sample.picture.len() > BYTES / 3 * 4 || STANDARD.decode_vec(&sample.picture, &mut data).is_err()) { return 0; }
             if file.write(&data).ok() == Some(data.len()) { return if video { 2 } else { 1 }; }
         }
     }
@@ -98,13 +179,36 @@ pub fn host() -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// 16 × 9 pixels.
+    const JPEG: &str = "C:/Program Files/Git/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAAJABADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDxqiiivuz+VD/2Q==";
+
+    #[test]
+    fn the_copy_for_the_browser_follows_the_program() {
+        let local = std::env::temp_dir().join(format!("pilune-youtube-{}", std::process::id()));
+        let exe = local.join("new.exe");
+        std::fs::create_dir_all(&local).unwrap();
+        std::fs::write(&exe, "one").unwrap();
+        write(&local, &exe).unwrap();
+        std::fs::write(&exe, "two!").unwrap();
+        write(&local, &exe).unwrap();
+        assert_eq!(std::fs::read_to_string(host_exe(&local)).unwrap(), "two!");
+        let host: serde_json::Value = serde_json::from_slice(&std::fs::read(folder(&local).join("host.json")).unwrap()).unwrap();
+        assert_eq!(host["path"], host_exe(&local).to_str().unwrap());
+        let manifest: serde_json::Value = serde_json::from_slice(&std::fs::read(folder(&local).join("Pilune YouTube/manifest.json")).unwrap()).unwrap();
+        for script in [&manifest["background"]["service_worker"], &manifest["content_scripts"][0]["js"][0]] {
+            assert!(folder(&local).join("Pilune YouTube").join(script.as_str().unwrap()).is_file());
+        }
+        std::fs::remove_dir_all(&local).unwrap();
+    }
+
     #[test]
     fn youtube_pipe_only_sends_pixels_for_the_open_track() {
         let user = pipe::user().unwrap();
         let title = format!("test-{}", std::process::id());
         let sample = || Sample {
             title: format!("Test artist - {title} (Official Video)"), artist: String::new(),
-            at: 4123, duration: 9000, pixels: STANDARD.encode([1, 2, 3].repeat(BYTES / 3)),
+            at: 4123, duration: 9000, picture: JPEG.into(),
         };
         let (tx, rx) = std::sync::mpsc::channel();
         assert_eq!(forward(&user, sample()), 0);
@@ -115,7 +219,7 @@ mod tests {
             let (at, pic) = rx.recv_timeout(std::time::Duration::from_secs(3)).unwrap();
             assert_eq!(at, 4123);
             assert_eq!(pic.is_some(), video);
-            if let Some(pic) = pic { assert_eq!(&pic.0.px[..4], &[3, 2, 1, 255]); }
+            if let Some(pic) = pic { assert_eq!((pic.0.w, pic.0.h, pic.0.px[3]), (16, 9, 255)); }
         }
     }
 }

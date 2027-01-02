@@ -924,13 +924,11 @@ pub(super) fn home_media(cx: &Cx, media: &Media, lyrics: bool) -> Node<Action> {
         .gap(0.0)
         .pad(0.0, 0.0, 0.0, 6.0);
     if lyrics { return transport; }
-    if cx.app.config.music.video_preview && media.playing && let Some(frame) = &cx.app.youtube_frame {
+    if cx.app.config.music.video_preview && media.playing && let Some(frame) = &cx.app.youtube.frame {
         return col([row([pic(frame, 384., 216.).radius(14.)]).center(), transport]).gap(12.);
     }
     // Windows draws the live picture itself. It has square corners, so it sits in a rounded black frame like a screen.
-    if cx.app.config.music.video_preview && let Some((app, window)) = cx.app.video_window()
-        && !window.title.to_ascii_lowercase().contains("youtube")
-    {
+    if cx.app.config.music.video_preview && !cx.app.youtube_plays() && let Some((app, window)) = cx.app.video_window() {
         let live = Node::new(Kind::Window(window.id)).w(Len::Fill(1.)).h(Len::Px(210.));
         let screen = row([live]).w(Len::Fill(1.)).pad(8., 8., 8., 8.).bg(BLACK).radius(14.)
             .button(app.name.clone(), Action::WindowClick(window.id));

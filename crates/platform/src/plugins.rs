@@ -464,6 +464,7 @@ impl Plugins {
             | Ask::CopyDiagnostics
             | Ask::ImportConfig
             | Ask::ClearArtworkCache
+            | Ask::Youtube(_)
             | Ask::SaveThemes(_)
             | Ask::PickColor(_)
             | Ask::Reset(_)

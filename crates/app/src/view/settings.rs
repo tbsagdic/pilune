@@ -3997,6 +3997,24 @@ fn pill(cx: &Cx, s: &Settings) -> Vec<N> {
     ]
 }
 
+fn youtube(cx: &Cx) -> Vec<N> {
+    let title = t!("Video YouTube trong ô nhạc", "YouTube video in the music tile");
+    let set_up = |label| button(label, act(Do::Youtube(true)));
+    if !cx.app.youtube.ready {
+        let about = t!("Hiện đúng khung hình, kể cả khi thẻ bị che. Cần tiện ích trình duyệt", "Just the video, even behind other tabs. Needs a browser extension");
+        return vec![setting(title, about, set_up(t!("Cài đặt", "Set up")))];
+    }
+    let state = if cx.app.youtube.track.is_some() { t!("Đã kết nối", "Connected") } else { t!("Chờ video đang phát trên YouTube", "Waiting for a video on YouTube") };
+    let buttons = row([set_up(t!("Mở thư mục", "Open folder")), button(t!("Gỡ", "Remove"), act(Do::Youtube(false)))]).gap(8.0);
+    vec![
+        setting(title, state, buttons),
+        card_note(t!(
+            "Mở chrome://extensions hoặc edge://extensions, bật Chế độ dành cho nhà phát triển rồi kéo thư mục Pilune YouTube vào đó. Sau đó tải lại thẻ YouTube.",
+            "Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab."
+        )),
+    ]
+}
+
 fn music(cx: &Cx, s: &Settings) -> Vec<N> {
     let c = &cx.app.config;
     let background =
@@ -4012,8 +4030,8 @@ fn music(cx: &Cx, s: &Settings) -> Vec<N> {
         vec![
             toggle(
                 cx,
-                t!("Video trực tiếp", "Live video"),
-                t!("Tiện ích Chrome của Pilune gửi video YouTube và thời gian phát. Trình phát khác hiện cả cửa sổ.", "Pilune’s Chrome extension sends YouTube video and playback time. Other players show the whole window."),
+                t!("Xem trước video", "Video preview"),
+                t!("Hiện cả cửa sổ đang phát trong ô nhạc", "Show the entire playing window in the music tile"),
                 c.music.video_preview, "music", "video_preview",
             ),
             toggle(
@@ -4060,6 +4078,9 @@ fn music(cx: &Cx, s: &Settings) -> Vec<N> {
             ),
         ],
     )];
+    if c.music.video_preview {
+        out.push(group("YouTube", youtube(cx)));
+    }
 
     advanced(s, &mut out, || {
         vec![group(

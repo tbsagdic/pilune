@@ -277,6 +277,16 @@ impl<'a> BarItem<'a> {
     }
 }
 
+/// What the optional browser extension sends about the YouTube video being played.
+#[derive(Clone, Debug, Default)]
+pub struct Youtube {
+    /// Set up in Settings. Nothing listens before that.
+    pub ready: bool,
+    /// The recording it last spoke about.
+    pub track: Option<u64>,
+    pub frame: Option<Pic>,
+}
+
 pub struct App {
     /// Windows swipe and tap preferences for three and four fingers, if connected.
     pub touchpad: Option<[bool; 4]>,
@@ -359,7 +369,7 @@ pub struct App {
     pub tray_kill_confirm: Option<TrayId>,
     media_apps: Vec<(String, bool)>,
     pub media: Option<Media>,
-    pub youtube_frame: Option<Pic>,
+    pub youtube: Youtube,
     pub contexts: Contexts,
     pub trees: Trees,
     /// Đã lọc và xếp theo mục 4.3. `None` là không có nguồn.
@@ -634,7 +644,7 @@ impl App {
             tray_kill_confirm: None,
             media_apps: vec![],
             media: None,
-            youtube_frame: None,
+            youtube: Youtube::default(),
             contexts: Contexts::new(),
             trees: Trees::default(),
             agents: None,
@@ -2817,6 +2827,9 @@ impl App {
                     tm.on_data(now, data, fx);
                 }
             }
+            Event::YoutubeReady(ready) => {
+                self.youtube = Youtube { ready, ..Default::default() };
+            }
             Event::Sticks(list) => {
                 if self.control.ejecting.as_ref().is_some_and(|l| !list.iter().any(|s| s.letter == *l)) {
                     self.control.ejecting = None;
@@ -2929,6 +2942,12 @@ impl App {
     }
 
     /// Only show a uniquely identified, visible video window. Never guess a browser tab.
+    /// The browser extension sends this very recording, so its window does not stand in for the video.
+    pub fn youtube_plays(&self) -> bool {
+        let Some(media) = &self.media else { return false };
+        self.youtube.track.is_some() && self.youtube.track == crate::lyrics::track_key(media).map(|k| k.id())
+    }
+
     pub fn video_window(&self) -> Option<(&AppEntry, &crate::data::AppWindow)> {
         let media = self.media.as_ref()?;
         let title = media.title.trim();

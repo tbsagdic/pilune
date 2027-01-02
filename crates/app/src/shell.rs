@@ -390,7 +390,7 @@ mod video;
 struct Youtube {
     key: (u64, bool),
     _pending: Arc<AtomicBool>,
-    _receiver: pilune_platform::youtube::Receiver,
+    _receiver: Option<pilune_platform::youtube::Receiver>,
 }
 
 struct Shell {
@@ -920,6 +920,11 @@ fn start(opt: Options) -> windows::core::Result<()> {
     shell.set_screens(screens, &mut effects)?;
     shell.sync_machine_need();
     shell.src.apps.desktop_widgets(!shell.app.saved.desktop.is_empty());
+    if !opt.check && pilune_platform::youtube::installed() {
+        shell.app.youtube.ready = true;
+        let local = shell.files.local().to_path_buf();
+        worker::aside(move || pilune_platform::youtube::refresh(&local));
+    }
     #[cfg(feature = "measure")]
     pilune_ui::measure::startup("cửa sổ thanh");
     shell.render();
@@ -1602,8 +1607,9 @@ impl Shell {
                 && pilune_core::lyrics::media_position(media, now()).abs_diff(*at) <= 180
             {
                 pending.store(false, Ordering::Release);
+                self.app.youtube.track = self.youtube.as_ref().map(|y| y.key.0);
                 if let Some(frame) = frame.take() && let Some(open) = &self.app.open {
-                    self.app.youtube_frame = Some(frame);
+                    self.app.youtube.frame = Some(frame);
                     self.timer(TIMER_VIDEO, Some(1000));
                     self.render_pill(open.monitor);
                 }
@@ -1702,6 +1708,7 @@ impl Shell {
                     Item::Youtube(source, at, frame) => {
                         if let Some(pending) = source.upgrade() {
                             pending.store(false, Ordering::Release);
+                            self.app.youtube.track = self.youtube.as_ref().map(|y| y.key.0);
                             if !self.app.seeking() && let Some(media) = self.app.media.as_mut() {
                                 let tick = now();
                                 if pilune_core::lyrics::media_position(media, tick).abs_diff(at) > 180 {
@@ -1710,7 +1717,7 @@ impl Shell {
                                 }
                             }
                             if frame.is_some() {
-                                self.app.youtube_frame = frame;
+                                self.app.youtube.frame = frame;
                                 self.timer(TIMER_VIDEO, Some(1000));
                             }
                         }
@@ -2811,11 +2818,11 @@ impl Shell {
         let app = &self.app;
         let video = matches!(app.open, Some(Open { place: Place::Panel(pilune_core::msg::Page::Home), .. }))
             && app.tile_page("music") == Some(app.page_index());
-        let target = app.media.as_ref().filter(|m| m.playing && !app.away && app.config.music.video_preview
+        let target = app.media.as_ref().filter(|m| app.youtube.ready && m.playing && !app.away && app.config.music.video_preview
             && (video || app.config.music.lyrics)).and_then(pilune_core::lyrics::track_key);
         if self.youtube.as_ref().map(|s| s.key) == target.as_ref().map(|k| (k.id(), video)) { return; }
         self.youtube = None;
-        self.app.youtube_frame = None;
+        self.app.youtube.frame = None;
         self.timer(TIMER_VIDEO, None);
         if let Some(track) = target {
             let pending = Arc::new(AtomicBool::new(false));
@@ -2826,7 +2833,7 @@ impl Shell {
                     queue.push(Item::Youtube(owner.clone(), at, frame));
                 }
             });
-            self.youtube = receiver.map(|r| Youtube { key: (track.id(), video), _pending: pending, _receiver: r });
+            self.youtube = Some(Youtube { key: (track.id(), video), _pending: pending, _receiver: receiver });
         }
     }
 
@@ -4393,6 +4400,7 @@ impl Shell {
                     | Effect::Save(_)
                     | Effect::EditConfig(_)
                     | Effect::ExploreFolder(_)
+                    | Effect::Settings(settings::Ask::Youtube(_))
                     | Effect::PickPhoto(_) | Effect::LoadPhoto(..)
                     | Effect::PickBarFolder
                     | Effect::ShelfAdd(_)
@@ -4839,6 +4847,21 @@ impl Shell {
                 self.art_failed_path = None;
                 self.drop_art_player();
                 self.src.artwork.clear_cache();
+            }
+            Effect::Settings(settings::Ask::Youtube(on)) => {
+                let (emit, local) = (self.emit.clone(), self.files.local().to_path_buf());
+                worker::aside(move || {
+                    if !on {
+                        pilune_platform::youtube::remove(&local);
+                        emit(Event::YoutubeReady(false));
+                        emit(Event::Say(pilune_core::t!("Hãy xoá nốt tiện ích Pilune trong trình duyệt", "Now remove the Pilune extension in the browser").into()));
+                    } else if pilune_platform::youtube::install(&local).is_ok() {
+                        emit(Event::YoutubeReady(true));
+                        desktop::open_file(&pilune_platform::youtube::folder(&local));
+                    } else {
+                        emit(Event::Say(pilune_core::t!("Chưa cài được tiện ích YouTube", "Could not set up the YouTube extension").into()));
+                    }
+                });
             }
             Effect::Settings(settings::Ask::SaveThemes(toml)) => {
                 let path = self.files.config_path().with_file_name("themes.toml");
@@ -5368,7 +5391,7 @@ impl Shell {
             }
             TIMER_VIDEO => {
                 self.timer(TIMER_VIDEO, None);
-                if self.app.youtube_frame.take().is_some() { self.render(); }
+                if self.app.youtube.frame.take().is_some() { self.render(); }
             }
             TIMER_GLASS => self.glass_tick(),
             TIMER_DISPLAY => {

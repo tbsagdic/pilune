@@ -539,6 +539,8 @@ pub enum Do {
     ImportConfig,
     /// Xoá toàn bộ bộ nhớ đệm bìa album động.
     ClearArtworkCache,
+    /// Set up the YouTube extension and show its folder, or take it away.
+    Youtube(bool),
     /// Chọn một chủ đề có sẵn, trong kho (`store:<id>`) hoặc riêng (`custom:<id>`).
     PickTheme(String),
     /// Hoàn tác về chủ đề trước đó trong vòng 10 giây.
@@ -654,6 +656,7 @@ pub enum Ask {
     ExportConfig,
     ImportConfig,
     ClearArtworkCache,
+    Youtube(bool),
     /// Ghi `%APPDATA%\Pilune\themes.toml` ở luồng nền.
     SaveThemes(String),
     /// Mở công cụ lấy màu màn hình sẵn có cho ô màu của chủ đề.
@@ -2059,6 +2062,7 @@ impl App {
                 fx.push(Effect::Settings(Ask::ClearArtworkCache));
                 self.state.pill.show_said(self.now, crate::t!("Đã xoá bộ nhớ đệm bìa động", "Animated cover cache cleared").into(), FEEDBACK_MS);
             }
+            Do::Youtube(on) => fx.push(Effect::Settings(Ask::Youtube(on))),
             Do::PickTheme(id) => self.pick_theme(id, fx),
             Do::UndoTheme => self.undo_theme(fx),
             Do::ToggleMaterialMenu => {

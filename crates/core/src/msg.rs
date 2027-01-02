@@ -82,6 +82,8 @@ pub enum Event {
     WheelResult(Result<String, i32>),
     ChargeTime(u64, Option<u32>),
     DesktopFront(bool),
+    /// The YouTube extension was set up, or taken away.
+    YoutubeReady(bool),
     /// Drives plugged in over USB or a card reader.
     Sticks(Vec<crate::data::Stick>),
     /// A drive was let go, or the name of the app that still uses it.
