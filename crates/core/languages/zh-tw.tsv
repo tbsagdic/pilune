@@ -4074,3 +4074,9 @@ Invalid time	時間無效
 Start mode	開啟模式
 End mode	結束模式
 Unavailable: {}	無法使用：{}
+No date	暫無日期
+{year} BCE	西元前{year}年
+Free [price]	免費
+{n} posts	{n} 則貼文
+Last 7 days: {total}	最近 7 天：{total}
+{queries} queries · {blocked} blocked	{queries} 次查詢 · 封鎖 {blocked}

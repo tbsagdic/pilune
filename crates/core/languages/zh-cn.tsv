@@ -4074,3 +4074,9 @@ Invalid time	时间无效
 Start mode	开启模式
 End mode	结束模式
 Unavailable: {}	不可用：{}
+No date	暂无日期
+{year} BCE	公元前{year}年
+Free [price]	免费
+{n} posts	{n} 条动态
+Last 7 days: {total}	最近 7 天：{total}
+{queries} queries · {blocked} blocked	{queries} 次查询 · 拦截 {blocked}

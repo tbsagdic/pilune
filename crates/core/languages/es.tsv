@@ -4074,3 +4074,9 @@ Invalid time	Hora no válida
 Start mode	Activar modo
 End mode	Desactivar modo
 Unavailable: {}	No disponible: {}
+No date	Sin fecha
+{year} BCE	{year} a. C.
+Free [price]	Gratis
+{n} posts	{n} publicaciones
+Last 7 days: {total}	Últimos 7 días: {total}
+{queries} queries · {blocked} blocked	{queries} consultas · {blocked} bloqueadas

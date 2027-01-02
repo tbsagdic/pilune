@@ -44,7 +44,7 @@ Mọi đoạn động dưới đây là giao diện do chính Pilune vẽ ra. G�
 | **Thời gian và kế hoạch** | [Tập trung và thời gian](#tập-trung-và-thời-gian) · [Lịch, thư và gói đăng ký](#lịch-thư-và-gói-đăng-ký) |
 | **Chăm sóc máy** | [Trình quản lý tác vụ](#trình-quản-lý-tác-vụ) · [Dọn máy](#dọn-máy) |
 | **Công cụ khác** | [Hỏi AI](#hỏi-ai) · [Terminal](#terminal) · [Lập trình](#lập-trình) |
-| **Tiện ích và plugin** | [Đủ 60 tiện ích](#đủ-60-tiện-ích) · [Đủ 47 plugin](#đủ-47-plugin) |
+| **Tiện ích và plugin** | [Đủ 60 tiện ích](#đủ-60-tiện-ích) · [Đủ 54 plugin](#đủ-54-plugin) |
 | **Phím tắt, riêng tư và khôi phục** | [Phím tắt](#phím-tắt) · [Riêng tư và khôi phục](#riêng-tư-và-khôi-phục) |
 
 ### Dùng hằng ngày
@@ -369,7 +369,7 @@ Trang trí tất cả như nhau hoặc từng cái một: kính mờ, kính lỏ
 | Công việc | Âm thanh nền, Hình nền, Ứng dụng, Không gian làm việc, Thói quen, Việc cần làm, Nhắc lời, Ghi chú, Kho tạm, Kệ file, Sắp xếp file, Ảnh chụp, Tải xuống, Đổi đơn vị, Mỗi ngày một câu, Lời bài hát, Nhạc đang phát*, Thông báo*, Bố cục*, Ảnh* |
 | Trực tuyến | Tỷ giá, Tin tức, Thư, Tin nhắn, Discord |
 
-#### Đủ 47 plugin
+#### Đủ 54 plugin
 
 [Plugin cục bộ](docs/plugins.md#local-plugins-in-this-build)
 
@@ -384,15 +384,15 @@ Trang trí tất cả như nhau hoặc từng cái một: kính mờ, kính lỏ
 
 | Loại | Plugin |
 |---|---|
-| Nhà ở | Home Assistant |
+| Nhà ở | Home Assistant, AdGuard Home |
 | Thể thao | Bóng đá, Formula 1 |
-| Giải trí | Lịch chiếu cho AniList, Last.fm, Bluesky |
-| Trò chơi | Cờ vua |
+| Giải trí | Lịch chiếu cho AniList, Phim bộ, Last.fm, Bluesky, Mastodon |
+| Trò chơi | Cờ vua, Giảm giá game |
 | Kế hoạch | Todoist, Toggl Track, Ngày nghỉ lễ |
-| Học tập | Hacker News, Codeforces |
+| Học tập | Hacker News, Codeforces, Ngày này năm xưa, Động đất |
 | Thanh toán và bán hàng | Stripe, Paddle, Lemon Squeezy, Gumroad, Polar, Dodo Payments, Shopify |
 | Trang web và lượt truy cập | Google Analytics, Search Console, Plausible, DataFast, Dub |
-| Làm và chạy phần mềm | Vercel, Supabase, Sentry, Linear, Resend, Tình trạng dịch vụ |
+| Làm và chạy phần mềm | Vercel, Supabase, Sentry, Linear, Resend, Tình trạng dịch vụ, WakaTime |
 | Gói thư viện | npm, crates.io, PyPI |
 | Số dư AI | OpenRouter, DeepSeek |
 | Người theo dõi | YouTube, X, Instagram |

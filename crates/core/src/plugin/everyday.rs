@@ -2,7 +2,21 @@
 use super::*;
 use serde_json::json;
 
-pub(super) fn home_url(address: &str) -> Result<String, String> {
+pub(super) fn wiki_lang(code: &str) -> &'static str {
+    match code {
+        "de" => "de",
+        "es" => "es",
+        "fr" => "fr",
+        "it" => "it",
+        "pt-br" => "pt",
+        "ru" => "ru",
+        "tr" => "tr",
+        "zh-cn" | "zh-tw" => "zh",
+        _ => "en",
+    }
+}
+
+pub(super) fn local_server_url(address: &str, path: &str) -> Result<String, String> {
     let origin = address.trim_end_matches('/');
     let (scheme, authority) = origin.split_once("://").unwrap_or(("https", origin));
     let local = authority.split(':').next().unwrap_or("").parse::<std::net::Ipv4Addr>()
@@ -10,7 +24,63 @@ pub(super) fn home_url(address: &str) -> Result<String, String> {
     if !is_valid_host_authority(authority) || !(scheme == "https" || scheme == "http" && local) {
         return Err(crate::t!("tên miền cấu hình không hợp lệ", "invalid configured domain").into());
     }
-    Ok(format!("{scheme}://{authority}/api/states"))
+    Ok(format!("{scheme}://{authority}{path}"))
+}
+
+#[cfg(test)]
+pub(super) fn home_url(address: &str) -> Result<String, String> {
+    local_server_url(address, "/api/states")
+}
+
+fn plain_html(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    let mut rest = raw;
+    while let Some(pos) = rest.find(['<', '&']) {
+        out.push_str(&rest[..pos]);
+        let tail = &rest[pos..];
+        if let Some(after_lt) = tail.strip_prefix('<') {
+            let Some(end) = after_lt.find('>') else { break };
+            let tag = after_lt[..end].trim_start();
+            if tag.get(..2).is_some_and(|t| t.eq_ignore_ascii_case("br") || t.eq_ignore_ascii_case("/p")) {
+                out.push(' ');
+            }
+            rest = &after_lt[end + 1..];
+        } else if let Some(after_amp) = tail.strip_prefix('&')
+            && let Some(end) = after_amp.find(';').filter(|&n| n <= 12)
+        {
+            let entity = &after_amp[..end];
+            match entity {
+                "amp" => out.push('&'),
+                "lt" => out.push('<'),
+                "gt" => out.push('>'),
+                "quot" => out.push('"'),
+                "apos" => out.push('\''),
+                "nbsp" => out.push(' '),
+                s if s.starts_with("#x") || s.starts_with("#X") => {
+                    if let Ok(n) = u32::from_str_radix(&s[2..], 16) && let Some(c) = char::from_u32(n) {
+                        out.push(c);
+                    }
+                }
+                s if let Some(num) = s.strip_prefix('#') => {
+                    if let Ok(n) = num.parse::<u32>() && let Some(c) = char::from_u32(n) {
+                        out.push(c);
+                    }
+                }
+                _ => out.push_str(&tail[..end + 2]),
+            }
+            rest = &after_amp[end + 1..];
+        } else {
+            out.push('&');
+            rest = &tail[1..];
+        }
+    }
+    out.push_str(rest);
+    out.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn clock_hm(secs: f64) -> String {
+    let s = secs.round().max(0.0) as i64;
+    format!("{}:{:02}", s / 3600, s / 60 % 60)
 }
 
 fn entities(input: &str) -> impl Iterator<Item = &str> {
@@ -243,6 +313,229 @@ pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, now: Now) {
         root.insert("home".into(), home(root));
         root.remove("states");
     }
+    if id == "tv-shows" {
+        let today = (now.unix + now.tz).div_euclid(86400);
+        let mut rows = Vec::new();
+        for key in ["show0", "show1", "show2", "show3", "show4"] {
+            let Some(show) = root.remove(key) else { continue };
+            let Some(name) = show["name"].as_str().filter(|s| !s.is_empty()) else { continue };
+            let network = show["network"]["name"].as_str()
+                .or_else(|| show["webChannel"]["name"].as_str()).unwrap_or("");
+            let ep = &show["_embedded"]["nextepisode"];
+            let link = ep["url"].as_str().or_else(|| show["url"].as_str())
+                .filter(|u| is_safe_action_url(u)).unwrap_or("https://www.tvmaze.com/");
+            let code = match (ep["season"].as_u64(), ep["number"].as_u64()) {
+                (Some(s), Some(n)) => format!("S{s:02}E{n:02}"),
+                _ => String::new(),
+            };
+            let air = ep["airstamp"].as_str().and_then(parse_iso_unix)
+                .map(|ts| {
+                    let left = if ts > now.unix { fmt::until(now.unix, ts) } else { crate::t!("Hôm nay", "Today").into() };
+                    (ts, local_time(ts, now), left)
+                })
+                .or_else(|| {
+                    let (y, m, d) = ep["airdate"].as_str().and_then(parse_iso_date_prefix)?;
+                    let day = time::day_number(y, m, d);
+                    let left = if day > today { fmt::until(0, (day - today) * 86400) } else { crate::t!("Hôm nay", "Today").into() };
+                    Some((day * 86400 - now.tz, format!("{d:02}/{m:02}"), left))
+                });
+            let (order, detail, right, left) = match air {
+                Some((ts, when, left)) => {
+                    let detail = [code.as_str(), when.as_str(), network].into_iter()
+                        .filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" · ");
+                    ((0u8, ts), detail, left.clone(), left)
+                }
+                None => ((1u8, i64::MAX), network.to_string(), crate::t!("Chưa có ngày", "No date").into(), String::new()),
+            };
+            rows.push((order, name.to_string(), json!({"name":name, "detail":detail, "right":right, "left":left, "link":link})));
+        }
+        rows.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        let next = rows.iter().find(|r| r.0.0 == 0).map(|r| r.2.clone()).unwrap_or(Value::Null);
+        let list: Value = rows.into_iter().map(|r| r.2).collect();
+        root.insert("tv".into(), json!({"next":next, "rows":list}));
+    }
+    if id == "on-this-day" {
+        let day = root.remove("day").unwrap_or(Value::Null);
+        let source = if !items(&day["selected"]).is_empty() { items(&day["selected"]) } else { items(&day["events"]) };
+        let events: Vec<Value> = source.iter().filter_map(|v| {
+            let text = v["text"].as_str()?.split_whitespace().collect::<Vec<_>>().join(" ");
+            if text.is_empty() { return None; }
+            let year = match v["year"].as_i64() {
+                Some(y) if y < 0 => crate::tf!("{year} TCN", "{year} BCE", year = -y),
+                Some(y) => y.to_string(),
+                None => String::new(),
+            };
+            let page = v["pages"][0]["titles"]["normalized"].as_str().unwrap_or("");
+            let link = v["pages"][0]["content_urls"]["desktop"]["page"].as_str()
+                .filter(|u| is_safe_action_url(u)).unwrap_or("");
+            Some(json!({"year":year, "text":text, "page":page, "link":link}))
+        }).take(5).collect();
+        let (_, m, d) = time::date_of((now.unix + now.tz).div_euclid(86400));
+        let date = crate::t!(format!("{d}/{m}"), fmt::month_day(m, d));
+        let first_year = events.first().and_then(|e| e["year"].as_str()).unwrap_or("").to_string();
+        let first_text = events.first().and_then(|e| e["text"].as_str()).unwrap_or("").to_string();
+        root.insert("otd".into(), json!({"date":date, "first_year":first_year, "first_text":first_text, "events":events}));
+    }
+    if id == "earthquakes" {
+        let min_mag = root["field"]["min"].as_str().unwrap_or("4.5").trim().replace(',', ".")
+            .parse::<f64>().ok().filter(|v| v.is_finite()).unwrap_or(4.5);
+        let feed = root.remove("feed").unwrap_or(Value::Null);
+        let mut quakes: Vec<(i64, Value)> = items(&feed["features"]).iter().filter_map(|v| {
+            let p = &v["properties"];
+            let mag = as_f64(&p["mag"])?;
+            if mag + 1e-6 < min_mag { return None; }
+            let ts = parse_timestamp(&p["time"])?;
+            let place = p["place"].as_str().map(str::trim).filter(|s| !s.is_empty()).unwrap_or("?");
+            let strength = format!("M {}", format_vi(mag, 1));
+            let when = fmt::ago(ts, now.unix);
+            let clock = local_time(ts, now);
+            let tone = if mag >= 6.0 { "bad" } else if mag >= 5.0 { "warn" } else { "" };
+            let link = p["url"].as_str().filter(|u| is_safe_action_url(u))
+                .unwrap_or("https://earthquake.usgs.gov/earthquakes/map/");
+            Some((ts, json!({"strength":strength, "place":place, "when":when, "clock":clock, "tone":tone, "link":link})))
+        }).collect();
+        quakes.sort_by_key(|q| -q.0);
+        root.insert("quakes".into(), quakes.into_iter().take(6).map(|q| q.1).collect());
+    }
+    if id == "game-deals" {
+        let stores: BTreeMap<String, String> = items(&root.remove("stores").unwrap_or(Value::Null)).iter()
+            .filter_map(|s| Some((s["storeID"].as_str()?.to_string(), s["storeName"].as_str()?.to_string())))
+            .collect();
+        let deals = root.remove("deals").unwrap_or(Value::Null);
+        let offers: Value = items(&deals).iter().filter_map(|v| {
+            let title = v["title"].as_str().map(str::trim).filter(|s| !s.is_empty())?;
+            let deal_id = v["dealID"].as_str().map(str::trim)
+                .filter(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'%' | b'-' | b'_' | b'.' | b'~')))?;
+            let sale = as_f64(&v["salePrice"])?;
+            let normal = as_f64(&v["normalPrice"])?;
+            let pct = as_f64(&v["savings"]).map(|s| s.round().clamp(0.0, 100.0) as u64).unwrap_or(0);
+            let sale_text = if sale <= 0.004 { crate::t!("Miễn phí", "Free", "price").to_string() } else { format_money(sale, "USD") };
+            let normal_text = format_money(normal, "USD");
+            let store = v["storeID"].as_str().and_then(|id| stores.get(id)).map(String::as_str).unwrap_or("");
+            let detail = if store.is_empty() {
+                format!("{normal_text} → {sale_text}")
+            } else {
+                format!("{store} · {normal_text} → {sale_text}")
+            };
+            let cut = if pct > 0 { format!("-{pct}%") } else { sale_text.clone() };
+            let link = format!("https://www.cheapshark.com/redirect?dealID={deal_id}");
+            Some(json!({"title":title, "sale":sale_text, "store":store, "detail":detail, "cut":cut, "link":link}))
+        }).take(6).collect();
+        root.insert("offers".into(), offers);
+    }
+    if id == "mastodon" {
+        let statuses = root.remove("statuses").unwrap_or(Value::Null);
+        let profile = root.get("profile").unwrap_or(&Value::Null);
+        let acct = profile["acct"].as_str().or_else(|| profile["username"].as_str()).unwrap_or("");
+        let count = profile["statuses_count"].as_u64().unwrap_or(0);
+        let n = format_compact(count as f64);
+        let count_text = crate::tf!("{n} bài viết", "{n} posts" | "{n} post" if count == 1);
+        let note = if acct.is_empty() { count_text } else { format!("@{acct} · {count_text}") };
+        let posts: Value = items(&statuses).iter().filter_map(|v| {
+            let body = v["content"].as_str().map(plain_html).unwrap_or_default();
+            let cw = v["spoiler_text"].as_str().map(str::trim).unwrap_or("");
+            let text = match (cw.is_empty(), body.is_empty()) {
+                (false, false) => format!("{cw}: {body}"),
+                (false, true) => cw.to_string(),
+                (true, false) => body,
+                (true, true) => return None,
+            };
+            let link = v["url"].as_str().filter(|u| is_safe_action_url(u)).unwrap_or("");
+            Some(json!({"text":text, "likes":v["favourites_count"], "date":v["created_at"], "link":link}))
+        }).take(5).collect();
+        root.insert("masto".into(), json!({"note":note, "posts":posts}));
+    }
+    if id == "wakatime" {
+        let today = root.remove("today").unwrap_or(Value::Null);
+        let week = root.remove("week").unwrap_or(Value::Null);
+        let today_secs = as_f64(&today["data"]["grand_total"]["total_seconds"]).unwrap_or(0.0);
+        let week_secs = as_f64(&week["data"]["total_seconds_including_other_language"])
+            .or_else(|| as_f64(&week["data"]["total_seconds"]))
+            .unwrap_or(0.0);
+        let total = clock_hm(week_secs);
+        let week_note = crate::tf!("7 ngày qua: {total}", "Last 7 days: {total}");
+        let pick = |key: &str| -> Value {
+            let src = if !items(&week["data"][key]).is_empty() {
+                items(&week["data"][key])
+            } else {
+                items(&today["data"][key])
+            };
+            src.iter().filter_map(|v| {
+                let name = v["name"].as_str().map(str::trim).filter(|s| !s.is_empty())?;
+                let secs = as_f64(&v["total_seconds"]).unwrap_or(0.0);
+                let pct = as_f64(&v["percent"]).map(|p| format!("{}%", trim_decimal(&format_vi(p, 0)))).unwrap_or_default();
+                Some(json!({"name":name, "spent":clock_hm(secs), "pct":pct}))
+            }).take(3).collect()
+        };
+        root.insert("waka".into(), json!({
+            "today": clock_hm(today_secs),
+            "week": total,
+            "week_note": week_note,
+            "languages": pick("languages"),
+            "projects": pick("projects"),
+        }));
+    }
+    if id == "adguard-home" {
+        let status = root.remove("status").unwrap_or(Value::Null);
+        let stats = root.remove("stats").unwrap_or(Value::Null);
+        let protection = status["protection_enabled"].as_bool();
+        let (state, tone) = match protection {
+            Some(true) => (crate::t!("Bật", "On"), "good"),
+            Some(false) => (crate::t!("Tắt", "Off"), "bad"),
+            None => (crate::t!("Không đọc được", "Unavailable"), "muted"),
+        };
+        let sum_tail = |key: &str, take: usize| -> u64 {
+            let arr = items(&stats[key]);
+            let skip = arr.len().saturating_sub(take);
+            arr[skip..].iter().filter_map(Value::as_u64).sum()
+        };
+        let hour = ((now.unix + now.tz).div_euclid(3600).rem_euclid(24) + 1) as usize;
+        let q_arr = items(&stats["dns_queries"]);
+        let (q_num, b_num) = if stats["time_units"] == "hours" && !q_arr.is_empty() {
+            let take = hour.min(q_arr.len());
+            (
+                sum_tail("dns_queries", take),
+                sum_tail("blocked_filtering", take)
+                    + sum_tail("replaced_safebrowsing", take)
+                    + sum_tail("replaced_parental", take),
+            )
+        } else if stats["time_units"] == "days" && !q_arr.is_empty() {
+            (
+                sum_tail("dns_queries", 1),
+                sum_tail("blocked_filtering", 1)
+                    + sum_tail("replaced_safebrowsing", 1)
+                    + sum_tail("replaced_parental", 1),
+            )
+        } else {
+            (
+                stats["num_dns_queries"].as_u64().unwrap_or(0),
+                stats["num_blocked_filtering"].as_u64().unwrap_or(0)
+                    + stats["num_replaced_safebrowsing"].as_u64().unwrap_or(0)
+                    + stats["num_replaced_parental"].as_u64().unwrap_or(0),
+            )
+        };
+        let pct = if q_num > 0 { b_num as f64 * 100.0 / q_num as f64 } else { 0.0 };
+        let share = format!("{}%", trim_decimal(&format_vi(pct, 1)));
+        let queries = format_compact(q_num as f64);
+        let blocked = format_compact(b_num as f64);
+        let note = crate::tf!("{queries} truy vấn · chặn {blocked}", "{queries} queries · {blocked} blocked");
+        let (bar, bar_tone) = if protection == Some(false) { (state, "bad") } else { (share.as_str(), "") };
+        let top: Value = items(&stats["top_blocked_domains"]).iter().filter_map(|entry| {
+            let (domain, hits) = entry.as_object()?.iter().next()?;
+            Some(json!({"domain":domain, "hits":format_compact(as_f64(hits)?)}))
+        }).take(3).collect();
+        root.insert("ag".into(), json!({
+            "share": share,
+            "queries": queries,
+            "blocked": blocked,
+            "note": note,
+            "state": state,
+            "tone": tone,
+            "bar": bar,
+            "bar_tone": bar_tone,
+            "top": top,
+        }));
+    }
 }
 
 pub(super) fn actions(id: &str, root: &Value, card: &mut [Block]) {
@@ -417,6 +710,106 @@ mod tests {
         let face = spec.render(data.as_object().unwrap(), &cfg, now);
         assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == "1642"), "{face:?}");
         assert!(matches!(&face.card[1], Block::Lines(rows) if rows[0].title == "Winter Round"));
+    }
+
+    #[test]
+    fn tv_shows_fixture() {
+        let (spec, cfg, data, now) = fixture("tv-shows");
+        let face = spec.render(data.as_object().unwrap(), &cfg, now);
+        assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == fmt::until(now.unix, 1_798_419_600)), "{face:?}");
+        assert!(matches!(&face.card[1], Block::Lines(rows) if rows.len() == 3 && rows[0].title == "The Simpsons" && rows[0].sub.contains("FOX") && rows[2].value == crate::t!("Chưa có ngày", "No date")));
+        let r0 = spec.prepare_request(1, &Map::new(), &cfg, &BTreeMap::new(), now).unwrap().unwrap();
+        assert_eq!(r0.url, "https://api.tvmaze.com/singlesearch/shows?q=The%20Simpsons&embed=nextepisode");
+        let r1 = spec.prepare_request(2, &Map::new(), &cfg, &BTreeMap::new(), now).unwrap().unwrap();
+        assert_eq!(r1.url, "https://api.tvmaze.com/shows/44933?embed=nextepisode");
+        assert_eq!(clean_input("tv-shows", "shows", "https://www.tvmaze.com/shows/83/the-simpsons"), "83");
+    }
+
+    #[test]
+    fn on_this_day_fixture() {
+        let (spec, cfg, data, now) = fixture("on-this-day");
+        let face = spec.render(data.as_object().unwrap(), &cfg, now);
+        assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == "1991"), "{face:?}");
+        assert!(matches!(&face.card[1], Block::Lines(rows) if rows.len() == 4 && matches!(&rows[0].action, Some(Action::Url(u)) if u.contains("wikipedia.org"))));
+        let req = spec.prepare_request(0, &Map::new(), &cfg, &BTreeMap::new(), now).unwrap().unwrap();
+        assert_eq!(req.url, "https://api.wikimedia.org/feed/v1/wikipedia/en/onthisday/selected/12/25");
+        assert!(req.headers.iter().any(|(k, v)| k == "User-Agent" && v.contains("Pilune")));
+        for (app_lang, wiki) in [("vi", "en"), ("en", "en"), ("de", "de"), ("pt-br", "pt"), ("zh-cn", "zh"), ("zh-tw", "zh"), ("ja", "en"), ("ko", "en"), ("pl", "en"), ("id", "en")] {
+            assert_eq!(wiki_lang(app_lang), wiki, "{app_lang}");
+        }
+    }
+
+    #[test]
+    fn earthquakes_fixture() {
+        let (spec, cfg, data, now) = fixture("earthquakes");
+        let face = spec.render(data.as_object().unwrap(), &cfg, now);
+        assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == "M 6,1" || hero.value == "M 6.1"), "{face:?}");
+        assert!(matches!(&face.card[1], Block::Lines(rows) if rows.len() == 3 && rows[0].title.contains("Miyako")));
+        let comma = BTreeMap::from([("min".into(), "5,0".into())]);
+        let req = spec.prepare_request(0, &Map::new(), &comma, &BTreeMap::new(), now).unwrap().unwrap();
+        assert!(req.url.contains("minmagnitude=5.0&limit=8&orderby=time"), "{}", req.url);
+        let filtered = spec.render(data.as_object().unwrap(), &comma, now);
+        assert!(matches!(&filtered.card[1], Block::Lines(rows) if rows.len() == 2));
+    }
+
+    #[test]
+    fn game_deals_fixture() {
+        let (spec, cfg, data, now) = fixture("game-deals");
+        let face = spec.render(data.as_object().unwrap(), &cfg, now);
+        assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.unit == "-83%"), "{face:?}");
+        assert!(matches!(&face.card[1], Block::Lines(rows) if rows.len() == 3
+            && rows[0].sub.contains("Steam")
+            && matches!(&rows[0].action, Some(Action::Url(u)) if u == "https://www.cheapshark.com/redirect?dealID=abc123%2Fdemo1%3D")));
+    }
+
+    #[test]
+    fn mastodon_fixture() {
+        let (spec, cfg, data, now) = fixture("mastodon");
+        let face = spec.render(data.as_object().unwrap(), &cfg, now);
+        assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == "1,4 N" || hero.value == "1.4K"), "{face:?}");
+        assert!(matches!(&face.card[1], Block::Lines(rows) if rows.len() == 3
+            && rows[0].title == "Clear winter sky over the studio & warm coffee."
+            && rows[1].title == "Sketching new taskbar icons with fewer lines."));
+        assert_eq!(clean_input("mastodon", "username", "@mintfox@mastodon.social"), "mintfox");
+        assert_eq!(clean_input("mastodon", "username", "https://mastodon.social/@mintfox"), "mintfox");
+        assert_eq!(clean_input("mastodon", "host", "https://mastodon.social/"), "mastodon.social");
+        let req = spec.prepare_request(0, &Map::new(), &cfg, &BTreeMap::new(), now).unwrap().unwrap();
+        assert_eq!(req.url, "https://mastodon.social/api/v1/accounts/lookup?acct=mintfox");
+    }
+
+    #[test]
+    fn wakatime_fixture() {
+        let (spec, cfg, data, now) = fixture("wakatime");
+        let face = spec.render(data.as_object().unwrap(), &cfg, now);
+        assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == "3:40" && hero.note.contains("18:45")), "{face:?}");
+        assert!(matches!(&face.card[2], Block::Lines(rows) if rows.len() == 3 && rows[0].title == "Rust" && rows[0].value == "11:30"));
+        assert!(matches!(&face.card[4], Block::Lines(rows) if rows.len() == 3 && rows[0].title == "pilune" && rows[0].value == "12:30"));
+        let secrets = BTreeMap::from([("key".into(), "waka_tok_demo".into())]);
+        let req = spec.prepare_request(0, &Map::new(), &cfg, &secrets, now).unwrap().unwrap();
+        assert!(req.uses_secret && req.url == "https://api.wakatime.com/api/v1/users/current/status_bar/today");
+        assert_eq!(req.headers, [("Authorization".to_string(), "Bearer waka_tok_demo".to_string())]);
+    }
+
+    #[test]
+    fn adguard_home_fixture() {
+        let (spec, cfg, data, now) = fixture("adguard-home");
+        let face = spec.render(data.as_object().unwrap(), &cfg, now);
+        assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value.ends_with('%')), "{face:?}");
+        assert!(matches!(&face.card[2], Block::Lines(rows) if rows.len() == 1 && rows[0].tone == Tone::Good));
+        let secrets = BTreeMap::from([("password".into(), "secret".into())]);
+        let status_req = spec.prepare_request(0, &Map::new(), &cfg, &secrets, now).unwrap().unwrap();
+        assert_eq!(status_req.url, "http://192.168.1.2:3000/control/status");
+        assert!(status_req.no_redirect && status_req.uses_secret);
+        assert_eq!(status_req.headers, [("Authorization".to_string(), "Basic YWRtaW46c2VjcmV0".to_string())]);
+        let stats_req = spec.prepare_request(1, &Map::new(), &cfg, &secrets, now).unwrap().unwrap();
+        assert_eq!(stats_req.url, "http://192.168.1.2:3000/control/stats");
+        assert!(stats_req.no_redirect && stats_req.uses_secret);
+        let bad_host = BTreeMap::from([("host".into(), "http://example.org".into()), ("user".into(), "admin".into())]);
+        assert!(spec.prepare_request(0, &Map::new(), &bad_host, &secrets, now).is_err());
+        let mut paused = data;
+        paused["status"]["protection_enabled"] = Value::Bool(false);
+        let off = spec.render(paused.as_object().unwrap(), &cfg, now);
+        assert!(matches!(&off.card[2], Block::Lines(rows) if rows[0].tone == Tone::Bad));
     }
 
     #[test]

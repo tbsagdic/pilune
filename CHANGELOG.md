@@ -57,6 +57,13 @@
 - Create modes for work, gaming or night. Switch from Control Center, Start, a shortcut or a weekday schedule. Ending a mode keeps changes you made yourself.
 - Uninstall in Start opens the uninstaller of that app, or Steam for its games. Store apps ask first, and the Windows list opens when the match is unclear. Thanks to damian5602 (#162).
 - What's new and a ready update stay clickable, at the height of the pill, when hovering opens the panel. Thanks to damian5602 (#161).
+- Follow up to five TV shows on TVmaze and see each next episode in local time with its network.
+- Read historical events for today from Wikipedia On this day in Pilune's language when available.
+- Track recent USGS earthquakes above a chosen magnitude, newest first.
+- Browse top PC game deals from CheapShark with old and new prices and store names.
+- Follow public Mastodon profiles with follower counts, post totals and latest posts.
+- See today's and seven-day WakaTime coding totals with top languages and projects.
+- Monitor AdGuard Home DNS queries, share blocked today and protection status on HTTPS or private networks.
 
 ## 0.2.5 (2027-01-02)
 

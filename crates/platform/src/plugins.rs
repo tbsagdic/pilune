@@ -59,6 +59,13 @@ macro_rules! bundled {
 
 /// Plugin kèm sẵn. Phần lớn cần khoá của người dùng, chưa điền thì không gửi gì ra mạng.
 pub const BUNDLED: &[(&str, &str)] = bundled![
+    "tv-shows",
+    "on-this-day",
+    "earthquakes",
+    "game-deals",
+    "mastodon",
+    "wakatime",
+    "adguard-home",
     "codeforces",
     "bluesky",
     "lastfm",
@@ -213,7 +220,7 @@ impl Entry {
     }
 
     fn due(&self, now: Instant, is_open: bool) -> bool {
-        let due_open = is_open && !matches!(self.id, "chess" | "holidays")
+        let due_open = is_open && !matches!(self.id, "chess" | "holidays" | "tv-shows" | "on-this-day" | "game-deals")
             && self.errors == 0
             && self.last_ok.is_none_or(|(at, _)| now.saturating_duration_since(at) >= OPEN_STALE)
             && self.last_attempt.is_none_or(|at| now.saturating_duration_since(at) >= OPEN_STALE);
@@ -900,6 +907,9 @@ fn input_signature(spec: &Spec, cfg: &BTreeMap<String, String>, secs: &BTreeMap<
     };
     if spec.native() == Some("caldav") {
         mix(cfg.get("excluded").map_or("", String::as_str).as_bytes());
+    }
+    if spec.id == "on-this-day" {
+        mix(pilune_core::lang::code().as_bytes());
     }
     for f in &spec.fields {
         mix(f.key.as_bytes());
@@ -1678,7 +1688,7 @@ fn collect_data(
         }
         data.insert(name, merged);
     }
-    if spec.id == "chess" && data.is_empty() { return Err(service_error(404, &Value::Null)); }
+    if matches!(spec.id.as_str(), "chess" | "tv-shows") && data.is_empty() { return Err(service_error(404, &Value::Null)); }
     if spec.id == "home-assistant" && !cfg.get("entities").is_some_and(|ids|
         ids.split(',').map(str::trim).any(|id| data["states"].as_array().is_some_and(|rows| rows.iter().any(|v| v["entity_id"] == id))))
     {
@@ -2102,6 +2112,28 @@ arguments = { startAt = "{now|iso:date}" }
         let error = fetch_with_timeout(&post, Duration::from_secs(4)).unwrap_err();
         server.join().unwrap();
         assert!(error.contains("307") && !error.contains("demo-key"));
+    }
+
+    #[test]
+    fn adguard_home_scopes_credentials_and_rejects_redirects() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let spec = Spec::parse("adguard-home", include_str!("../plugin/adguard-home/plugin.toml")).unwrap();
+        let cfg = BTreeMap::from([("host".into(), url), ("user".into(), "admin".into())]);
+        let other = BTreeMap::from([("host".into(), "https://example.org".into()), ("user".into(), "admin".into())]);
+        assert_ne!(secret_owner(&spec, true, &cfg), secret_owner(&spec, true, &other));
+        let secrets = BTreeMap::from([("password".into(), "demo-pass".into())]);
+        let get = spec.prepare_request(0, &Map::new(), &cfg, &secrets, local_now()).unwrap().unwrap();
+        let server = thread::spawn(move || {
+            let (mut s, _) = listener.accept().unwrap();
+            let request = google::tests::read_http_request(&mut s);
+            assert!(request.starts_with("GET /control/status "));
+            assert!(request.contains("Basic YWRtaW46ZGVtby1wYXNz"));
+            s.write_all(b"HTTP/1.1 307 Redirect\r\nLocation: /other\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").unwrap();
+        });
+        let error = fetch_with_timeout(&get, Duration::from_secs(4)).unwrap_err();
+        server.join().unwrap();
+        assert!(error.contains("307") && !error.contains("demo-pass"));
     }
 
     #[test]

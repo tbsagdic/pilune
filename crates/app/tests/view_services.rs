@@ -35,6 +35,8 @@ fn every_service_draws_from_its_documented_reply() {
         ("vi", Brightness::Light, "vi-light"),
         ("en", Brightness::Dark, "en-dark"),
         ("en", Brightness::Light, "en-light"),
+        ("de", Brightness::Dark, "de-dark"),
+        ("de", Brightness::Light, "de-light"),
     ] {
         let mut app = sample::app(&|name| sample_pic(&ink, name));
         pilune_core::lang::set(language);
@@ -83,10 +85,11 @@ fn draw(ink: &Ink, mut app: pilune_core::app::App, output: Option<&Path>) {
         ids.push(id);
     }
     for id in ["home-assistant", "football", "formula-one", "anilist", "chess", "todoist",
-        "hacker-news", "holidays", "lastfm", "bluesky", "codeforces", "toggl"] {
+        "hacker-news", "holidays", "lastfm", "bluesky", "codeforces", "toggl",
+        "tv-shows", "on-this-day", "earthquakes", "game-deals", "mastodon", "wakatime", "adguard-home"] {
         assert!(ids.iter().any(|name| name == id), "{id}");
     }
-    assert!(ids.len() >= 38, "{ids:?}");
+    assert!(ids.len() >= 45, "{ids:?}");
     for required in ["search-console", "google-analytics", "x", "instagram"] {
         assert!(ids.iter().any(|id| id == required), "thiếu plugin {required} trong {ids:?}");
     }

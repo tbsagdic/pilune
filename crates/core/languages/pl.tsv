@@ -4074,3 +4074,9 @@ Invalid time	Nieprawidłowa godzina
 Start mode	Włącz tryb
 End mode	Wyłącz tryb
 Unavailable: {}	Niedostępne: {}
+No date	Brak daty
+{year} BCE	{year} p.n.e.
+Free [price]	Za darmo
+{n} posts	{n} wpisów
+Last 7 days: {total}	Ostatnie 7 dni: {total}
+{queries} queries · {blocked} blocked	{queries} zapytań · zablokowano {blocked}

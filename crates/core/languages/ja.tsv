@@ -4074,3 +4074,9 @@ Invalid time	時刻が無効です
 Start mode	モードを開始
 End mode	モードを終了
 Unavailable: {}	利用できません: {}
+No date	日付未定
+{year} BCE	紀元前{year}年
+Free [price]	無料
+{n} posts	{n}件の投稿
+Last 7 days: {total}	過去7日間: {total}
+{queries} queries · {blocked} blocked	{queries}件 · {blocked}件ブロック

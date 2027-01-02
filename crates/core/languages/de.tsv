@@ -4074,3 +4074,9 @@ Invalid time	Ungültige Uhrzeit
 Start mode	Modus starten
 End mode	Modus beenden
 Unavailable: {}	Nicht verfügbar: {}
+No date	Kein Datum
+{year} BCE	{year} v. Chr.
+Free [price]	Kostenlos
+{n} posts	{n} Beiträge
+Last 7 days: {total}	Letzte 7 Tage: {total}
+{queries} queries · {blocked} blocked	{queries} Anfragen · {blocked} blockiert

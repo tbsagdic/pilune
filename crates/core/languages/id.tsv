@@ -4074,3 +4074,9 @@ Invalid time	Waktu tidak valid
 Start mode	Mulai mode
 End mode	Akhiri mode
 Unavailable: {}	Tidak tersedia: {}
+No date	Belum ada tanggal
+{year} BCE	{year} SM
+Free [price]	Gratis
+{n} posts	{n} postingan
+Last 7 days: {total}	7 hari terakhir: {total}
+{queries} queries · {blocked} blocked	{queries} kueri · {blocked} diblokir

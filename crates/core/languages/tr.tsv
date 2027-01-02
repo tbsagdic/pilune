@@ -4074,3 +4074,9 @@ Invalid time	Geçersiz saat
 Start mode	Modu başlat
 End mode	Modu bitir
 Unavailable: {}	Kullanılamıyor: {}
+No date	Tarih yok
+{year} BCE	MÖ {year}
+Free [price]	Ücretsiz
+{n} posts	{n} gönderi
+Last 7 days: {total}	Son 7 gün: {total}
+{queries} queries · {blocked} blocked	{queries} sorgu · {blocked} engellendi

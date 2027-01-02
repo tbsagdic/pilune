@@ -4074,3 +4074,9 @@ Invalid time	잘못된 시간
 Start mode	모드 시작
 End mode	모드 종료
 Unavailable: {}	사용할 수 없음: {}
+No date	날짜 미정
+{year} BCE	기원전 {year}년
+Free [price]	무료
+{n} posts	게시물 {n}개
+Last 7 days: {total}	최근 7일: {total}
+{queries} queries · {blocked} blocked	요청 {queries}건 · 차단 {blocked}건

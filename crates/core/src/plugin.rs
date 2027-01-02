@@ -84,6 +84,9 @@ pub fn clean_input(id: &str, key: &str, raw: &str) -> String {
     if matches!(id, "x" | "bluesky") && key == "username" && let Some(name) = value.strip_prefix('@') {
         return name.into();
     }
+    if id == "mastodon" && key == "username" && let Some(name) = value.strip_prefix('@') {
+        return name.split('@').next().unwrap_or(name).into();
+    }
     if (matches!(id, "coin" | "dodo") && key == "currency") || (id == "holidays" && key == "country") {
         return value.to_ascii_uppercase();
     }
@@ -109,6 +112,9 @@ pub fn clean_input(id: &str, key: &str, raw: &str) -> String {
         ("pypi", "package", "pypi.org") => part("project/"),
         ("npm", "package", "npmjs.com") => path.strip_prefix("package/").map(|p| p.split("/v/").next().unwrap_or(p).into()),
         ("coin", "coin", "coingecko.com") => path.split_once("/coins/").map(|(_, p)| first(p)),
+        ("tv-shows", "shows", "tvmaze.com") => part("shows/").filter(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())),
+        ("mastodon", "username", _) if path.starts_with('@') => Some(first(path).trim_start_matches('@').into()),
+        ("mastodon", "host", _) => Some(url.split(['/', '?', '#']).next().unwrap_or("").into()),
         ("search-console", "site", "search.google.com") if path.starts_with("search-console/") || path == "search-console" => {
             url.split_once('?').and_then(|(_, query)| query.split('#').next())
                 .and_then(|query| query.split('&').find_map(|p| p.strip_prefix("resource_id=")))
@@ -921,6 +927,30 @@ impl Spec {
                 root_map.insert(key.into(), format!("{y}-{m:02}-{d:02}").into());
             }
         }
+        if self.id == "tv-shows" {
+            for (i, raw) in all_fields["shows"].as_str().unwrap_or_default()
+                .split(',').map(str::trim).filter(|s| !s.is_empty()).take(5).enumerate()
+            {
+                let item = clean_input("tv-shows", "shows", raw);
+                let key = if !item.is_empty() && item.bytes().all(|b| b.is_ascii_digit()) {
+                    format!("s{i}_id")
+                } else {
+                    format!("s{i}_q")
+                };
+                root_map.insert(key, item.into());
+            }
+        }
+        if self.id == "on-this-day" {
+            let (_, m, d) = time::date_of((now.unix + now.tz).div_euclid(86400));
+            root_map.insert("wiki_lang".into(), everyday::wiki_lang(crate::lang::code()).into());
+            root_map.insert("month".into(), format!("{m:02}").into());
+            root_map.insert("day".into(), format!("{d:02}").into());
+        }
+        if self.id == "earthquakes" {
+            let raw = all_fields["min"].as_str().unwrap_or("4.5").trim().replace(',', ".");
+            let mag = raw.parse::<f64>().ok().filter(|v| v.is_finite()).unwrap_or(4.5).clamp(0.0, 10.0);
+            root_map.insert("min_mag".into(), format!("{mag:.1}").into());
+        }
         root_map.insert("field".into(), Value::Object(all_fields));
         root_map.insert("now".into(), Value::from(now.unix));
         root_map
@@ -1034,10 +1064,13 @@ impl Spec {
             uses_secret = true;
         }
 
-        let url = if self.id == "home-assistant" {
-            everyday::home_url(root["field"]["host"].as_str().unwrap_or_default())?
-        } else {
-            expand_request_url(req, root, append, now)?
+        let url = match self.id.as_str() {
+            "home-assistant" => everyday::local_server_url(root["field"]["host"].as_str().unwrap_or_default(), "/api/states")?,
+            "adguard-home" => {
+                let path = if req.name == "status" { "/control/status" } else { "/control/stats" };
+                everyday::local_server_url(root["field"]["host"].as_str().unwrap_or_default(), path)?
+            }
+            _ => expand_request_url(req, root, append, now)?,
         };
 
         let mut headers = Vec::with_capacity(req.headers.len());
@@ -1073,7 +1106,7 @@ impl Spec {
             headers,
             body,
             uses_secret,
-            no_redirect: self.id == "home-assistant",
+            no_redirect: matches!(self.id.as_str(), "home-assistant" | "adguard-home"),
         })
     }
 
@@ -1573,6 +1606,7 @@ fn expr_uses_secret(expr: &str, secrets: &BTreeSet<String>) -> bool {
         let p = part.trim();
         let candidate = p
             .strip_prefix("of_max:")
+            .or_else(|| p.strip_prefix("basic:="))
             .or_else(|| p.strip_prefix("money:="))
             .or_else(|| p.strip_prefix("cents:="))
             .or_else(|| p.strip_prefix("divide:="))
@@ -1917,10 +1951,14 @@ fn apply_filter(val: Value, filter: &str, root: &Value, item: Option<&Value>, no
             };
             if empty { Value::String(arg.unwrap_or("").to_string()) } else { val }
         }
-        // HTTP Basic sign-in with the value as the name and the argument as the password.
+        // HTTP Basic sign-in with the value as the name and the argument (or `=path`) as the password.
         "basic" => {
             use base64::{Engine, engine::general_purpose::STANDARD};
-            val.as_str().map_or(Value::Null, |v| STANDARD.encode(format!("{v}:{}", arg.unwrap_or(""))).into())
+            let pass = match arg.and_then(|a| a.trim().strip_prefix('=')) {
+                Some(path) => value_to_text(&eval_path(path.trim(), root, item)),
+                None => arg.unwrap_or("").to_string(),
+            };
+            val.as_str().map_or(Value::Null, |v| STANDARD.encode(format!("{v}:{pass}")).into())
         }
         "sum" => match &val {
             Value::Array(arr) => {

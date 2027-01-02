@@ -4074,3 +4074,9 @@ Invalid time	Неверное время
 Start mode	Включить режим
 End mode	Выключить режим
 Unavailable: {}	Недоступно: {}
+No date	Нет даты
+{year} BCE	{year} до н. э.
+Free [price]	Бесплатно
+{n} posts	{n} записей
+Last 7 days: {total}	За 7 дней: {total}
+{queries} queries · {blocked} blocked	{queries} запросов · заблокировано {blocked}

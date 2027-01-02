@@ -4074,3 +4074,9 @@ Invalid time	Heure non valide
 Start mode	Activer le mode
 End mode	Désactiver le mode
 Unavailable: {}	Indisponible : {}
+No date	Pas de date
+{year} BCE	{year} av. J.-C.
+Free [price]	Gratuit
+{n} posts	{n} publications
+Last 7 days: {total}	7 derniers jours : {total}
+{queries} queries · {blocked} blocked	{queries} requêtes · {blocked} bloquées
