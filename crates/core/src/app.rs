@@ -523,6 +523,8 @@ pub(crate) struct State {
     lowest_battery: u8,
     /// Lúc thanh tự ẩn hiện ra, và lúc nó trượt đi.
     bar_windows: Vec<(MonitorId, bool, Rect)>,
+    /// The display of the last window in use, for a bar that follows it.
+    in_use: MonitorId,
     bar_pending: Vec<(MonitorId, bool, Rect)>,
     bar_settle: Option<Ms>,
     bar_show: Option<Ms>,
@@ -726,6 +728,7 @@ impl App {
                 charge_id: 0,
                 lowest_battery: 100,
                 bar_windows: vec![],
+                in_use: 0,
                 bar_pending: vec![],
                 bar_settle: None,
                 bar_show: None,
@@ -1062,7 +1065,7 @@ impl App {
             if self.state.hidden_pill == self.bar_up { self.reveal_hidden_pill(); }
             self.state.hidden_once = None;
         }
-        if !self.config.bar.auto_hide.enabled() && self.state.hidden_once.is_none() {
+        if !self.bar_slides() && self.state.hidden_once.is_none() {
             (self.bar_up, self.state.bar_near) = (None, None);
             (self.state.bar_show, self.state.bar_hide) = (None, None);
             return;
@@ -1108,6 +1111,26 @@ impl App {
             && !self.state.bar_windows.iter().any(|&(i, max, _)| i == mon && max)))
     }
 
+    /// The bar slides at the edge: it hides by itself, or it follows the display in use.
+    pub fn bar_slides(&self) -> bool {
+        self.config.bar.auto_hide.enabled() || self.config.bar.follow_display
+    }
+
+    /// This bar waits at the edge because another display is in use.
+    fn bar_elsewhere(&self, mon: MonitorId) -> bool {
+        self.config.bar.follow_display && self.has_bar(mon) && self.has_bar(self.state.in_use) && mon != self.state.in_use
+    }
+
+    /// The pointer pulled out a bar that will slide back.
+    pub fn bar_visits(&self, mon: MonitorId) -> bool {
+        self.config.bar.auto_hide.enabled() || (self.bar_elsewhere(mon) && self.bar_up == Some(mon))
+    }
+
+    /// The bar drops its glass while a maximized window fills this display.
+    pub fn bar_solid(&self, mon: MonitorId) -> bool {
+        self.config.bar.solid_maximized && self.state.bar_windows.iter().any(|&(id, max, _)| id == mon && max)
+    }
+
     /// Only mask a maximized frame that actually meets the reserved work area.
     pub fn corner_frame(&self, mon: MonitorId) -> Option<Rect> {
         use crate::config::{Edge, Shape};
@@ -1138,7 +1161,7 @@ impl App {
         let covered = self.fullscreen.get(mon).copied().unwrap_or(false);
         use crate::config::AutoHide;
         if self.bar_focus == Some(mon) || self.bar_up == Some(mon) || covered { return false; }
-        if self.state.hidden_once == Some(mon) { return true; }
+        if self.state.hidden_once == Some(mon) || self.bar_elsewhere(mon) { return true; }
         match self.config.bar.auto_hide {
             AutoHide::Never => false,
             AutoHide::Always => true,
@@ -1164,6 +1187,7 @@ impl App {
 
     /// Pill đang thu lại còn một vạch trên màn hình này. Nằm giữa thanh thì thanh hiện là nó hiện theo.
     pub fn pill_tucked(&self, mon: MonitorId) -> bool {
+        if self.bar_elsewhere(mon) && self.bar_up != Some(mon) { return true; }
         if self.apart_on(mon) {
             self.state.hidden_pill == Some(mon) || (!self.config.pill.reserve_space && self.tucked)
         } else {
@@ -2517,6 +2541,9 @@ impl App {
                 let before: Vec<_> = self.apps.iter().flat_map(|a| &a.windows).map(|w| w.id).collect();
                 let changed = self.focus.is_some() && front_key(&list) != front_key(&self.state.raw_apps);
                 self.on_apps(list, fx);
+                if let Some(w) = self.apps.iter().flat_map(|a| &a.windows).find(|w| w.active) {
+                    self.state.in_use = w.monitor;
+                }
                 self.drawer_after_apps(fx);
                 if changed {
                     self.focus_front(fx);

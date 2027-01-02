@@ -926,8 +926,9 @@ fn monitor_options(cx: &Cx, s: &Settings) -> Option<N> {
     let shown: Vec<usize> = (0..monitors.len()).filter(|&j| cx.app.has_bar(j)).collect();
     let label = (spec(181).title)();
     let only: Vec<String> = (1..=monitors.len()).map(|n| tf!("Chỉ {}", "Only {}", n)).collect();
-    let mut choices = vec![(t!("Tất cả", "All"), shown.len() == monitors.len(), act(Do::BarScreens((0..monitors.len()).collect())))];
+    let mut choices = vec![(t!("Tất cả", "All"), !b.follow_display && shown.len() == monitors.len(), act(Do::BarScreens((0..monitors.len()).collect())))];
     choices.extend(only.iter().enumerate().map(|(j, name)| (name.as_str(), shown == [j], act(Do::BarScreens(vec![j])))));
+    choices.push((t!("Đang dùng", "In use"), b.follow_display && shown.len() > 1, act(Do::BarFollow)));
     let mut rows = vec![setting(label, "", segments(cx, label, &choices))];
     let left = monitors.iter().map(|m| m.rect.x).min()?;
     let top = monitors.iter().map(|m| m.rect.y).min()?;
@@ -2831,6 +2832,9 @@ fn bar_style(cx: &Cx, s: &Settings) -> Vec<N> {
                 rows.push(toggle(cx, t!("Bo góc cạnh thanh nổi", "Round corners by the floating bar"),
                     t!("Phủ đen hai góc cửa sổ phóng to.", "Mask two maximized window corners in black."),
                     bar.round_window_corners, "bar", "round_window_corners"));
+                rows.push(toggle(cx, t!("Thanh đặc khi cửa sổ phóng to", "Solid behind maximized windows"),
+                    t!("Bỏ kính mờ trên thanh khi một cửa sổ phủ kín màn hình đó", "The bar loses its glass while a window fills that display"),
+                    bar.solid_maximized, "bar", "solid_maximized"));
                 rows
             },
         ),
@@ -3072,6 +3076,7 @@ fn apps(cx: &Cx, s: &Settings) -> Vec<N> {
                     &[
                         zoom(t!("Lớn", "Large"), Magnify::Large, "large"),
                         zoom(t!("Vừa", "Medium"), Magnify::Medium, "medium"),
+                        zoom(t!("Chỉ icon này", "Only this icon"), Magnify::Single, "single"),
                         zoom(t!("Tắt", "Off"), Magnify::Off, "off"),
                     ],
                 ),

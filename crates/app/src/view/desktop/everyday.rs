@@ -5,7 +5,7 @@ fn caption(s: &str) -> N {
     ellipsis(s, 14., 500).color(MUTED)
 }
 
-fn ring(value: f32, side: f32, color: Color, label: &str) -> N {
+pub(super) fn ring(value: f32, side: f32, color: Color, label: &str) -> N {
     let width = (side * 0.0625).min(12.);
     let arc =
         Shape::Ring { radius: (side - width) / 2. - 1., width, value: value.clamp(0., 1.), color, track: WHITE.alpha(0.16) };

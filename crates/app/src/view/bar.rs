@@ -675,6 +675,7 @@ pub fn dock_pointer(cx: &Cx, screen_w: f32, pill_w: f32) -> Option<(f32, f32)> {
     }
     let places = bar(&Cx { pointer: None, ..*cx }, screen_w, pill_w);
     let apps = places.iter().find(|p| p.0 == Cluster::Apps)?.1;
+    if cx.app.config.dock.magnify == Magnify::Single { return Some((x - apps.x - apps_pad(cx), ZOOM)); }
     // Ngược lại của `push`: mỗi phía nở nhiều nhất `most * REACH / 2`.
     let most = dock_room(cx, screen_w, pill_w, &places, apps) / (reach(cx) * 0.5);
     Some((x - apps.x - apps_pad(cx), 1.0 + (SQUEEZE + most * slot_width(cx)) / cx.app.bar_icon()))
@@ -682,12 +683,22 @@ pub fn dock_pointer(cx: &Cx, screen_w: f32, pill_w: f32) -> Option<(f32, f32)> {
 
 /// Icon ngay dưới chuột to gấp bấy nhiêu lần.
 fn zoom_most(cx: &Cx) -> f32 {
-    let want = if cx.app.config.dock.magnify == Magnify::Medium { 1.0 + (ZOOM - 1.0) * 0.55 } else { ZOOM };
+    let want = match cx.app.config.dock.magnify {
+        Magnify::Medium => 1.0 + (ZOOM - 1.0) * 0.55,
+        // The icon grows over its own gap only.
+        Magnify::Single => ((slot_width(cx) + 2.) / cx.app.bar_icon()).max(1.25),
+        _ => ZOOM,
+    };
     want.min(cx.zoom)
 }
 
 /// Độ phóng của icon có tâm cách chuột `away`, như Dock của macOS.
 fn icon_zoom(cx: &Cx, away: f32, most: f32) -> f32 {
+    if cx.app.config.dock.magnify == Magnify::Single {
+        // Two neighbors trade places around their shared edge, so crossing it never jumps.
+        let t = ((away.abs() / dock_step(cx) - 0.3) / 0.4).clamp(0., 1.);
+        return 1.0 + cx.app.dock_progress() * (most - 1.0) * (1. - t * t * (3. - 2. * t));
+    }
     let t = (away / reach(cx)).clamp(-1., 1.);
     1.0 + cx.app.dock_progress() * (most - 1.0) * (0.5 + 0.5 * (std::f32::consts::PI * t).cos())
 }
@@ -695,6 +706,7 @@ fn icon_zoom(cx: &Cx, away: f32, most: f32) -> f32 {
 /// Điểm cách chuột `away` thì dạt thêm ra xa bấy nhiêu. Đây là tổng phần nở thêm từ chuột tới đó, nên các ô luôn khít nhau.
 fn push(cx: &Cx, away: f32, zoom: f32) -> f32 {
     use std::f32::consts::{PI, TAU};
+    if cx.app.config.dock.magnify == Magnify::Single { return 0.; }
     let reach = reach(cx);
     let t = away.clamp(-reach, reach);
     let most = (cx.app.bar_icon() * (zoom - 1.0) - SQUEEZE) / dock_step(cx);
@@ -1905,7 +1917,7 @@ pub(crate) fn side_layout(cx: &Cx) -> (usize, Vec<(Cluster, RectF)>) {
     // Reserve only the growth that cannot fit in the outer margins. Keep the
     // same overflow cutoff during a sweep and leave the desktop corner free.
     let extra = (room - used(&entries)).max(0.);
-    let growth = if cx.app.reduced_motion || cx.app.config.dock.magnify == Magnify::Off { 0. } else {
+    let growth = if cx.app.reduced_motion || matches!(cx.app.config.dock.magnify, Magnify::Single | Magnify::Off) { 0. } else {
         ((zoom_most(cx) - 1.) * cx.app.bar_icon() - SQUEEZE).max(0.) * 1.5
     };
     let before = (growth - 14.).max(0.).min(extra);

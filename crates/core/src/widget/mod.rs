@@ -405,6 +405,7 @@ pub static ALL: crate::lang::Table<Info> = crate::lang::table!(label, [
     info("uptime", label("Máy chạy được", "Uptime"), Group::Machine, "k-history", label("Từ lúc bật máy tới giờ", "Time since startup")),
     info("screen_time", label("Thời gian dùng máy", "Screen time"), Group::Machine, "k-data-line", label("Hôm nay dùng app nào bao lâu", "Time spent in each app today")),
     info("quick_commands", label("Nút nhanh", "Shortcuts"), Group::Machine, "k-lightbulb", label("Chụp màn hình, hiện desktop, bàn phím ảo và các việc hay làm", "Screenshots, desktop, on-screen keyboard and more")),
+    info("touch_keyboard", label("Bàn phím cảm ứng", "Touch keyboard"), Group::Machine, "f-keyboard", label("Mở bàn phím trên màn hình của Windows", "Open the on-screen keyboard of Windows")),
     info("subscriptions", label("Gói đăng ký", "Subscriptions"), Group::Time, "k-calendar-clock", label("Kỳ thanh toán và tổng chi tháng này", "Renewals and spending this month")),
     info("clock", label("Đồng hồ", "Clock"), Group::Time, "k-clock", label("Giờ", "Time")),
     info("calendar", label("Lịch", "Calendar"), Group::Time, "k-calendar", label("Lịch tháng có âm lịch, sự kiện từ Google hoặc Outlook", "Lunar dates and events from Google or Outlook")).net(label("địa chỉ lịch bạn thêm", "calendar URLs you add")),

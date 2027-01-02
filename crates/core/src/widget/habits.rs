@@ -109,8 +109,10 @@ pub(super) fn act(app: &mut App, d: Do, fx: &mut Vec<Effect>) {
 }
 
 pub fn streak_label(h: &Habit, day: i64) -> String {
-    let n = h.streak(day);
-    tf!("{n} ngày", "{n} days" | "{n} day" if n == 1)
+    match h.streak(day) {
+        0 => String::new(),
+        n => tf!("Chuỗi {n}", "Streak {n}"),
+    }
 }
 
 pub(super) fn face(app: &App) -> Face {

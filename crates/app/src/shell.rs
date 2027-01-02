@@ -708,7 +708,7 @@ fn start(opt: Options) -> windows::core::Result<()> {
         update: Updater::start(&worker, config.updates.auto && !opt.check, emit.clone(), files.logger()),
         hidden,
     };
-    src.apps.watch_bounds(config.bar.auto_hide.smart() || config.bar.round_window_corners);
+    src.apps.watch_bounds(config.bar.auto_hide.smart() || config.bar.round_window_corners || config.bar.solid_maximized);
     src.apps.configure(&config);
     if !config.start.background.is_empty() {
         let dir = files.local().join("start-background");
@@ -2288,7 +2288,7 @@ impl Shell {
             self.src.repos = Repos::start(&self.worker, c.start.project_folders.clone(), self.emit.clone());
             self.src.repos.count_commits(c.github.enabled);
         }
-        self.src.apps.watch_bounds(c.bar.auto_hide.smart() || c.bar.round_window_corners);
+        self.src.apps.watch_bounds(c.bar.auto_hide.smart() || c.bar.round_window_corners || c.bar.solid_maximized);
         self.src.apps.configure(c);
         if external(c, self.app.workspace_rest) != self.src.glaze.is_some() {
             self.src.glaze = external(c, self.app.workspace_rest).then(|| Glaze::start(&self.worker, self.emit.clone()));
@@ -2569,7 +2569,7 @@ impl Shell {
     // A revealed bar has gaps that belong to the app below, so leaving an island is not leaving the bar.
     // Ask for the cursor only while the bar is out, never while it is tucked.
     fn watch_bar_edge(&mut self) {
-        let want = !self.app.away && self.app.config.bar.auto_hide.enabled() && self.app.bar_up.is_some();
+        let want = !self.app.away && self.app.bar_slides() && self.app.bar_up.is_some();
         if want != self.watch_edge {
             self.watch_edge = want;
             self.edge_near = None;
@@ -4876,8 +4876,11 @@ impl Shell {
             Effect::KeepAwake(on) => system::keep_awake(on),
             Effect::Sys(what) => {
                 let emit = self.emit.clone();
+                // Shift while choosing Restart opens the recovery options, as in the Windows Start menu.
+                // SAFETY: Reads one key state and passes no pointers.
+                let recovery = what == pilune_core::msg::Sys::Restart && unsafe { GetAsyncKeyState(i32::from(VK_SHIFT.0)) < 0 };
                 self.aside("system", move || {
-                    let result = system::run(what).inspect_err(diagnostics::record);
+                    let result = if recovery { system::restart_to_recovery() } else { system::run(what) }.inspect_err(diagnostics::record);
                     if result.is_err() && let Some(event) = system_failure(what) {
                         emit(event);
                     }

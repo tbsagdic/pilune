@@ -547,9 +547,9 @@ impl App {
         if let Some(preview_id) = self.coding.clip_ui.preview.as_ref().map(|p| p.id) {
             match nav {
                 Nav::Space => self.coding.clip_ui.preview = None,
-                Nav::Enter { shift, .. } => {
+                Nav::Enter { ctrl, shift } => {
                     self.set_open(None, fx);
-                    fx.push(Effect::ClipPaste { id: preview_id, plain: shift });
+                    fx.push(if ctrl { Effect::ClipCopy(preview_id) } else { Effect::ClipPaste { id: preview_id, plain: shift } });
                 }
                 Nav::Pin => self.clip_pin(now, preview_id, fx),
                 Nav::Delete => self.clip_drop(now, preview_id, fx),
@@ -591,10 +591,10 @@ impl App {
                 self.coding.clip_ui.filter = FILTERS[next].0;
                 self.coding.sync_clip_selection();
             }
-            Nav::Enter { shift, .. } => {
+            Nav::Enter { ctrl, shift } => {
                 if let Some(id) = active() {
                     self.set_open(None, fx);
-                    fx.push(Effect::ClipPaste { id, plain: shift });
+                    fx.push(if ctrl { Effect::ClipCopy(id) } else { Effect::ClipPaste { id, plain: shift } });
                 }
             }
             Nav::Digit(d) if (1..=9).contains(&d) && self.coding.clip_ui.query.is_empty() => {

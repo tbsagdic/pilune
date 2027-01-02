@@ -105,6 +105,17 @@ fn everyday_faces_are_distinct_at_every_size() {
         "[00:01]One more step\n[00:03]High above\n[00:05]Clouds drift by\n[00:08]Sun on the roof\n[00:12]Morning light"
     )));
     app.config.clock.twelve_hour = true;
+    let today = pilune_core::widget::habits::today(&app);
+    app.saved.widgets.habits.items = ["Read ten pages", "Walk outside", "Drink water", "Stretch", "Practice piano"]
+        .into_iter()
+        .enumerate()
+        .map(|(i, name)| pilune_core::widget::habits::Habit {
+            id: i as u32 + 1,
+            name: name.into(),
+            days: if i == 4 { 31 } else { 127 },
+            done: (today - 300..=today - i64::from(i % 2 == 0)).filter(|d| d % (5 + i as i64) != 2).collect(),
+        })
+        .collect();
     for code in ["vi", "en", "de", "ja"] {
         lang::set(code);
         for (id, count) in [
@@ -119,6 +130,7 @@ fn everyday_faces_are_distinct_at_every_size() {
             ("world_clock", 2),
             ("music", 2),
             ("lyrics", 3),
+            ("habits", 3),
             ("clock", 4),
         ] {
             assert_eq!(faces(id).len(), count);

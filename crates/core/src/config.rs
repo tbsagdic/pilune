@@ -66,12 +66,16 @@ pub struct BarConfig {
     pub app_alignment: Option<AppAlignment>,
     /// Màn hình phụ cũng có thanh.
     pub other_screens: bool,
+    /// Only the display of the window in use shows its bar.
+    pub follow_display: bool,
     pub desktop_corner: bool,
     /// Widgets on the bar stay where they are. Settings can still move them.
     pub locked: bool,
     pub gap: u8,
     pub shadow: u8,
     pub round_window_corners: bool,
+    /// No glass on a display while a maximized window fills it.
+    pub solid_maximized: bool,
     /// From the outer clusters to the left and right screen edges, for the floating bar.
     pub side_gap: u8,
     /// Corners of the floating clusters and pill. Half the bar height or more is fully round.
@@ -262,6 +266,7 @@ impl Default for BarConfig {
             width: 52,
             app_alignment: None,
             other_screens: true,
+            follow_display: false,
             desktop_corner: true,
             locked: false,
             gap: 10,
@@ -269,6 +274,7 @@ impl Default for BarConfig {
             radius: 25,
             shadow: 18,
             round_window_corners: false,
+            solid_maximized: false,
             hidden_screens: vec![],
             hidden_clusters: vec![],
             apps_per_screen: false,
@@ -729,6 +735,8 @@ pub enum Magnify {
     #[default]
     Large,
     Medium,
+    /// Only the icon under the pointer grows, its neighbors stay where they are.
+    Single,
     Off,
 }
 
@@ -1942,6 +1950,8 @@ width = 52
 # app_alignment = \"center\"
 # Show the bar on the other screens too.
 other_screens = true
+# With several displays, show the bar only on the one with the window in use. Its space stays kept on the others.
+follow_display = false
 # Click the end of the bar to show the desktop, and again to bring the windows back.
 desktop_corner = true
 # Keep widgets in place, so a stray drag cannot move them.
@@ -1951,6 +1961,8 @@ gap = 10
 shadow = 18
 # Click-through corner masks beside a floating bar.
 round_window_corners = false
+# A solid bar instead of glass on a display that a maximized window fills.
+solid_maximized = false
 # Space from the outer clusters of the floating bar to the left and right screen edges, 0 to 64 px.
 side_gap = 14
 # Corner radius of everything that floats on the bar, in px. Half the bar height or more is fully round.
@@ -2059,7 +2071,7 @@ labels = false
 split_windows = false
 # Show profile pictures for browsers with multiple profiles.
 browser_profiles = true
-# Icons grow under the pointer: \"large\", \"medium\" or \"off\".
+# Icons grow under the pointer: \"large\", \"medium\", \"single\" (only that icon) or \"off\".
 magnify = \"large\"
 # Rest the pointer on an app to see its windows.
 previews = true

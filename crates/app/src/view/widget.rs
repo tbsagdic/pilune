@@ -85,6 +85,8 @@ pub(super) fn cluster(cx: &Cx, id: WidgetId) -> Option<Node<Action>> {
     let place = pilune_core::widget::place(id);
     let click = if plugin.is_some_and(|p| p.state == PluginState::NeedsSetup) {
         Action::Settings(pilune_core::settings::Do::Plugin(Some(id)))
+    } else if id == "touch_keyboard" {
+        Action::Widget(WidgetDo::Machine(pilune_core::widget::machine::Do::TouchKeyboard))
     } else {
         Action::Toggle(place)
     };

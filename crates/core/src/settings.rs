@@ -440,6 +440,8 @@ pub enum Do {
     Display(usize),
     /// Show the bar on exactly these displays.
     BarScreens(Vec<usize>),
+    /// One bar that moves to the display in use.
+    BarFollow,
     /// Mở cửa sổ ở trang này, hoặc chuyển trang khi đã mở.
     Open(Tab),
     Close,
@@ -1295,8 +1297,13 @@ impl App {
             Do::Display(i) => {
                 if let Some(s) = &mut self.settings { s.display = i; }
             }
+            Do::BarFollow => {
+                self.settings_do(mon, Do::BarScreens((0..self.monitors.len()).collect()), fx);
+                put(fx, "bar", "follow_display", Value::Bool(true));
+            }
             Do::BarScreens(on) => {
                 let Some(&first) = on.first() else { return };
+                if self.config.bar.follow_display { put(fx, "bar", "follow_display", Value::Bool(false)); }
                 if on.len() == 1 && let Some(s) = &mut self.settings { s.display = first; }
                 let number = |i: usize| (i + 1).to_string();
                 let others = on.iter().any(|&i| i > 0);

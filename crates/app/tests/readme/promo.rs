@@ -462,7 +462,7 @@ fn files(s: &Scene, mut a: App) {
             .map(|(i, (name, directory))| Entry {
                 path: format!(r"C:\Trips\{name}"),
                 directory,
-                modified: format!("12/{}/2026 09:{}", 24 - i, 10 + i * 7),
+                modified: Some((format!("12/{}/2026", 24 - i), 9, 10 + i as u8 * 7)),
                 icon: icon(if directory { pilune_core::sort::ICON_DIR } else { &name[name.rfind('.').unwrap()..] }),
             })
             .collect(),

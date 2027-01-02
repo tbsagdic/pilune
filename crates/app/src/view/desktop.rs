@@ -15,6 +15,7 @@ use pilune_ui::node::{
 };
 
 mod everyday;
+mod habits;
 
 type N = Node<Action>;
 
@@ -578,6 +579,7 @@ fn variant_face(cx: &Cx, id: WidgetId, size: Size, radius: f32, variant: u8) -> 
             }
         }
         "lyrics" => lyric_face(cx, size, radius, variant),
+        "habits" => habits::body(cx, header(), size, variant),
         "music" => match &app.media {
             None => summary(caption(t!("Chưa phát nhạc", "No music playing"))),
             Some(m) => {

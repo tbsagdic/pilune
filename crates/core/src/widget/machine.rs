@@ -315,6 +315,9 @@ pub fn face(app: &App, id: &str) -> Option<Face> {
         "uptime" => Some(uptime_face(app)),
         "screen_time" => Some(screen_time_face(app)),
         "quick_commands" => Some(quick_actions_face(app)),
+        "touch_keyboard" => Some(Face { chip: vec![], card: vec![Block::Buttons(vec![
+            Button::new(crate::t!("Bàn phím ảo", "On-screen keyboard"), Action::Widget(super::Do::Machine(Do::TouchKeyboard))),
+        ])] }),
         _ => None,
     }
 }

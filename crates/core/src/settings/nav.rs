@@ -137,7 +137,7 @@ impl Tab {
             about: || crate::t!("Chọn cạnh màn hình, chỉnh cỡ, tự ẩn và thao tác chuột", "Choose a screen edge, size, auto-hide and mouse actions"),
             parent: None, related: &[181, 177, 58],
             @fields
-            bar { app_alignment, auto_hide, background_opacity, desktop_corner, direct_status, double_click, fullscreen, gap, height, locked, middle_click, position, radius, reveal_delay, round_window_corners, shadow, side_gap, slide, wheel, width }
+            bar { app_alignment, auto_hide, background_opacity, desktop_corner, direct_status, double_click, fullscreen, gap, height, locked, middle_click, position, radius, reveal_delay, round_window_corners, shadow, side_gap, solid_maximized, slide, wheel, width }
         },
         Apps {
             category: Category::Bar, area: Area::Bar, icon: "k-apps-list",
@@ -412,7 +412,7 @@ impl Tab {
             about: || crate::t!("Chọn màn hình hiện thanh Pilune, tiện ích, ứng dụng và thông báo", "Choose which displays show the bar, widgets, open apps and notifications"),
             parent: None, related: &[1, 92, 70],
             @fields
-            bar { apps_per_screen, hidden_clusters, hidden_screens, notices_on, other_screens, screen_edges }
+            bar { apps_per_screen, follow_display, hidden_clusters, hidden_screens, notices_on, other_screens, screen_edges }
         },
         Privacy {
             category: Category::System, area: Area::None, icon: "k-settings",
