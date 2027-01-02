@@ -427,3 +427,13 @@ Dùng tên đăng nhập của tài khoản lịch.	Use your calendar account lo
 Mật khẩu ứng dụng	App password
 Tạo mật khẩu ứng dụng trong phần bảo mật của tài khoản.	Create an app password in your account security settings.
 sự kiện	events
+Xem thiết bị, bật tắt đèn và công tắc	Check devices and control lights and switches
+Nhà ở	Home
+Mở hồ sơ, chọn Bảo mật rồi tạo khoá dài hạn.	Open your profile, choose Security and create a long-lived token.
+Chép mã thiết bị từ Công cụ nhà phát triển → Trạng thái.	Copy entity IDs from Developer tools → States.
+Địa chỉ nhà	Home address
+Dùng HTTPS hoặc địa chỉ IP riêng trong mạng nhà. HTTP không mã hoá khoá.	Use HTTPS or a private home IP. HTTP sends the token unencrypted.
+Khoá dài hạn	Long-lived token
+Chỉ dùng khoá của máy chủ trên.	Only use a token for the server above.
+Mã thiết bị	Entity IDs
+Phân cách bằng dấu phẩy, tối đa tám thiết bị.	Separate up to eight IDs with commas.

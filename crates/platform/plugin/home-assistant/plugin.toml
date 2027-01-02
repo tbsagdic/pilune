@@ -1,0 +1,55 @@
+name = "Home Assistant"
+description = "Xem thiết bị, bật tắt đèn và công tắc"
+group = "Nhà ở"
+icon = "m-plugin-homeassistant"
+interval = 90
+guide = "https://developers.home-assistant.io/docs/api/rest/"
+
+[[step]]
+text = "Mở hồ sơ, chọn Bảo mật rồi tạo khoá dài hạn."
+link = "https://developers.home-assistant.io/docs/api/rest/"
+
+[[step]]
+text = "Chép mã thiết bị từ Công cụ nhà phát triển → Trạng thái."
+
+[[field]]
+key = "host"
+label = "Địa chỉ nhà"
+placeholder = "http://192.168.1.10:8123"
+help = "Dùng HTTPS hoặc địa chỉ IP riêng trong mạng nhà. HTTP không mã hoá khoá."
+is_host = true
+
+[[field]]
+key = "key"
+label = "Khoá dài hạn"
+placeholder = "eyJ…"
+help = "Chỉ dùng khoá của máy chủ trên."
+secret = true
+
+[[field]]
+key = "entities"
+label = "Mã thiết bị"
+placeholder = "light.desk, sensor.room"
+help = "Phân cách bằng dấu phẩy, tối đa tám thiết bị."
+
+[[request]]
+name = "states"
+url = "https://{field.host}/api/states"
+headers = { Authorization = "Bearer {field.key}", Content-Type = "application/json" }
+
+[bar]
+pieces = [{ text = "{home[0].reading}", when = "{home[0].reading}" }]
+
+[[card]]
+kind = "big_number"
+icon = "m-plugin-homeassistant"
+value = "{home[0].reading}"
+note = "{home[0].label}"
+
+[[card]]
+kind = "rows"
+repeat = "home"
+title = "{label}"
+value = "{reading}"
+subtitle = "{hint}"
+color = "{tone}"

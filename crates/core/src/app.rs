@@ -3710,6 +3710,7 @@ impl App {
             | Action::PortKill(_)
             | Action::ContainerRun(..)
             | Action::Url(_)
+            | Action::PluginPost(..)
             | Action::Copy(_)
             | Action::ClipCopy(_)
             | Action::ClipDrop(_)

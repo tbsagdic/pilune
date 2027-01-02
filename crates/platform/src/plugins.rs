@@ -59,6 +59,7 @@ macro_rules! bundled {
 
 /// Plugin kèm sẵn. Phần lớn cần khoá của người dùng, chưa điền thì không gửi gì ra mạng.
 pub const BUNDLED: &[(&str, &str)] = bundled![
+    "home-assistant",
     "stocks",
     "coin",
     "crates-io",
@@ -233,6 +234,7 @@ struct Shared {
     account_jobs: Vec<(WidgetId, Account)>,
     active: HashMap<WidgetId, Arc<AtomicBool>>,
     finished: Vec<(WidgetId, Option<&'static str>)>,
+    post: Option<(WidgetId, String)>,
     checks: std::collections::VecDeque<PluginCheck>,
     pending_secrets: Vec<(String, String, String)>,
     activity: games::Activity,
@@ -334,6 +336,7 @@ impl Plugins {
                 account_jobs: Vec::new(),
                 active: HashMap::new(),
                 finished: Vec::new(),
+                post: None,
                 checks: Default::default(),
                 pending_secrets: Vec::new(),
                 activity: games::Activity::default(),
@@ -387,6 +390,13 @@ impl Plugins {
 
     pub fn ask(&mut self, what: &Ask) {
         match what {
+            Ask::PluginPost(id, key) => {
+                let mut st = self.shared.0.lock().unwrap();
+                if !st.paused && st.post.is_none() && (st.open == Some(*id) || st.on.contains(id)) {
+                    st.post = Some((*id, key.clone()));
+                    self.shared.1.notify_one();
+                }
+            }
             Ask::CheckPlugin(check) => {
                 let mut st = self.shared.0.lock().unwrap();
                 st.checks.push_back((**check).clone());
@@ -657,6 +667,10 @@ fn run_loop(
                     continue;
                 }
                 let now = Instant::now();
+                let post = st.post.take().filter(|(id, key)| {
+                    !st.paused && (st.open == Some(*id) || st.on.contains(id))
+                        && entries.iter().any(|e| e.bundled && e.id == *id && e.spec.has_action(&e.face, key))
+                });
                 let mut pick: Option<usize> = None;
                 let mut earliest: Option<Instant> = None;
 
@@ -692,7 +706,9 @@ fn run_loop(
                         changed = true;
                     }
 
-                    if e.due(now, is_open) {
+                    if post.as_ref().is_some_and(|(id, _)| *id == e.id) {
+                        pick = Some(idx);
+                    } else if e.due(now, is_open) {
                         if pick.is_none() {
                             pick = Some(idx);
                         }
@@ -719,7 +735,8 @@ fn run_loop(
                     let hist = e.history.clone();
                     let history_dir = st.history_dir.clone();
                     let google_token = e.google_token.clone();
-                    break Some((id, spec, dir, cfg, secs, sig, hist, history_dir, google_token, e.owner.clone()));
+                    break Some((id, spec, dir, cfg, secs, sig, hist, history_dir, google_token, e.owner.clone(),
+                        post.filter(|(target, _)| *target == id).map(|(_, key)| key)));
                 }
 
                 if changed {
@@ -740,7 +757,7 @@ fn run_loop(
             }
         };
 
-        let Some((id, spec, dir, cfg, mut secs, sig, hist, history_dir, google_token, owner)) = job else { continue };
+        let Some((id, spec, dir, cfg, mut secs, sig, hist, history_dir, google_token, owner, post)) = job else { continue };
         let oauth = account(&spec, &owner).filter(|(k, _)| secs.get(*k).is_some_and(|v| v.starts_with("\0oauth:")));
         let mut calendars = None;
         let (result, updated_token) = match oauth.map(|(key, flow)| flow.access().map(|token| (key, token))).transpose() {
@@ -750,7 +767,13 @@ fn run_loop(
                 if let Some((key, token)) = session {
                     secs.insert(key.into(), token);
                 }
-                execute_plugin_with(&spec, dir.as_deref(), &cfg, &secs, sig, hist, &history_dir, google_token, signed_in, &*log, &mut calendars)
+                if let Some(key) = post
+                    && let Err(error) = spec.prepare_post(&key, &cfg, &secs, local_now()).and_then(|req| fetch_json(&req))
+                {
+                    (Err(error), google_token)
+                } else {
+                    execute_plugin_with(&spec, dir.as_deref(), &cfg, &secs, sig, hist, &history_dir, google_token, signed_in, &*log, &mut calendars)
+                }
             }
         };
         let finished = Instant::now();
@@ -1391,7 +1414,7 @@ fn fetch_json(req: &PreparedRequest) -> Result<Value, String> {
 
 fn fetch_with_timeout(req: &PreparedRequest, timeout: Duration) -> Result<Value, String> {
     let hdrs: Vec<(&str, &str)> = req.headers.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
-    let redirects = if req.uses_secret { Redirects::SameHost } else { Redirects::Follow };
+    let redirects = if req.no_redirect { Redirects::Never } else if req.uses_secret { Redirects::SameHost } else { Redirects::Follow };
     let reply = http::send(
         &req.method,
         &req.url,
@@ -1603,6 +1626,11 @@ fn collect_data(
             }
         }
         data.insert(name, merged);
+    }
+    if spec.id == "home-assistant" && !cfg.get("entities").is_some_and(|ids|
+        ids.split(',').map(str::trim).any(|id| data["states"].as_array().is_some_and(|rows| rows.iter().any(|v| v["entity_id"] == id))))
+    {
+        return Err(service_error(404, &Value::Null));
     }
     Ok(data)
 }
@@ -2065,7 +2093,7 @@ pieces = [{{number = "{{r.value}}"}}]
             thread::sleep(Duration::from_millis(600));
         });
         let req = PreparedRequest { mcp: None, name: "demo".into(), method: "GET".into(), url,
-            headers: vec![], body: None, uses_secret: false };
+            headers: vec![], body: None, no_redirect: false, uses_secret: false };
         let err = fetch_with_timeout(&req, Duration::from_millis(200)).unwrap_err();
         assert!(err.contains("Chờ quá lâu"), "{err}");
         server.join().unwrap();

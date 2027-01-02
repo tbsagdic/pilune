@@ -91,6 +91,10 @@ const icon = async () => {
     solid.push(['fm'.includes(n[0]) ? n : 'm' + n.slice(1), vb, d, /fill-rule=['"]evenodd/.test(s)]);
   }
   // npm install --no-save simple-icons@15.0.0
+  for (const slug of ['homeassistant']) {
+    const svg = readFileSync(join(root, 'node_modules/simple-icons/icons', slug + '.svg'), 'utf8');
+    solid.push(['m-plugin-' + slug, 24, svg.match(/<path d="([^"]+)"/)[1], false]);
+  }
   const services = readFileSync(join(root, 'crates/core/src/widget/services.rs'), 'utf8');
   for (const [, key, slug] of services.matchAll(/"(m-sub-([a-z0-9]+))"/g)) {
     const src = `simple-icons/icons/${slug}.svg`;

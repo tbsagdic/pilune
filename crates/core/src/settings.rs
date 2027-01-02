@@ -631,6 +631,7 @@ pub enum Ask {
     DiscordForget(String),
     /// Cất vào Credential Manager. Trống là xoá.
     Secret(String, String, String),
+    PluginPost(crate::widget::WidgetId, String),
     CheckPlugin(Box<PluginCheck>),
     Account(WidgetId, Account),
     KeyPage,

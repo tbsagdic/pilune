@@ -1575,7 +1575,7 @@ fn bar(cx: &Cx, s: &Settings) -> Vec<N> {
         );
         return out;
     }
-    let plugins = cx.app.widgets.plugins.iter().filter(|p| settings::fits(&s.query, &p.name, &p.about).is_some());
+    let plugins = cx.app.widgets.plugins.iter().filter(|p| settings::fits(&s.query, &p.name, &p.about).is_some() || settings::fits(&s.query, &p.group, "").is_some());
     let mut found: Vec<N> = settings::search(&s.query).into_iter().map(|i| tile(cx, side, i.id, i.name, i.about)).collect();
     found.extend(plugins.map(|p| tile(cx, side, p.id, &p.name, &p.about)));
     out.push(blank(Len::Px(1.0), 8.0));
@@ -4268,8 +4268,7 @@ fn plugins(cx: &Cx) -> Vec<N> {
             groups.push(&p.group);
         }
     }
-    // Pilune dành cho việc coding, nên nhóm đó đứng đầu.
-    groups.sort_by_key(|g| *g != Group::Code.name());
+    groups.sort_unstable();
     for g in groups {
         out.push(group(g, list.iter().filter(|p| p.bundled && p.group == g).map(line_of).collect()));
     }

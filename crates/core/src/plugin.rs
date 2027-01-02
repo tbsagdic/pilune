@@ -12,6 +12,8 @@ use crate::widget::{
     Bit, Block, Button, Chart, Face, Glyph, Hero, Line, Mark, PluginField, Tile, Tone, Track, intern, time,
 };
 
+mod everyday;
+
 const MIN_INTERVAL: u64 = 30;
 const DEFAULT_INTERVAL: u64 = 300;
 const MAX_BACKOFF: u64 = 3_600;
@@ -211,6 +213,7 @@ pub struct PreparedRequest {
     pub headers: Vec<(String, String)>,
     pub body: Option<String>,
     pub uses_secret: bool,
+    pub no_redirect: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -1005,7 +1008,11 @@ impl Spec {
             uses_secret = true;
         }
 
-        let url = expand_request_url(req, root, append, now)?;
+        let url = if self.id == "home-assistant" {
+            everyday::home_url(root["field"]["host"].as_str().unwrap_or_default())?
+        } else {
+            expand_request_url(req, root, append, now)?
+        };
 
         let mut headers = Vec::with_capacity(req.headers.len());
         for (k, v) in &req.headers {
@@ -1040,6 +1047,7 @@ impl Spec {
             headers,
             body,
             uses_secret,
+            no_redirect: self.id == "home-assistant",
         })
     }
 
@@ -1054,6 +1062,7 @@ impl Spec {
             .collect();
         root_map.insert("field".into(), Value::Object(pub_fields));
         root_map.insert("now".into(), Value::from(now.unix));
+        everyday::prepare(&self.id, &mut root_map, now);
         let root = Value::Object(root_map);
 
         let cmd_obj = data.get("command").and_then(Value::as_object);
@@ -1072,10 +1081,11 @@ impl Spec {
             Some(bar) => render_bar(bar, &root, now, false),
             None => render_bar(&self.bar, &root, now, true),
         };
-        let card = match &direct_card {
+        let mut card = match &direct_card {
             Some(blocks) => render_blocks(blocks, &root, now, false),
             None => render_blocks(&self.card, &root, now, true),
         };
+        everyday::actions(&self.id, &root, &mut card);
         Face { chip, card }
     }
 

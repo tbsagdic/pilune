@@ -411,6 +411,7 @@ impl App {
                 }
             }
             Action::ContainerRun(id, on) => fx.push(Effect::ContainerRun(id, on)),
+            Action::PluginPost(id, key) => fx.push(Effect::Settings(crate::settings::Ask::PluginPost(id, key))),
             Action::Url(url) => fx.push(Effect::OpenUrl(url)),
             Action::Copy(text) => {
                 fx.push(Effect::Copy(text));

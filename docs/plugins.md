@@ -43,6 +43,7 @@ The table covers the data this plugin reads. An account login to a dashboard alo
 
 | Plugin | What to enter | Connection and official reference |
 |---|---|---|
+| Home Assistant | Server URL, long-lived token and up to eight entity IDs | [States and services](https://developers.home-assistant.io/docs/api/rest/). Click a light or switch to toggle it. Use HTTPS when possible. HTTP sends credentials in plain text and only accepts private IPv4 or loopback addresses. Changing the address requires a new token entry. |
 | CoinGecko | Coin IDs, currency, initially VND | Public [markets](https://docs.coingecko.com/reference/coins-markets) and [currencies](https://docs.coingecko.com/docs/fiat-currencies-support). |
 | crates.io | Crate name, initially serde | Public [crate record](https://crates.io/api/v1/crates/serde). |
 | npm | Package name, initially react | Public [registry](https://docs.npmjs.com/using-npm/registry/) and [downloads](https://api.npmjs.org/downloads/range/last-month/react). |
@@ -146,8 +147,8 @@ Open Settings → Plugins → **Open plugins folder**, add the folder, press **R
 
 Values use `{path|filter|filter}`. Common filters are `sum`, `count`, `short` (short number), `money:USD`, `percent` and `ago` (relative time).
 
-Requests may only use HTTPS or localhost, and only domains written in the file. Secrets never appear on the bar, in cards or in logs.
+Except for the bundled Home Assistant private IP option, requests may only use HTTPS or localhost, and only domains written in the file. Secrets never appear on the bar, in cards or in logs.
 
 Bundled plugins are written in Vietnamese and translated by [`plugin-en.tsv`](../crates/core/src/plugin-en.tsv). Your own plugin can use any language.
 
-The [full reference](plugin-reference.md) covers every key and filter. The [29 bundled plugins](../crates/platform/plugin) are working examples.
+The [full reference](plugin-reference.md) covers every key and filter. The [30 bundled plugins](../crates/platform/plugin) are working examples.

@@ -1,0 +1,127 @@
+//! Service-specific projections for bundled cards. Only public fields reach this module's views.
+use super::*;
+use serde_json::json;
+
+pub(super) fn home_url(address: &str) -> Result<String, String> {
+    let origin = address.trim_end_matches('/');
+    let (scheme, authority) = origin.split_once("://").unwrap_or(("https", origin));
+    let local = authority.split(':').next().unwrap_or("").parse::<std::net::Ipv4Addr>()
+        .is_ok_and(|ip| ip.is_private() || ip.is_loopback());
+    if !is_valid_host_authority(authority) || !(scheme == "https" || scheme == "http" && local) {
+        return Err(crate::t!("tên miền cấu hình không hợp lệ", "invalid configured domain").into());
+    }
+    Ok(format!("{scheme}://{authority}/api/states"))
+}
+
+fn entities(input: &str) -> impl Iterator<Item = &str> {
+    input.split(',').map(str::trim).filter(|s| !s.is_empty()).take(8)
+}
+
+fn switch_domain(key: &str) -> Option<&str> {
+    let (domain, name) = key.split_once('.')?;
+    (matches!(domain, "light" | "switch") && !name.is_empty()
+        && name.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'_')).then_some(domain)
+}
+
+fn home(root: &Map<String, Value>) -> Value {
+    let states = root.get("states").and_then(Value::as_array).map_or(&[][..], Vec::as_slice);
+    entities(root["field"]["entities"].as_str().unwrap_or("")).map(|key| {
+        let state = states.iter().find(|v| v["entity_id"] == key).unwrap_or(&Value::Null);
+        let attr = &state["attributes"];
+        let label = attr["friendly_name"].as_str().unwrap_or(key);
+        let raw = state["state"].as_str().unwrap_or("");
+        let enabled = switch_domain(key).is_some() && matches!(raw, "on" | "off");
+        let on = crate::t!("Bật", "On");
+        let off = crate::t!("Tắt", "Off");
+        let reading = match raw {
+            "on" => on.into(),
+            "off" => off.into(),
+            "unknown" | "unavailable" | "" => crate::t!("Không đọc được", "Unavailable").into(),
+            s => format!("{}{}", s.chars().take(12).collect::<String>(), attr["unit_of_measurement"].as_str().unwrap_or("")),
+        };
+        let hint = if !enabled { "" } else if raw == "on" { off } else { on };
+        json!({"label":label,"reading":reading,"hint":hint,"tone":if raw=="on" {"good"} else {""},
+            "post":enabled.then_some(key)})
+    }).collect()
+}
+
+pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, _now: Now) {
+    if id == "home-assistant" {
+        root.insert("home".into(), home(root));
+        root.remove("states");
+    }
+}
+
+pub(super) fn actions(id: &str, root: &Value, card: &mut [Block]) {
+    let rows = match id {
+        "home-assistant" => &root["home"],
+        _ => return,
+    };
+    let Some(rows) = rows.as_array() else { return };
+    for block in card {
+        if let Block::Lines(lines) = block {
+            for (line, row) in lines.iter_mut().zip(rows) {
+                if let Some(key) = row["post"].as_str() {
+                    line.action = Some(Action::PluginPost(intern(id), key.into()));
+                }
+            }
+        }
+    }
+}
+
+impl Spec {
+    pub fn has_action(&self, face: &Face, key: &str) -> bool {
+        face.card.iter().any(|b| matches!(b, Block::Lines(lines) if lines.iter().any(|line|
+            matches!(&line.action, Some(Action::PluginPost(id, k)) if *id == self.id && k == key))))
+    }
+
+    /// Derive the destination and credentials from the same read request, never from a card URL.
+    pub fn prepare_post(&self, key: &str, cfg: &BTreeMap<String, String>, secrets: &BTreeMap<String, String>, now: Now)
+        -> Result<PreparedRequest, String>
+    {
+        let invalid = crate::t!("Không tìm thấy dữ liệu, hãy xem lại tên hoặc mã", "Not found. Check the name or ID");
+        let mut req = self.prepare_request(0, &Map::new(), cfg, secrets, now)?.ok_or(invalid)?;
+        match self.id.as_str() {
+            "home-assistant" if cfg.get("entities").is_some_and(|s| entities(s).any(|id| id == key)) => {
+                let domain = switch_domain(key).ok_or(invalid)?;
+                let origin = req.url.strip_suffix("/api/states").ok_or(invalid)?;
+                req.url = format!("{origin}/api/services/{domain}/toggle");
+                req.body = Some(json!({"entity_id":key}).to_string());
+            }
+            _ => return Err(invalid.into()),
+        }
+        req.no_redirect = true;
+        req.method = "POST".into();
+        Ok(req)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn home_only_posts_selected_controls_to_the_configured_origin() {
+        let spec = Spec::parse("home-assistant", include_str!("../../../platform/plugin/home-assistant/plugin.toml")).unwrap();
+        let cfg = BTreeMap::from([("host".into(), "http://192.168.1.4:8123/".into()),
+            ("entities".into(), "light.desk, sensor.room, switch.fan".into())]);
+        let secrets = BTreeMap::from([("key".into(), "sample".into())]);
+        let now = Now::utc(0);
+        let get = spec.prepare_request(0, &Map::new(), &cfg, &secrets, now).unwrap().unwrap();
+        assert_eq!(get.method, "GET");
+        assert!(get.no_redirect && get.uses_secret);
+        let post = spec.prepare_post("light.desk", &cfg, &secrets, now).unwrap();
+        assert_eq!(post.url, "http://192.168.1.4:8123/api/services/light/toggle");
+        assert!(post.no_redirect && post.method == "POST");
+        assert_eq!(post.headers, get.headers);
+        for key in ["sensor.room", "light.other", "switch.a/b"] {
+            assert!(spec.prepare_post(key, &cfg, &secrets, now).is_err());
+        }
+        for address in ["http://example.org", "http://8.8.8.8", "http://10.0.0.1@evil.org", "https://x/y", "https://x?y"] {
+            assert!(home_url(address).is_err());
+        }
+        let face = spec.render_json(&[("states",r#"[{"entity_id":"switch.fan","state":"off"},{"entity_id":"sensor.room","state":"on"}]"#)], &cfg, now).unwrap();
+        assert!(spec.has_action(&face, "switch.fan"));
+        assert!(!spec.has_action(&face, "sensor.room") && !spec.has_action(&face, "light.desk"));
+    }
+}

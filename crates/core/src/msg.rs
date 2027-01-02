@@ -703,6 +703,7 @@ pub enum Action {
     PortKill(u16),
     ContainerRun(String, bool),
     /// Mở địa chỉ web: PR, trang GitHub, server.
+    PluginPost(crate::widget::WidgetId, String),
     Url(String),
     /// Chép một đoạn chữ, rồi báo "Đã chép" trên pill.
     Copy(String),
