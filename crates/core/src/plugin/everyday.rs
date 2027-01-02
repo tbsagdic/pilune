@@ -77,6 +77,41 @@ fn matches_today(data: &Value, now: Now) -> Value {
     games.into_iter().take(6).map(|g| g.2).collect()
 }
 
+/// Today's part of the time entries, by what was worked on, and the one that still runs.
+fn tracked(entries: &Value, now: Now) -> Value {
+    let midnight = now.unix - (now.unix + now.tz).rem_euclid(86400);
+    let clock = |secs: i64| format!("{}:{:02}", secs / 3600, secs / 60 % 60);
+    let (mut total, mut running, mut note) = (0, "", crate::t!("Chưa bấm giờ việc nào", "No timer running").to_string());
+    let mut rows: Vec<(&str, &str, i64)> = Vec::new();
+    for v in items(entries) {
+        let (Some(start), Some(length)) = (v["start"].as_str().and_then(parse_iso_unix), v["duration"].as_i64()) else { continue };
+        // A running entry has a negative duration.
+        let end = if length < 0 { now.unix } else { start + length };
+        let project = v["project_name"].as_str().unwrap_or("");
+        let (title, under) = match v["description"].as_str().map(str::trim).filter(|s| !s.is_empty()) {
+            Some(text) => (text, project),
+            None if project.is_empty() => (crate::t!("Chưa đặt tên", "Untitled"), ""),
+            None => (project, ""),
+        };
+        if length < 0 {
+            running = title;
+            let since = local_time(start, now);
+            note = crate::tf!("{title} · từ {}", "{title} · since {}", &since[7..]);
+        }
+        let spent = end - start.max(midnight);
+        if spent <= 0 { continue }
+        total += spent;
+        match rows.iter_mut().find(|r| (r.0, r.1) == (title, under)) {
+            Some(row) => row.2 += spent,
+            None => rows.push((title, under, spent)),
+        }
+    }
+    rows.sort_by_key(|r| -r.2);
+    let rows: Value = rows.into_iter().take(6).map(|(title, project, spent)|
+        json!({"title":title, "project":project, "spent":clock(spent)})).collect();
+    json!({"total":clock(total), "any":(total > 0).then_some("1"), "running":running, "note":note, "rows":rows})
+}
+
 pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, now: Now) {
     if id == "codeforces" && let Some(all) = root.remove("contests") {
         let next = items(&all["result"]).iter().filter(|v| v["phase"] == "BEFORE")
@@ -185,6 +220,11 @@ pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, now: Now) {
         if let Some((ts, name)) = next {
             root.insert("session".into(), json!({"name":name,"time":local_time(ts, now),"left":fmt::until(now.unix, ts)}));
         }
+    }
+    if id == "toggl" {
+        let track = tracked(root.get("entries").unwrap_or(&Value::Null), now);
+        root.remove("entries");
+        root.insert("track".into(), track);
     }
     if id == "football" {
         let games = matches_today(root.get("schedule").unwrap_or(&Value::Null), now);
@@ -308,6 +348,21 @@ mod tests {
         assert_eq!(post.url, "https://api.todoist.com/api/v1/tasks/2/close");
         assert!(post.no_redirect && post.method == "POST");
         assert!(spec.prepare_post("../other", &cfg, &BTreeMap::new(), now).is_err());
+    }
+
+    #[test]
+    fn toggl_fixture() {
+        let (spec, cfg, data, now) = fixture("toggl");
+        let face = spec.render(data.as_object().unwrap(), &cfg, now);
+        // One hour, 45 minutes still running, and the half hour after midnight of an entry from last night.
+        assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == "2:15" && hero.note.contains("09:15")), "{face:?}");
+        assert!(matches!(&face.card[1], Block::Lines(rows) if rows.len() == 2 && rows[0].title == "Website" && rows[0].value == "1:45"));
+        let secrets = BTreeMap::from([("key".into(), "sample".into())]);
+        let get = spec.prepare_request(0, &Map::new(), &cfg, &secrets, now).unwrap().unwrap();
+        assert!(get.uses_secret && get.url.ends_with("start_date=2026-12-24&end_date=2026-12-26"), "{}", get.url);
+        assert_eq!(get.headers, [("Authorization".to_string(), "Basic c2FtcGxlOmFwaV90b2tlbg==".to_string())]);
+        let idle = spec.render(json!({"entries":[]}).as_object().unwrap(), &cfg, now);
+        assert!(idle.chip.is_empty(), "{idle:?}");
     }
 
     #[test]

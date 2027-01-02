@@ -26,6 +26,7 @@ pub mod days;
 pub mod downloads;
 pub mod era;
 pub mod habits;
+pub mod sounds;
 pub mod hijri;
 pub mod ics;
 pub mod jalali;
@@ -432,6 +433,7 @@ pub static ALL: crate::lang::Table<Info> = crate::lang::table!(label, [
         .net(label("các địa chỉ bạn tải", "download URLs")),
     info("unit_converter", label("Đổi đơn vị", "Unit converter"), Group::Work, "f-scales", label("Dài, nặng, dung lượng, nhiệt độ và hơn thế", "Length, weight, storage, temperature and more")),
     info("habits", label("Thói quen", "Habits"), Group::Work, "f-task-list-square-ltr", label("Thêm thói quen", "Add habit")),
+    info("background_sounds", label("Âm thanh nền", "Background sounds"), Group::Work, "f-waves", label("Mưa, sóng, gió và tiếng ồn để tập trung hoặc dễ ngủ", "Rain, waves, wind and noise to focus or fall asleep")),
     info("lyrics", label("Lời bài hát", "Lyrics"), Group::Work, "f-mic", label("Nhạc và lời bài hát", "Music and lyrics")).page(Page::Lyrics),
     info("quote", label("Mỗi ngày một câu", "Daily quote"), Group::Work, "f-sparkle", label("Ca dao, tục ngữ và danh ngôn mỗi ngày", "A proverb or quote each day")),
     info("currency", label("Tỷ giá", "Exchange rates"), Group::Online, "k-coin-multiple", label("Đổi tiền, có đồng Việt Nam", "Convert currencies including VND")).net("cdn.jsdelivr.net"),
@@ -498,6 +500,7 @@ pub fn intern(id: &str) -> WidgetId {
 #[derive(Default)]
 pub struct Widgets {
     pub edit_habit: Option<u32>,
+    pub sounds: sounds::State,
     pub downloads: downloads::State,
     pub machine: machine::State,
     pub mail: mail::State,
@@ -587,6 +590,7 @@ pub enum Data {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Do {
     Habit(habits::Do),
+    Sounds(sounds::Do),
     Tab(WidgetId, usize),
     Downloads(downloads::Do),
     Machine(machine::Do),
@@ -600,6 +604,8 @@ pub enum Do {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Ask {
     Downloads(downloads::Ask),
+    /// The background sound that should play, and its volume. `None` is silence.
+    Sounds(Option<sounds::Sound>, u8),
     Machine(machine::Ask),
     Online(online::Ask),
     Time(time::Ask),
@@ -611,6 +617,7 @@ pub enum Ask {
 #[serde(default)]
 pub struct Kept {
     pub habits: habits::Kept,
+    pub sounds: sounds::Kept,
     pub machine: machine::Kept,
     pub time: time::Kept,
     pub tools: tools::Kept,
@@ -630,6 +637,7 @@ impl App {
         }
         find_tile(id)?;
         if id == "habits" { return Some(habits::face(self)); }
+        if id == sounds::ID { return Some(sounds::face(self)); }
         let fact = match id {
             "clock" => Some(self.bar_time()),
             "music" => Some(self.media.as_ref().map_or_else(String::new, |m| m.title.clone())),
@@ -757,6 +765,7 @@ impl App {
             Do::Machine(d) => machine::act(self, now, d, fx),
             Do::Online(d) => online::act(self, now, d, fx),
             Do::Habit(d) => habits::act(self, d, fx),
+            Do::Sounds(d) => sounds::act(self, now, d, fx),
             Do::Quote(d) => quote::act(self, now, d, fx),
             Do::Time(d) => time::act(self, now, d, fx),
             Do::Tools(d) => tools::act(self, now, d, fx),
@@ -834,12 +843,13 @@ impl App {
 
     /// Mốc sớm nhất một tiện ích cần dựng lại dù không có tin nào tới.
     pub(crate) fn widgets_wake(&self, now: Ms) -> Option<Ms> {
-        [time::wake(self, now), machine::wake(self, now)].into_iter().flatten().min()
+        [time::wake(self, now), machine::wake(self, now), sounds::wake(self, now)].into_iter().flatten().min()
     }
 
     /// Cập nhật trạng thái định kỳ của các tiện ích (như nhắc nghỉ mắt).
     pub(crate) fn widgets_tick(&mut self, now: Ms, fx: &mut Vec<Effect>) {
         time::tick(self, now, fx);
+        sounds::tick(self, now, fx);
     }
 }
 

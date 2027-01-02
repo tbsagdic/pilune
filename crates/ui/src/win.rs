@@ -624,8 +624,8 @@ struct TrimState {
 
 impl Ui {
     /// Temporary files can only be copied, never moved or linked.
-    pub fn drag_copy(&self, path: String) -> bool {
-        self.drag_file_out(&[path], true, DROPEFFECT_COPY)
+    pub fn drag_copy(&self, paths: &[String]) -> bool {
+        self.drag_file_out(paths, true, DROPEFFECT_COPY)
     }
 
     fn drag_file_out(&self, paths: &[String], paths_only: bool, effects: DROPEFFECT) -> bool {

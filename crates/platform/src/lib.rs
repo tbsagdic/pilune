@@ -63,6 +63,7 @@ pub mod folders;
 pub mod shelf;
 pub mod sites;
 pub mod snap;
+pub mod sounds;
 pub mod status;
 pub mod steam;
 pub mod system;

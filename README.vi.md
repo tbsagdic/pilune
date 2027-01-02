@@ -373,7 +373,7 @@ Trang trí tất cả như nhau hoặc từng cái một: kính mờ, kính lỏ
 | Thể thao | Bóng đá, Formula 1 |
 | Giải trí | Lịch chiếu cho AniList, Last.fm, Bluesky |
 | Trò chơi | Cờ vua |
-| Kế hoạch | Todoist, Ngày nghỉ lễ |
+| Kế hoạch | Todoist, Toggl Track, Ngày nghỉ lễ |
 | Học tập | Hacker News, Codeforces |
 | Thanh toán và bán hàng | Stripe, Paddle, Lemon Squeezy, Gumroad, Polar, Dodo Payments, Shopify |
 | Trang web và lượt truy cập | Google Analytics, Search Console, Plausible, DataFast, Dub |

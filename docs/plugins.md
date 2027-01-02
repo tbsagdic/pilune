@@ -49,6 +49,7 @@ The table covers the data this plugin reads. An account login to a dashboard alo
 | Airing for AniList | Public username | [AniList](https://docs.anilist.co/guide/terms-of-use) airing companion. Reads current shows without storing a list. |
 | Chess | Site and public username | [Lichess](https://lichess.org/api) or [Chess.com](https://www.chess.com/news/view/published-data-api). Scores show your side first. Refreshes every 12 hours. |
 | Todoist | Personal API token | [Filtered tasks and close](https://developer.todoist.com/api/v1/). A click completes a task and its subtasks or schedules its next occurrence. |
+| Toggl Track | Personal API token | [Time entries](https://engineering.toggl.com/docs/api/time_entries) of today and yesterday, every three minutes. Read only. |
 | Hacker News | Nothing | [Algolia front page](https://hn.algolia.com/api). Click a story to open it, or its discussion for a text post. |
 | Public holidays | Two-letter country code from Windows | [Nager.Date v4](https://nagerholidays.com/api), national public holidays this year and next. [Private or non-profit use](https://nagerholidays.com/legal/termsofservice). |
 | Last.fm | Own username and API key | [Personal, non-commercial Pro use only](https://www.last.fm/api/tos). [Today](https://www.last.fm/api/show/user.getRecentTracks) from local midnight and [seven-day artists](https://www.last.fm/api/show/user.getTopArtists). |

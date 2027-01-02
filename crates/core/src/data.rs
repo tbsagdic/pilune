@@ -1242,6 +1242,7 @@ impl Saved {
         merge_ids!(self.todos, old.todos);
         merge_ids!(self.widgets.habits.items, old.widgets.habits.items);
         self.widgets.habits.hide_done |= old.widgets.habits.hide_done;
+        if self.widgets.sounds == Default::default() { self.widgets.sounds = old.widgets.sounds; }
         merge_ids!(self.layouts, old.layouts);
         merge_ids!(self.widgets.time.events, old.widgets.time.events);
         merge_ids!(self.widgets.time.plans, old.widgets.time.plans);

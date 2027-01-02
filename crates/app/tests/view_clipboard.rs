@@ -250,7 +250,7 @@ fn only_image_rows_and_their_preview_start_a_png_drag() {
     assert_eq!(drags(&app), [4]);
     for id in [4, 5, 999] {
         let fx = app.on(40, Msg::Do(0, Action::Clip(ClipDo::Drag(id))));
-        assert_eq!(fx.contains(&Effect::ClipDrag(id)), id == 4);
+        assert_eq!(fx.contains(&Effect::ClipDrag(vec![id])), id == 4);
     }
 }
 

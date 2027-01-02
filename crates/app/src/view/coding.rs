@@ -291,10 +291,12 @@ pub(super) fn clips(cx: &Cx, max_h: f32) -> Node<Action> {
     }
 
     let mut top = vec![clip_search_bar(cx), clip_filter_bar(cx)];
-    if let Some(u) = &ui.undo {
+    if !ui.picked.is_empty() {
+        top.push(clip_picked_bar(cx, ui.picked.len()));
+    } else if let Some(u) = &ui.undo {
         top.push(clip_undo_bar(cx, &u.line));
     }
-    let fixed_top_h = 62.0 + 36.0 + 8.0 + 28.0 + 10.0 + if ui.undo.is_some() { 44.0 } else { 0.0 };
+    let fixed_top_h = 62.0 + 36.0 + 8.0 + 28.0 + 10.0 + if ui.undo.is_some() || !ui.picked.is_empty() { 44.0 } else { 0.0 };
     let top_block = col(top).gap(8.0).pad(18.0, 2.0, 18.0, 8.0);
 
     let shown = cx.app.coding.shown_clips();
@@ -474,6 +476,33 @@ fn clip_filter_bar(cx: &Cx) -> Node<Action> {
     row(chips).gap(4.0).h(Len::Px(28.0))
 }
 
+/// What can be done with the items picked with Ctrl or Shift.
+fn clip_picked_bar(cx: &Cx, count: usize) -> Node<Action> {
+    let drop = row([icon("f-delete", 14.0).color(BLACK), text(t!("Xoá", "Delete"), 12.5, 600).color(BLACK)])
+        .h(Len::Px(28.0))
+        .gap(5.0)
+        .pad(9.0, 0.0, 10.0, 0.0)
+        .center()
+        .bg(cx.theme().accent)
+        .hover(WHITE.alpha(0.15))
+        .radius(8.0)
+        .button(t!("Xoá các mục đã chọn", "Delete selected items"), Action::Clip(ClipDo::DropPicked))
+        .tip(t!("Xoá (Del)", "Delete (Del)"));
+    let none = row([icon("f-dismiss", 13.0).color(MUTED)])
+        .size(28.0, 28.0)
+        .center()
+        .radius(8.0)
+        .hover(WHITE.alpha(0.12))
+        .button(t!("Bỏ chọn", "Clear selection"), Action::Clip(ClipDo::PickNone))
+        .tip(t!("Bỏ chọn", "Clear selection"));
+    row([ellipsis(tf!("Đã chọn {count}", "{count} selected"), 13.0, 600).color(WHITE).grow(), drop, none])
+        .h(Len::Px(36.0))
+        .gap(4.0)
+        .pad(10.0, 0.0, 4.0, 0.0)
+        .bg(WHITE.alpha(0.09))
+        .radius(10.0)
+}
+
 fn clip_undo_bar(cx: &Cx, line: &str) -> Node<Action> {
     let undo = row([text(t!("Hoàn tác", "Undo"), 12.5, 600).color(BLACK)])
         .h(Len::Px(28.0))
@@ -504,7 +533,7 @@ fn clip_kind_label(kind: &ClipKind) -> &'static str {
     }
 }
 
-pub(super) fn drag_image(node: Node<Action>, id: u32) -> Node<Action> {
+pub(super) fn drag_clip(node: Node<Action>, id: u32) -> Node<Action> {
     node.carry(u64::from(id)).on(Gesture::DragOut, Action::Clip(ClipDo::Drag(id)))
 }
 
@@ -555,7 +584,10 @@ fn clip_row(cx: &Cx, c: &Clip, now: Unix, selected: bool, quick: Option<u8>) -> 
     let body = col([top_line, sub_line]).gap(1.0).grow();
 
     let mut left_kids = Vec::with_capacity(3);
-    if let Some(n) = quick {
+    let picked = cx.app.coding.clip_ui.picked.contains(&c.id);
+    if picked && quick.is_some() {
+        left_kids.push(row([icon("f-checkmark", 13.0).color(cx.theme().accent)]).w(Len::Px(12.0)).justify(Align::Center));
+    } else if let Some(n) = quick {
         left_kids.push(
             row([text(if n == 0 { String::new() } else { n.to_string() }, 11.5, 600).color(MUTED)])
                 .w(Len::Px(12.0))
@@ -577,7 +609,7 @@ fn clip_row(cx: &Cx, c: &Clip, now: Unix, selected: bool, quick: Option<u8>) -> 
             },
         );
 
-    let copy = if matches!(c.kind, ClipKind::Image(..)) { drag_image(copy, c.id) } else { copy };
+    let copy = if matches!(c.kind, ClipKind::Image(..) | ClipKind::Files(_)) { drag_clip(copy, c.id) } else { copy };
     let eye = row([icon("f-eye", 14.0).color(MUTED)])
         .size(28.0, 28.0)
         .radius(8.0)
@@ -618,7 +650,9 @@ fn clip_row(cx: &Cx, c: &Clip, now: Unix, selected: bool, quick: Option<u8>) -> 
         .radius(13.0)
         .hover(TILE)
         .key(Key::at("clip", c.id), Motion::Slide);
-    if selected {
+    if picked {
+        r = r.bg(cx.theme().accent.alpha(0.2));
+    } else if selected {
         r = r.bg(WHITE.alpha(0.11));
     }
     r
@@ -750,7 +784,7 @@ fn clip_preview_page(cx: &Cx, preview: &ClipPreview, max_h: f32) -> Node<Action>
                 .size(VIEW_W, img_h)
                 .fill(Fill::Pic(p.clone()))
                 .radius(10.0);
-            let frame = col([drag_image(img_box, preview.id)])
+            let frame = col([drag_clip(img_box, preview.id)])
                 .pad(12.0, 10.0, 12.0, 10.0)
                 .max_h(280.0)
                 .bg(BLACK.alpha(0.32))

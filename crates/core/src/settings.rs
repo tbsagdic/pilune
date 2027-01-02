@@ -168,6 +168,8 @@ pub struct Settings {
     /// The row with the two gap sliders is open.
     pub spacing: bool,
     pub switch_slider: Option<(bool, u8)>,
+    /// The limit being dragged, by [`crate::meters::slot`].
+    pub meter_high: Option<(u8, u8)>,
     pub window: Option<(f32, f32)>,
     /// Chữ đang gõ trong ô "Tìm cài đặt" ở đầu cột trái.
     pub find: String,
@@ -522,6 +524,7 @@ pub enum Do {
     BarSide(u8),
     ToggleSpacing,
     SwitchSlider(bool, u8),
+    MeterHigh(u8, u8),
     FinishSize,
     /// Chữ đang gõ trong ô "Tìm cài đặt" ở cột trái.
     Find(String),
@@ -1795,6 +1798,11 @@ impl App {
                     s.bar_radius = Some(value);
                 }
             }
+            Do::MeterHigh(slot, value) => {
+                if let Some(s) = &mut self.settings {
+                    s.meter_high = Some((slot.min(3), value.clamp(*crate::meters::LIMITS.start(), *crate::meters::LIMITS.end())));
+                }
+            }
             Do::SwitchSlider(dim, value) => {
                 if let Some(s) = &mut self.settings {
                     s.switch_slider = Some((dim, value));
@@ -1822,6 +1830,9 @@ impl App {
                 }
                 if let Some(value) = self.settings.as_mut().and_then(|s| s.bar_radius.take()) {
                     put(fx, "bar", "radius", Value::Int(value.into()));
+                }
+                if let Some((slot, value)) = self.settings.as_mut().and_then(|s| s.meter_high.take()) {
+                    put(fx, "machine", crate::meters::LIMIT_KEYS[usize::from(slot)], Value::Int(value.into()));
                 }
                 if let Some((dim, value)) = self.settings.as_mut().and_then(|s| s.switch_slider.take()) {
                     put(fx, "start", if dim { "alt_tab_dim" } else { "alt_tab_size" }, Value::Int(value.into()));

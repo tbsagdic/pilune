@@ -298,7 +298,7 @@ fn pill_content(cx: &Cx) -> Node<Action> {
     let body = body.button("Pill", Action::PillClick).on(Gesture::Right, Action::Open(Place::Menu(Menu::Pill)));
     match pill {
         Pill::SnapCopied(CopiedShot::History(path, _)) => body.drag_file(path).tip(t!("Bấm để vẽ lại", "Click to redraw")),
-        Pill::SnapCopied(CopiedShot::Clip(id, _)) => super::coding::drag_image(body, *id).tip(t!("Kho tạm", "Clipboard")),
+        Pill::SnapCopied(CopiedShot::Clip(id, _)) => super::coding::drag_clip(body, *id).tip(t!("Kho tạm", "Clipboard")),
         _ => body,
     }
 }

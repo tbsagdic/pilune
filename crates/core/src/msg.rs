@@ -86,6 +86,8 @@ pub enum Event {
     Sticks(Vec<crate::data::Stick>),
     /// A drive was let go, or the name of the app that still uses it.
     Ejected(String, Result<(), String>),
+    /// No speaker could play the background sound.
+    SoundsFailed,
     BarWindows(Vec<(MonitorId, bool, Rect)>),
     Battery(Option<Battery>),
     Privacy(Privacy),
@@ -942,14 +944,14 @@ pub enum Effect {
     ClipPaste { id: u32, plain: bool },
     /// Bật hoặc tắt ghim cho một mục chữ.
     ClipPin(u32),
-    ClipDrop(u32),
+    ClipDrop(Vec<u32>),
     /// Khôi phục mục vừa xoá trong vòng 5 giây.
     ClipUndo,
     /// Hết hạn hoàn tác: thả hẳn mục đã xoá khỏi RAM.
     ClipCommitDrop,
     /// Đọc nội dung đầy đủ của một mục để xem trước, trả lời bằng [`Event::ClipBody`].
     ClipRead(u32),
-    ClipDrag(u32),
+    ClipDrag(Vec<u32>),
     ClipClear,
     /// Đặt hình nền cho một màn hình.
     /// `None` là mọi màn hình.

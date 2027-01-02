@@ -37,6 +37,7 @@ pub mod focus;
 pub mod layout;
 pub mod look;
 pub mod lyrics;
+pub mod meters;
 pub mod msg;
 mod pill;
 pub mod plugin;

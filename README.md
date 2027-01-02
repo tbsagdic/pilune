@@ -373,7 +373,7 @@ Dress them all alike or one by one: frosted glass, liquid glass, acrylic, a soli
 | Sport | Football, Formula 1 |
 | Entertainment | Airing for AniList, Last.fm, Bluesky |
 | Games | Chess |
-| Planning | Todoist, Public holidays |
+| Planning | Todoist, Toggl Track, Public holidays |
 | Learning | Hacker News, Codeforces |
 | Payments and sales | Stripe, Paddle, Lemon Squeezy, Gumroad, Polar, Dodo Payments, Shopify |
 | Websites and traffic | Google Analytics, Search Console, Plausible, DataFast, Dub |

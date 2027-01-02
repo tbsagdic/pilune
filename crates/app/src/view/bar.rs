@@ -99,7 +99,8 @@ impl Cluster {
             Cluster::Walls => cx.theme().thumb.is_some(),
             Cluster::Widget("workspaces") => cx.app.workspaces.as_ref().is_some_and(|list| list.iter().any(|w| w.shown || !w.windows.is_empty())),
             Cluster::Widget(id) => widget::has(cx, id),
-            Cluster::Machine | Cluster::Apps | Cluster::Status => true,
+            Cluster::Machine => !cx.app.meters_on_bar().is_empty(),
+            Cluster::Apps | Cluster::Status => true,
         }
     }
 }
@@ -762,8 +763,7 @@ fn bar_h(cx: &Cx) -> f32 {
 
 fn cluster_machine(cx: &Cx) -> Node<Action> {
     let s = cx.app.sample;
-    let shown = cx.app.bar_parts("machine").into_iter().filter(|p| p.1);
-    let items = shown.map(|(part, _)| {
+    let items = cx.app.meters_on_bar().into_iter().map(|part| {
         let (card, name, image, value) = match part {
             Part::Machine(Tab::Gpu) => (Card::Machine(Tab::Gpu), "GPU", "k-gpu", s.gpu.unwrap_or(0)),
             Part::Machine(Tab::Ram) => (Card::Machine(Tab::Ram), "RAM", "k-ram", s.ram.percent().min(100)),

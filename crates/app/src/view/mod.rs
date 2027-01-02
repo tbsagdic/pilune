@@ -21,6 +21,7 @@ mod procs;
 pub mod term;
 pub mod settings;
 pub mod snap;
+mod sounds;
 pub mod sort;
 pub mod start;
 pub mod switch;

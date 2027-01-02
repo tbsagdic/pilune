@@ -1917,6 +1917,11 @@ fn apply_filter(val: Value, filter: &str, root: &Value, item: Option<&Value>, no
             };
             if empty { Value::String(arg.unwrap_or("").to_string()) } else { val }
         }
+        // HTTP Basic sign-in with the value as the name and the argument as the password.
+        "basic" => {
+            use base64::{Engine, engine::general_purpose::STANDARD};
+            val.as_str().map_or(Value::Null, |v| STANDARD.encode(format!("{v}:{}", arg.unwrap_or(""))).into())
+        }
         "sum" => match &val {
             Value::Array(arr) => {
                 let sum: f64 = arr.iter().filter_map(as_f64).sum();

@@ -81,6 +81,7 @@ static KINDS: &[Kind] = &[
 pub struct Widgets {
     mail: mail::Mail,
     dl: crate::dl::manager::Manager,
+    sounds: crate::sounds::Sounds,
     ctx: Ctx,
     /// Cùng thứ tự với [`KINDS`].
     running: Vec<Option<(Box<dyn Source>, bool)>>,
@@ -89,7 +90,7 @@ pub struct Widgets {
 impl Widgets {
     pub fn new(ctx: Ctx) -> Self {
         let dl = crate::dl::manager::Manager::new(ctx.worker.clone(), ctx.emit.clone(), &ctx.config);
-        Self { mail: mail::Mail::new(&ctx), dl, ctx, running: KINDS.iter().map(|_| None).collect() }
+        Self { mail: mail::Mail::new(&ctx), dl, sounds: crate::sounds::Sounds::new(ctx.emit.clone()), ctx, running: KINDS.iter().map(|_| None).collect() }
     }
 
     /// `on` là các tiện ích trên thanh, `open` là tiện ích đang mở thẻ.
@@ -144,6 +145,7 @@ impl Widgets {
     pub fn ask(&mut self, what: Ask) {
         match what {
             Ask::Downloads(a) => self.dl.ask(a),
+            Ask::Sounds(sound, volume) => self.sounds.play(sound, volume),
             Ask::Machine(a) => match a {
                 MachineAsk::DeviceInfo => {
                     let emit = self.ctx.emit.clone();

@@ -341,6 +341,7 @@ dependencies = [
 name = "pilune-core"
 version = "0.2.5"
 dependencies = [
+ "base64",
  "serde",
  "serde_json",
  "toml_edit",

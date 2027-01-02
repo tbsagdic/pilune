@@ -97,6 +97,7 @@ interval = 60
 | `reverse` | Reverse an array. |
 | `flatten` | Flatten an array of arrays. |
 | `duration` | Seconds as `2:14`. |
+| `basic:<password>` | Value of an HTTP Basic `Authorization` header with the value as the name: `Basic {field.key\|basic:api_token}`. |
 | `upper` | Upper case. |
 | `url` | Percent-encode everything outside RFC 3986 unreserved characters. |
 | `ago` | ISO 8601 or Unix time as relative time, such as “5 min ago”. |

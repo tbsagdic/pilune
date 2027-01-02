@@ -371,6 +371,7 @@ pub struct App {
     pub sending: Option<u32>,
 
     pub sample: Sample,
+    pub meters: crate::meters::Meters,
     pub cpu_history: VecDeque<u8>,
     pub gpu_history: VecDeque<u8>,
     pub ram_history: VecDeque<u8>,
@@ -643,6 +644,7 @@ impl App {
             reply_values: Vec::new(),
             sending: None,
             sample: Sample::default(),
+            meters: crate::meters::Meters::default(),
             cpu_history: VecDeque::with_capacity(HISTORY),
             gpu_history: VecDeque::with_capacity(HISTORY),
             ram_history: VecDeque::with_capacity(HISTORY),
@@ -1050,6 +1052,10 @@ impl App {
                 self.media.as_ref(),
             )
         };
+        // News that arrives under a resting pointer waits too, like news the pointer comes to.
+        if self.state.pill_hovered.is_some() && !self.panel_open() && self.pill.is_news() {
+            self.state.pill.pause_active(now);
+        }
         if self.shelf_drag || (!self.state.hover_voice && self.pill.is_news() && !matches!(&self.pill, Pill::Notice(n) if !n.toast.buttons.is_empty())) {
             self.state.hover_open = None;
         }
@@ -2787,6 +2793,7 @@ impl App {
                 }
                 self.control.sticks = list;
             }
+            Event::SoundsFailed => self.sounds_failed(now),
             Event::Ejected(letter, result) => {
                 if self.control.ejecting.as_ref().is_some_and(|pending| *pending != letter) { return; }
                 self.control.ejecting = None;
@@ -3261,11 +3268,10 @@ impl App {
                 if machine_tab(&self.open) == Some(Tab::Procs) && self.procs.back() {
                     return;
                 }
-                if matches!(self.open, Some(Open { place: Place::Panel(Page::Clips), .. }))
-                    && self.coding.clip_ui.preview.is_some()
-                {
-                    self.coding.clip_ui.preview = None;
-                    return;
+                if matches!(self.open, Some(Open { place: Place::Panel(Page::Clips), .. })) {
+                    let ui = &mut self.coding.clip_ui;
+                    if ui.preview.take().is_some() { return; }
+                    if !ui.picked.is_empty() { return ui.picked.clear(); }
                 }
                 let next = match &self.open {
                     Some(Open { monitor, place: Place::Card(Card::Control(page)), held }) if *page != ControlPage::Main => {
@@ -5699,6 +5705,7 @@ impl App {
         }
         let ram_pct = sample.ram.percent();
         push_history(&mut self.ram_history, ram_pct);
+        self.watch_meters(now, self.state.bar_near.is_some() || self.open.is_some());
 
         if self.config.ram.auto
             && ram_pct > 90

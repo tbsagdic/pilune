@@ -1019,7 +1019,8 @@ fn expand_rrule(
                 }
             }
             let months: Vec<u8> = if rule.bymonth.is_empty() {
-                if rule.byday.is_empty() && rule.bymonthday.is_empty() { vec![start.month] } else { (1..=12).collect() }
+                // A birthday written with only the day of the month still comes once a year.
+                if rule.byday.is_empty() { vec![start.month] } else { (1..=12).collect() }
             } else {
                 let mut ms = rule.bymonth.clone();
                 ms.sort_unstable();
@@ -1143,6 +1144,13 @@ mod tests {
         let day = day_number(2026, 1, 5);
         let events = parse_and_expand_fixed("BEGIN:VEVENT\nDTSTART:20260105T090000\nRRULE:FREQ=YEARLY;BYDAY=1MO;COUNT=2\nEND:VEVENT", "", day, 0);
         assert_eq!(events.iter().map(|e| e.start_day).collect::<Vec<_>>(), [day, day_number(2027, 1, 4)]);
+    }
+
+    #[test]
+    fn a_yearly_day_without_a_month_keeps_the_month_it_started_in() {
+        let day = day_number(2026, 12, 30);
+        let events = parse_and_expand_fixed("BEGIN:VEVENT\nDTSTART;VALUE=DATE:20261230\nRRULE:FREQ=YEARLY;BYMONTHDAY=30;COUNT=2\nEND:VEVENT", "", day, 0);
+        assert_eq!(events.iter().map(|e| e.start_day).collect::<Vec<_>>(), [day, day_number(2027, 12, 30)]);
     }
 
     #[test]

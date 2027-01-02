@@ -161,7 +161,7 @@ impl Tab {
             parent: None, related: &[44, 172, 183],
             @fields
             bar { left, left_edge, right, right_edge }
-            machine { show }
+            machine { show, only_high, cpu_high, gpu_high, ram_high, disk_high }
             quota { show }
         },
         Status {

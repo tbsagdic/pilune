@@ -197,6 +197,10 @@ pub(super) fn card(cx: &Cx, id: WidgetId) -> Vec<Node<Action>> {
         return super::voice::card(cx);
     }
     let mut out = vec![title(&name).pad(0.0, 0.0, 0.0, 12.0)];
+    if id == pilune_core::widget::sounds::ID {
+        out.push(super::sounds::card(cx));
+        return out;
+    }
     if id == "downloads" {
         out.extend(downloads_card(cx));
         return out;
@@ -804,7 +808,7 @@ fn buttons(cx: &Cx, list: &[Button]) -> Node<Action> {
     wrap(cx, all.collect(), GAP)
 }
 
-fn choices(cx: &Cx, at: &str, list: &[Choice]) -> Node<Action> {
+pub(super) fn choices(cx: &Cx, at: &str, list: &[Choice]) -> Node<Action> {
     let all = list.iter().map(|c| {
         let n = row([text(&c.label, 13.0, 600).color(if c.on { WHITE } else { MUTED })])
             .h(Len::Px(28.0))

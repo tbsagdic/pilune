@@ -20,7 +20,7 @@ use pilune_platform::apps::{self, Apps};
 use pilune_platform::arrange::Arrange;
 use pilune_platform::artwork::{ArtPlayer, ArtworkSource};
 use pilune_platform::catalog::{self, Catalog};
-use pilune_platform::clips::{Clips, DragImage};
+use pilune_platform::clips::{Clips, DragImage, DraggedClips};
 use pilune_platform::control::{self, ControlCenter};
 use pilune_platform::dev::Dev;
 use pilune_platform::discord::{self, Discord, SignIn};
@@ -231,7 +231,7 @@ enum Item {
     Pick(Pick),
     Prompt(prompt::Cmd),
     Snap(SnapOut),
-    DragImage(DragImage),
+    DragClips(DraggedClips),
     SnapReopen(pilune_core::data::Bitmap),
     Pin(PinEvent),
     PinnedTodoMoved([i32; 2]),
@@ -473,7 +473,7 @@ struct Shell {
     opt: Options,
     check: Option<Check>,
     voice_float: Option<float::VoiceFloat>,
-    dragged_images: Vec<(Instant, DragImage)>,
+    dragged_clips: Vec<(Instant, DraggedClips)>,
     pending_shot: bool,
     shot_flight: Option<Win<Action>>,
     pinned_todos: Option<PinnedTodos>,
@@ -884,7 +884,7 @@ fn start(opt: Options) -> windows::core::Result<()> {
         opt,
         check: opt.check.then(Check::new),
         voice_float: None,
-        dragged_images: Vec::new(),
+        dragged_clips: Vec::new(),
         pending_shot: false,
         shot_flight: None,
         pinned_todos: None,
@@ -1477,6 +1477,15 @@ fn item(input: Input<Action>, role: Role, monitor: MonitorId) -> Item {
             };
             Item::Msg(Msg::Do(monitor, Action::TaskMgr(taskmgr::Do::RowClick { key, ctrl, shift })))
         }
+        // A click means something else while Ctrl or Shift is held: the row joins the picked ones.
+        Input::Do(Action::Clip(pilune_core::coding::ClipDo::Paste { id, plain: false })) if matches!(role, Role::Pill(_)) => {
+            // SAFETY: Read modifiers while processing the row click.
+            let (ctrl, shift) = unsafe {
+                (GetAsyncKeyState(i32::from(VK_CONTROL.0)) < 0, GetAsyncKeyState(i32::from(VK_SHIFT.0)) < 0)
+            };
+            let what = if ctrl || shift { pilune_core::coding::ClipDo::Pick { id, shift } } else { pilune_core::coding::ClipDo::Paste { id, plain: false } };
+            Item::Msg(Msg::Do(monitor, Action::Clip(what)))
+        }
         Input::Do(Action::ShelfOpen(path)) => {
             // SAFETY: Read modifiers while processing the row click.
             let (ctrl, shift) = unsafe {
@@ -1538,7 +1547,7 @@ fn kind(item: &Item) -> &'static str {
 }
 
 impl Shell {
-    fn pump(&mut self) -> Option<DragImage> {
+    fn pump(&mut self) -> Option<DraggedClips> {
         let mut drag = None;
         if crate::ram::due(now(), &mut self.next_ram) {
             let pics = crate::ram::images(&self.app);
@@ -1675,7 +1684,7 @@ impl Shell {
                             self.prompt = None;
                         }
                     }
-                    Item::DragImage(image) => drag = Some(image),
+                    Item::DragClips(clips) => drag = Some(clips),
                     Item::Snap(out) => {
                         self.snapping = None;
                         self.on_snap_out(out);
@@ -2736,7 +2745,8 @@ impl Shell {
 
     fn refresh_clusters(&mut self, clock: bool, sample: bool) -> bool {
         if !clock && !sample { return true; }
-        if self.app.bar_focus.is_some() { return false; }
+        // A number that comes or goes moves everything next to it.
+        if self.app.bar_focus.is_some() || sample && self.app.meters.changed { return false; }
         for i in 0..self.monitors.len() {
             if !self.bar_visible(i) { continue; }
             let w = self.logical_width(i);
@@ -4550,9 +4560,9 @@ impl Shell {
                     clips.pin(id);
                 }
             }
-            Effect::ClipDrop(id) => {
+            Effect::ClipDrop(ids) => {
                 if let Some(clips) = &self.src.clips {
-                    clips.drop(id);
+                    clips.drop(ids);
                 }
             }
             Effect::ClipUndo => {
@@ -4565,10 +4575,10 @@ impl Shell {
                     clips.commit_drop();
                 }
             }
-            Effect::ClipDrag(id) => {
+            Effect::ClipDrag(ids) => {
                 if let Some(clips) = &self.src.clips {
                     let queue = self.queue.clone();
-                    clips.drag(id, move |image| queue.push(Item::DragImage(image)));
+                    clips.drag(ids, move |clips| queue.push(Item::DragClips(clips)));
                 }
             }
             Effect::ClipRead(id) => {
@@ -5285,8 +5295,8 @@ impl Shell {
                 self.timer(TIMER_SHOT_FLY, None);
             }
             TIMER_DRAG_CLEAN => {
-                self.dragged_images.retain(|(at, _)| at.elapsed() < Duration::from_secs(60));
-                if self.dragged_images.is_empty() { self.timer(TIMER_DRAG_CLEAN, None); }
+                self.dragged_clips.retain(|(at, _)| at.elapsed() < Duration::from_secs(60));
+                if self.dragged_clips.is_empty() { self.timer(TIMER_DRAG_CLEAN, None); }
             }
             TIMER_VOICE_FLY if !self.voice_float.as_mut().is_some_and(float::VoiceFloat::step) => {
                 self.timer(TIMER_VOICE_FLY, None);
@@ -5956,21 +5966,21 @@ unsafe extern "system" fn host_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
                         if msg == WM_SETTINGCHANGE && wp.0 == SPI_SETWORKAREA.0 as usize { shell.queue.push(Item::WorkArea); }
                         shell.queue.push(Item::GlassCheck);
                     } else if msg == WM_QUEUE {
-                        drag = shell.pump().map(|image| (shell.ui.clone(), image));
+                        drag = shell.pump().map(|clips| (shell.ui.clone(), clips));
                     }
                 }
             });
             // OLE runs a nested message loop. Release the shell borrow so the bar can still switch apps.
-            if let Some((ui, image)) = drag
+            if let Some((ui, clips)) = drag
                 // SAFETY: The mouse may have been released while WIC encoded a bitmap.
                 && unsafe { GetAsyncKeyState(i32::from(VK_LBUTTON.0)) < 0 && GetAsyncKeyState(i32::from(VK_ESCAPE.0)) >= 0 }
-                && ui.drag_copy(image.path().to_string_lossy().into_owned())
+                && ui.drag_copy(&clips.paths)
             {
                 SHELL.with_borrow_mut(|slot| {
                     if let Some(shell) = slot {
                         // Browsers and chat apps often read the file after the OLE drop returns.
-                        if shell.dragged_images.is_empty() { shell.timer(TIMER_DRAG_CLEAN, Some(30_000)); }
-                        shell.dragged_images.push((Instant::now(), image));
+                        if shell.dragged_clips.is_empty() { shell.timer(TIMER_DRAG_CLEAN, Some(30_000)); }
+                        shell.dragged_clips.push((Instant::now(), clips));
                     }
                 });
             }
@@ -6432,9 +6442,10 @@ fn sample_dirty(app: &App, old: pilune_core::data::Sample, visible: bool) -> boo
         return false;
     }
     let new = app.sample;
-    old.gpu.is_some() != new.gpu.is_some()
-        || app.bar_parts("machine").into_iter().any(|(part, shown)| {
-            shown && match part {
+    app.meters.changed
+        || old.gpu.is_some() != new.gpu.is_some()
+        || app.meters_on_bar().into_iter().any(|part| {
+            match part {
                 settings::Part::Machine(Tab::Gpu) => old.gpu != new.gpu,
                 settings::Part::Machine(Tab::Ram) => old.ram.percent().min(100) != new.ram.percent().min(100),
                 settings::Part::Disk => false,

@@ -479,11 +479,25 @@ impl MotionSpeed {
 #[serde(default, deny_unknown_fields)]
 pub struct MachineBar {
     pub show: Vec<String>,
+    /// Each number appears only while it is above its limit, in percent.
+    pub only_high: bool,
+    pub cpu_high: u8,
+    pub gpu_high: u8,
+    pub ram_high: u8,
+    pub disk_high: u8,
+}
+
+impl MachineBar {
+    /// In the order of [`crate::meters::LIMIT_KEYS`].
+    pub fn limits(&self) -> [u8; 4] {
+        [self.cpu_high, self.gpu_high, self.ram_high, self.disk_high]
+            .map(|v| v.clamp(*crate::meters::LIMITS.start(), *crate::meters::LIMITS.end()))
+    }
 }
 
 impl Default for MachineBar {
     fn default() -> Self {
-        Self { show: vec!["cpu".into()] }
+        Self { show: vec!["cpu".into()], only_high: false, cpu_high: 80, gpu_high: 80, ram_high: 85, disk_high: 90 }
     }
 }
 
@@ -2048,6 +2062,13 @@ motion_speed = \"normal\"
 # Numbers on the Computer cluster: \"cpu\", \"gpu\", \"ram\", \"disk\" (busy % of the busiest fixed disk).
 # Its card always shows cpu, gpu and ram.
 show = [\"cpu\"]
+# true shows a number only while it is high: after ten seconds above its limit (50 to 95 %),
+# until thirty seconds well below it.
+only_high = false
+cpu_high = 80
+gpu_high = 80
+ram_high = 85
+disk_high = 90
 
 [quota]
 # AIs on the Quota cluster: \"claude\", \"codex\", \"antigravity\", \"cursor\", \"commandcode\", \"opencode\". Empty shows the first two.

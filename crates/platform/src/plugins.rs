@@ -65,6 +65,7 @@ pub const BUNDLED: &[(&str, &str)] = bundled![
     "holidays",
     "hacker-news",
     "todoist",
+    "toggl",
     "chess",
     "anilist",
     "formula-one",

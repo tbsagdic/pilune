@@ -131,13 +131,13 @@ pub(super) struct Slider {
     pub make: fn(u64, f32) -> Action,
 }
 
-fn percent(v: f32) -> u8 {
+pub(super) fn percent(v: f32) -> u8 {
     (v * 100.0).round() as u8
 }
 
 impl Slider {
     /// Thanh dày có icon. Các phần động là lớp màu trơn riêng, nên kéo không phải vẽ lại gì.
-    fn thick(mut self, cx: &Cx, image: Node<Action>) -> Node<Action> {
+    pub(super) fn thick(mut self, cx: &Cx, image: Node<Action>) -> Node<Action> {
         if cx.theme().surface.light {
             // Reserve the icon's own space so the thumb never crosses it.
             let width = self.w;

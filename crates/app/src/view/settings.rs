@@ -1475,7 +1475,7 @@ fn widget_options(cx: &Cx, s: &Settings, id: WidgetId) -> Vec<N> {
         settings::STATUS_ID => std::iter::once(clock_options(cx)).chain(status(cx, s)).collect(),
         "apps" => apps(cx, s),
         "workspaces" => vec![note(t!("Chỉ đọc từ GlazeWM trên máy này. Khi mất kết nối, danh sách tạm ẩn.", "Reads from GlazeWM on this PC. The list is hidden while disconnected."))],
-        "machine" => vec![ram_group(cx), link(Tab::Memory)],
+        "machine" => vec![meters_group(cx, s), ram_group(cx), link(Tab::Memory)],
         "quota" => ai(cx, s),
         "github" => vec![github_group(cx)],
         "server" => vec![sites_group(cx, s)],
@@ -5820,6 +5820,32 @@ fn kept_folders(cx: &Cx, s: &Settings) -> N {
 }
 
 /// How RAM is freed.
+/// When the numbers of the Computer cluster show, and above which value each of them counts as high.
+fn meters_group(cx: &Cx, s: &Settings) -> N {
+    use pilune_core::meters::{LIMITS, slot};
+    let machine = &cx.app.config.machine;
+    let mut rows = vec![toggle(
+        cx,
+        t!("Chỉ hiện khi cao", "Show only when high"),
+        t!("Hiện sau 10 giây vượt ngưỡng, ẩn khi đã thấp hơn hẳn được 30 giây", "Appears after 10 seconds above the limit and leaves after 30 seconds well below it"),
+        machine.only_high, "machine", "only_high",
+    )];
+    if machine.only_high {
+        for (part, _) in cx.app.bar_parts("machine").into_iter().filter(|p| p.1) {
+            let at = slot(part);
+            let value = s.meter_high.filter(|m| usize::from(m.0) == at).map_or(machine.limits()[at], |m| m.1);
+            let name = super::cards::part_name(part);
+            let bar = track(name, value, *LIMITS.start(), *LIMITS.end(), cx.theme().accent)
+                .drag(at as u64, 10., |slot, f| act(Do::MeterHigh(slot as u8, 50 + (f * 45.).round() as u8)))
+                .on(Gesture::DragEnd, act(Do::FinishSize))
+                .key(Key::at("meter-high", at), Motion::Slide);
+            let num = row([text(format!("{value}%"), 12.5, 600).color(MUTED)]).w(Len::Px(46.)).justify(Align::End);
+            rows.push(setting(name, "", row([bar, num]).gap(6.).align(Align::Center)));
+        }
+    }
+    group(t!("Khi nào hiện", "When to show"), rows)
+}
+
 fn ram_group(cx: &Cx) -> N {
     let c = &cx.app.config.ram;
     group(

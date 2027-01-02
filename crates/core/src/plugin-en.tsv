@@ -471,6 +471,11 @@ Kế hoạch	Planning
 Vào Cài đặt → Tích hợp → Nhà phát triển rồi chép khoá API.	Open Settings → Integrations → Developer and copy the API token.
 Bấm vào việc để hoàn thành cả các việc con.	Click a task to complete it and its subtasks.
 Khoá Todoist	Todoist token
+Việc đang bấm giờ và tổng giờ hôm nay	The running timer and today's hours
+Mở trang hồ sơ Toggl Track, kéo xuống cuối rồi chép API Token.	Open your Toggl Track profile, scroll to the end and copy the API Token.
+API Token của Toggl	Toggl API token
+Pilune chỉ đọc, không bật hay dừng đồng hồ.	Pilune only reads. It never starts or stops the timer.
+giờ hôm nay	hours today
 Khoá này cũng cho phép sửa việc.	This token can also edit tasks.
 điểm	points
 Tin nổi bật trên Hacker News	Top Hacker News stories
