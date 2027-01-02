@@ -1080,6 +1080,20 @@ pub(super) fn tile_body(cx: &Cx, id: WidgetId, full: bool) -> Node<Action> {
         ("teleprompter", _) => tile_frame("f-document",t!("Nhắc lời","Teleprompter"),None,row([ellipsis(t!("Mở kịch bản","Open scripts"),15.,500)]),t!("Nhắc lời","Teleprompter"),Action::Prompt),
         ("timer", _) => tile_timer_idle(),
         ("focus", _) => tile_focus_idle(),
+        ("habits", _) => {
+            use pilune_core::widget::habits::{today, action, Do};
+            let day = today(app);
+            let data = &app.saved.widgets.habits;
+            let Some(h) = data.items.iter().find(|h| h.due(day) && !h.done.contains(&day)) else {
+                return tile_widget(cx, id);
+            };
+            let (n, total) = data.count(day);
+            let check = row([icon("f-checkmark", 14.), ellipsis(&h.name, 15., 600)]).gap(6.)
+                .h(Len::Px(26.)).button(&h.name, action(Do::Toggle(h.id)));
+            let name = t!("Thói quen", "Habits");
+            tile_frame("f-task-list-square-ltr", name, Some(format!("{n}/{total}")), check, name,
+                Action::Open(Place::Card(Card::Widget(id))))
+        }
         ("todos", _) => tile_todos(cx),
         ("notifications", _) => tile_notices(cx),
         ("dev_ports", _) => coding::tile_ports(cx),

@@ -831,6 +831,9 @@ pub(super) fn input(at: &str, hint: &str, w: f32, make: fn(String) -> Action) ->
 }
 
 pub(super) fn has(cx: &Cx, id: WidgetId) -> bool {
+    if id == "habits" {
+        return cx.app.saved.widgets.habits.visible(pilune_core::widget::habits::today(cx.app));
+    }
     if id == "discord" {
         return cx.app.config.discord.enabled
             && !cx.app.voice_floating()

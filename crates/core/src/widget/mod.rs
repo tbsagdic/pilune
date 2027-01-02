@@ -25,6 +25,7 @@ pub mod services;
 pub mod days;
 pub mod downloads;
 pub mod era;
+pub mod habits;
 pub mod hijri;
 pub mod ics;
 pub mod jalali;
@@ -429,6 +430,7 @@ pub static ALL: crate::lang::Table<Info> = crate::lang::table!(label, [
     info("downloads", label("Tải xuống", "Downloads"), Group::Work, "f-arrow-download", label("Tải nhiều kết nối, tạm dừng và nối tiếp, dùng chung với hyperdownload", "Parallel downloads, pause and resume with hyperdownload"))
         .net(label("các địa chỉ bạn tải", "download URLs")),
     info("unit_converter", label("Đổi đơn vị", "Unit converter"), Group::Work, "f-scales", label("Dài, nặng, dung lượng, nhiệt độ và hơn thế", "Length, weight, storage, temperature and more")),
+    info("habits", label("Thói quen", "Habits"), Group::Work, "f-task-list-square-ltr", label("Thêm thói quen", "Add habit")),
     info("lyrics", label("Lời bài hát", "Lyrics"), Group::Work, "f-mic", label("Nhạc và lời bài hát", "Music and lyrics")).page(Page::Lyrics),
     info("quote", label("Mỗi ngày một câu", "Daily quote"), Group::Work, "f-sparkle", label("Ca dao, tục ngữ và danh ngôn mỗi ngày", "A proverb or quote each day")),
     info("currency", label("Tỷ giá", "Exchange rates"), Group::Online, "k-coin-multiple", label("Đổi tiền, có đồng Việt Nam", "Convert currencies including VND")).net("cdn.jsdelivr.net"),
@@ -494,6 +496,7 @@ pub fn intern(id: &str) -> WidgetId {
 /// Phần tiện ích của [`App`].
 #[derive(Default)]
 pub struct Widgets {
+    pub edit_habit: Option<u32>,
     pub downloads: downloads::State,
     pub machine: machine::State,
     pub mail: mail::State,
@@ -582,6 +585,7 @@ pub enum Data {
 /// Việc người dùng làm trong thẻ của một tiện ích.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Do {
+    Habit(habits::Do),
     Tab(WidgetId, usize),
     Downloads(downloads::Do),
     Machine(machine::Do),
@@ -605,6 +609,7 @@ pub enum Ask {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Kept {
+    pub habits: habits::Kept,
     pub machine: machine::Kept,
     pub time: time::Kept,
     pub tools: tools::Kept,
@@ -623,6 +628,7 @@ impl App {
             return Some(p.face.clone());
         }
         find_tile(id)?;
+        if id == "habits" { return Some(habits::face(self)); }
         let fact = match id {
             "clock" => Some(self.bar_time()),
             "music" => Some(self.media.as_ref().map_or_else(String::new, |m| m.title.clone())),
@@ -749,6 +755,7 @@ impl App {
             Do::Downloads(d) => downloads::act(self, now, d, fx),
             Do::Machine(d) => machine::act(self, now, d, fx),
             Do::Online(d) => online::act(self, now, d, fx),
+            Do::Habit(d) => habits::act(self, d, fx),
             Do::Quote(d) => quote::act(self, now, d, fx),
             Do::Time(d) => time::act(self, now, d, fx),
             Do::Tools(d) => tools::act(self, now, d, fx),
