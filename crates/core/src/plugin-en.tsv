@@ -466,7 +466,7 @@ Trang cờ vua	Chess site
 Nhập lichess hoặc chess.com.	Enter lichess or chess.com.
 việc hôm nay	tasks today
 Bấm để hoàn thành	Click to complete
-Việc hôm nay, bấm để hoàn thành	Today’s tasks, click to complete
+Việc hôm nay, bấm để hoàn thành	Today's tasks, click to complete
 Kế hoạch	Planning
 Vào Cài đặt → Tích hợp → Nhà phát triển rồi chép khoá API.	Open Settings → Integrations → Developer and copy the API token.
 Bấm vào việc để hoàn thành cả các việc con.	Click a task to complete it and its subtasks.
@@ -476,3 +476,8 @@ Khoá này cũng cho phép sửa việc.	This token can also edit tasks.
 Tin nổi bật trên Hacker News	Top Hacker News stories
 Học tập	Learning
 Bật rồi bấm vào tiêu đề để mở bài trong trình duyệt.	Enable and click a headline to open it in your browser.
+Ngày nghỉ lễ	Public holidays
+Ngày nghỉ toàn quốc sắp tới	Upcoming national days off
+Kiểm tra mã quốc gia. Chỉ dùng cá nhân hoặc phi lợi nhuận.	Check the country code. Private or non-profit use only.
+Mã quốc gia	Country code
+Dùng hai chữ cái như VN, DE hoặc US.	Use two letters such as VN, DE or US.

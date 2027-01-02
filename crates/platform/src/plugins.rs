@@ -59,6 +59,7 @@ macro_rules! bundled {
 
 /// Plugin kèm sẵn. Phần lớn cần khoá của người dùng, chưa điền thì không gửi gì ra mạng.
 pub const BUNDLED: &[(&str, &str)] = bundled![
+    "holidays",
     "hacker-news",
     "todoist",
     "chess",
@@ -203,7 +204,7 @@ struct Entry {
 
 impl Entry {
     fn due(&self, now: Instant, is_open: bool) -> bool {
-        let due_open = is_open && self.id != "chess"
+        let due_open = is_open && !matches!(self.id, "chess" | "holidays")
             && self.errors == 0
             && self.last_ok.is_none_or(|(at, _)| now.saturating_duration_since(at) >= OPEN_STALE)
             && self.last_attempt.is_none_or(|at| now.saturating_duration_since(at) >= OPEN_STALE);
@@ -989,6 +990,13 @@ fn load_all(
             }
             match Spec::parse(name, src) {
                 Ok(mut spec) => {
+                    if name == "holidays"
+                        && let Some(field) = spec.fields.iter_mut().find(|f| f.key == "country")
+                        && let Ok(region) = windows::Globalization::GeographicRegion::new().and_then(|v| v.CodeTwoLetter())
+                        && region.len() == 2
+                    {
+                        field.default = region.to_string_lossy().to_ascii_uppercase();
+                    }
                     if name == "polar"
                         && let Some(field) = spec.fields.iter_mut().find(|f| f.key == "timezone")
                         && let Ok(zone) = windows::Globalization::Calendar::new().and_then(|c| c.GetTimeZone())

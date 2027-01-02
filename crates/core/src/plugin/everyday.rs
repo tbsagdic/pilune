@@ -78,6 +78,21 @@ fn matches_today(data: &Value, now: Now) -> Value {
 }
 
 pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, now: Now) {
+    if id == "holidays" {
+        let today = (now.unix + now.tz).div_euclid(86400);
+        let mut days = BTreeMap::new();
+        for v in ["yearly", "next"].into_iter().filter_map(|k| root.get(k)).flat_map(items) {
+            if v["nationalHoliday"] == true && items(&v["holidayTypes"]).iter().any(|t| t == "Public")
+                && let Some((y, m, d)) = v["date"].as_str().and_then(parse_iso_date_prefix)
+                && time::day_number(y, m, d) >= today
+            {
+                let left = time::day_number(y, m, d) - today;
+                let label = if left == 0 { crate::t!("Hôm nay", "Today").to_string() } else { fmt::until(0, left * 86400) };
+                days.insert((y,m,d), json!({"name":v["name"], "left":label, "date":format!("{d:02}/{m:02}")}));
+            }
+        }
+        root.insert("days".into(), days.into_values().take(5).collect());
+    }
     if id == "hacker-news" && let Some(hits) = root.get_mut("front").and_then(|v| v["hits"].as_array_mut()) {
         for story in hits {
             if !story["url"].as_str().is_some_and(is_safe_action_url)
@@ -277,6 +292,14 @@ mod tests {
         text["front"]["hits"][0]["url"] = Value::Null;
         let card = spec.render(text.as_object().unwrap(), &cfg, now);
         assert!(matches!(&card.card[1], Block::Lines(rows) if matches!(&rows[0].action, Some(Action::Url(url)) if url.ends_with("item?id=0"))));
+    }
+
+    #[test]
+    fn holidays_fixture() {
+        let (spec, cfg, data, now) = fixture("holidays");
+        let face = spec.render(data.as_object().unwrap(), &cfg, now);
+        assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == fmt::until(0, 7 * 86400)), "{face:?}");
+        assert!(matches!(&face.card[1], Block::Lines(rows) if rows[0].value == "01/01"));
     }
 
     #[test]

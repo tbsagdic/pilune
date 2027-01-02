@@ -84,7 +84,7 @@ pub fn clean_input(id: &str, key: &str, raw: &str) -> String {
     if id == "x" && key == "username" && let Some(name) = value.strip_prefix('@') {
         return name.into();
     }
-    if matches!(id, "coin" | "dodo") && key == "currency" {
+    if (matches!(id, "coin" | "dodo") && key == "currency") || (id == "holidays" && key == "country") {
         return value.to_ascii_uppercase();
     }
     let Some(url) = value.strip_prefix("https://").or_else(|| value.strip_prefix("http://")) else {
@@ -894,6 +894,11 @@ impl Spec {
             let mut g = Map::new();
             g.insert("token".into(), Value::String(tok.to_string()));
             root_map.insert("google".into(), Value::Object(g));
+        }
+        if self.id == "holidays" {
+            let year = time::date_of((now.unix + now.tz).div_euclid(86400)).0;
+            root_map.insert("year".into(), year.into());
+            root_map.insert("next_year".into(), (year + 1).into());
         }
         if self.id == "chess" && let Some(url) = prev.get("archive")
             .and_then(|a| a["archives"].as_array()).and_then(|a| a.last()).and_then(Value::as_str)
