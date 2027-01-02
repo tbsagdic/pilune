@@ -21,7 +21,7 @@ pub fn name(path: &str) -> &str {
 pub struct Entry {
     pub path: String,
     pub directory: bool,
-    pub modified: String,
+    pub modified: Option<(String, u8, u8)>,
     pub icon: Option<Pic>,
 }
 
@@ -181,7 +181,7 @@ mod tests {
         let open = Msg::Do(0, Action::Hot(Hot::Number(0)));
         let fx = app.on(1, open);
         assert!(fx.iter().any(|e| matches!(e, Effect::ReadFolder(1, p, _) if p == r"C:\Work")));
-        let entry = Entry { path: r"C:\Work\docs".into(), directory: true, modified: String::new(), icon: None };
+        let entry = Entry { path: r"C:\Work\docs".into(), directory: true, modified: None, icon: None };
         app.on(2, Msg::Event(Event::FolderRead(1, Some(vec![entry]))));
         app.on(3, Msg::Do(0, Action::FolderEntry(0)));
         assert_eq!(app.folder.path(), Some(r"C:\Work\docs"));
@@ -199,7 +199,7 @@ mod tests {
         app.on(4008, toggle());
         app.on(4009, Msg::Event(Event::FolderRead(3, Some(vec![]))));
         assert!(app.folder.entries.is_none() && app.folder.deadline.is_some());
-        let file = Entry { path: r"C:\Work\a.txt".into(), directory: false, modified: String::new(), icon: None };
+        let file = Entry { path: r"C:\Work\a.txt".into(), directory: false, modified: None, icon: None };
         app.on(4010, Msg::Event(Event::FolderRead(4, Some(vec![file]))));
         let fx = app.on(4011, Msg::Do(0, Action::FolderEntry(0)));
         assert!(fx.contains(&Effect::OpenFile(r"C:\Work\a.txt".into())));

@@ -1690,7 +1690,7 @@ fn perf_cpu_body(
     }
 
     let mut stats = vec![
-        (t!("Xung nhịp", "Clock"), ghz_text(cpu.mhz)),
+        (t!("Xung nhịp", "Clock", "speed"), ghz_text(cpu.mhz)),
         (t!("Xung cơ sở", "Base clock"), ghz_text(cpu.max_mhz)),
         (t!("Tiến trình", "Processes"), cpu.processes.to_string()),
         (t!("Luồng", "Threads"), cpu.threads.to_string()),

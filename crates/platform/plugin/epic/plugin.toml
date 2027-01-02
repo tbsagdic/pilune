@@ -1,6 +1,6 @@
 name = "Epic Games"
 description = "Download progress in the pill"
 group = "Apps"
-icon = "f-gamepad"
+icon = "m-plugin-epicgames"
 # Local event provider in Pilune. Uses the existing pill or app icon.
 command = ["pilune:epic"]

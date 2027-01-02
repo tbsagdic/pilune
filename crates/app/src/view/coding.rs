@@ -266,6 +266,10 @@ pub(super) fn clips(cx: &Cx, max_h: f32) -> Node<Action> {
         return clip_preview_page(cx, preview, max_h);
     }
 
+    if let Some(state) = &cx.app.coding.clip_ui.emoji {
+        return emoji(cx, state, max_h);
+    }
+
     let list = &cx.app.coding.clips;
     let ui = &cx.app.coding.clip_ui;
     let recent = &cx.app.coding.recent_downloads;
@@ -282,14 +286,17 @@ pub(super) fn clips(cx: &Cx, max_h: f32) -> Node<Action> {
     let header = sub_header_with(t!("Kho tạm", "Clipboard"), clear);
 
     if list.is_empty() && recent.is_empty() && ui.undo.is_none() {
-        return sub_page("clips", header, vec![empty_state(t!("Chưa chép gì", "Nothing copied"))], 2.0, max_h);
+        let search = clip_search_bar(cx).pad(0., 2., 0., 8.);
+        return sub_page("clips", header, vec![search, empty_state(t!("Chưa chép gì", "Nothing copied"))], 2.0, max_h);
     }
 
     let mut top = vec![clip_search_bar(cx), clip_filter_bar(cx)];
-    if let Some(u) = &ui.undo {
+    if !ui.picked.is_empty() {
+        top.push(clip_picked_bar(cx, ui.picked.len()));
+    } else if let Some(u) = &ui.undo {
         top.push(clip_undo_bar(cx, &u.line));
     }
-    let fixed_top_h = 62.0 + 36.0 + 8.0 + 28.0 + 10.0 + if ui.undo.is_some() { 44.0 } else { 0.0 };
+    let fixed_top_h = 62.0 + 36.0 + 8.0 + 28.0 + 10.0 + if ui.undo.is_some() || !ui.picked.is_empty() { 44.0 } else { 0.0 };
     let top_block = col(top).gap(8.0).pad(18.0, 2.0, 18.0, 8.0);
 
     let shown = cx.app.coding.shown_clips();
@@ -353,10 +360,59 @@ fn download_row(done: &pilune_core::data::DownloadDone) -> Node<Action> {
     row([open, reveal]).gap(6.).pad(10., 0., 10., 0.).radius(10.).hover(WHITE.alpha(0.08))
 }
 
+use pilune_core::emoji;
+
+fn emoji(cx: &Cx, state: &emoji::State, max_h: f32) -> Node<Action> {
+    let act = |what| Action::Clip(ClipDo::Emoji(what));
+    let (ui, kept) = (&cx.app.coding.clip_ui, &cx.app.saved.emoji);
+    let accent = cx.theme().accent;
+    // One hand that steps through the six skin tones.
+    let hand = ["👋", "👋🏻", "👋🏼", "👋🏽", "👋🏾", "👋🏿"][usize::from(kept.tone.min(5))];
+    let tone = t!("Màu da", "Skin tone");
+    let tone = row([text(hand, 17., 500)]).size(32., 28.).center().radius(9.).hover(WHITE.alpha(0.1))
+        .button(tone, act(emoji::Do::Tone((kept.tone.min(5) + 1) % 6))).tip(tone);
+    let header = sub_header_with("Emoji", Some(tone));
+    let searching = !ui.query.is_empty();
+    let groups: Vec<_> = emoji::GROUPS.iter().enumerate().map(|(i, &(sign, name))| {
+        let on = !searching && usize::from(state.group) == i;
+        row([text(sign, 16., 500)]).size(34., 30.).center().radius(9.)
+            .bg(if on { accent.alpha(0.45) } else { WHITE.alpha(0.) }).hover(WHITE.alpha(0.12))
+            .button(name, act(emoji::Do::Group(i as u8))).tip(name)
+    }).collect();
+    let top = col([clip_search_bar(cx), row(groups).justify(Align::Between)]).gap(8.).pad(18., 2., 18., 8.);
+    let cells: Vec<_> = state.shown.iter().enumerate().map(|(n, &i)| {
+        let (sign, name) = (state.text(i, kept.tone), state.get(i).name);
+        let cell = row([text(sign, 25., 400)]).size(48., 42.).center().radius(10.)
+            .key(Key::at("emoji", n), Motion::Jump)
+            .hover(WHITE.alpha(0.14)).button(name, act(emoji::Do::Pick(i, false))).tip(name);
+        if n == state.at { cell.bg(WHITE.alpha(0.16)) } else { cell }
+    }).collect();
+    let mut cells = cells.into_iter();
+    let mut rows = vec![];
+    while cells.len() > 0 {
+        rows.push(row(cells.by_ref().take(emoji::COLUMNS).collect::<Vec<_>>()).gap(2.));
+    }
+    if rows.is_empty() {
+        rows.push(empty_state(if searching { t!("Không có mục phù hợp", "No matches") } else { t!("Chưa dùng emoji nào", "No emoji used yet") }));
+    }
+    let mut body = col(rows).pad(18., 0., 18., 8.).gap(2.).h(Len::Px((max_h - 200.).clamp(120., 352.)))
+        .scroll().key(Key::at("panel-scroll", "emoji"), Motion::Slide);
+    if ui.scroll_turn > 0 {
+        body = body.reveal(Key::at("emoji", state.at), ui.scroll_turn, false);
+    }
+    let name = state.shown.get(state.at).map_or("", |&i| state.get(i).name);
+    let foot = col([
+        ellipsis(name, 13.5, 600).color(WHITE),
+        footer(t!("Enter gõ vào app · Ctrl+Enter chép", "Enter types it · Ctrl+Enter copies it")),
+    ]).gap(2.).pad(18., 8., 18., 14.);
+    col([header, top, body, foot]).w(Len::Px(PANEL_W))
+}
+
 fn clip_search_bar(cx: &Cx) -> Node<Action> {
     let ui = &cx.app.coding.clip_ui;
+    let emoji = ui.emoji.is_some();
     let field = Node::new(Kind::Input {
-        hint: t!("Tìm trong kho tạm", "Search clipboard").into(),
+        hint: if emoji { t!("Tìm emoji", "Search emoji") } else { t!("Tìm trong kho tạm", "Search clipboard") }.into(),
         style: TextStyle::new(14.0, 500),
         make: |s| Action::Clip(ClipDo::Query(s)),
         live: Some(Live {
@@ -383,12 +439,16 @@ fn clip_search_bar(cx: &Cx) -> Node<Action> {
                 .button(t!("Xoá ô tìm", "Clear search"), Action::Clip(ClipDo::ClearQuery)),
         );
     }
-    row(kids)
+    let bar = row(kids)
         .h(Len::Px(36.0))
         .gap(8.0)
         .pad(10.0, 0.0, 4.0, 0.0)
         .bg(WHITE.alpha(0.08))
-        .radius(11.0)
+        .radius(11.0).grow();
+    let (name, sign) = if emoji { (t!("Về kho tạm", "Back to clipboard"), icon("f-clipboard", 17.)) } else { ("Emoji", icon("f-emoji-sparkle", 18.)) };
+    let swap = row([sign.color(WHITE)]).size(36., 36.).center().radius(10.).bg(WHITE.alpha(0.08)).hover(WHITE.alpha(0.16))
+        .button(name, Action::Clip(ClipDo::Emoji(emoji::Do::Open(!emoji)))).tip(name);
+    row([bar, swap]).gap(6.)
 }
 
 fn clip_filter_bar(cx: &Cx) -> Node<Action> {
@@ -414,6 +474,33 @@ fn clip_filter_bar(cx: &Cx) -> Node<Action> {
         })
         .collect();
     row(chips).gap(4.0).h(Len::Px(28.0))
+}
+
+/// What can be done with the items picked with Ctrl or Shift.
+fn clip_picked_bar(cx: &Cx, count: usize) -> Node<Action> {
+    let drop = row([icon("f-delete", 14.0).color(BLACK), text(t!("Xoá", "Delete"), 12.5, 600).color(BLACK)])
+        .h(Len::Px(28.0))
+        .gap(5.0)
+        .pad(9.0, 0.0, 10.0, 0.0)
+        .center()
+        .bg(cx.theme().accent)
+        .hover(WHITE.alpha(0.15))
+        .radius(8.0)
+        .button(t!("Xoá các mục đã chọn", "Delete selected items"), Action::Clip(ClipDo::DropPicked))
+        .tip(t!("Xoá (Del)", "Delete (Del)"));
+    let none = row([icon("f-dismiss", 13.0).color(MUTED)])
+        .size(28.0, 28.0)
+        .center()
+        .radius(8.0)
+        .hover(WHITE.alpha(0.12))
+        .button(t!("Bỏ chọn", "Clear selection"), Action::Clip(ClipDo::PickNone))
+        .tip(t!("Bỏ chọn", "Clear selection"));
+    row([ellipsis(tf!("Đã chọn {count}", "{count} selected"), 13.0, 600).color(WHITE).grow(), drop, none])
+        .h(Len::Px(36.0))
+        .gap(4.0)
+        .pad(10.0, 0.0, 4.0, 0.0)
+        .bg(WHITE.alpha(0.09))
+        .radius(10.0)
 }
 
 fn clip_undo_bar(cx: &Cx, line: &str) -> Node<Action> {
@@ -446,7 +533,7 @@ fn clip_kind_label(kind: &ClipKind) -> &'static str {
     }
 }
 
-pub(super) fn drag_image(node: Node<Action>, id: u32) -> Node<Action> {
+pub(super) fn drag_clip(node: Node<Action>, id: u32) -> Node<Action> {
     node.carry(u64::from(id)).on(Gesture::DragOut, Action::Clip(ClipDo::Drag(id)))
 }
 
@@ -497,7 +584,10 @@ fn clip_row(cx: &Cx, c: &Clip, now: Unix, selected: bool, quick: Option<u8>) -> 
     let body = col([top_line, sub_line]).gap(1.0).grow();
 
     let mut left_kids = Vec::with_capacity(3);
-    if let Some(n) = quick {
+    let picked = cx.app.coding.clip_ui.picked.contains(&c.id);
+    if picked && quick.is_some() {
+        left_kids.push(row([icon("f-checkmark", 13.0).color(cx.theme().accent)]).w(Len::Px(12.0)).justify(Align::Center));
+    } else if let Some(n) = quick {
         left_kids.push(
             row([text(if n == 0 { String::new() } else { n.to_string() }, 11.5, 600).color(MUTED)])
                 .w(Len::Px(12.0))
@@ -519,7 +609,7 @@ fn clip_row(cx: &Cx, c: &Clip, now: Unix, selected: bool, quick: Option<u8>) -> 
             },
         );
 
-    let copy = if matches!(c.kind, ClipKind::Image(..)) { drag_image(copy, c.id) } else { copy };
+    let copy = if matches!(c.kind, ClipKind::Image(..) | ClipKind::Files(_)) { drag_clip(copy, c.id) } else { copy };
     let eye = row([icon("f-eye", 14.0).color(MUTED)])
         .size(28.0, 28.0)
         .radius(8.0)
@@ -560,7 +650,9 @@ fn clip_row(cx: &Cx, c: &Clip, now: Unix, selected: bool, quick: Option<u8>) -> 
         .radius(13.0)
         .hover(TILE)
         .key(Key::at("clip", c.id), Motion::Slide);
-    if selected {
+    if picked {
+        r = r.bg(cx.theme().accent.alpha(0.2));
+    } else if selected {
         r = r.bg(WHITE.alpha(0.11));
     }
     r
@@ -583,6 +675,17 @@ fn clip_preview_page(cx: &Cx, preview: &ClipPreview, max_h: f32) -> Node<Action>
                 .center()
                 .button(if pinned { t!("Bỏ ghim", "Unpin") } else { t!("Ghim", "Pin") }, Action::Clip(ClipDo::Pin(preview.id))),
         );
+    }
+    // What the page shows now, as long as it fits in a code.
+    let shown = match (&preview.result, &preview.body) {
+        (Some((_, out)), _) => out.as_str(),
+        (None, Some(ClipBody::Text { text, cut: false })) => text,
+        _ => "",
+    };
+    let fits = !shown.trim().is_empty() && shown.len() <= pilune_core::qr::MAX_BYTES;
+    if fits {
+        let color = if preview.qr { cx.theme().accent } else { WHITE };
+        right_btns.push(super::icon_button("f-grid", 15.0, t!("Hiện mã QR", "Show QR code"), Action::Clip(ClipDo::Qr)).color(color));
     }
     right_btns.push(
         row([icon("f-dismiss", 15.0).color(WHITE)])
@@ -641,7 +744,11 @@ fn clip_preview_page(cx: &Cx, preview: &ClipPreview, max_h: f32) -> Node<Action>
                 }
                 None => orig.as_str(),
             };
-            items.push(clip_text_box(shown_text, if *cut { 320.0 } else { 196.0 }));
+            items.push(match preview.qr.then(|| super::qr_code(shown_text, 240.0)).flatten() {
+                Some(code) => col([code, text(t!("Quét bằng camera điện thoại", "Scan with a phone camera"), 13.0, 500).color(MUTED)])
+                    .gap(8.0).align(Align::Center).pad(0.0, 4.0, 0.0, 4.0),
+                None => clip_text_box(shown_text, if *cut { 320.0 } else { 196.0 }),
+            });
             if !*cut {
                 items.push(text(t!("Biến đổi", "Transform"), 12.5, 600).color(MUTED).pad(0.0, 4.0, 0.0, 0.0));
                 items.push(clip_fix_grid(cx, preview.result.as_ref().map(|(f, _)| *f)));
@@ -692,7 +799,7 @@ fn clip_preview_page(cx: &Cx, preview: &ClipPreview, max_h: f32) -> Node<Action>
                 .size(VIEW_W, img_h)
                 .fill(Fill::Pic(p.clone()))
                 .radius(10.0);
-            let frame = col([drag_image(img_box, preview.id)])
+            let frame = col([drag_clip(img_box, preview.id)])
                 .pad(12.0, 10.0, 12.0, 10.0)
                 .max_h(280.0)
                 .bg(BLACK.alpha(0.32))

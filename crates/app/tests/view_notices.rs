@@ -172,7 +172,7 @@ fn install_test_plugins(a: &mut App) {
 
 #[test]
 fn local_plugin_previews() {
-    use pilune_core::{settings::{Settings, Tab}, widget::ics::CalendarEvent};
+    use pilune_core::{look::Brightness, settings::{Settings, Tab}, widget::ics::CalendarEvent};
     let ink = Ink::new().unwrap();
     let mut app = base_app(&ink);
     install_test_plugins(&mut app);
@@ -185,12 +185,15 @@ fn local_plugin_previews() {
         let cal = &mut app.widgets.time.caldav[i];
         cal.name = name.into();
         cal.events.push(CalendarEvent {
+            description: Default::default(),
             title: title.into(), source: name.into(), location: String::new(), meeting: None,
             all_day: false, start_day: day, end_day: day, start_unix: day * 86400 + i64::from(hour) * 3600,
             end_unix: day * 86400 + i64::from(hour + 1) * 3600, start_hm: (hour, 0), end_hm: (hour + 1, 0),
         });
     }
-    for (name, plugin) in [("caldav-settings", Some("caldav")), ("game-settings", None)] {
+    for (name, plugin) in [("caldav-settings", Some("caldav")), ("game-settings", None), ("game-settings-light", None)] {
+        app.config.appearance.brightness = if name.ends_with("light") { Brightness::Light } else { Brightness::Dark };
+        app.themes[0] = app.themes[0].clone().with(&app.look());
         app.settings = Some(Settings { tab: Tab::Plugins, plugin, window: Some((1040., 820.)), ..Settings::default() });
         let frame = pilune::frames::settings(&Cx::new(&app, 0, &ink), app.settings.as_ref().unwrap());
         let node = frame.content.fill(frame.fill);
@@ -198,6 +201,8 @@ fn local_plugin_previews() {
         look(name, &ink, &node, 1040., 820.);
     }
     app.settings = None;
+    app.config.appearance.brightness = Brightness::Dark;
+    app.themes[0] = app.themes[0].clone().with(&app.look());
     let node = view::card(&Cx::new(&app, 0, &ink), &Card::Widget("calendar"));
     assert!(collect_text(&node).contains("Design review"));
     look("caldav-calendar", &ink, &node, 380., 1200.);
@@ -248,7 +253,20 @@ fn local_integrations_are_configurable_without_extra_tiles() {
     };
     for p in &a.widgets.integrations {
         assert!(render(Tab::Plugins, Some(p.id)).contains(&p.name));
+        assert_eq!(p.id == "rustcord", matches!(&p.icon, Some(pilune_core::widget::Glyph::Icon(i)) if i.starts_with("f-")), "{} has its own logo", p.id);
     }
+    // RustCord has no bundled logo: the installed app lends its own.
+    let logo = sample_pic(&ink, "k-globe");
+    let list = |a: &App| {
+        let node = pilune::frames::settings(&Cx::new(a, 0, &ink), &Settings { tab: Tab::Plugins, ..Settings::default() }).content;
+        let mut found = false;
+        walk(&node, &layout(&ink, &node, 1500., 1300.), &mut |n, _| found |= matches!(&n.kind, Kind::Pic(p) if *p == logo));
+        found
+    };
+    assert!(!list(&a));
+    a.apps[0].name = "RustCord".into();
+    a.apps[0].icon = Some(logo.clone());
+    assert!(list(&a));
     a.on(2, Msg::Event(pilune_core::msg::Event::Plugins(vec![])));
     assert!(a.widgets.integrations.is_empty());
 }
@@ -384,6 +402,41 @@ fn pill_alphanumeric_code_and_downloads_render_cleanly() {
     }
     let done_txt = collect_text(&p_done);
     assert!(done_txt.contains("Đã tải xong") && done_txt.contains(".iso"), "{done_txt}");
+}
+
+#[test]
+fn a_recording_shows_its_time_and_can_be_paused_stopped_and_dragged() {
+    use pilune_core::record::{Do, Extras, Plan, State};
+
+    let ink = Ink::new().unwrap();
+    let plan = Plan { monitor: 0, area: pilune_core::data::Rect { x: 0, y: 0, w: 800, h: 600 }, extras: Extras::default() };
+    let now = 4_000_000;
+    let on = |paused| State::On { since: Some(now - 3_725_000), paused, lost: 0 };
+    let all = [
+        ("record-countdown", State::Soon { at: now + 2_400, plan }, "3", vec![Do::Stop]),
+        ("record-running", State::On { since: Some(now - 65_000), paused: None, lost: 0 }, "1 : 0 5", vec![Do::Pause, Do::Stop]),
+        ("record-long", on(None), "1 : 0 2 : 0 5", vec![Do::Pause, Do::Stop]),
+        ("record-paused", on(Some(now)), "1 : 0 2 : 0 5", vec![Do::Pause, Do::Stop]),
+    ];
+    let mut app = base_app(&ink);
+    app.now = now;
+    app.pill = Pill::Recording;
+    for (name, state, time, actions) in all {
+        app.record = state;
+        let pill = view::pill(&Cx::new(&app, 0, &ink));
+        let laid = look(name, &ink, &pill, 440.0, 100.0);
+        assert!(collect_text(&pill).contains(time), "{name}: {}", collect_text(&pill));
+        let tree = pilune_ui::hit::build(&pill, &laid, (0., 0.), &Default::default());
+        for action in actions {
+            let target = tree.targets.iter().find(|t| t.on.contains(&(Gesture::Click, Action::Record(action)))).unwrap();
+            let r = target.rect;
+            assert_eq!(pilune_ui::hit::at(&tree, r.x + r.w * 0.5, r.y + r.h * 0.5).unwrap().id, target.id, "{name}");
+        }
+    }
+    app.pill = Pill::Recorded(DownloadDone { name: "pilune-2027-01-02-183055.mp4".into(), path: r"C:\Videos\Pilune\pilune-2027-01-02-183055.mp4".into() });
+    let pill = view::pill(&Cx::new(&app, 0, &ink));
+    look("record-saved", &ink, &pill, 440.0, 100.0);
+    assert!(collect_text(&pill).contains(".mp4"));
 }
 
 #[test]

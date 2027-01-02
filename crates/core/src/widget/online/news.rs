@@ -64,7 +64,7 @@ pub fn face(app: &App) -> Face {
         })
         .collect();
 
-    let at = fmt::reset(&app.clock, rep.read_at);
+    let at = fmt::reset_time(&app.clock, &app.config.clock, rep.read_at);
     let note = if rep.stale {
         crate::tf!("Mất mạng · giữ tin đọc lúc {at}", "Offline · as of {at}")
     } else {

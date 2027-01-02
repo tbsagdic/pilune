@@ -12,6 +12,7 @@ use crate::look::{Corners, Material, WALLPAPER_ID};
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Config {
+    pub modes: Vec<crate::modes::Mode>,
     pub bar: BarConfig,
     pub appearance: LookConfig,
     pub machine: MachineBar,
@@ -38,6 +39,7 @@ pub struct Config {
     pub keys: KeysConfig,
     pub touchpad: crate::touchpad::Bindings,
     pub screenshot: SnapConfig,
+    pub record: RecordConfig,
     pub chat: ChatConfig,
     pub tray: TrayConfig,
     pub cleanup: crate::sweep::Config,
@@ -62,16 +64,21 @@ pub struct Config {
 pub struct BarConfig {
     pub position: Edge,
     pub screen_edges: Vec<String>,
+    pub screen_corners: Vec<String>,
     pub width: u8,
     pub app_alignment: Option<AppAlignment>,
     /// Màn hình phụ cũng có thanh.
     pub other_screens: bool,
+    /// Only the display of the window in use shows its bar.
+    pub follow_display: bool,
     pub desktop_corner: bool,
     /// Widgets on the bar stay where they are. Settings can still move them.
     pub locked: bool,
     pub gap: u8,
     pub shadow: u8,
     pub round_window_corners: bool,
+    /// No glass on a display while a maximized window fills it.
+    pub solid_maximized: bool,
     /// From the outer clusters to the left and right screen edges, for the floating bar.
     pub side_gap: u8,
     /// Corners of the floating clusters and pill. Half the bar height or more is fully round.
@@ -88,6 +95,13 @@ pub struct BarConfig {
     pub reveal_delay: u64,
     pub slide: u16,
     pub wheel: bool,
+    /// Scrolling up makes it quieter or darker, for each device of its own.
+    pub wheel_reverse: bool,
+    pub touchpad_reverse: bool,
+    /// One brightness slider for all displays.
+    pub one_brightness: bool,
+    /// The percentage next to the large sliders of the control center.
+    pub slider_numbers: bool,
     /// Wi-Fi, sound, battery and the clock open their own page instead of the control center.
     pub direct_status: bool,
     pub double_click: BlankAction,
@@ -97,6 +111,8 @@ pub struct BarConfig {
     pub icon_spacing: u8,
     pub background_opacity: u8,
     pub hidden_status: Vec<String>,
+    /// The icons of the status cluster from left to right. Those it leaves out follow in their usual order.
+    pub status_order: Vec<String>,
     /// Bên trái pill, từ trái sang phải. `wallpaper` luôn nằm ở góc.
     /// At the left screen edge, from the edge inwards.
     pub left_edge: Vec<String>,
@@ -230,6 +246,13 @@ impl BarConfig {
     pub fn shows(&self, id: &str) -> bool {
         !self.hidden_status.iter().any(|item| item == id)
     }
+
+    /// The parts of the status cluster from left to right.
+    pub fn status_parts(&self) -> [&'static str; 6] {
+        let mut all = ["bell", "input", "wifi", "sound", "battery", "clock"];
+        all.sort_by_key(|id| self.status_order.iter().position(|o| o == id).unwrap_or(usize::MAX));
+        all
+    }
 }
 
 /// A place on the bar that keeps its own order.
@@ -259,9 +282,11 @@ impl Default for BarConfig {
         Self {
             position: Edge::Top,
             screen_edges: vec![],
+            screen_corners: vec![],
             width: 52,
             app_alignment: None,
             other_screens: true,
+            follow_display: false,
             desktop_corner: true,
             locked: false,
             gap: 10,
@@ -269,6 +294,7 @@ impl Default for BarConfig {
             radius: 25,
             shadow: 18,
             round_window_corners: false,
+            solid_maximized: false,
             hidden_screens: vec![],
             hidden_clusters: vec![],
             apps_per_screen: false,
@@ -278,6 +304,10 @@ impl Default for BarConfig {
             reveal_delay: 200,
             slide: 100,
             wheel: true,
+            wheel_reverse: false,
+            touchpad_reverse: false,
+            one_brightness: false,
+            slider_numbers: false,
             direct_status: false,
             double_click: BlankAction::None,
             middle_click: BlankAction::None,
@@ -286,6 +316,7 @@ impl Default for BarConfig {
             icon_spacing: 9,
             background_opacity: 100,
             hidden_status: vec![],
+            status_order: vec![],
             left_edge: vec![],
             left: list(&["apps"]),
             right: vec![],
@@ -471,16 +502,30 @@ impl MotionSpeed {
 #[serde(default, deny_unknown_fields)]
 pub struct MachineBar {
     pub show: Vec<String>,
+    /// Each number appears only while it is above its limit, in percent.
+    pub only_high: bool,
+    pub cpu_high: u8,
+    pub gpu_high: u8,
+    pub ram_high: u8,
+    pub disk_high: u8,
+}
+
+impl MachineBar {
+    /// In the order of [`crate::meters::LIMIT_KEYS`].
+    pub fn limits(&self) -> [u8; 4] {
+        [self.cpu_high, self.gpu_high, self.ram_high, self.disk_high]
+            .map(|v| v.clamp(*crate::meters::LIMITS.start(), *crate::meters::LIMITS.end()))
+    }
 }
 
 impl Default for MachineBar {
     fn default() -> Self {
-        Self { show: vec!["cpu".into()] }
+        Self { show: vec!["cpu".into()], only_high: false, cpu_high: 80, gpu_high: 80, ram_high: 85, disk_high: 90 }
     }
 }
 
 /// Công cụ AI nào hiện trên cụm Hạn mức, theo [`crate::data::Tool::key`]. Trống là hai công cụ đầu tiên.
-#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct QuotaBar {
     pub show: Vec<String>,
@@ -488,8 +533,14 @@ pub struct QuotaBar {
     pub cursor: bool,
     /// The same for Command Code.
     pub command_code: bool,
-    /// Allow local Antigravity usage requests when the CLI is missing.
+    /// Ask the running Antigravity app when the CLI has no numbers. Nothing leaves this PC.
     pub antigravity_app: bool,
+}
+
+impl Default for QuotaBar {
+    fn default() -> Self {
+        Self { show: vec![], cursor: false, command_code: false, antigravity_app: true }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
@@ -554,6 +605,8 @@ pub struct DockConfig {
     pub browser_profiles: bool,
     /// Dừng chuột trên app thì hiện hình các cửa sổ của nó.
     pub previews: bool,
+    /// Resting on a preview shows the whole window in its place.
+    pub peek: bool,
     /// Opt into the experimental workspace controller.
     pub workspaces: bool,
     pub workspace_source: WorkspaceSource,
@@ -719,7 +772,7 @@ pub enum WorkspaceKeys {
 
 impl Default for DockConfig {
     fn default() -> Self {
-        Self { magnify: Magnify::Large, previews: true, middle_click_closes: false, click_minimizes: false, labels: false, split_windows: false, workspaces: false, workspace_source: WorkspaceSource::Auto, workspace_keys: WorkspaceKeys::Off, workspace_primary_only: false, workspace_other_screens: true, workspace_toggle: false, stage: false, stage_right: false, stage_desktop: true, workspace_names: vec![], workspace_keep: vec![], workspace_displays: vec![], browser_profiles: true }
+        Self { magnify: Magnify::Large, previews: true, peek: true, middle_click_closes: false, click_minimizes: false, labels: false, split_windows: false, workspaces: false, workspace_source: WorkspaceSource::Auto, workspace_keys: WorkspaceKeys::Off, workspace_primary_only: false, workspace_other_screens: true, workspace_toggle: false, stage: false, stage_right: false, stage_desktop: true, workspace_names: vec![], workspace_keep: vec![], workspace_displays: vec![], browser_profiles: true }
     }
 }
 
@@ -729,6 +782,8 @@ pub enum Magnify {
     #[default]
     Large,
     Medium,
+    /// Only the icon under the pointer grows, its neighbors stay where they are.
+    Single,
     Off,
 }
 
@@ -824,6 +879,9 @@ pub struct MusicConfig {
     pub lyrics_script: LyricsScript,
     /// Show the window of the playing video in the music tile.
     pub video_preview: bool,
+    /// Videos in a browser show on the pill like songs. The music tile always has them.
+    pub videos_on_pill: bool,
+    pub ignore_browser_previews: bool,
     /// Hiện bìa album động từ Apple Music trong ô Nhạc.
     pub motion_cover: bool,
     #[serde(deserialize_with = "album_background")]
@@ -838,6 +896,8 @@ impl Default for MusicConfig {
             lyrics: true,
             lyrics_script: LyricsScript::Both,
             video_preview: false,
+            videos_on_pill: true,
+            ignore_browser_previews: false,
             motion_cover: true,
             album_background: AlbumBackground::WholePanel,
             cover_quality: CoverQuality::Medium,
@@ -1133,6 +1193,26 @@ fn default_notice_seconds() -> u8 {
     6
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MediaReveal {
+    #[default]
+    Always,
+    Peek,
+    Never,
+}
+
+fn media_reveal<'de, D: serde::Deserializer<'de>>(d: D) -> Result<MediaReveal, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Setting { Old(bool), Mode(MediaReveal) }
+    Ok(match Setting::deserialize(d)? {
+        Setting::Old(true) => MediaReveal::Always,
+        Setting::Old(false) => MediaReveal::Peek,
+        Setting::Mode(mode) => mode,
+    })
+}
+
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct PillConfig {
@@ -1155,9 +1235,9 @@ pub struct PillConfig {
     /// Pill tự ẩn thì thu vào mép sau chừng này giây.
     #[serde(default = "default_hide")]
     pub hide_after: u8,
-    /// Đang phát nhạc thì không thu vào.
-    #[serde(default = "default_true")]
-    pub stay_for_music: bool,
+    /// How playback can reveal an auto-hidden pill.
+    #[serde(default, deserialize_with = "media_reveal")]
+    pub stay_for_music: MediaReveal,
     /// Các ô trong bảng chính, theo thứ tự. Xem [`crate::app::App::tiles`].
     #[serde(default = "default_tiles")]
     pub tiles: Vec<String>,
@@ -1234,7 +1314,7 @@ impl Default for PillConfig {
             alignment: PillAlignment::Center,
             reserve_space: false,
             hide_after: default_hide(),
-            stay_for_music: true,
+            stay_for_music: MediaReveal::Always,
             tiles: default_tiles(),
             name: String::new(),
             pages: vec![PillPage { id: "lyrics".into(), ..Default::default() }],
@@ -1576,6 +1656,8 @@ pub struct StartConfig {
     pub win_key: bool,
     pub from_button: bool,
     pub alt_tab: bool,
+    /// The switcher stays open after Alt is released.
+    pub alt_tab_stays: bool,
     pub alt_tab_this_screen: bool,
     /// Only the windows of the workspace in use.
     pub alt_tab_this_workspace: bool,
@@ -1636,6 +1718,7 @@ impl Default for StartConfig {
             win_key: true,
             from_button: false,
             alt_tab: true,
+            alt_tab_stays: false,
             alt_tab_this_screen: false,
             alt_tab_this_workspace: false,
             alt_tab_delay: 0,
@@ -1684,6 +1767,8 @@ pub struct KeysConfig {
     pub win_n: bool,
     /// `Win+S` và `Win+Q` mở Start để tìm.
     pub win_s: bool,
+    /// Alt+Space opens search too.
+    pub alt_space: bool,
     /// `Win+X` mở menu nhanh của nút Windows.
     pub win_x: bool,
     /// `Ctrl+Shift+Esc` mở Trình quản lý tác vụ của Pilune thay cho của Windows.
@@ -1701,6 +1786,7 @@ impl Default for KeysConfig {
             win_v: true,
             win_n: true,
             win_s: true,
+            alt_space: false,
             win_x: true,
             ctrl_shift_esc: true,
             volume: true,
@@ -1717,7 +1803,7 @@ pub enum SnapTool {
 }
 
 /// Chụp màn hình tích hợp trong Pilune.
-#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct SnapConfig {
     pub auto_name: bool,
@@ -1725,11 +1811,80 @@ pub struct SnapConfig {
     pub tool: SnapTool,
     /// Bật thì phím Print Screen mở chụp của Pilune qua hook đang có.
     pub print_screen: bool,
+    /// Keeps the bar, widgets and windows of Pilune in the picture.
     pub include_settings: bool,
-    /// Phím tắt riêng để chụp, ví dụ `"Ctrl+Shift+S"`. Trống là tắt.
+    pub hide_pilune: bool,
+    /// The key of the Windows tool by default. Empty is off.
     pub shortcut: String,
-    /// Thư mục lưu ảnh chụp. Trống là `Ảnh\Pilune`.
+    /// Empty is Pictures\\Pilune.
     pub folder: String,
+}
+
+impl Default for SnapConfig {
+    fn default() -> Self {
+        Self {
+            auto_name: false,
+            tool: SnapTool::Pilune,
+            print_screen: true,
+            include_settings: true,
+            hide_pilune: false,
+            shortcut: "Win+Shift+S".into(),
+            folder: String::new(),
+        }
+    }
+}
+
+impl SnapConfig {
+    /// Files from before 0.2.6 name the old defaults, which left both keys to Windows and Pilune out of the picture.
+    /// Returns what to write.
+    pub fn take_keys(&mut self, print_screen_free: bool) -> Vec<(&'static str, Value)> {
+        let usual = Self::default();
+        let mut out = vec![];
+        if self.shortcut.is_empty() {
+            self.shortcut = usual.shortcut;
+            out.push(("shortcut", Value::Text(self.shortcut.clone())));
+        }
+        if !self.print_screen && print_screen_free {
+            self.print_screen = true;
+            out.push(("print_screen", Value::Bool(true)));
+        }
+        if !self.include_settings {
+            self.include_settings = true;
+            out.push(("include_settings", Value::Bool(true)));
+        }
+        out
+    }
+}
+
+/// Screen recording.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct RecordConfig {
+    /// 30 or 60 pictures a second.
+    pub fps: u32,
+    /// What the PC plays.
+    pub sound: bool,
+    pub microphone: bool,
+    /// Show the pointer in the video.
+    pub pointer: bool,
+    /// Three seconds to get ready.
+    pub countdown: bool,
+    /// Starts and ends a recording. Empty is off.
+    pub shortcut: String,
+    /// Empty is Videos\\Pilune.
+    pub folder: String,
+}
+
+impl RecordConfig {
+    pub fn extras(&self) -> crate::record::Extras {
+        crate::record::Extras { sound: self.sound, microphone: self.microphone, pointer: self.pointer }
+    }
+}
+
+impl Default for RecordConfig {
+    fn default() -> Self {
+        Self { fps: 30, sound: true, microphone: false, pointer: true, countdown: true, shortcut: "Win+Shift+R".into(), folder: String::new() }
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
@@ -1803,6 +1958,7 @@ impl CleanConfig {
 /// Một thay đổi Pilune tự ghi vào file cấu hình. Phần còn lại của file, kể cả ghi chú, phải giữ nguyên.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Edit {
+    Modes(Vec<crate::modes::Mode>),
     Glaze(crate::glaze::Import),
     Change(page::Change, bool),
     Page(crate::settings::Tab, page::PageReset, bool),
@@ -1936,12 +2092,15 @@ pub const DEFAULT: &str = "\
 position = \"top\"
 # Optional display overrides by screen id or number, for example [\"2:right\"].
 screen_edges = []
+screen_corners = []
 # Side bar width, in px at 100%.
 width = 52
 # Optional alignment in the available space: start, center, end, or a percentage from 0 to 100.
 # app_alignment = \"center\"
 # Show the bar on the other screens too.
 other_screens = true
+# With several displays, show the bar only on the one with the window in use. Its space stays kept on the others.
+follow_display = false
 # Click the end of the bar to show the desktop, and again to bring the windows back.
 desktop_corner = true
 # Keep widgets in place, so a stray drag cannot move them.
@@ -1951,6 +2110,8 @@ gap = 10
 shadow = 18
 # Click-through corner masks beside a floating bar.
 round_window_corners = false
+# A solid bar instead of glass on a display that a maximized window fills.
+solid_maximized = false
 # Space from the outer clusters of the floating bar to the left and right screen edges, 0 to 64 px.
 side_gap = 14
 # Corner radius of everything that floats on the bar, in px. Half the bar height or more is fully round.
@@ -1973,6 +2134,13 @@ reveal_delay = 200
 slide = 100
 # Scroll on the bar for volume, with Ctrl for brightness, with Shift in steps of 1%.
 wheel = true
+# One brightness slider in the control center for all displays.
+one_brightness = false
+# Show the percentage next to the large sliders.
+slider_numbers = false
+# Turn the direction around: scrolling up makes it quieter or darker.
+wheel_reverse = false
+touchpad_reverse = false
 # Wi-Fi, sound, battery and the clock open their own page instead of the control center.
 direct_status = false
 # Double-click and middle-click on an empty part of the bar.
@@ -1988,6 +2156,8 @@ icon_spacing = 9
 background_opacity = 100
 # Icons hidden from the status cluster.
 hidden_status = []
+# Order of the status icons: bell, input, wifi, sound, battery and clock. Empty is this order.
+status_order = []
 # Clusters in the four places of the bar, each from left to right: at the left screen edge, left and right of the pill,
 # and at the right edge before the status cluster. The status cluster sits in the right corner by default.
 left_edge = []
@@ -2032,6 +2202,13 @@ motion_speed = \"normal\"
 # Numbers on the Computer cluster: \"cpu\", \"gpu\", \"ram\", \"disk\" (busy % of the busiest fixed disk).
 # Its card always shows cpu, gpu and ram.
 show = [\"cpu\"]
+# true shows a number only while it is high: after ten seconds above its limit (50 to 95 %),
+# until thirty seconds well below it.
+only_high = false
+cpu_high = 80
+gpu_high = 80
+ram_high = 85
+disk_high = 90
 
 [quota]
 # AIs on the Quota cluster: \"claude\", \"codex\", \"antigravity\", \"cursor\", \"commandcode\", \"opencode\". Empty shows the first two.
@@ -2040,7 +2217,8 @@ show = []
 # and sends it only to that app's own server.
 cursor = false
 command_code = false
-antigravity_app = false
+# Ask the running Antigravity app on this PC when its command-line tool has no numbers.
+antigravity_app = true
 
 [color]
 # Tint the bar with the icon of the app in front, screen by screen.
@@ -2059,10 +2237,12 @@ labels = false
 split_windows = false
 # Show profile pictures for browsers with multiple profiles.
 browser_profiles = true
-# Icons grow under the pointer: \"large\", \"medium\" or \"off\".
+# Icons grow under the pointer: \"large\", \"medium\", \"single\" (only that icon) or \"off\".
 magnify = \"large\"
 # Rest the pointer on an app to see its windows.
 previews = true
+# Rest the pointer on a preview to see the whole window in its place.
+peek = true
 # Enable experimental workspaces. This may hide windows.
 workspaces = false
 # Who manages them: \"auto\" (suspend while GlazeWM runs), \"pilune\" or \"glazewm\".
@@ -2123,6 +2303,10 @@ keys = []
 lyrics = true
 # Show original, romanized or both when romanization is available.
 lyrics_script = \"both\"
+# Show browser videos on the pill too. The music tile always has them.
+videos_on_pill = true
+# Hide likely silent browser previews until the window title matches or audio starts.
+ignore_browser_previews = false
 # Moving album covers from Apple Music in the Music tile.
 motion_cover = true
 # Album cover as background: \"off\", \"around_tile\" or \"whole_panel\".
@@ -2170,7 +2354,7 @@ alignment = \"center\"
 reserve_space = false
 # Tuck it away after this many seconds, 2 to 60.
 hide_after = 5
-# Keep the pill visible while music plays.
+# Show on playback: true (always), false (peek on track changes), or \"never\".
 stay_for_music = true
 # Tiles in the main panel, in order. Besides widgets and plugins: music, agent, notifications, layouts.
 # A tile with nothing to show hides itself.
@@ -2261,6 +2445,8 @@ win_key = true
 from_button = false
 # Pilune's Alt+Tab.
 alt_tab = true
+# Keep it open after Alt is released. Enter or a click chooses a window, Esc closes it.
+alt_tab_stays = false
 # List only windows on the screen the pointer is on when Alt+Tab starts.
 alt_tab_this_screen = false
 # Alt+Tab shows only the windows of the workspace in use.
@@ -2300,6 +2486,8 @@ win_v = true
 win_n = true
 # Win+S and Win+Q open Start to search.
 win_s = true
+# Alt+Space opens it too, instead of the menu of the window.
+alt_space = false
 # Win+X opens the quick menu of the Windows button.
 win_x = true
 # Ctrl+Shift+Esc opens Pilune's Task Manager instead of the one in Windows.
@@ -2334,12 +2522,28 @@ command_code_model = \"\"
 # \"pilune\" or \"windows\".
 tool = \"pilune\"
 # Print Screen opens Pilune's screenshot tool.
-print_screen = false
-# Include the visible Pilune settings window in screenshots.
-include_settings = false
-# For example \"Ctrl+Shift+S\". Empty is off.
-shortcut = \"\"
+print_screen = true
+# Show Pilune itself in screenshots: the bar, widgets, panels and windows.
+include_settings = true
+hide_pilune = false
+# Opens the screenshot tool. Empty leaves Win+Shift+S to Windows.
+shortcut = \"Win+Shift+S\"
 # Where screenshots go. Empty is Pictures\\Pilune.
+folder = \"\"
+
+[record]
+# 30 or 60 pictures a second.
+fps = 30
+# What the PC plays, and your microphone.
+sound = true
+microphone = false
+# Show the pointer in the video.
+pointer = true
+# Three seconds to get ready.
+countdown = true
+# Starts and ends a recording. Empty leaves Win+Shift+R to Windows.
+shortcut = \"Win+Shift+R\"
+# Where videos go. Empty is Videos\\Pilune.
 folder = \"\"
 
 [tray]
@@ -2421,6 +2625,7 @@ pub fn parse(text: &str) -> Result<Config, String> {
             .unwrap_or(1);
         crate::tf!("dòng {line}: {}", "line {line}: {}", err.message())
     })?;
+    crate::modes::validate(&cfg.modes)?;
     let mut keys = std::collections::HashSet::new();
     cfg.mail.accounts.retain(|entry| keys.insert(crate::widget::mail::entry_key(entry)));
     let t = &cfg.terminal;
@@ -2456,6 +2661,7 @@ pub fn parse(text: &str) -> Result<Config, String> {
     cfg.start.alt_tab_size = cfg.start.alt_tab_size.clamp(60, 160);
     cfg.start.alt_tab_dim = cfg.start.alt_tab_dim.clamp(0, 60);
     cfg.bar.width = cfg.bar.width.clamp(40, 64);
+    if !matches!(cfg.record.fps, 30 | 60) { cfg.record.fps = 30; }
     cfg.bar.height = cfg.bar.height.clamp(30, 50);
     cfg.bar.background_opacity = cfg.bar.background_opacity.min(100);
     cfg.appearance.dark_from = cfg.appearance.dark_from.min(23);
@@ -2636,6 +2842,15 @@ pub fn edit(text: &str, e: &Edit) -> Result<String, String> {
             let t = table_mut(&mut doc, "ram")?;
             set_value(t, "auto", toml_edit::Value::from(*on));
         }
+        Edit::Modes(list) => {
+            doc.remove("modes");
+            if !list.is_empty() {
+                #[derive(serde::Serialize)]
+                struct Modes<'a> { modes: &'a [crate::modes::Mode] }
+                let mut modes = toml_edit::ser::to_document(&Modes { modes: list }).map_err(|e| e.to_string())?;
+                doc["modes"] = modes.remove("modes").unwrap_or_default();
+            }
+        }
         Edit::Sites(list) => {
             let rows = list.iter().map(|s| {
                 let mut row = toml_edit::InlineTable::new();
@@ -2721,15 +2936,17 @@ fn strip_chat_access(doc: &mut toml_edit::DocumentMut) {
 }
 
 pub fn imported_chat_defaults(text: String) -> Result<String, String> {
-    let c = parse(&text)?.chat;
+    let parsed = parse(&text)?;
+    let c = parsed.chat;
     if !(c.read_files || c.use_web || c.codex_web || c.edit_files || c.run_commands)
-        && c.folder.is_empty() && c.mcp_profile.is_empty()
+        && c.folder.is_empty() && c.mcp_profile.is_empty() && parsed.modes.is_empty()
     {
         return Ok(text);
     }
     let mut doc = text.trim_start_matches('\u{feff}').parse::<toml_edit::DocumentMut>()
         .map_err(|_| crate::t!("Cấu hình không hợp lệ", "Settings are not valid").to_string())?;
     strip_chat_access(&mut doc);
+    doc.remove("modes"); // Imported files cannot schedule app launches.
     Ok(doc.to_string())
 }
 
@@ -2747,6 +2964,7 @@ pub fn export_portable(text: &str) -> Result<ExportReport, String> {
     })?;
     strip_chat_access(&mut doc);
     let mut stripped = Vec::new();
+    if doc.remove("modes").is_some() { stripped.push(crate::t!("Chế độ", "Modes").into()); }
 
     if let Some(t) = doc.get_mut("mail").and_then(as_table) {
         for key in ["microsoft_client_id", "google_client_id", "google_client_secret"] {
@@ -2767,7 +2985,7 @@ pub fn export_portable(text: &str) -> Result<ExportReport, String> {
         stripped.push(crate::t!("lịch đã nối ([calendar].sources)", "linked calendars ([calendar].sources)").into());
     }
 
-    for (section, name) in [("wallpaper", crate::t!("hình nền", "wallpapers")), ("screenshot", crate::t!("ảnh chụp", "screenshots")), ("downloads", crate::t!("file tải xuống", "downloads"))] {
+    for (section, name) in [("wallpaper", crate::t!("hình nền", "wallpapers")), ("screenshot", crate::t!("ảnh chụp", "screenshots")), ("record", crate::t!("video quay màn hình", "screen recordings")), ("downloads", crate::t!("file tải xuống", "downloads"))] {
         if let Some(t) = doc.get_mut(section).and_then(as_table)
             && t.get("folder").and_then(|i| i.as_str()).is_some_and(|s| !s.trim().is_empty())
         {
@@ -3035,6 +3253,15 @@ height = 38
     }
 
     #[test]
+    fn old_music_preferences_keep_their_meaning() {
+        for (value, mode) in [("true", MediaReveal::Always), ("false", MediaReveal::Peek), ("\"never\"", MediaReveal::Never)] {
+            let cfg = parse(&format!("[pill]\nstay_for_music = {value}")).unwrap();
+            assert_eq!(cfg.pill.stay_for_music, mode);
+        }
+        assert!(parse("[pill]\nstay_for_music = \"invalid\"").is_err());
+    }
+
+    #[test]
     fn the_pill_follows_the_bar_unless_it_has_its_own_edge() {
         let edges = |text: &str| parse(text).map(|c| (c.bar_below(), c.pill_below())).unwrap();
         assert_eq!(edges(""), (false, false));
@@ -3044,7 +3271,7 @@ height = 38
         assert_eq!(edges("[pill]\nedge = \"bottom\"\n"), (false, true));
         for text in ["", DEFAULT] {
             let pill = parse(text).unwrap().pill;
-            assert_eq!((pill.reserve_space, pill.hide_after, pill.stay_for_music), (false, 5, true));
+            assert_eq!((pill.reserve_space, pill.hide_after, pill.stay_for_music), (false, 5, MediaReveal::Always));
         }
     }
 
@@ -3089,13 +3316,24 @@ height = 38
     }
 
     #[test]
+    fn recording_settings_have_defaults_and_odd_values_are_put_right() {
+        let c = parse(DEFAULT).unwrap().record;
+        assert_eq!(c, RecordConfig::default());
+        assert_eq!(parse("").unwrap().record, c);
+        assert!(c.sound && !c.microphone, "the microphone needs a choice");
+        assert_eq!(parse("[record]\nfps = 60").unwrap().record.fps, 60);
+        assert_eq!(parse("[record]\nfps = 1000").unwrap().record.fps, 30);
+    }
+
+    #[test]
     fn screenshot_defaults_and_preserves_old_configs() {
         let def = Config::default();
         assert_eq!(def.screenshot.tool, SnapTool::Pilune);
-        assert!(!def.screenshot.print_screen);
-        assert!(!def.screenshot.include_settings);
-        assert!(parse("[screenshot]\ninclude_settings = true").unwrap().screenshot.include_settings);
-        assert!(def.screenshot.shortcut.is_empty() && def.screenshot.folder.is_empty());
+        assert!(def.screenshot.print_screen);
+        assert!(def.screenshot.include_settings);
+        assert!(!parse("[screenshot]\ninclude_settings = false").unwrap().screenshot.include_settings);
+        assert_eq!(def.screenshot.shortcut, "Win+Shift+S");
+        assert!(def.screenshot.folder.is_empty());
         assert_eq!(parse("").unwrap().screenshot, def.screenshot);
         assert_eq!(parse(DEFAULT).unwrap().screenshot, def.screenshot);
         assert!(DEFAULT.contains("[screenshot]"));
@@ -3104,6 +3342,22 @@ height = 38
         assert!(custom.screenshot.print_screen);
         assert_eq!(custom.screenshot.shortcut, "Ctrl+Shift+S");
         assert_eq!(custom.screenshot.folder, "D:\\Anh");
+    }
+
+    #[test]
+    fn old_files_take_the_capture_keys_once_and_keep_what_was_chosen() {
+        let old = "[screenshot]\ntool = \"pilune\"\nprint_screen = false\ninclude_settings = false\nshortcut = \"\"\n";
+        let mut c = parse(old).unwrap().screenshot;
+        let mut text = old.to_string();
+        for (key, value) in c.take_keys(true) {
+            text = edit(&text, &Edit::Put("screenshot".into(), key.into(), value)).unwrap();
+        }
+        assert_eq!(parse(&text).unwrap().screenshot, c);
+        assert!(c.print_screen && c.include_settings && c.shortcut == "Win+Shift+S");
+        assert!(c.take_keys(true).is_empty());
+        // Another capture tool has Print Screen, and the shortcut was chosen.
+        let mut own = parse("[screenshot]\nprint_screen = false\nshortcut = \"Ctrl+Shift+S\"").unwrap().screenshot;
+        assert!(own.take_keys(false).is_empty() && !own.print_screen && own.shortcut == "Ctrl+Shift+S");
     }
 
     #[test]

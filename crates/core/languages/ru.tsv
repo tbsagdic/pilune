@@ -1,4 +1,5 @@
 Русский
+Sync now	Синхронизировать
 {} of {} tokens	{} из {} токенов
 {} tokens	Токенов: {}
  AM	 AM
@@ -153,7 +154,7 @@ No windows to save	Нет окон для сохранения
 Limit of 12 layouts. Remove one first.	Не больше 12 раскладок. Сначала удалите одну.
 Layout saved	Раскладка сохранена
 Layout {i}	Раскладка {i}
-Wallpaper	По обоям
+Wallpaper	Обои
 Vivid wallpaper	Яркие обои
 Frosted glass	Матовое стекло
 Solid	Сплошной цвет
@@ -351,7 +352,6 @@ Customize style, size and display scope of the Alt+Tab window switcher	Вид, �
 Keyboard shortcuts	Сочетания клавиш
 Toggle global shortcuts for Pilune panels and block Win key in games	Общие сочетания для окон Pilune и отключение клавиши Win в играх
 Screenshots	Снимки экрана
-Choose capture tool, Print Screen behavior, shortcut and save folder	Инструмент, клавиша Print Screen, сочетание и папка
 Quick terminal	Быстрый терминал
 Configure shortcut, shell, font and height for the drop-down Terminal	Сочетание, оболочка, шрифт и высота выпадающего терминала
 Clock and world time	Часы и мировое время
@@ -425,7 +425,7 @@ Pill / Notch shape	Форма: капсула или вырез
 Pill position	Положение капсулы
 Open panel on	Открывать окно
 Pill on opposite edge	Капсула у противоположного края
-Keep visible while music plays	Не скрывать, пока играет музыка
+Show pill during playback	Показывать капсулу при воспроизведении
 Show new alerts for	Показывать новые оповещения
 Clipboard history	Журнал буфера обмена
 Panel pages	Страницы окна
@@ -551,8 +551,6 @@ Entire standby list	Весь ждущий список
 Modified list	Изменённые страницы
 Exclude these apps	Исключить эти приложения
 Folders to sort	Папки для сортировки
-Sorting rules	Правила сортировки
-Rule presets	Готовые правила
 Skip file patterns	Пропускать файлы по шаблону
 Pilune download folder	Папка загрузок Pilune
 Use hyperdownload	Использовать hyperdownload
@@ -616,7 +614,8 @@ Dark mode	Тёмный режим
 Light mode	Светлый режим
 Quiet mode	Тихий режим
 Calendar system	Система календаря
-Include Pilune settings in screenshots	Показывать настройки Pilune на снимках
+Show Pilune in screenshots	Показывать Pilune на снимках
+Keep the bar, widgets, open panels and Pilune's windows in the picture	Панель, виджеты, открытые карточки и окна Pilune остаются на снимке
 Lyrics script	Письмо текста песен
 Corner radius	Радиус углов
 Collect behind a bar icon	Собирать за значком на панели
@@ -830,7 +829,7 @@ Update failed: {why}	Не удалось обновить: {why}
 Pilune {version} is ready. Click to update	Pilune {version} готов. Нажмите, чтобы обновить
 Release to put it on the bar	Отпустите, чтобы поместить на панель
 {date_part} · All day	{date_part} · Весь день
-{date_part} at {h:02}:{min:02}–{:02}:{:02}	{date_part}, {h:02}:{min:02}–{:02}:{:02}
+{date_part} at {start}–{end}	{date_part}, {start}–{end}
 Subscriptions	Подписки
 Check name and note. Never enter card numbers.	Проверьте название и заметку. Никогда не вводите номера карт.
 Enter a currency like VND, USD, EUR.	Введите валюту, например RUB, USD, EUR.
@@ -959,7 +958,7 @@ Jitter	Разброс
 Reading drives…	Чтение дисков…
 free	свободно
 Reading	Чтение
-Writing	Запись
+Writing	Письмо
 Busy	Занят
 Clean up PC	Очистить ПК
 Checking recycle bin…	Проверка корзины…
@@ -977,7 +976,7 @@ on battery	от батареи
 full · plugged in	заряжена · от сети
 Output	Выход
 Output [sound]	Вывод
-Power	Мощность
+Power	Питание
 Current	Текущий заряд
 Wear	Износ
 Cycles	Циклы
@@ -1023,8 +1022,8 @@ Windows, build {}	Windows, сборка {}
 {hours}h {rem_mins}m	{hours} ч {rem_mins} мин
 {hours}h	{hours} ч
 {rem_mins} min	{rem_mins} мин
-{hh:02}:{mm:02} today	{hh:02}:{mm:02} сегодня
-{hh:02}:{mm:02} yesterday	{hh:02}:{mm:02} вчера
+{time} today	{time} сегодня
+{time} yesterday	{time} вчера
 Pilune counts unread mail and fetches the sender, subject and date of up to 8 unread messages per account without marking them read.	Pilune считает непрочитанные письма и получает отправителя, тему и дату до 8 из них в каждом ящике, не отмечая их прочитанными.
 Enter only the email, IMAP host, optional port, security (STARTTLS or None) and sign-in name (user=name)	Введите только адрес почты, узел IMAP, при необходимости порт, защиту (STARTTLS или None) и имя для входа (user=name)
 Enter an email address	Введите адрес почты
@@ -1107,7 +1106,6 @@ Color picker	Пипетка
 Pick a screen color and copy its code	Возьмите цвет с экрана и скопируйте его код
 Network	Сеть
 Transfer speed and IP address	Скорость передачи и IP-адрес
-ipwho.is when you check your public IP	ipwho.is, когда вы проверяете внешний IP
 Latency	Задержка
 Network response time	Время ответа сети
 Scan for junk files	Поиск ненужных файлов
@@ -1205,7 +1203,7 @@ No news from selected feeds	В выбранных лентах нет новос
 Could not load news ({err})	Не удалось загрузить новости ({err})
 Offline · as of {at}	Нет сети · данные на {at}
 As of {at}	Данные на {at}
-Clear	Ясно
+Clear	Очистить
 Mostly clear	Малооблачно
 Cloudy	Облачно
 Overcast	Пасмурно
@@ -1434,8 +1432,7 @@ Invalid JWT	Неверный JWT
 {line_count} lines	Строк: {line_count}
 Line {line}, column {col}	Строка {line}, столбец {col}
 \n… ({} more lines)	\n… (ещё строк: {})
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}
+{y:04}-{m:02}-{d:02} {time}	{y:04}-{m:02}-{d:02} {time}
 Local ({})	Местное ({})
 Expired · {dt}	Истёк · {dt}
 Expires {dt}	Истекает {dt}
@@ -1662,7 +1659,6 @@ Disk writes may cause lag	Запись на диск может вызвать �
 Skip both areas that may cause lag	Пропустить две области, которые могут замедлить ПК
 All but the first area need administrator rights	Для всех областей, кроме первой, нужны права администратора
 Other tools	Другие инструменты
-No AI tools found. Install Claude Code or Codex and sign in. For Antigravity desktop, install the agy CLI and sign in to see usage.	Инструменты ИИ не найдены. Установите Claude Code или Codex и войдите. Для Antigravity установите agy CLI и войдите, чтобы видеть расход.
 AI settings	Настройки ИИ
 Used	Использовано
 Cached	Из кэша
@@ -1748,7 +1744,7 @@ Display {}	Экран {}
 No memory freed at {when}	{when}: память не освобождена
 Freed {freed} at {when}	{when}: освобождено {freed}
 Freed {freed} at {when}, {left} after 60 s	{when}: освобождено {freed}, через 60 с {left}
-Claude tokens since {hh}:{mm:02}	Токены Claude с {hh}:{mm:02}
+Claude tokens since {time}	Токены Claude с {time}
 {}B	{} млрд
 {}M	{} млн
 {}K	{} тыс.
@@ -1825,7 +1821,7 @@ today, same as yesterday	сегодня, как вчера
 Get notified when selected tools finish or need approval.	Оповещение, когда выбранный инструмент закончил или ждёт разрешения.
 No supported AI tools found	Поддерживаемые инструменты ИИ не найдены
 Pilune backs up the config and adds one line. Turn off to remove it	Pilune сохранит копию файла настроек и добавит одну строку. Выключите, чтобы её убрать
-Installed	Подключено
+Installed	Установлено
 Inactive	Не подключено
 just started	только что запущен
 Checking worktrees…	Проверка worktree…
@@ -2566,7 +2562,9 @@ Always show	Всегда видна
 3 s	3 с
 5 s	5 с
 10 s	10 с
-Hide only when music stops	Скрывать, только когда музыка остановится
+Briefly uses the duration below	В режиме «На время» используется интервал ниже
+Briefly	На время
+Never	Никогда
 Then hide the pill	Затем скрыть капсулу
 Hide after	Скрывать через
 Separate for more lyric space	Отдельно, чтобы тексту песни хватило места
@@ -2668,7 +2666,6 @@ Use {} for the search term	{} заменяет поисковый запрос
 Pinned folders	Закреплённые папки
 Open in File Explorer	Открыть в Проводнике
 Add folder	Добавить папку
-Folder containing repos	Папка с репозиториями
 Leave blank to find projects from VS Code and T3 Code history.	Оставьте пустым, чтобы искать проекты в истории VS Code и T3 Code.
 Press a shortcut	Нажмите сочетание
 Record	Записать
@@ -2696,11 +2693,9 @@ Not signed in	Вход не выполнен
 Installing…	Установка…
 Waiting for you to sign in…	Ожидание вашего входа…
 Provider	Поставщик
-When off, query Claude Code, Codex and Antigravity directly	Если выключено, Claude Code, Codex и Antigravity опрашиваются напрямую
 Reads Cursor's sign-in file on this PC and sends it only to Cursor	Читает файл входа Cursor на этом ПК и отправляет его только в Cursor
 Reads Command Code's sign-in file on this PC and sends it only to Command Code	Читает файл входа Command Code на этом ПК и отправляет его только в Command Code
 Antigravity app usage	Расход приложения Antigravity
-Without agy, Pilune asks the Antigravity app on this PC	Без agy Pilune спрашивает приложение Antigravity на этом ПК
 Turn off MCP	Выключить MCP
 Reading…	Чтение…
 Retry	Повторить
@@ -2738,7 +2733,6 @@ Claude Code permissions	Права Claude Code
 Claude may receive file contents.	Claude может получить содержимое файлов.
 Claude can overwrite files without asking.	Claude может перезаписывать файлы без вопросов.
 Commands have your full access, even with the switches above off.	У команд полный доступ от вашего имени, даже если всё выше выключено.
-Blank for a temporary folder	Пусто: временная папка
 The working folder does not limit access.	Рабочая папка не ограничивает доступ.
 Sign in with gh first	Сначала войдите через gh
 Name and URL, e.g. api https://…	Имя и адрес, например api https://…
@@ -2774,7 +2768,6 @@ City or country, e.g. Paris, Germany	Город или страна, напри�
 Not found. Try a large city in the same zone or a country.	Не найдено. Введите крупный город того же пояса или страну.
 Cache, temp files, old builds	Кэш, временные файлы, старые сборки
 Days without Git changes	Дней без изменений Git
-Full path	Полный путь
 Always skip areas that may cause lag	Всегда пропускать области, которые могут замедлить ПК
 Auto-clean	Автоочистка
 Areas	Области
@@ -2878,7 +2871,6 @@ Copy selected	Копировать выделенное
 Open link	Открыть ссылку
 Exit (Esc)	Выйти (Esc)
 Color {}	Цвет {}
-Rules	Правила
 Sort	Разложить
 No folders. Click + to add one	Папок нет. Нажмите +, чтобы добавить
 Last sort was interrupted	Прошлая сортировка прервалась
@@ -2896,12 +2888,7 @@ Auto-sort new files	Сортировать новые файлы автомат�
 Working…	Обработка…
 Skip this file	Пропустить файл
 Make rule from file	Создать правило из файла
-Top rules run first	Верхние правила срабатывают первыми
-Presets	Готовые наборы
 By type	По типу
-Sort into 6 folders by type	Разложить по типу в 6 папок
-One folder per month, e.g. 2026-12	По папке на месяц, например 2026-12
-Clear rules for this folder	Удалить правила этой папки
 Exclude	Не трогать
 E.g. *.bak	Например, *.bak
 Rule name	Название правила
@@ -2909,15 +2896,8 @@ Match all	Все условия
 Match any	Любое условие
 Remove condition	Убрать условие
 Open file	Открыть файл
-Change condition	Сменить условие
-Change operator	Сменить сравнение
 Days	Дни
-Domain	Домен
-Phrase	Слово или фраза
 Add condition	Добавить условие
-Destination	Куда
-Name or path	Имя или путь
-Pick folder	Выбрать папку
 Delete rule	Удалить правило
 Choose a folder with +, then add a sorting rule.	Выберите папку через +, затем добавьте правило.
 Folder {name}	Папка {name}
@@ -3019,7 +2999,7 @@ Toggle startup with Windows	Автозапуск вместе с Windows
 Disable startup	Отключить автозапуск
 Enable startup	Включить автозапуск
 Remove from startup	Убрать из автозагрузки
-{wd}, {month} {day} {h:02}:{m:02}	{wd}, {day}.{month} {h:02}:{m:02}
+{wd}, {month} {day} {time}	{wd}, {day}.{month} {time}
 Peak {}	Пик {}
 Asleep at {tip_time}	Сон в {tip_time}
 Shutdown at {tip_time}	Выключен в {tip_time}
@@ -3898,3 +3878,216 @@ Technical	Технический
 Pictures here are online only. Keep them on this device first.	Изображения здесь доступны только онлайн. Сначала сохраните их на этом устройстве.
 Change picture every	Менять картинку каждые
 Only {}	Только {}
+Clouds drift by	Проплывают облака
+Sun on the roof	Солнце на крыше
+Habits	Привычки
+Add habit	Добавить привычку
+Hide on bar when done	Скрывать на панели, когда всё готово
+Up	Вверх
+Down	Вниз
+Streak {n}	Серия: {n}
+Only this icon	Только этот значок
+Solid behind maximized windows	Непрозрачная при развёрнутых окнах
+The bar loses its glass while a window fills that display	Панель теряет эффект стекла, пока окно занимает весь этот экран
+Touch keyboard	Сенсорная клавиатура
+Open the on-screen keyboard of Windows	Открыть экранную клавиатуру Windows
+Recently used	Недавние
+Smileys	Смайлики
+People	Люди
+Animals and nature	Животные и природа
+Food	Еда
+Travel	Путешествия
+Activities	Занятия
+Objects	Предметы
+Symbols	Символы
+Flags	Флаги
+Skin tone	Тон кожи
+Search emoji	Поиск эмодзи
+No emoji used yet	Вы ещё не использовали эмодзи
+Back to clipboard	Вернуться в буфер обмена
+Enter types it · Ctrl+Enter copies it	Enter — вставить · Ctrl+Enter — скопировать
+Could not type into this app	Не удалось ввести текст в этом приложении
+Eject	Извлечь
+Ejecting…	Извлечение…
+Safe to remove {letter}	Можно безопасно извлечь {letter}
+{app} is using {letter}	{app} использует {letter}
+{letter} is still in use	Диск {letter} всё ещё используется
+Sound presets	Профили звука
+Audio device unavailable for {}	Аудиоустройство для {} недоступно
+Hide Pilune when sharing your screen	Скрывать Pilune при показе экрана
+This also hides Pilune in screen recordings and screenshots.	Pilune также не будет виден на записях и снимках экрана.
+Screen corners	Углы экрана
+Top left	Слева вверху
+Top right	Справа вверху
+Bottom left	Слева внизу
+Bottom right	Справа внизу
+This corner is unavailable	Этот угол недоступен
+This evening	До вечера
+Delete selected items	Удалить выбранное
+Clear selection	Снять выделение
+{count} items	Элементов: {count}
+Change brightness on all displays	Менять яркость всех экранов
+One slider instead of one per display	Один ползунок вместо отдельных
+Percentages on sliders	Проценты у ползунков
+Volume and brightness	Громкость и яркость
+Reverse the wheel	Обратить колесо
+Scroll up to lower volume or brightness	Прокрутка вверх уменьшает громкость или яркость
+Reverse the touchpad	Обратить тачпад
+Order on the bar	Порядок на панели
+Show the whole window	Показывать окно целиком
+Rest on a preview to see the window in its own place	Задержите указатель на миниатюре, чтобы увидеть окно на месте
+Keep open after releasing Alt	Не закрывать после отпускания Alt
+Enter or a click chooses, Esc closes	Enter или щелчок выбирает, Esc закрывает
+Search with Alt+Space	Поиск по Alt+Пробел
+Instead of the window menu	Вместо меню окна
+Show only when high	Показывать только при высокой нагрузке
+Appears after 10 seconds above the limit and leaves after 30 seconds well below it	Появляется через 10 с выше порога и исчезает через 30 с заметно ниже него
+When to show	Когда показывать
+Stop {}	Остановить: {}
+Background sound volume	Громкость фоновых звуков
+{n} min left	осталось {n} мин
+Stop after (min)	Остановить через (мин)
+Click to play	Нажмите, чтобы включить
+Playing	Играет
+No timer running	Таймер не запущен
+Untitled	Без названия
+{title} · since {}	{title} · с {}
+Background sounds	Фоновые звуки
+Rain, waves, wind and noise to focus or fall asleep	Дождь, волны, ветер и шум для работы или сна
+Waves	Волны
+Wind	Ветер
+Brown noise	Коричневый шум
+Pink noise	Розовый шум
+White noise	Белый шум
+{n} min	{n} мин
+Could not open the speakers	Не удалось открыть динамики
+YouTube video in the music tile	Видео YouTube в плитке музыки
+Just the video, even behind other tabs. Needs a browser extension	Только видео, даже за другими вкладками. Нужно расширение браузера
+Set up	Настроить
+Waiting for a video on YouTube	Ожидание видео на YouTube
+Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	Откройте chrome://extensions или edge://extensions, включите режим разработчика и перетащите туда папку Pilune YouTube. Затем обновите вкладку YouTube.
+Now remove the Pilune extension in the browser	Теперь удалите расширение Pilune в браузере
+Could not set up the YouTube extension	Не удалось настроить расширение YouTube
+Videos on the pill	Видео на капсуле
+When off, browser videos only show in the music tile	Если выключено, видео из браузера видны только в плитке музыки
+Sleep timer	Таймер сна
+End of song	Конец песни
+Sleep timer stopped the music	Таймер сна остановил музыку
+Stop music in {n} min	Остановить музыку через {n} мин
+Scan with a phone camera to join this network	Наведите камеру телефона, чтобы подключиться к этой сети
+Scan with a phone camera	Наведите камеру телефона
+Show QR code	Показать QR-код
+Daily limit	Лимит на день
+No limit today	Сегодня без лимита
+15 more minutes	Ещё 15 мин
+{name} · Time is up	{name} · Время вышло
+{name} · 5 min left	{name} · Осталось 5 мин
+Pick an app to set a daily limit	Выберите приложение для дневного лимита
+ipwho.is when you check your public IP, speed.cloudflare.com when you test the speed	ipwho.is при проверке внешнего IP, speed.cloudflare.com при измерении скорости
+Remind me to unplug at	Напомнить отключить зарядку при
+Battery at {}%. You can unplug	Заряд {} %. Можно отключить зарядку
+Speed test	Тест скорости
+Tests against speed.cloudflare.com and uses up to 200 MB of data	Измеряет через speed.cloudflare.com и тратит до 200 МБ трафика
+Stop test	Остановить тест
+Test speed	Измерить скорость
+Test again	Измерить снова
+Cannot reach {host}	Не удалось подключиться к {host}
+The server refused the test for now ({status})	Сервер пока отклонил тест ({status})
+Could not record this display	Не удалось записать этот экран
+No PC sound. Still recording	Нет звука ПК. Запись продолжается
+No microphone. Still recording	Нет микрофона. Запись продолжается
+The display changed or the disk is almost full. Recording stopped	Экран изменился или диск почти заполнен. Запись остановлена
+Recording saved 	Запись сохранена 
+Click to play, drag to another app	Нажмите для просмотра или перетащите в другое приложение
+Recording in	Запись через
+Recording paused	Запись на паузе
+Recording	Идёт запись
+Resume recording	Продолжить запись
+Stop and save	Остановить и сохранить
+Screen recording	Запись экрана
+60 is smoother for games and makes larger files	60 плавнее в играх, но файлы больше
+Default: Videos\\Pilune	По умолчанию: Видео\\Pilune
+Drag to select the area to record	Выделите область для записи
+Start recording	Начать запись
+PC sound	Звук ПК
+Microphone	Микрофон
+Pointer	Указатель
+screen recordings	записи экрана
+Recording cancelled	Запись отменена
+Record screen	Записать экран
+Screenshots and recording	Снимки и запись экрана
+Choose the capture tool, shortcuts, sound in recordings and save folders	Инструмент захвата, сочетания клавиш, звук в записях и папки
+Frames per second	Кадров в секунду
+Record PC sound	Записывать звук ПК
+Record microphone	Записывать микрофон
+Show the pointer in videos	Показывать указатель в видео
+Count down 3 seconds	Обратный отсчёт 3 секунды
+Recording shortcut	Сочетание клавиш для записи
+Video folder	Папка для видео
+Not enough free space to record	Недостаточно места для записи
+Cannot write to the video folder	Нет доступа на запись в папку для видео
+Record [screen]	Запись
+Choose…	Выбрать…
+Default: a temporary folder	По умолчанию: временная папка
+How to sort	Как раскладывать
+{n} files are waiting	Ждут файлов: {n}
+You can undo it afterwards	Потом можно отменить
+Finished downloads go straight to the folders below	Готовые загрузки сразу попадают в папки ниже
+Your own rules	Свои правила
+Pick types, names or websites	Выберите типы, имена или сайты
+Edit rule {}	Изменить правило {}
+Add rule	Добавить правило
+Rules at the top go first. Drag to reorder. Files that fit no rule stay where they are.	Сначала действуют верхние правила. Порядок меняется перетаскиванием. Файлы без правила остаются на месте.
+What goes where	Что и куда
+Open rules file	Открыть файл правил
+Remove {} from the list	Убрать {} из списка
+All but these	Все, кроме этих
+Days, e.g. 30	Дней, например 30
+E.g. 10 MB	Например 10 MB
+Website, e.g. github.com	Сайт, например github.com
+E.g. invoice, report	Например счёт, отчёт
+Edit rule	Изменить правило
+1. Which files?	1. Какие файлы?
+Folder name, e.g. Invoices	Имя папки, например Invoices
++ Year	+ Год
++ Month	+ Месяц
+2. Where to?	2. Куда?
+3. Preview	3. Предпросмотр
+Leave blank for an automatic name	Оставьте пустым, имя подберётся само
+Modes	Режимы
+Gaming	Игры
+Time and shortcut	Время и сочетание клавиш
+Invalid time	Неверное время
+Start mode	Включить режим
+End mode	Выключить режим
+Unavailable: {}	Недоступно: {}
+No date	Нет даты
+{year} BCE	{year} до н. э.
+Free [price]	Бесплатно
+{n} posts	{n} записей
+Last 7 days: {total}	За 7 дней: {total}
+{queries} queries · {blocked} blocked	{queries} запросов · заблокировано {blocked}
+Clear [sky]	Ясно
+Clear [look]	Прозрачный
+Background [processes]	В фоне
+Clock [speed]	Частота
+Empty [action]	Очистить
+Join [network]	Подключить
+Open [network]	Открытая
+Power [watts]	Мощность
+Wallpaper [colors]	По обоям
+Start [menu]	Пуск
+Input [watts]	Вход
+Reading [disk]	Чтение
+Writing [disk]	Запись
+AI apps on this PC	Приложения ИИ на этом ПК
+Usage is showing	Данные об использовании видны
+Sign in once in your browser to see usage	Войдите один раз в браузере, чтобы видеть использование
+Install the Claude app and open Code in it once	Установите приложение Claude и один раз откройте в нём Code
+Install the ChatGPT app and sign in	Установите приложение ChatGPT и войдите
+Open the Antigravity app to read usage	Откройте приложение Antigravity, чтобы прочитать использование
+When off, asks Claude, ChatGPT and Antigravity directly	Если выключено, спрашивает Claude, ChatGPT и Antigravity напрямую
+Asks the open Antigravity app, nothing leaves this PC	Спрашивает открытое приложение Antigravity, ничего не покидает этот ПК
+No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	Приложения ИИ не найдены. Установите Claude, ChatGPT или Antigravity и войдите, чтобы видеть использование здесь. В Claude один раз откройте Code.
+Ignore automatic browser previews	Игнорировать автопросмотр в браузере
+Hide silent videos when the title does not match the active tab	Скрывать видео без звука, если заголовок не совпадает с активной вкладкой

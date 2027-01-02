@@ -30,10 +30,12 @@ pub struct PowerPlan {
     worker: Worker,
     emit: Emit,
     poll: Mutex<Option<(ControlPage, PollHandle, Arc<()>)>>,
+    /// Tells when Do not disturb changes, without asking again and again.
+    _quiet: Option<crate::status::RegWatch>,
 }
 impl PowerPlan {
     pub fn start(worker: &Worker, emit: Emit) -> Self {
-        Self { worker: worker.clone(), emit, poll: Mutex::new(None) }
+        Self { worker: worker.clone(), poll: Mutex::new(None), _quiet: watch_quiet(emit.clone()), emit }
     }
     pub fn watch(&self, page: Option<ControlPage>) {
         let mut poll = self.poll.lock().unwrap();
@@ -139,7 +141,7 @@ fn windows_10_uses_native_power_toggles() {
     assert!(direct_toggles(Some(22000)));
 }
 
-fn read() -> Power {
+pub(super) fn read() -> Power {
     let direct = direct_toggles(crate::widgets::windows_build());
     Power {
         left: remaining(crate::status::has_battery()),
@@ -196,8 +198,9 @@ impl Drop for Key {
     }
 }
 /// Đọc một bản ghi, và ghi đè khi `change` trả bản mới. Trả bản đang nằm trong registry sau đó.
-fn record(suffix: &str, change: impl FnOnce(&[u8]) -> Option<Vec<u8>>) -> Option<Vec<u8>> {
-    // SAFETY: Mở khoá đã có, giới hạn kích thước tên và dữ liệu theo bộ đệm cấp sẵn.
+/// Where the record is below [`ROOT`]. `None` when there is none, or more than one.
+fn record_path(suffix: &str) -> Option<String> {
+    // SAFETY: Mở khoá đã có, giới hạn kích thước tên theo bộ đệm cấp sẵn.
     unsafe {
         let mut root = HKEY::default();
         RegOpenKeyExW(HKEY_CURRENT_USER, ROOT, None, KEY_ENUMERATE_SUB_KEYS, &mut root).ok().ok()?;
@@ -216,11 +219,22 @@ fn record(suffix: &str, change: impl FnOnce(&[u8]) -> Option<Vec<u8>>) -> Option
                 if path.is_some() {
                     return None;
                 }
-                path = Some(HSTRING::from(format!("{name}\\{suffix}")));
+                path = Some(format!("{name}\\{suffix}"));
             }
         }
+        path
+    }
+}
+
+fn record(suffix: &str, change: impl FnOnce(&[u8]) -> Option<Vec<u8>>) -> Option<Vec<u8>> {
+    let path = HSTRING::from(record_path(suffix)?);
+    // SAFETY: Mở khoá đã có, giới hạn kích thước dữ liệu theo bộ đệm cấp sẵn.
+    unsafe {
+        let mut root = HKEY::default();
+        RegOpenKeyExW(HKEY_CURRENT_USER, ROOT, None, KEY_ENUMERATE_SUB_KEYS, &mut root).ok().ok()?;
+        let root = Key(root);
         let mut key = HKEY::default();
-        RegOpenKeyExW(root.0, &path?, None, KEY_QUERY_VALUE | KEY_SET_VALUE, &mut key).ok().ok()?;
+        RegOpenKeyExW(root.0, &path, None, KEY_QUERY_VALUE | KEY_SET_VALUE, &mut key).ok().ok()?;
         let key = Key(key);
         let mut buf = [0u8; 256];
         let mut n = buf.len() as u32;
@@ -237,9 +251,21 @@ fn record(suffix: &str, change: impl FnOnce(&[u8]) -> Option<Vec<u8>>) -> Option
 const QUIET_OFF: PCWSTR = w!("Microsoft.QuietHoursProfile.Unrestricted");
 const QUIET_ON: PCWSTR = w!("Microsoft.QuietHoursProfile.PriorityOnly");
 
+const QUIET_RECORD: &str = "windows.data.donotdisturb.quiethourssettings";
+
 /// Đang bật "Không làm phiền" ở mức nào cũng là bật.
 pub fn quiet() -> Option<bool> {
-    read_quiet(&record("windows.data.donotdisturb.quiethourssettings", |_| None)?)
+    read_quiet(&record(QUIET_RECORD, |_| None)?)
+}
+
+fn watch_quiet(emit: Emit) -> Option<crate::status::RegWatch> {
+    if !direct_toggles(crate::widgets::windows_build()) { return None; }
+    // SAFETY: `ROOT` is a constant that ends with a zero.
+    let root = unsafe { ROOT.to_string() }.ok()?;
+    let path = format!("{root}\\{}", record_path(QUIET_RECORD)?);
+    let tell = move || if let Some(on) = quiet() { emit(Event::Quiet(on)); };
+    tell();
+    crate::status::RegWatch::start(HKEY_CURRENT_USER, &path, false, Arc::default(), tell)
 }
 fn read_quiet(data: &[u8]) -> Option<bool> {
     let (_, payload) = unwrap(data)?;

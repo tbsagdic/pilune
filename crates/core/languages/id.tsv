@@ -1,4 +1,5 @@
 Bahasa Indonesia
+Sync now	Sinkronkan
 {} of {} tokens	{} dari {} token
 {} tokens	{} token
  AM	 AM
@@ -351,7 +352,6 @@ Customize style, size and display scope of the Alt+Tab window switcher	Atur gaya
 Keyboard shortcuts	Pintasan keyboard
 Toggle global shortcuts for Pilune panels and block Win key in games	Atur pintasan global untuk panel Pilune dan blokir tombol Win saat bermain game
 Screenshots	Cuplikan layar
-Choose capture tool, Print Screen behavior, shortcut and save folder	Pilih alat cuplik, tindakan Print Screen, pintasan, dan folder penyimpanan
 Quick terminal	Terminal cepat
 Configure shortcut, shell, font and height for the drop-down Terminal	Atur pintasan, shell, font, dan tinggi terminal tarik turun
 Clock and world time	Jam dan waktu dunia
@@ -425,7 +425,7 @@ Pill / Notch shape	Bentuk Pill / Takik
 Pill position	Posisi Pill
 Open panel on	Buka panel saat
 Pill on opposite edge	Pill di tepi seberang
-Keep visible while music plays	Tetap tampil saat musik diputar
+Show pill during playback	Tampilkan pil saat pemutaran
 Show new alerts for	Durasi notifikasi baru
 Clipboard history	Riwayat papan klip
 Panel pages	Halaman panel
@@ -551,8 +551,6 @@ Entire standby list	Seluruh daftar siaga
 Modified list	Daftar yang diubah
 Exclude these apps	Kecualikan aplikasi ini
 Folders to sort	Folder yang ditata
-Sorting rules	Aturan penataan
-Rule presets	Aturan bawaan
 Skip file patterns	Pola file yang dilewati
 Pilune download folder	Folder unduhan Pilune
 Use hyperdownload	Gunakan hyperdownload
@@ -616,7 +614,8 @@ Dark mode	Mode gelap
 Light mode	Mode terang
 Quiet mode	Mode senyap
 Calendar system	Sistem kalender
-Include Pilune settings in screenshots	Sertakan pengaturan Pilune di cuplikan layar
+Show Pilune in screenshots	Tampilkan Pilune di cuplikan layar
+Keep the bar, widgets, open panels and Pilune's windows in the picture	Bilah, widget, panel yang terbuka, dan jendela Pilune tetap ada di gambar
 Lyrics script	Aksara lirik
 Corner radius	Radius sudut
 Collect behind a bar icon	Kelompokkan di balik ikon bilah
@@ -830,7 +829,7 @@ Update failed: {why}	Pembaruan gagal: {why}
 Pilune {version} is ready. Click to update	Pilune {version} siap. Klik untuk memperbarui
 Release to put it on the bar	Lepaskan untuk menaruhnya di bilah
 {date_part} · All day	{date_part} · Sepanjang hari
-{date_part} at {h:02}:{min:02}–{:02}:{:02}	{date_part} pukul {h:02}:{min:02}–{:02}:{:02}
+{date_part} at {start}–{end}	{date_part} pukul {start}–{end}
 Subscriptions	Langganan
 Check name and note. Never enter card numbers.	Periksa nama dan catatan. Jangan pernah memasukkan nomor kartu.
 Enter a currency like VND, USD, EUR.	Masukkan mata uang seperti IDR, USD, EUR.
@@ -1023,8 +1022,8 @@ Windows, build {}	Windows, build {}
 {hours}h {rem_mins}m	{hours} j {rem_mins} m
 {hours}h	{hours} jam
 {rem_mins} min	{rem_mins} mnt
-{hh:02}:{mm:02} today	{hh:02}:{mm:02} hari ini
-{hh:02}:{mm:02} yesterday	{hh:02}:{mm:02} kemarin
+{time} today	{time} hari ini
+{time} yesterday	{time} kemarin
 Pilune counts unread mail and fetches the sender, subject and date of up to 8 unread messages per account without marking them read.	Pilune menghitung email belum dibaca dan mengambil pengirim, subjek, serta tanggal hingga 8 pesan belum dibaca per akun tanpa menandainya sudah dibaca.
 Enter only the email, IMAP host, optional port, security (STARTTLS or None) and sign-in name (user=name)	Masukkan hanya email, host IMAP, port opsional, keamanan (STARTTLS atau None), dan nama masuk (user=name)
 Enter an email address	Masukkan alamat email
@@ -1107,7 +1106,6 @@ Color picker	Pemilih warna
 Pick a screen color and copy its code	Ambil warna di layar dan salin kodenya
 Network	Jaringan
 Transfer speed and IP address	Kecepatan transfer dan alamat IP
-ipwho.is when you check your public IP	ipwho.is saat Anda memeriksa IP publik
 Latency	Latensi
 Network response time	Waktu respons jaringan
 Scan for junk files	Pindai file sampah
@@ -1205,7 +1203,7 @@ No news from selected feeds	Tidak ada berita dari feed pilihan
 Could not load news ({err})	Berita tidak bisa dimuat ({err})
 Offline · as of {at}	Offline · per {at}
 As of {at}	Per {at}
-Clear	Cerah
+Clear	Hapus
 Mostly clear	Cerah berawan
 Cloudy	Berawan
 Overcast	Mendung
@@ -1434,8 +1432,7 @@ Invalid JWT	JWT tidak valid
 {line_count} lines	{line_count} baris
 Line {line}, column {col}	Baris {line}, kolom {col}
 \n… ({} more lines)	\n… ({} baris lagi)
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}
+{y:04}-{m:02}-{d:02} {time}	{y:04}-{m:02}-{d:02} {time}
 Local ({})	Lokal ({})
 Expired · {dt}	Kedaluwarsa · {dt}
 Expires {dt}	Berakhir {dt}
@@ -1662,7 +1659,6 @@ Disk writes may cause lag	Penulisan ke disk bisa memperlambat
 Skip both areas that may cause lag	Lewati dua area yang bisa memperlambat
 All but the first area need administrator rights	Semua area kecuali yang pertama memerlukan hak administrator
 Other tools	Alat lain
-No AI tools found. Install Claude Code or Codex and sign in. For Antigravity desktop, install the agy CLI and sign in to see usage.	Alat AI tidak ditemukan. Pasang Claude Code atau Codex lalu masuk. Untuk Antigravity desktop, pasang agy CLI dan masuk untuk melihat pemakaian.
 AI settings	Pengaturan AI
 Used	Terpakai
 Cached	Dari cache
@@ -1748,7 +1744,7 @@ Display {}	Layar {}
 No memory freed at {when}	Tidak ada memori yang dikosongkan pada {when}
 Freed {freed} at {when}	{freed} dikosongkan pada {when}
 Freed {freed} at {when}, {left} after 60 s	{freed} dikosongkan pada {when}, {left} setelah 60 dtk
-Claude tokens since {hh}:{mm:02}	Token Claude sejak {hh}:{mm:02}
+Claude tokens since {time}	Token Claude sejak {time}
 {}B	{} M
 {}M	{} jt
 {}K	{} rb
@@ -2566,7 +2562,9 @@ Always show	Selalu tampil
 3 s	3 dtk
 5 s	5 dtk
 10 s	10 dtk
-Hide only when music stops	Sembunyikan hanya saat musik berhenti
+Briefly uses the duration below	Mode singkat memakai durasi di bawah
+Briefly	Singkat
+Never	Tidak pernah
 Then hide the pill	Lalu sembunyikan Pill
 Hide after	Sembunyikan setelah
 Separate for more lyric space	Dipisah agar lirik lebih leluasa
@@ -2668,7 +2666,6 @@ Use {} for the search term	Gunakan {} untuk istilah pencarian
 Pinned folders	Folder yang disematkan
 Open in File Explorer	Buka di File Explorer
 Add folder	Tambah folder
-Folder containing repos	Folder berisi repo
 Leave blank to find projects from VS Code and T3 Code history.	Kosongkan untuk mencari proyek dari riwayat VS Code dan T3 Code.
 Press a shortcut	Tekan pintasan
 Record	Rekam
@@ -2696,11 +2693,9 @@ Not signed in	Belum masuk
 Installing…	Memasang…
 Waiting for you to sign in…	Menunggu Anda masuk…
 Provider	Penyedia
-When off, query Claude Code, Codex and Antigravity directly	Jika mati, langsung bertanya ke Claude Code, Codex, dan Antigravity
 Reads Cursor's sign-in file on this PC and sends it only to Cursor	Membaca file masuk Cursor di PC ini dan mengirimnya hanya ke Cursor
 Reads Command Code's sign-in file on this PC and sends it only to Command Code	Membaca file masuk Command Code di PC ini dan mengirimnya hanya ke Command Code
 Antigravity app usage	Pemakaian aplikasi Antigravity
-Without agy, Pilune asks the Antigravity app on this PC	Tanpa agy, Pilune bertanya ke aplikasi Antigravity di PC ini
 Turn off MCP	Matikan MCP
 Reading…	Membaca…
 Retry	Coba lagi
@@ -2738,7 +2733,6 @@ Claude Code permissions	Izin Claude Code
 Claude may receive file contents.	Claude bisa menerima isi file.
 Claude can overwrite files without asking.	Claude bisa menimpa file tanpa bertanya.
 Commands have your full access, even with the switches above off.	Perintah punya akses penuh Anda, meski sakelar di atas mati.
-Blank for a temporary folder	Kosong untuk folder sementara
 The working folder does not limit access.	Folder kerja tidak membatasi akses.
 Sign in with gh first	Masuk dengan gh dulu
 Name and URL, e.g. api https://…	Nama dan URL, mis. api https://…
@@ -2774,7 +2768,6 @@ City or country, e.g. Paris, Germany	Kota atau negara, mis. Paris, Jerman
 Not found. Try a large city in the same zone or a country.	Tidak ditemukan. Coba kota besar di zona yang sama atau negara.
 Cache, temp files, old builds	Cache, file sementara, build lama
 Days without Git changes	Hari tanpa perubahan Git
-Full path	Jalur lengkap
 Always skip areas that may cause lag	Selalu lewati area yang bisa memperlambat
 Auto-clean	Bersih otomatis
 Areas	Area
@@ -2878,7 +2871,6 @@ Copy selected	Salin pilihan
 Open link	Buka tautan
 Exit (Esc)	Keluar (Esc)
 Color {}	Warna {}
-Rules	Aturan
 Sort	Sortir
 No folders. Click + to add one	Tidak ada folder. Klik + untuk menambah
 Last sort was interrupted	Penyortiran terakhir terputus
@@ -2896,12 +2888,7 @@ Auto-sort new files	Sortir file baru otomatis
 Working…	Memproses…
 Skip this file	Lewati file ini
 Make rule from file	Buat aturan dari file
-Top rules run first	Aturan teratas dijalankan dulu
-Presets	Prasetel
 By type	Per jenis
-Sort into 6 folders by type	Sortir ke 6 folder menurut jenis
-One folder per month, e.g. 2026-12	Satu folder per bulan, mis. 2026-12
-Clear rules for this folder	Hapus aturan folder ini
 Exclude	Kecualikan
 E.g. *.bak	Mis. *.bak
 Rule name	Nama aturan
@@ -2909,15 +2896,8 @@ Match all	Cocok semua
 Match any	Cocok salah satu
 Remove condition	Hapus syarat
 Open file	Buka file
-Change condition	Ubah syarat
-Change operator	Ubah operator
 Days	Hari
-Domain	Domain
-Phrase	Frasa
 Add condition	Tambah syarat
-Destination	Tujuan
-Name or path	Nama atau jalur
-Pick folder	Pilih folder
 Delete rule	Hapus aturan
 Choose a folder with +, then add a sorting rule.	Pilih folder dengan +, lalu tambahkan aturan sortir.
 Folder {name}	Folder {name}
@@ -3019,7 +2999,7 @@ Toggle startup with Windows	Alihkan mulai bersama Windows
 Disable startup	Matikan startup
 Enable startup	Aktifkan startup
 Remove from startup	Hapus dari startup
-{wd}, {month} {day} {h:02}:{m:02}	{wd}, {day}/{month} {h:02}:{m:02}
+{wd}, {month} {day} {time}	{wd}, {day}/{month} {time}
 Peak {}	Puncak {}
 Asleep at {tip_time}	Tidur pukul {tip_time}
 Shutdown at {tip_time}	Mati pukul {tip_time}
@@ -3898,3 +3878,216 @@ Technical	Teknis
 Pictures here are online only. Keep them on this device first.	Gambar di sini hanya ada online. Simpan dulu di perangkat ini.
 Change picture every	Ganti gambar setiap
 Only {}	Hanya {}
+Clouds drift by	Awan berlalu
+Sun on the roof	Mentari di atap
+Habits	Kebiasaan
+Add habit	Tambah kebiasaan
+Hide on bar when done	Sembunyikan di bilah saat selesai
+Up	Naik
+Down	Turun
+Streak {n}	Beruntun: {n}
+Only this icon	Hanya ikon ini
+Solid behind maximized windows	Pekat saat jendela dimaksimalkan
+The bar loses its glass while a window fills that display	Bilah kehilangan efek kaca selama sebuah jendela memenuhi layar itu
+Touch keyboard	Papan ketik sentuh
+Open the on-screen keyboard of Windows	Buka papan ketik layar Windows
+Recently used	Baru digunakan
+Smileys	Wajah
+People	Orang
+Animals and nature	Hewan dan alam
+Food	Makanan
+Travel	Perjalanan
+Activities	Aktivitas
+Objects	Benda
+Symbols	Simbol
+Flags	Bendera
+Skin tone	Warna kulit
+Search emoji	Cari emoji
+No emoji used yet	Belum ada emoji yang digunakan
+Back to clipboard	Kembali ke papan klip
+Enter types it · Ctrl+Enter copies it	Enter untuk menyisipkan · Ctrl+Enter untuk menyalin
+Could not type into this app	Tidak dapat mengetik di aplikasi ini
+Eject	Keluarkan
+Ejecting…	Mengeluarkan…
+Safe to remove {letter}	{letter} aman untuk dicabut
+{app} is using {letter}	{app} sedang menggunakan {letter}
+{letter} is still in use	{letter} masih digunakan
+Sound presets	Profil suara
+Audio device unavailable for {}	Perangkat audio untuk {} tidak tersedia
+Hide Pilune when sharing your screen	Sembunyikan Pilune saat berbagi layar
+This also hides Pilune in screen recordings and screenshots.	Pilune juga disembunyikan dalam rekaman dan tangkapan layar.
+Screen corners	Sudut layar
+Top left	Kiri atas
+Top right	Kanan atas
+Bottom left	Kiri bawah
+Bottom right	Kanan bawah
+This corner is unavailable	Sudut ini tidak tersedia
+This evening	Malam ini
+Delete selected items	Hapus item yang dipilih
+Clear selection	Batalkan pilihan
+{count} items	{count} item
+Change brightness on all displays	Ubah kecerahan semua layar
+One slider instead of one per display	Satu penggeser, bukan satu per layar
+Percentages on sliders	Persentase pada penggeser
+Volume and brightness	Volume dan kecerahan
+Reverse the wheel	Balik arah roda
+Scroll up to lower volume or brightness	Gulir ke atas untuk menurunkan volume atau kecerahan
+Reverse the touchpad	Balik arah touchpad
+Order on the bar	Urutan di bilah
+Show the whole window	Tampilkan seluruh jendela
+Rest on a preview to see the window in its own place	Arahkan ke pratinjau untuk melihat jendela di tempatnya
+Keep open after releasing Alt	Tetap terbuka setelah Alt dilepas
+Enter or a click chooses, Esc closes	Enter atau klik memilih, Esc menutup
+Search with Alt+Space	Cari dengan Alt+Spasi
+Instead of the window menu	Menggantikan menu jendela
+Show only when high	Tampilkan hanya saat tinggi
+Appears after 10 seconds above the limit and leaves after 30 seconds well below it	Muncul setelah 10 detik di atas batas dan hilang setelah 30 detik jauh di bawahnya
+When to show	Kapan ditampilkan
+Stop {}	Hentikan {}
+Background sound volume	Volume suara latar
+{n} min left	{n} mnt lagi
+Stop after (min)	Berhenti setelah (mnt)
+Click to play	Klik untuk memutar
+Playing	Sedang diputar
+No timer running	Tidak ada pengatur waktu berjalan
+Untitled	Tanpa judul
+{title} · since {}	{title} · sejak {}
+Background sounds	Suara latar
+Rain, waves, wind and noise to focus or fall asleep	Hujan, ombak, angin, dan derau untuk fokus atau tidur
+Waves	Ombak
+Wind	Angin
+Brown noise	Derau cokelat
+Pink noise	Derau merah muda
+White noise	Derau putih
+{n} min	{n} mnt
+Could not open the speakers	Tidak dapat membuka speaker
+YouTube video in the music tile	Video YouTube di ubin musik
+Just the video, even behind other tabs. Needs a browser extension	Hanya videonya, meski di balik tab lain. Perlu ekstensi browser
+Set up	Siapkan
+Waiting for a video on YouTube	Menunggu video di YouTube
+Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	Buka chrome://extensions atau edge://extensions, aktifkan Mode developer, lalu seret folder Pilune YouTube ke sana. Setelah itu muat ulang tab YouTube.
+Now remove the Pilune extension in the browser	Sekarang hapus ekstensi Pilune di browser
+Could not set up the YouTube extension	Tidak dapat menyiapkan ekstensi YouTube
+Videos on the pill	Video di Pill
+When off, browser videos only show in the music tile	Jika mati, video browser hanya tampil di ubin Musik
+Sleep timer	Timer tidur
+End of song	Akhir lagu
+Sleep timer stopped the music	Timer tidur menghentikan musik
+Stop music in {n} min	Hentikan musik dalam {n} mnt
+Scan with a phone camera to join this network	Pindai dengan kamera ponsel untuk masuk ke jaringan ini
+Scan with a phone camera	Pindai dengan kamera ponsel
+Show QR code	Tampilkan kode QR
+Daily limit	Batas harian
+No limit today	Hari ini bebas
+15 more minutes	Tambah 15 menit
+{name} · Time is up	{name} · Waktu habis
+{name} · 5 min left	{name} · Sisa 5 menit
+Pick an app to set a daily limit	Pilih aplikasi untuk membatasi waktu harian
+ipwho.is when you check your public IP, speed.cloudflare.com when you test the speed	ipwho.is saat Anda memeriksa IP publik, speed.cloudflare.com saat Anda menguji kecepatan
+Remind me to unplug at	Ingatkan untuk mencabut pengisi daya pada
+Battery at {}%. You can unplug	Baterai {}%. Pengisi daya bisa dicabut
+Speed test	Uji kecepatan
+Tests against speed.cloudflare.com and uses up to 200 MB of data	Menguji dengan speed.cloudflare.com dan memakai hingga 200 MB data
+Stop test	Hentikan uji
+Test speed	Uji kecepatan
+Test again	Uji lagi
+Cannot reach {host}	Tidak dapat terhubung ke {host}
+The server refused the test for now ({status})	Server menolak uji untuk saat ini ({status})
+Could not record this display	Layar ini tidak dapat direkam
+No PC sound. Still recording	Tidak ada suara PC. Tetap merekam
+No microphone. Still recording	Tidak ada mikrofon. Tetap merekam
+The display changed or the disk is almost full. Recording stopped	Layar berubah atau disk hampir penuh. Rekaman berhenti
+Recording saved 	Rekaman tersimpan 
+Click to play, drag to another app	Klik untuk memutar, seret ke aplikasi lain
+Recording in	Merekam dalam
+Recording paused	Rekaman dijeda
+Recording	Merekam
+Resume recording	Lanjutkan rekaman
+Stop and save	Berhenti dan simpan
+Screen recording	Perekaman layar
+60 is smoother for games and makes larger files	60 lebih mulus untuk game dengan file lebih besar
+Default: Videos\\Pilune	Default: Video\\Pilune
+Drag to select the area to record	Seret untuk memilih area rekaman
+Start recording	Mulai merekam
+PC sound	Suara PC
+Microphone	Mikrofon
+Pointer	Pointer
+screen recordings	rekaman layar
+Recording cancelled	Rekaman dibatalkan
+Record screen	Rekam layar
+Screenshots and recording	Tangkapan dan rekaman layar
+Choose the capture tool, shortcuts, sound in recordings and save folders	Pilih alat tangkapan, pintasan, suara rekaman, dan folder penyimpanan
+Frames per second	Bingkai per detik
+Record PC sound	Rekam suara PC
+Record microphone	Rekam mikrofon
+Show the pointer in videos	Tampilkan pointer dalam video
+Count down 3 seconds	Hitung mundur 3 detik
+Recording shortcut	Pintasan rekaman
+Video folder	Folder video
+Not enough free space to record	Ruang kosong tidak cukup untuk merekam
+Cannot write to the video folder	Tidak dapat menulis ke folder video
+Record [screen]	Rekam
+Choose…	Pilih…
+Default: a temporary folder	Default: folder sementara
+How to sort	Cara mengurutkan
+{n} files are waiting	{n} file menunggu
+You can undo it afterwards	Bisa dibatalkan setelahnya
+Finished downloads go straight to the folders below	Unduhan yang selesai langsung masuk ke folder di bawah
+Your own rules	Aturan Anda sendiri
+Pick types, names or websites	Pilih jenis, nama, atau situs web
+Edit rule {}	Edit aturan {}
+Add rule	Tambah aturan
+Rules at the top go first. Drag to reorder. Files that fit no rule stay where they are.	Aturan teratas didahulukan. Seret untuk mengurutkan. File tanpa aturan tetap di tempatnya.
+What goes where	File mana ke mana
+Open rules file	Buka file aturan
+Remove {} from the list	Hapus {} dari daftar
+All but these	Semua kecuali ini
+Days, e.g. 30	Hari, mis. 30
+E.g. 10 MB	Mis. 10 MB
+Website, e.g. github.com	Situs web, mis. github.com
+E.g. invoice, report	Mis. faktur, laporan
+Edit rule	Edit aturan
+1. Which files?	1. File yang mana?
+Folder name, e.g. Invoices	Nama folder, mis. Invoices
++ Year	+ Tahun
++ Month	+ Bulan
+2. Where to?	2. Ke mana?
+3. Preview	3. Pratinjau
+Leave blank for an automatic name	Kosongkan untuk nama otomatis
+Modes	Mode
+Gaming	Bermain
+Time and shortcut	Waktu dan pintasan
+Invalid time	Waktu tidak valid
+Start mode	Mulai mode
+End mode	Akhiri mode
+Unavailable: {}	Tidak tersedia: {}
+No date	Belum ada tanggal
+{year} BCE	{year} SM
+Free [price]	Gratis
+{n} posts	{n} postingan
+Last 7 days: {total}	7 hari terakhir: {total}
+{queries} queries · {blocked} blocked	{queries} kueri · {blocked} diblokir
+Clear [sky]	Cerah
+Clear [look]	Transparan
+Background [processes]	Latar belakang
+Clock [speed]	Kecepatan clock
+Empty [action]	Kosongkan
+Join [network]	Sambungkan
+Open [network]	Terbuka
+Power [watts]	Daya
+Wallpaper [colors]	Wallpaper
+Start [menu]	Start
+Input [watts]	Masuk
+Reading [disk]	Membaca
+Writing [disk]	Menulis
+AI apps on this PC	Aplikasi AI di PC ini
+Usage is showing	Pemakaian sudah tampil
+Sign in once in your browser to see usage	Masuk sekali lewat browser untuk melihat pemakaian
+Install the Claude app and open Code in it once	Pasang aplikasi Claude lalu buka Code sekali
+Install the ChatGPT app and sign in	Pasang aplikasi ChatGPT lalu masuk
+Open the Antigravity app to read usage	Buka aplikasi Antigravity untuk membaca pemakaian
+When off, asks Claude, ChatGPT and Antigravity directly	Jika mati, langsung bertanya ke Claude, ChatGPT, dan Antigravity
+Asks the open Antigravity app, nothing leaves this PC	Bertanya ke aplikasi Antigravity yang terbuka, tidak ada yang keluar dari PC ini
+No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	Aplikasi AI tidak ditemukan. Pasang Claude, ChatGPT, atau Antigravity lalu masuk untuk melihat pemakaian di sini. Untuk Claude, buka Code sekali.
+Ignore automatic browser previews	Abaikan pratinjau otomatis di browser
+Hide silent videos when the title does not match the active tab	Sembunyikan video tanpa suara jika judulnya tidak cocok dengan tab aktif

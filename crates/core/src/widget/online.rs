@@ -216,7 +216,7 @@ pub fn home_weather(app: &App) -> Option<HomeWeather> {
         .map(|h| {
             let sec = (h.time + i64::from(rep.utc_offset)).rem_euclid(86_400);
             let hour = (sec / 3_600) as u8;
-            (if crate::lang::code() == "tr" { format!("{hour:02}:00") } else { format!("{hour}h") }, weather::wmo_icon(h.code, h.is_day), fmt_deg(h.temp))
+            (weather::hour_label(app, hour), weather::wmo_icon(h.code, h.is_day), fmt_deg(h.temp))
         })
         .collect();
     Some(HomeWeather {
@@ -401,5 +401,7 @@ mod tests {
         assert_eq!(hw.condition, "Ít mây");
         let hours: Vec<&str> = hw.next_hours.iter().map(|h| h.0.as_str()).collect();
         assert_eq!(hours, ["15h", "16h", "17h", "18h"]);
+        app.config.clock.twelve_hour = true;
+        assert_eq!(home_weather(&app).unwrap().next_hours[0].0, "03 CH");
     }
 }

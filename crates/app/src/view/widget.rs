@@ -85,6 +85,8 @@ pub(super) fn cluster(cx: &Cx, id: WidgetId) -> Option<Node<Action>> {
     let place = pilune_core::widget::place(id);
     let click = if plugin.is_some_and(|p| p.state == PluginState::NeedsSetup) {
         Action::Settings(pilune_core::settings::Do::Plugin(Some(id)))
+    } else if id == "touch_keyboard" {
+        Action::Widget(WidgetDo::Machine(pilune_core::widget::machine::Do::TouchKeyboard))
     } else {
         Action::Toggle(place)
     };
@@ -195,6 +197,10 @@ pub(super) fn card(cx: &Cx, id: WidgetId) -> Vec<Node<Action>> {
         return super::voice::card(cx);
     }
     let mut out = vec![title(&name).pad(0.0, 0.0, 0.0, 12.0)];
+    if id == pilune_core::widget::sounds::ID {
+        out.push(super::sounds::card(cx));
+        return out;
+    }
     if id == "downloads" {
         out.extend(downloads_card(cx));
         return out;
@@ -226,7 +232,7 @@ pub(super) fn card(cx: &Cx, id: WidgetId) -> Vec<Node<Action>> {
         }
         Some(PluginState::Ok(at)) => {
             out.push(gap(12.0));
-            out.push(note(tf!("Đọc lúc {}", "As of {}", fmt::reset(&cx.app.clock, *at))));
+            out.push(note(tf!("Đọc lúc {}", "As of {}", fmt::reset_time(&cx.app.clock, &cx.app.config.clock, *at))));
         }
         _ => {}
     }
@@ -517,6 +523,53 @@ fn message_line(cx: &Cx, at: &str, l: &Line) -> Node<Action> {
         .on_hold(Action::NoticeHold(id))
 }
 
+pub(super) fn event_chevron(cx: &Cx, key: u64, reminder: bool) -> Node<Action> {
+    let open = cx.app.widgets.time.expanded_event == Some((key, reminder));
+    let up = open ^ (reminder && cx.below());
+    icon(if up { "f-chevron-up" } else { "f-chevron-down" }, 14.).color(MUTED)
+}
+
+pub(super) fn event_body(cx: &Cx, ev: &pilune_core::widget::ics::CalendarEvent, w: f32) -> Node<Action> {
+    let wrap = |s: &str, weight| {
+        Node::new(Kind::Text(s.into(), TextStyle { lines: 0, line: 1.35, ..TextStyle::new(13.5, weight) }))
+            .w(Len::Px(w - 24.))
+    };
+    let date = |day| {
+        let (y, m, d) = pilune_core::widget::time::date_of(day);
+        fmt::month_day_year(y, m, d)
+    };
+    let mut when = date(ev.start_day);
+    if ev.all_day {
+        if ev.end_day > ev.start_day + 1 {
+            when.push_str(&format!(" – {}", date(ev.end_day - 1)));
+        }
+        when.push_str(&format!(" · {}", t!("Cả ngày", "All day")));
+    } else {
+        let clock = &cx.app.config.clock;
+        when.push_str(&format!(" · {}", clock.hm(ev.start_hm.0, ev.start_hm.1)));
+        if ev.end_unix > ev.start_unix {
+            if ev.end_day != ev.start_day {
+                when.push_str(&format!(" – {} · ", date(ev.end_day)));
+            } else {
+                when.push('–');
+            }
+            when.push_str(&clock.hm(ev.end_hm.0, ev.end_hm.1));
+        }
+    }
+    let mut rows = vec![wrap(&ev.title, 650), wrap(&when, 550).color(cx.theme().accent_light)];
+    let place = [ev.location.as_str(), ev.source.as_str()].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" · ");
+    if !place.is_empty() {
+        rows.push(wrap(&place, 500).color(MUTED));
+    }
+    if !ev.description.is_empty() && *ev.description != ev.location {
+        rows.push(wrap(&ev.description, 500));
+    }
+    if let Some(link) = &ev.meeting && !ev.description.contains(link) && !ev.location.contains(link) {
+        rows.push(wrap(link, 500).color(MUTED));
+    }
+    col(rows).gap(5.).pad(12., 10., 12., 10.).w(Len::Px(w)).radius(11.).bg(WHITE.alpha(0.06))
+}
+
 fn line(cx: &Cx, at: &str, l: &Line) -> Node<Action> {
     let accent = cx.theme().accent;
     let mut kids = Vec::with_capacity(6);
@@ -531,6 +584,9 @@ fn line(cx: &Cx, at: &str, l: &Line) -> Node<Action> {
             )])
         };
         kids.push(row([dot]).size(28.0, 28.0).center().button(tf!("Xong {}", "Complete {}", l.title), action.clone()));
+    }
+    if let Some(Action::EventDetails { key, .. }) = &l.action {
+        kids.push(event_chevron(cx, *key, false));
     }
     if let Some(g) = &l.mark {
         kids.push(glyph(cx, g, 19.0));
@@ -597,6 +653,12 @@ fn line(cx: &Cx, at: &str, l: &Line) -> Node<Action> {
         if let Action::Snap(pilune_core::snap::Do::Reopen(path)) = a {
             body = body.drag_file(path);
         }
+    }
+    if let Some(Action::EventDetails { key, .. }) = &l.action
+        && cx.app.widgets.time.expanded_event == Some((*key, false))
+        && let Some(ev) = cx.app.calendar_detail(*key)
+    {
+        return col([body, event_body(cx, ev, W)]).gap(4.).pad(0., 0., 0., 6.);
     }
     match l.track {
         Track::Under(v) => {
@@ -802,7 +864,7 @@ fn buttons(cx: &Cx, list: &[Button]) -> Node<Action> {
     wrap(cx, all.collect(), GAP)
 }
 
-fn choices(cx: &Cx, at: &str, list: &[Choice]) -> Node<Action> {
+pub(super) fn choices(cx: &Cx, at: &str, list: &[Choice]) -> Node<Action> {
     let all = list.iter().map(|c| {
         let n = row([text(&c.label, 13.0, 600).color(if c.on { WHITE } else { MUTED })])
             .h(Len::Px(28.0))
@@ -831,6 +893,9 @@ pub(super) fn input(at: &str, hint: &str, w: f32, make: fn(String) -> Action) ->
 }
 
 pub(super) fn has(cx: &Cx, id: WidgetId) -> bool {
+    if id == "habits" {
+        return cx.app.saved.widgets.habits.visible(pilune_core::widget::habits::today(cx.app));
+    }
     if id == "discord" {
         return cx.app.config.discord.enabled
             && !cx.app.voice_floating()
@@ -1036,4 +1101,17 @@ fn download_row(cx: &Cx, item: &DlItem) -> Node<Action> {
     .radius(13.0)
     .w(Len::Px(W))
     .key(Key::at("dl-item", &item.id), Motion::Slide)
+}
+
+#[test]
+fn touch_keyboard_is_a_direct_bar_button() {
+    use pilune_core::config::Edge;
+    let ink = pilune_ui::Ink::new().unwrap();
+    let mut app = pilune_core::app::App::new(Default::default(), Default::default());
+    for edge in [Edge::Left, Edge::Right, Edge::Top, Edge::Bottom] {
+        app.config.bar.position = edge;
+        let button = cluster(&Cx::new(&app, 0, &ink), "touch_keyboard").unwrap();
+        assert!(button.on.iter().any(|(gesture, action)| *gesture == Gesture::Click
+            && *action == Action::Widget(WidgetDo::Machine(pilune_core::widget::machine::Do::TouchKeyboard))));
+    }
 }

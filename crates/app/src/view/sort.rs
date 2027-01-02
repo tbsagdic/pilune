@@ -14,7 +14,7 @@ use pilune_ui::node::{
     space, stack, text,
 };
 
-use super::cards::{blank, switch};
+use super::cards::{blank, switch, title};
 use super::panel::{PANEL_W, empty_state, short_ago, sub_header_with};
 use super::{Cx, digits, ellipsis, icon_button, small_button};
 
@@ -115,7 +115,7 @@ pub fn page_sort(cx: &Cx, max_h: f32) -> N {
     let sort = &cx.app.sort;
     let accent = cx.theme().accent;
 
-    let rules_btn = small_button(t!("Luật", "Rules"), Action::Settings(settings::Do::Open(Tab::Sort)));
+    let rules_btn = small_button(t!("Cách xếp", "How to sort"), Action::Settings(settings::Do::Open(Tab::Sort)));
     let header = sub_header_with(t!("Sắp xếp", "Sort"), Some(rules_btn));
 
     let (folder_bar, folder_bar_h) = folder_strip(cx, PAD_X);
@@ -946,9 +946,12 @@ fn file_context_menu(cx: &Cx, menu: &SortFileMenu, max_h: f32) -> N {
         .over()
 }
 
+use pilune_core::msg::{Page, Place};
 use pilune_core::sort::{
-    CondField, Kind as FileKind, Preset, RuleEditor, To, rule_lead_icon_key, rule_summary,
+    CondField, CondOp, Folder, Kind as FileKind, Preset, RuleEditor, To, dest_example, icon_key_for_kind, preset_of,
+    rule_lead_icon_key, rule_summary,
 };
+use super::settings::{add_row, card_note, full_w, group, note, onoff, setting};
 use pilune_ui::node::Live;
 
 fn field(cx: &Cx, key: Key, value: &str, hint: &str, turn: u32, typed: fn(String) -> Action) -> N {
@@ -975,398 +978,328 @@ fn field(cx: &Cx, key: Key, value: &str, hint: &str, turn: u32, typed: fn(String
 }
 
 fn option(cx: &Cx, label: &str, selected: bool, what: Do) -> N {
-    let bg = if selected {
-        cx.theme().accent.alpha(0.22)
+    chip(cx, None, label, selected, what)
+}
+
+/// One of several choices, which share the width of the row.
+fn chip(cx: &Cx, lead: Option<N>, label: &str, selected: bool, what: Do) -> N {
+    let (bg, ink) = if selected {
+        (cx.theme().accent.alpha(0.22), cx.theme().accent_light)
     } else {
-        cx.theme().accent_light.alpha(0.085)
+        (cx.theme().accent_light.alpha(0.085), WHITE)
     };
-    row([ellipsis(label, 12.5, 600)
-        .color(if selected {
-            cx.theme().accent_light
-        } else {
-            WHITE
-        })
-        .grow()])
-    .pad(9., 0., 9., 0.)
-    .h(Len::Px(28.))
-    .grow()
-    .radius(8.)
-    .bg(bg)
-    .hover(WHITE.alpha(0.1))
-    .button(label, act(what))
-}
-
-fn rules(cx: &Cx, ed: Option<&RuleEditor>, height: f32) -> N {
-    let s = &cx.app.sort;
-    let folder = s.selected;
-    let mut items = vec![text(t!("Luật ở trên được xét trước", "Top rules run first"), 12.5, 500).color(MUTED)];
-    if let Some(f) = s.current_folder() {
-        for (index, r) in f.rules.iter().enumerate() {
-            let id = s.rule_id_at(index);
-            let chosen = ed.is_some_and(|e| e.index == Some(index));
-            let summary = rule_summary(r);
-            let dest = match &r.to {
-                To::Folder(path) => real_folder_icon(cx, 16.).tip(path),
-                To::Trash => icon("f-delete", 16.).color(WARN),
-            };
-            let edit = row([
-                real_key_icon(cx, &rule_lead_icon_key(r), 16.),
-                text("→", 12., 500).color(MUTED),
-                dest,
-                col([
-                    ellipsis(&r.name, 13.5, 600),
-                    ellipsis(&summary, 12., 500).color(MUTED),
-                ])
-                .gap(2.)
-                .grow(),
-            ])
-            .gap(5.)
-            .grow()
-            .h(Len::Px(52.))
-            .align(Align::Center)
-            .tip(&summary)
-            .button(
-                &r.name,
-                act(Do::EditRule {
-                    folder,
-                    index: Some(index),
-                }),
-            );
-            let toggle = row([switch(cx, &format!("sort-rule-{id}"), r.on)])
-                .center()
-                .size(40., 36.)
-                .button(
-                    tf!("Bật tắt {}", "Toggle {}", r.name),
-                    act(Do::ToggleRule { folder, index }),
-                );
-            items.push(
-                row([edit, toggle])
-                    .gap(4.)
-                    .pad(9., 0., 7., 0.)
-                    .align(Align::Center)
-                    .bg(if chosen {
-                        cx.theme().accent.alpha(0.17)
-                    } else {
-                        cx.theme().accent_light.alpha(0.085)
-                    })
-                    .radius(11.)
-                    .hover(WHITE.alpha(0.08))
-                    .key(Key::at("sort-rule", id), Motion::Slide)
-                    .sort_in(
-                        SORT_RULES_GROUP,
-                        id,
-                        Some(|id, step| act(Do::DragRule(id, step))),
-                    ),
-            );
-        }
-    }
-    col(items)
+    row(lead.into_iter().chain([ellipsis(label, 12.5, 600).color(ink)]).collect::<Vec<_>>())
         .gap(6.)
-        .w(Len::Px(if ed.is_some() { 242. } else { 326. }))
-        .h(Len::Px(height))
-        .scroll()
-        .key(Key::of("sort-rules"), Motion::Slide)
+        .center()
+        .pad(9., 0., 9., 0.)
+        .h(Len::Px(30.))
+        .w(Len::Fill(1.))
+        .radius(9.)
+        .bg(bg)
+        .hover(WHITE.alpha(0.1))
+        .button(label, act(what))
 }
 
-fn defaults(cx: &Cx) -> Vec<N> {
+fn today(cx: &Cx) -> (i32, u8, u8) {
+    let c = cx.app.clock;
+    (c.year, c.month, c.day)
+}
+
+fn primary(cx: &Cx, label: &str, what: Do) -> N {
+    row([text(label, 13., 600).color(BLACK)])
+        .h(Len::Px(28.))
+        .pad(13., 0., 13., 0.)
+        .center()
+        .bg(cx.theme().accent)
+        .hover(WHITE.alpha(0.15))
+        .radius(9.)
+        .button(label, act(what))
+}
+
+/// What waits in the folder, and whether new files go at once.
+fn waiting(cx: &Cx, f: &Folder) -> N {
+    let s = &cx.app.sort;
+    let n = s.plan.as_ref().map_or_else(|| s.pending_for(&f.path), |p| p.items.len());
+    let now = if s.busy {
+        let doing = if s.progress.is_empty() { t!("Đang xử lý…", "Working…") } else { &s.progress };
+        setting(doing, "", space())
+    } else if s.plan.is_none() && let Some(done) = s.just_done.as_ref().filter(|d| !d.moves.is_empty() && d.undo_of.is_none() && d.status == RunStatus::Done) {
+        let count = done.moves.len();
+        setting(
+            &tf!("Đã chuyển {count} file", "Moved {count} files" | "Moved {count} file" if count == 1),
+            "",
+            small_button(t!("Hoàn tác", "Undo"), act(Do::Undo(done.id.clone()))),
+        )
+    } else if n == 0 {
+        setting(t!("Thư mục gọn rồi, chưa có file cần xếp", "All tidy. No files to sort"), "", space())
+    } else {
+        let checked = s.checked_count();
+        let move_all = tf!("Chuyển {checked} file", "Move {checked} files" | "Move {checked} file" if checked == 1);
+        let look = small_button(t!("Xem trước", "Preview"), Action::Toggle(Place::Panel(Page::Sort)));
+        let go = (checked > 0).then(|| primary(cx, &move_all, Do::Apply));
+        setting(
+            &tf!("{n} file đang chờ", "{n} files are waiting" | "{n} file is waiting" if n == 1),
+            t!("Hoàn tác được sau khi chuyển", "You can undo it afterwards"),
+            row([look].into_iter().chain(go).collect::<Vec<_>>()).gap(6.),
+        )
+    };
+    let watch = setting(
+        t!("Tự xếp file mới", "Auto-sort new files"),
+        t!("File tải xong sẽ vào thẳng thư mục bên dưới", "Finished downloads go straight to the folders below"),
+        onoff(cx, t!("Tự xếp file mới", "Auto-sort new files"), f.watch, act(Do::SetWatch(s.selected, !f.watch))),
+    );
+    group("", vec![now, watch])
+}
+
+/// The ready ways to sort. The one in use is marked.
+fn ways(cx: &Cx, f: &Folder) -> N {
     let s = &cx.app.sort;
     let folder = s.selected;
-    let mut items = vec![text(t!("Bộ luật có sẵn", "Presets"), 14., 600)];
-    for (label, desc, what) in [
-        (
-            t!("Theo loại", "By type"),
-            t!("Chia file vào 6 thư mục theo loại", "Sort into 6 folders by type"),
-            Do::ApplyPreset {
-                folder,
-                preset: Preset::ByKind,
-            },
-        ),
-        (
-            t!("Theo tháng", "By month"),
-            t!("Mỗi tháng một thư mục, ví dụ 2026-12", "One folder per month, e.g. 2026-12"),
-            Do::ApplyPreset {
-                folder,
-                preset: Preset::ByMonth,
-            },
-        ),
-        (
-            t!("Bắt đầu lại", "Reset"),
-            t!("Xoá các luật của thư mục này", "Clear rules for this folder"),
-            Do::ResetRules(folder),
-        ),
-    ] {
-        items.push(
-            row([
-                real_folder_icon(cx, 18.),
-                col([text(label, 13., 600), ellipsis(desc, 12., 500).color(MUTED)])
-                    .grow()
-                    .gap(2.),
-                icon("f-chevron-right", 12.).color(MUTED),
-            ])
-            .gap(8.)
-            .pad(10., 0., 10., 0.)
-            .h(Len::Px(52.))
-            .align(Align::Center)
-            .bg(cx.theme().accent_light.alpha(0.085))
-            .radius(11.)
-            .hover(WHITE.alpha(0.08))
-            .button(label, act(what))
-            .tip(desc),
-        );
-    }
-    items.push(text(t!("Không đụng tới", "Exclude"), 14., 600).pad(0., 12., 0., 0.));
-    items.push(
-        row([
-            field(
-                cx,
-                Key::of("sort-ignore"),
-                &s.ignore_draft,
-                t!("Ví dụ *.bak", "E.g. *.bak"),
-                s.ignore_turn,
-                |t| act(Do::IgnoreDraft(t)),
-            ),
-            small_button(t!("Thêm", "Add"), act(Do::AddIgnore)),
+    let used = preset_of(&f.rules);
+    let (y, m, _) = today(cx);
+    let (last_y, last_m) = if m == 1 { (y - 1, 12) } else { (y, m - 1) };
+    let card = |lead: Vec<N>, name: &str, sub: &str, on: bool, what: Do| {
+        let mark = if on { icon("f-checkmark-circle", 16.).color(cx.theme().accent) } else { space().size(16., 16.) };
+        col([
+            row([row(lead).gap(5.).grow(), mark]).align(Align::Center).h(Len::Px(20.)),
+            text(name, 14., 600).pad(0., 8., 0., 0.),
+            ellipsis(sub, 12.5, 500).color(MUTED),
         ])
-        .gap(6.),
-    );
-    for pattern in &s.config.ignore {
+        .gap(2.)
+        .w(Len::Fill(1.))
+        .pad(13., 12., 13., 12.)
+        .radius(13.)
+        .bg(if on { cx.theme().accent.alpha(0.17) } else { cx.theme().accent_light.alpha(0.085) })
+        .hover(WHITE.alpha(0.07))
+        .tip(sub)
+        .button(name, act(what))
+    };
+    let kinds = [FileKind::Document, FileKind::Image, FileKind::Music, FileKind::Archive].map(|k| real_key_icon(cx, icon_key_for_kind(k), 18.));
+    let months = [icon("f-calendar-ltr", 18.).color(cx.theme().accent_light)];
+    let own = [icon("f-options", 18.).color(cx.theme().accent_light)];
+    let cards = row([
+        card(kinds.into(), t!("Theo loại", "By type"), "Documents, Images, Music…", used == Some(Preset::ByKind),
+            Do::ApplyPreset { folder, preset: Preset::ByKind }),
+        card(months.into(), t!("Theo tháng", "By month"), &format!("{last_y}-{last_m:02}, {y}-{m:02}…"),
+            used == Some(Preset::ByMonth), Do::ApplyPreset { folder, preset: Preset::ByMonth }),
+        card(own.into(), t!("Theo ý bạn", "Your own rules"), t!("Chọn loại, tên hoặc trang tải", "Pick types, names or websites"),
+            used.is_none() && !f.rules.is_empty(), Do::EditRule { folder, index: None }),
+    ])
+    .gap(8.)
+    .w(Len::Px(full_w()));
+    let undo = s.rules_before.as_ref().filter(|(at, _)| *at == folder)
+        .map(|_| small_button(t!("Hoàn tác", "Undo"), act(Do::RestoreRules)));
+    col([head(t!("Cách xếp", "How to sort"), undo), cards]).pad(0., 0., 0., 20.)
+}
+
+fn head(name: &str, right: Option<N>) -> N {
+    row([title(name).grow()].into_iter().chain(right).collect::<Vec<_>>()).align(Align::Center).pad(4., 0., 0., 0.).h(Len::Px(32.)).w(Len::Px(full_w()))
+}
+
+fn rules(cx: &Cx, f: &Folder) -> N {
+    let s = &cx.app.sort;
+    let folder = s.selected;
+    let mut items = vec![];
+    for (index, r) in f.rules.iter().enumerate() {
+        let id = s.rule_id_at(index);
+        let summary = rule_summary(r);
+        let (target, place) = match &r.to {
+            To::Folder(path) => (real_folder_icon(cx, 18.), dest_example(path, today(cx))),
+            To::Trash => (icon("f-delete", 18.).color(WARN), t!("Thùng rác", "Recycle bin").to_string()),
+        };
+        let edit = row([
+            real_key_icon(cx, &rule_lead_icon_key(r), 20.),
+            col([ellipsis(&r.name, 14., 600), ellipsis(&summary, 12.5, 500).color(MUTED)]).w(Len::Fill(1.3)),
+            text("→", 14., 500).color(MUTED),
+            row([target, ellipsis(&place, 13.5, 600).tip(&place)]).gap(8.).align(Align::Center).w(Len::Fill(1.)),
+        ])
+        .gap(11.)
+        .grow()
+        .h(Len::Px(50.))
+        .align(Align::Center)
+        .opacity(if r.on { 1. } else { 0.5 })
+        .button(tf!("Sửa luật {}", "Edit rule {}", r.name), act(Do::EditRule { folder, index: Some(index) }));
+        let toggle = row([switch(cx, &format!("sort-rule-{id}"), r.on)])
+            .center()
+            .size(46., 30.)
+            .radius(15.)
+            .button(tf!("Bật tắt {}", "Toggle {}", r.name), act(Do::ToggleRule { folder, index }));
         items.push(
-            row([
-                ellipsis(pattern, 13., 500).grow().tip(pattern),
-                icon_button(
-                    "f-dismiss",
-                    13.,
-                    t!("Bỏ mẫu", "Remove"),
-                    act(Do::RemoveIgnore(pattern.clone())),
-                ),
-            ])
-            .gap(6.),
+            row([edit, toggle])
+                .gap(8.)
+                .pad(15., 0., 13., 0.)
+                .w(Len::Px(full_w()))
+                .align(Align::Center)
+                .radius(10.)
+                .hover(WHITE.alpha(0.07))
+                .key(Key::at("sort-rule", id), Motion::Slide)
+                .sort_in(SORT_RULES_GROUP, id, Some(|id, step| act(Do::DragRule(id, step)))),
         );
     }
-    items
+    items.push(add_row(t!("Thêm luật", "Add rule"), act(Do::EditRule { folder, index: None })));
+    let about = t!(
+        "Luật ở trên được xét trước, kéo để đổi thứ tự. File không hợp luật nào thì ở yên.",
+        "Rules at the top go first. Drag to reorder. Files that fit no rule stay where they are."
+    );
+    items.push(card_note(about));
+    group(t!("File nào vào đâu", "What goes where"), items)
+}
+
+/// Files no rule may touch, and the button that takes this folder off the list.
+fn exceptions(cx: &Cx, f: &Folder) -> Vec<N> {
+    let s = &cx.app.sort;
+    let mut items: Vec<N> = s
+        .config
+        .ignore
+        .iter()
+        .map(|pattern| setting(pattern, "", icon_button("f-dismiss", 13., t!("Bỏ mẫu", "Remove"), act(Do::RemoveIgnore(pattern.clone())))))
+        .collect();
+    let input = field(cx, Key::of("sort-ignore"), &s.ignore_draft, t!("Ví dụ *.bak", "E.g. *.bak"), s.ignore_turn, |t| act(Do::IgnoreDraft(t)));
+    items.push(row([input, small_button(t!("Thêm", "Add"), act(Do::AddIgnore))]).gap(8.).align(Align::Center).pad(13., 6., 13., 6.).w(Len::Px(full_w())));
+    vec![
+        group(t!("Không đụng tới", "Exclude"), items),
+        row([
+            small_button(t!("Mở thư mục", "Open folder"), Action::Sort(Do::OpenFile(f.path.clone()))),
+            small_button(t!("Mở file luật", "Open rules file"), act(Do::OpenConfigFile)),
+            small_button(tf!("Bỏ {} khỏi danh sách", "Remove {} from the list", folder_label(&f.path)), act(Do::RemoveFolder(s.selected))),
+        ])
+        .gap(8.),
+    ]
+}
+
+/// One condition: what to look at, how to compare, and the value.
+fn condition(cx: &Cx, ed: &RuleEditor, i: usize) -> N {
+    let s = &cx.app.sort;
+    let c = &ed.conds[i];
+    let remove = (ed.conds.len() > 1).then(|| icon_button("f-dismiss", 13., t!("Bỏ điều kiện", "Remove condition"), act(Do::EditorRemoveCond(i))));
+    let body = |rows: Vec<N>| col(rows).gap(7.).pad(13., 9., 13., 9.).w(Len::Px(full_w()));
+    if c.preserved.is_some() {
+        let open = small_button(t!("Mở file", "Open file"), act(Do::OpenConfigFile));
+        return body(vec![row([ellipsis(&c.value, 13., 500).grow().tip(&c.value), open].into_iter().chain(remove).collect::<Vec<_>>()).gap(6.).align(Align::Center)]);
+    }
+    let fields = CondField::ALL.map(|f| option(cx, f.label(), c.field == f, Do::EditorCondField(i, f)).tip(f.label()));
+    let mut rows = vec![row(fields.into_iter().chain(remove).collect::<Vec<_>>()).gap(6.)];
+    let ops = CondOp::for_field(c.field).iter().map(|&op| option(cx, op.label(), c.op == op, Do::EditorCondOp(i, op)));
+    if c.field == CondField::Kind {
+        let mut cells: Vec<N> = FileKind::ALL
+            .map(|k| chip(cx, Some(real_key_icon(cx, icon_key_for_kind(k), 16.)), k.label(), c.kinds.contains(&k), Do::EditorCondToggleKind(i, k)))
+            .into();
+        cells.push(option(cx, t!("Trừ các loại này", "All but these"), c.op == CondOp::IsNot,
+            Do::EditorCondOp(i, if c.op == CondOp::IsNot { CondOp::Is } else { CondOp::IsNot })));
+        rows.extend(cells.chunks(4).map(|r| row(r.to_vec()).gap(6.)));
+    } else {
+        rows.push(row(ops.collect::<Vec<_>>()).gap(6.));
+        let hint = match c.field {
+            CondField::Age => t!("Số ngày, ví dụ 30", "Days, e.g. 30"),
+            CondField::Size => t!("Ví dụ 10 MB", "E.g. 10 MB"),
+            CondField::From => t!("Trang web, ví dụ github.com", "Website, e.g. github.com"),
+            _ => t!("Ví dụ hoá đơn, báo cáo", "E.g. invoice, report"),
+        };
+        rows.push(if i == s.active_condition {
+            let key = Key::at("sort-condition", format!("{}-{:?}-{i}", ed.folder, ed.index));
+            row([field(cx, key, &c.value, hint, ed.turn, |t| act(Do::TypeCondition(t)))])
+        } else {
+            row([option(cx, if c.value.is_empty() { hint } else { &c.value }, false, Do::FocusCondition(i))])
+        });
+    }
+    body(rows)
 }
 
 fn editor(cx: &Cx, ed: &RuleEditor) -> Vec<N> {
     let s = &cx.app.sort;
     let key = |name: &str| Key::at(name, format!("{}-{:?}", ed.folder, ed.index));
-    let mut out = vec![
-        row([
-            field(
-                cx,
-                key("sort-name"),
-                &ed.name,
-                t!("Tên luật", "Rule name"),
-                ed.turn,
-                |t| act(Do::EditorName(t)),
-            ),
-            small_button(t!("Thôi", "Cancel"), act(Do::CloseEditor)),
-            small_button(t!("Lưu", "Save"), act(Do::EditorSave)),
-        ])
-        .gap(6.),
-        row([
-            option(cx, t!("Khớp tất cả", "Match all"), !ed.any, Do::EditorAny(false)),
-            option(cx, t!("Khớp một", "Match any"), ed.any, Do::EditorAny(true)),
-        ])
-        .gap(6.),
+    let name = if ed.index.is_some() { t!("Sửa luật", "Edit rule") } else { t!("Luật mới", "New rule") };
+    let mut top = vec![
+        icon_button("f-chevron-left", 14., t!("Quay lại", "Back"), act(Do::CloseEditor)),
+        text(name, 16., 600).grow(),
     ];
-    for (i, c) in ed.conds.iter().enumerate() {
-        let remove = icon_button(
-            "f-dismiss",
-            13.,
-            t!("Bỏ điều kiện", "Remove condition"),
-            act(Do::EditorRemoveCond(i)),
-        );
-        if c.preserved.is_some() {
-            out.push(
-                row([
-                    ellipsis(&c.value, 13., 500).grow().tip(&c.value),
-                    small_button(t!("Mở file", "Open file"), act(Do::OpenConfigFile)),
-                    remove,
-                ])
-                .gap(5.),
-            );
-            continue;
-        }
-        let selector = small_button(c.field.label(), act(Do::EditorCondField(i, c.field.next())))
-            .tip(t!("Đổi loại điều kiện", "Change condition"));
-        let op = small_button(
-            c.op.label(),
-            act(Do::EditorCondOp(i, c.op.next_for(c.field))),
-        )
-        .tip(t!("Đổi phép so sánh", "Change operator"));
-        if c.field == CondField::Kind {
-            let choices = FileKind::ALL.map(|k| {
-                option(
-                    cx,
-                    k.label(),
-                    c.kinds.contains(&k),
-                    Do::EditorCondToggleKind(i, k),
-                )
-            });
-            out.push(row([selector, op, space().grow(), remove]).gap(5.));
-            for chunk in choices.chunks(4) {
-                out.push(row(chunk.to_vec()).gap(4.));
-            }
-        } else {
-            let hint = match c.field {
-                CondField::Age => t!("Số ngày", "Days"),
-                CondField::Size => "10 MB",
-                CondField::From => t!("Tên miền", "Domain"),
-                _ => t!("Từ, cụm từ", "Phrase"),
-            };
-            let value = if i == s.active_condition {
-                field(
-                    cx,
-                    key(&format!("sort-condition-{i}")),
-                    &c.value,
-                    hint,
-                    ed.turn,
-                    |t| act(Do::TypeCondition(t)),
-                )
-            } else {
-                option(
-                    cx,
-                    if c.value.is_empty() { hint } else { &c.value },
-                    false,
-                    Do::FocusCondition(i),
-                )
-            };
-            out.push(row([selector, op, value, remove]).gap(5.));
-        }
+    if let Some(index) = ed.index {
+        top.push(small_button(t!("Xoá luật", "Delete rule"), act(Do::RemoveRule { folder: ed.folder, index })));
     }
-    out.push(row([small_button(
-        t!("Thêm điều kiện", "Add condition"),
-        act(Do::EditorAddCond),
-    )]));
-    out.push(
-        row([
-            text(t!("Nơi đến", "Destination"), 13., 600),
-            option(cx, t!("Thư mục", "Folder"), !ed.trash, Do::EditorDestTrash(false)),
-            option(cx, t!("Thùng rác", "Recycle bin"), ed.trash, Do::EditorDestTrash(true)),
-        ])
-        .gap(6.),
-    );
-    if !ed.trash {
-        out.push(
+    top.push(primary(cx, t!("Lưu", "Save"), Do::EditorSave));
+    let mut out = vec![row(top).gap(8.).align(Align::Center).pad(0., 0., 0., 14.).w(Len::Px(full_w()))];
+
+    let mut which: Vec<N> = (0..ed.conds.len()).map(|i| condition(cx, ed, i)).collect();
+    if ed.conds.len() > 1 {
+        which.push(
             row([
-                field(
-                    cx,
-                    key("sort-dest"),
-                    &ed.dest,
-                    t!("Tên hoặc đường dẫn", "Name or path"),
-                    ed.turn,
-                    |t| act(Do::EditorDestText(t)),
-                ),
-                icon_button(
-                    "f-folder-open",
-                    15.,
-                    t!("Chọn thư mục", "Pick folder"),
-                    act(Do::PickDestFolder),
-                ),
+                option(cx, t!("Khớp tất cả", "Match all"), !ed.any, Do::EditorAny(false)),
+                option(cx, t!("Khớp một", "Match any"), ed.any, Do::EditorAny(true)),
             ])
+            .gap(6.)
+            .pad(13., 4., 13., 4.)
+            .w(Len::Px(full_w())),
+        );
+    }
+    which.push(add_row(t!("Thêm điều kiện", "Add condition"), act(Do::EditorAddCond)));
+    out.push(group(t!("1. File nào?", "1. Which files?"), which));
+
+    let mut place = vec![row([
+        option(cx, t!("Thư mục", "Folder"), !ed.trash, Do::EditorDestTrash(false)),
+        option(cx, t!("Thùng rác", "Recycle bin"), ed.trash, Do::EditorDestTrash(true)),
+    ])
+    .gap(6.)];
+    if !ed.trash {
+        place.push(
+            row([
+                field(cx, key("sort-dest"), &ed.dest, t!("Tên thư mục, ví dụ Invoices", "Folder name, e.g. Invoices"), ed.turn, |t| act(Do::EditorDestText(t))),
+                small_button(t!("Chọn…", "Choose…"), act(Do::PickDestFolder)),
+            ])
+            .gap(6.)
+            .align(Align::Center),
+        );
+        let prefix = ed.dest.to_lowercase();
+        let near = s.subdirs.iter().filter(|d| d.to_lowercase().starts_with(&prefix) && **d != ed.dest).take(3);
+        place.push(
+            row([
+                option(cx, t!("+ Năm", "+ Year"), false, Do::EditorInsertToken("{year}")),
+                option(cx, t!("+ Tháng", "+ Month"), false, Do::EditorInsertToken("{month}")),
+            ]
+            .into_iter()
+            .chain(near.map(|d| chip(cx, Some(real_folder_icon(cx, 15.)), d, false, Do::EditorDestText(d.clone())).tip(d)))
+            .collect::<Vec<_>>())
             .gap(6.),
         );
-        let mut tokens = vec![
-            small_button(t!("Năm", "Year"), act(Do::EditorInsertToken("{year}"))),
-            small_button(t!("Tháng", "Month"), act(Do::EditorInsertToken("{month}"))),
-        ];
-        let prefix = ed.dest.to_lowercase();
-        for d in s
-            .subdirs
-            .iter()
-            .filter(|d| d.to_lowercase().starts_with(&prefix) && **d != ed.dest)
-            .take(2)
-        {
-            tokens.push(option(cx, d, false, Do::EditorDestText(d.clone())).tip(d));
-        }
-        out.push(row(tokens).gap(5.));
     }
+    out.push(group(t!("2. Chuyển đến đâu?", "2. Where to?"), vec![col(place).gap(7.).pad(13., 9., 13., 9.).w(Len::Px(full_w()))]));
+
     let live = s.live_preview(cx.app.unix());
+    let mut seen = vec![];
     if let Some(e) = ed.error.as_ref().or(live.error.as_ref()) {
-        out.push(ellipsis(e, 13., 500).color(WARN).tip(e));
+        seen.push(ellipsis(e, 13., 500).color(WARN).tip(e));
     } else {
-        out.push(
-            ellipsis(
-                tf!("{} file trong {} khớp", "{} files match in {}" | "{} file matches in {}" if live.matches.len() == 1,
-                    live.matches.len(),
-                    live.folder_name
-                ),
-                13.5,
-                600,
-            )
-            .color(cx.theme().accent_light)
-            .pad(0., 6., 0., 0.),
-        );
+        let found = tf!("{} file trong {} khớp", "{} files match in {}" | "{} file matches in {}" if live.matches.len() == 1, live.matches.len(), live.folder_name);
+        seen.push(ellipsis(found, 13.5, 600).color(cx.theme().accent_light));
         if live.shadowed > 0 {
-            out.push(
-                text(
-                    tf!("{} file đã khớp luật phía trên", "{} matched earlier rules", live.shadowed),
-                    12.,
-                    500,
-                )
-                .color(MUTED),
-            );
+            seen.push(text(tf!("{} file đã khớp luật phía trên", "{} matched earlier rules", live.shadowed), 12.5, 500).color(MUTED));
         }
         for m in live.matches.iter().take(20) {
-            out.push(
+            seen.push(
                 row([
                     real_file_icon(cx, None, &m.source, false, 16.),
-                    ellipsis(&m.source, 12.5, 500).grow().tip(&m.source),
+                    ellipsis(&m.source, 13., 500).w(Len::Fill(1.)).tip(&m.source),
                     text("→", 13., 500).color(MUTED),
-                    ellipsis(&m.to_display, 12.5, 500)
-                        .w(Len::Fill(1.6))
-                        .color(MUTED)
-                        .tip(&m.to_display),
+                    ellipsis(&m.to_display, 13., 500).w(Len::Fill(1.)).color(MUTED).tip(&m.to_display),
                 ])
-                .gap(7.)
-                .h(Len::Px(23.))
+                .gap(8.)
+                .h(Len::Px(25.))
                 .key(Key::at("sort-match", &m.source), Motion::Jump),
             );
         }
         if live.matches.len() > 20 {
-            out.push(
-                text(
-                    tf!("Và {} file khác", "And {} more", live.matches.len() - 20),
-                    12.,
-                    500,
-                )
-                .color(MUTED),
-            );
+            seen.push(text(tf!("Và {} file khác", "And {} more", live.matches.len() - 20), 12.5, 500).color(MUTED));
         }
     }
-    if let Some(index) = ed.index {
-        out.push(
-            row([small_button(
-                t!("Xoá luật", "Delete rule"),
-                act(Do::RemoveRule {
-                    folder: ed.folder,
-                    index,
-                }),
-            )])
-            .pad(0., 2., 0., 0.),
-        );
-    }
+    out.push(group(t!("3. Xem thử", "3. Preview"), vec![col(seen).gap(4.).pad(15., 9., 15., 9.).w(Len::Px(full_w()))]));
+
+    let named = field(cx, key("sort-name"), &ed.name, t!("Để trống thì Pilune tự đặt", "Leave blank for an automatic name"), ed.turn, |t| act(Do::EditorName(t)));
+    out.push(group(t!("Tên luật", "Rule name"), vec![row([named]).pad(13., 6., 13., 6.).w(Len::Px(full_w()))]));
     out
 }
 
 pub fn settings_page(cx: &Cx, _s: &Settings, body_h: f32) -> N {
     let s = &cx.app.sort;
-    let (strip, h) = folder_strip(cx, 0.);
-    let mut nodes = vec![
-        row([
-            strip,
-            space().grow(),
-            small_button(
-                t!("Luật mới", "New rule"),
-                act(Do::EditRule {
-                    folder: s.selected,
-                    index: None,
-                }),
-            ),
-        ])
-        .align(Align::Start),
-    ];
-    let mut room = body_h - h - 24.;
+    let mut nodes = vec![folder_strip(cx, 0.).0];
     if let Some(b) = s.config.broken.first() {
         let msg = tf!("Dòng {} · {}", "Row {} · {}", b.line, b.reason);
         nodes.push(
@@ -1375,39 +1308,26 @@ pub fn settings_page(cx: &Cx, _s: &Settings, body_h: f32) -> N {
                 small_button(t!("Mở file", "Open file"), act(Do::OpenConfigFile)),
             ])
             .gap(6.)
+            .align(Align::Center)
+            .w(Len::Px(full_w()))
             .h(Len::Px(38.)),
         );
-        room -= 38.;
     }
     if let Some(err) = &s.error {
         nodes.push(ellipsis(err, 13., 500).color(WARN).tip(err).h(Len::Px(28.)));
-        room -= 28.;
     }
-    if s.current_folder().is_some() {
-        let ed = s.editor.as_ref();
-        let right = col(ed.map_or_else(|| defaults(cx), |e| editor(cx, e)))
-            .gap(if ed.is_some() { 7. } else { 8. })
-            .grow()
-            .h(Len::Px(room))
-            .scroll()
-            .key(
-                Key::at(
-                    "sort-options",
-                    format!("{}-{:?}", s.selected, ed.map(|e| e.index)),
-                ),
-                Motion::Jump,
-            );
-        nodes.push(
-            row([rules(cx, ed, room), right])
-                .align(Align::Start)
-                .gap(18.),
-        );
-    } else {
-        nodes.push(text(t!("Bấm + để chọn thư mục, sau đó thêm luật sắp xếp.", "Choose a folder with +, then add a sorting rule."), 14., 500)
-            .color(MUTED).pad(0., 18., 0., 0.));
+    match (s.current_folder(), &s.editor) {
+        (None, _) => nodes.push(note(t!("Bấm + để chọn thư mục, sau đó thêm luật sắp xếp.", "Choose a folder with +, then add a sorting rule."))),
+        (Some(_), Some(ed)) => nodes.extend(editor(cx, ed)),
+        (Some(f), None) => {
+            nodes.extend([waiting(cx, f), ways(cx, f), rules(cx, f)]);
+            nodes.extend(exceptions(cx, f));
+        }
     }
     col(nodes)
         .pad(super::settings::side_pad(), 4., super::settings::side_pad(), 20.)
         .w(Len::Px(super::settings::page_w()))
         .h(Len::Px(body_h))
+        .scroll()
+        .key(Key::at("sort-options", format!("{}-{:?}", s.selected, s.editor.as_ref().map(|e| e.index))), Motion::Jump)
 }

@@ -290,7 +290,7 @@ fn every_scene_is_reached_by_real_clicks() {
     let ink = Ink::new().unwrap();
     let pic = |s: &str| sample_pic(&ink, s);
     lang::set_english(true);
-    // Bộ luật có sẵn tạo thư mục theo đúng ngôn ngữ đang dùng.
+    // Presets name folders in English whatever language is shown.
     assert_eq!(pilune_core::sort::preset_by_kind()[0].to, pilune_core::sort::To::Folder("Documents".into()));
     let s = Scene { ink: &ink, art: Default::default(), dir: std::env::var_os("PILUNE_SCENES").map(PathBuf::from) };
     let at = |place| Some(Open { monitor: 0, place, held: true });

@@ -12,6 +12,8 @@ use crate::widget::{
     Bit, Block, Button, Chart, Face, Glyph, Hero, Line, Mark, PluginField, Tile, Tone, Track, intern, time,
 };
 
+mod everyday;
+
 const MIN_INTERVAL: u64 = 30;
 const DEFAULT_INTERVAL: u64 = 300;
 const MAX_BACKOFF: u64 = 3_600;
@@ -79,10 +81,13 @@ pub struct Login {
 /// Chỉ rút mã ở đường dẫn đã biết. Không suy đoán từ miền lạ hoặc từ ô khoá.
 pub fn clean_input(id: &str, key: &str, raw: &str) -> String {
     let value = raw.trim();
-    if id == "x" && key == "username" && let Some(name) = value.strip_prefix('@') {
+    if matches!(id, "x" | "bluesky") && key == "username" && let Some(name) = value.strip_prefix('@') {
         return name.into();
     }
-    if matches!(id, "coin" | "dodo") && key == "currency" {
+    if id == "mastodon" && key == "username" && let Some(name) = value.strip_prefix('@') {
+        return name.split('@').next().unwrap_or(name).into();
+    }
+    if (matches!(id, "coin" | "dodo") && key == "currency") || (id == "holidays" && key == "country") {
         return value.to_ascii_uppercase();
     }
     let Some(url) = value.strip_prefix("https://").or_else(|| value.strip_prefix("http://")) else {
@@ -107,6 +112,9 @@ pub fn clean_input(id: &str, key: &str, raw: &str) -> String {
         ("pypi", "package", "pypi.org") => part("project/"),
         ("npm", "package", "npmjs.com") => path.strip_prefix("package/").map(|p| p.split("/v/").next().unwrap_or(p).into()),
         ("coin", "coin", "coingecko.com") => path.split_once("/coins/").map(|(_, p)| first(p)),
+        ("tv-shows", "shows", "tvmaze.com") => part("shows/").filter(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())),
+        ("mastodon", "username", _) if path.starts_with('@') => Some(first(path).trim_start_matches('@').into()),
+        ("mastodon", "host", _) => Some(url.split(['/', '?', '#']).next().unwrap_or("").into()),
         ("search-console", "site", "search.google.com") if path.starts_with("search-console/") || path == "search-console" => {
             url.split_once('?').and_then(|(_, query)| query.split('#').next())
                 .and_then(|query| query.split('&').find_map(|p| p.strip_prefix("resource_id=")))
@@ -211,6 +219,7 @@ pub struct PreparedRequest {
     pub headers: Vec<(String, String)>,
     pub body: Option<String>,
     pub uses_secret: bool,
+    pub no_redirect: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -892,6 +901,56 @@ impl Spec {
             g.insert("token".into(), Value::String(tok.to_string()));
             root_map.insert("google".into(), Value::Object(g));
         }
+        if self.id == "lastfm" {
+            let midnight = now.unix - (now.unix + now.tz).rem_euclid(86400);
+            root_map.insert("midnight".into(), midnight.into());
+        }
+        if self.id == "holidays" {
+            let year = time::date_of((now.unix + now.tz).div_euclid(86400)).0;
+            root_map.insert("year".into(), year.into());
+            root_map.insert("next_year".into(), (year + 1).into());
+        }
+        if self.id == "chess" && let Some(url) = prev.get("archive")
+            .and_then(|a| a["archives"].as_array()).and_then(|a| a.last()).and_then(Value::as_str)
+            && let Some((year, month)) = url.rsplit_once('/')
+        {
+            root_map.insert("year".into(), year.rsplit('/').next().unwrap_or("").into());
+            root_map.insert("month".into(), month.into());
+        }
+        if self.id == "football" {
+            let choice = all_fields["team"].as_str().unwrap_or_default();
+            let kind = if choice.bytes().all(|b| b.is_ascii_digit()) { "teams" } else { "competitions" };
+            root_map.insert("kind".into(), kind.into());
+            let day = now.unix.div_euclid(86400);
+            for (key, delta) in [("from", -1), ("until", 15)] {
+                let (y, m, d) = time::date_of(day + delta);
+                root_map.insert(key.into(), format!("{y}-{m:02}-{d:02}").into());
+            }
+        }
+        if self.id == "tv-shows" {
+            for (i, raw) in all_fields["shows"].as_str().unwrap_or_default()
+                .split(',').map(str::trim).filter(|s| !s.is_empty()).take(5).enumerate()
+            {
+                let item = clean_input("tv-shows", "shows", raw);
+                let key = if !item.is_empty() && item.bytes().all(|b| b.is_ascii_digit()) {
+                    format!("s{i}_id")
+                } else {
+                    format!("s{i}_q")
+                };
+                root_map.insert(key, item.into());
+            }
+        }
+        if self.id == "on-this-day" {
+            let (_, m, d) = time::date_of((now.unix + now.tz).div_euclid(86400));
+            root_map.insert("wiki_lang".into(), everyday::wiki_lang(crate::lang::code()).into());
+            root_map.insert("month".into(), format!("{m:02}").into());
+            root_map.insert("day".into(), format!("{d:02}").into());
+        }
+        if self.id == "earthquakes" {
+            let raw = all_fields["min"].as_str().unwrap_or("4.5").trim().replace(',', ".");
+            let mag = raw.parse::<f64>().ok().filter(|v| v.is_finite()).unwrap_or(4.5).clamp(0.0, 10.0);
+            root_map.insert("min_mag".into(), format!("{mag:.1}").into());
+        }
         root_map.insert("field".into(), Value::Object(all_fields));
         root_map.insert("now".into(), Value::from(now.unix));
         root_map
@@ -1005,7 +1064,14 @@ impl Spec {
             uses_secret = true;
         }
 
-        let url = expand_request_url(req, root, append, now)?;
+        let url = match self.id.as_str() {
+            "home-assistant" => everyday::local_server_url(root["field"]["host"].as_str().unwrap_or_default(), "/api/states")?,
+            "adguard-home" => {
+                let path = if req.name == "status" { "/control/status" } else { "/control/stats" };
+                everyday::local_server_url(root["field"]["host"].as_str().unwrap_or_default(), path)?
+            }
+            _ => expand_request_url(req, root, append, now)?,
+        };
 
         let mut headers = Vec::with_capacity(req.headers.len());
         for (k, v) in &req.headers {
@@ -1040,6 +1106,7 @@ impl Spec {
             headers,
             body,
             uses_secret,
+            no_redirect: matches!(self.id.as_str(), "home-assistant" | "adguard-home"),
         })
     }
 
@@ -1054,6 +1121,7 @@ impl Spec {
             .collect();
         root_map.insert("field".into(), Value::Object(pub_fields));
         root_map.insert("now".into(), Value::from(now.unix));
+        everyday::prepare(&self.id, &mut root_map, now);
         let root = Value::Object(root_map);
 
         let cmd_obj = data.get("command").and_then(Value::as_object);
@@ -1072,10 +1140,11 @@ impl Spec {
             Some(bar) => render_bar(bar, &root, now, false),
             None => render_bar(&self.bar, &root, now, true),
         };
-        let card = match &direct_card {
+        let mut card = match &direct_card {
             Some(blocks) => render_blocks(blocks, &root, now, false),
             None => render_blocks(&self.card, &root, now, true),
         };
+        everyday::actions(&self.id, &root, &mut card);
         Face { chip, card }
     }
 
@@ -1537,6 +1606,7 @@ fn expr_uses_secret(expr: &str, secrets: &BTreeSet<String>) -> bool {
         let p = part.trim();
         let candidate = p
             .strip_prefix("of_max:")
+            .or_else(|| p.strip_prefix("basic:="))
             .or_else(|| p.strip_prefix("money:="))
             .or_else(|| p.strip_prefix("cents:="))
             .or_else(|| p.strip_prefix("divide:="))
@@ -1880,6 +1950,15 @@ fn apply_filter(val: Value, filter: &str, root: &Value, item: Option<&Value>, no
                 _ => false,
             };
             if empty { Value::String(arg.unwrap_or("").to_string()) } else { val }
+        }
+        // HTTP Basic sign-in with the value as the name and the argument (or `=path`) as the password.
+        "basic" => {
+            use base64::{Engine, engine::general_purpose::STANDARD};
+            let pass = match arg.and_then(|a| a.trim().strip_prefix('=')) {
+                Some(path) => value_to_text(&eval_path(path.trim(), root, item)),
+                None => arg.unwrap_or("").to_string(),
+            };
+            val.as_str().map_or(Value::Null, |v| STANDARD.encode(format!("{v}:{pass}")).into())
         }
         "sum" => match &val {
             Value::Array(arr) => {

@@ -1,0 +1,71 @@
+name = "Cờ vua"
+description = "Điểm và ván gần đây trên Lichess hoặc Chess.com"
+group = "Trò chơi"
+icon = "m-plugin-lichess"
+interval = 43200
+guide = "https://lichess.org/api"
+
+[[step]]
+text = "Chọn một trang rồi điền tên người chơi công khai."
+link = "https://lichess.org/api"
+
+[[field]]
+key = "user"
+label = "Tên người chơi"
+placeholder = "mintrook"
+help = "Điền tên trên trang đã chọn."
+
+[[field]]
+key = "site"
+label = "Trang cờ vua"
+placeholder = "lichess"
+help = "Nhập lichess hoặc chess.com."
+default = "lichess"
+
+[[request]]
+name = "profile"
+url = "https://lichess.org/api/user/{field.user}"
+when = "{field.site|map:lichess=1,*=}"
+
+[[request]]
+name = "games"
+url = "https://lichess.org/api/games/user/{field.user}?max=4&moves=false&ongoing=false"
+headers = { Accept = "application/x-ndjson" }
+when = "{field.site|map:lichess=1,*=}"
+
+[[request]]
+name = "stats"
+url = "https://api.chess.com/pub/player/{field.user}/stats"
+when = "{field.site|map:chess.com=1,*=}"
+
+[[request]]
+name = "archive"
+url = "https://api.chess.com/pub/player/{field.user}/games/archives"
+when = "{field.site|map:chess.com=1,*=}"
+
+[[request]]
+name = "games"
+url = "https://api.chess.com/pub/player/{field.user}/games/{year}/{month}"
+when = "{month}"
+
+[bar]
+pieces = [{ number = "{ratings[0].score}", when = "{ratings[0].score}" }]
+
+[[card]]
+kind = "big_number"
+value = "{ratings[0].score}"
+unit = "{ratings[0].kind}"
+note = "{field.user} · {field.site}"
+
+[[card]]
+kind = "rows"
+repeat = "ratings[1:]"
+title = "{kind}"
+value = "{score}"
+
+[[card]]
+kind = "rows"
+repeat = "recent"
+title = "{opponent}"
+subtitle = "{kind}"
+value = "{result}"

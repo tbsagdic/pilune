@@ -1,0 +1,56 @@
+name = "Last.fm"
+description = "Lượt nghe hôm nay và nghệ sĩ nghe nhiều trong tuần"
+group = "Giải trí"
+icon = "m-plugin-lastdotfm"
+interval = 900
+guide = "https://www.last.fm/api/account/create"
+
+[[step]]
+text = "Dùng tài khoản Pro và tạo khoá riêng cho mục đích cá nhân."
+link = "https://www.last.fm/api/account/create"
+
+[[field]]
+key = "user"
+label = "Tên trên Last.fm"
+placeholder = "mintfox"
+help = "Nhập tên tài khoản của bạn."
+
+[[field]]
+key = "key"
+label = "Khoá Last.fm"
+placeholder = "abc123…"
+help = "Chép API key, bỏ qua shared secret."
+secret = true
+
+[[request]]
+name = "recent"
+url = "https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user={field.user}&from={midnight}&limit=1&api_key={field.key}&format=json"
+
+[[request]]
+name = "artists"
+url = "https://ws.audioscrobbler.com/2.0/?method=user.gettopartists&user={field.user}&period=7day&limit=5&api_key={field.key}&format=json"
+
+[bar]
+pieces = [{ number = "{plays}", when = "{plays|map:0=}" }]
+
+[[card]]
+kind = "big_number"
+icon = "m-plugin-lastdotfm"
+value = "{plays}"
+unit = "lượt nghe hôm nay"
+note = "Last.fm · {field.user}"
+
+[[card]]
+kind = "heading"
+name = "Nghệ sĩ trong 7 ngày"
+
+[[card]]
+kind = "rows"
+repeat = "artists.topartists.artist"
+title = "{name}"
+value = "{playcount}"
+link = "{url}"
+
+[[card]]
+kind = "rows"
+items = [{ icon = "m-plugin-lastdotfm", title = "Powered by AudioScrobbler and Last.fm", link = "https://www.last.fm/user/{field.user|url}" }]

@@ -53,8 +53,9 @@ const CODE_APPS: [&str; 27] = [
 ];
 
 /// Thao tác trên trang Kho tạm.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum ClipDo {
+    Emoji(crate::emoji::Do),
     Query(String),
     ClearQuery,
     Filter(Filter),
@@ -65,10 +66,21 @@ pub enum ClipDo {
     Drag(u32),
     ClosePreview,
     Zoom(i8),
+    /// Show the text as a QR code, or go back to the text.
+    Qr,
     Fix(Fix),
     FixReset,
     CopyResult,
     Paste { id: u32, plain: bool },
+    /// A click with Ctrl or Shift held: add one item to the picked ones, or take the range from the last one.
+    Pick { id: u32, shift: bool },
+    PickNone,
+    DropPicked,
+}
+
+/// What the undo bar names after `count` items were deleted together.
+pub fn deleted_line(first: &str, count: usize) -> String {
+    if count > 1 { crate::tf!("{count} mục", "{count} items") } else { first.into() }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -85,6 +97,7 @@ pub struct ClipPreview {
     pub error: Option<String>,
     /// Mức phóng ảnh: 100, 150, 200, 300 (%).
     pub zoom: u16,
+    pub qr: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -94,10 +107,14 @@ pub struct ClipUi {
     pub filter: Filter,
     /// `Clip::id` của dòng đang chọn bằng bàn phím.
     pub selected: Option<u32>,
+    /// Items picked with Ctrl or Shift, to delete or drag out together.
+    pub picked: Vec<u32>,
     /// Tăng khi đổi dòng chọn bằng bàn phím để danh sách cuộn tới dòng đó.
     pub scroll_turn: u32,
     pub undo: Option<ClipUndo>,
     pub preview: Option<ClipPreview>,
+    /// The emoji tab, only while it is open.
+    pub emoji: Option<Box<crate::emoji::State>>,
 }
 
 #[derive(Default)]
@@ -163,6 +180,8 @@ impl Coding {
             self.clip_ui.selected = first;
             self.clip_ui.scroll_turn = self.clip_ui.scroll_turn.wrapping_add(1);
         }
+        // Delete must never take an item that the filter or the search hides.
+        self.clip_ui.picked.retain(|id| shown.iter().any(|c| c.id == *id));
     }
 }
 
@@ -277,6 +296,7 @@ impl App {
             let ui = &mut self.coding.clip_ui;
             ui.preview = None;
             ui.selected = None;
+            ui.picked.clear();
             ui.filter = Filter::All;
             if !ui.query.is_empty() {
                 ui.query.clear();
@@ -411,6 +431,7 @@ impl App {
                 }
             }
             Action::ContainerRun(id, on) => fx.push(Effect::ContainerRun(id, on)),
+            Action::PluginPost(id, key) => fx.push(Effect::Settings(crate::settings::Ask::PluginPost(id, key))),
             Action::Url(url) => fx.push(Effect::OpenUrl(url)),
             Action::Copy(text) => {
                 fx.push(Effect::Copy(text));
@@ -421,7 +442,7 @@ impl App {
                 self.state.pill.show_said(now, crate::t!("Đã chép", "Copied").into(), FEEDBACK_MS);
                 self.set_open(None, fx);
             }
-            Action::ClipDrop(id) => self.clip_drop(now, id, fx),
+            Action::ClipDrop(id) => self.clip_drop(now, vec![id], fx),
             Action::ClipClear => {
                 if c.clip_ui.filter != Filter::All || !c.clip_ui.query.is_empty() { return; }
                 c.recent_downloads.clear();
@@ -452,12 +473,15 @@ impl App {
 
     fn clip_do(&mut self, now: Ms, what: ClipDo, fx: &mut Vec<Effect>) {
         match what {
+            ClipDo::Emoji(what) => self.emoji_do(what, fx),
             ClipDo::Query(q) => {
                 self.coding.clip_ui.query = q;
+                crate::emoji::typed(&mut self.coding.clip_ui, &self.saved.emoji);
                 self.coding.sync_clip_selection();
             }
             ClipDo::ClearQuery => {
                 self.coding.clip_ui.query.clear();
+                crate::emoji::typed(&mut self.coding.clip_ui, &self.saved.emoji);
                 self.coding.clip_ui.query_turn = self.coding.clip_ui.query_turn.wrapping_add(1);
                 self.coding.sync_clip_selection();
             }
@@ -472,10 +496,21 @@ impl App {
                     fx.push(Effect::ClipUndo);
                 }
             }
+            ClipDo::Pick { id, shift } => self.clip_pick(id, shift),
+            ClipDo::PickNone => self.coding.clip_ui.picked.clear(),
+            ClipDo::DropPicked => {
+                let ids = std::mem::take(&mut self.coding.clip_ui.picked);
+                self.clip_drop(now, ids, fx);
+            }
             ClipDo::Preview(id) => self.clip_preview(id, fx),
             ClipDo::Drag(id) => {
-                if self.coding.clips.iter().any(|c| c.id == id && matches!(c.kind, ClipKind::Image(..))) {
-                    fx.push(Effect::ClipDrag(id));
+                let together = self.coding.clip_ui.picked.contains(&id);
+                let ids: Vec<u32> = self.coding.shown_clips().iter()
+                    .filter(|c| c.id == id || together && self.coding.clip_ui.picked.contains(&c.id))
+                    .filter(|c| matches!(c.kind, ClipKind::Image(..) | ClipKind::Files(_)))
+                    .map(|c| c.id).collect();
+                if ids.contains(&id) {
+                    fx.push(Effect::ClipDrag(ids));
                 }
             }
             ClipDo::ClosePreview => {
@@ -516,6 +551,9 @@ impl App {
                     _ => {}
                 }
             }
+            ClipDo::Qr => {
+                if let Some(p) = &mut self.coding.clip_ui.preview { p.qr = !p.qr; }
+            }
             ClipDo::FixReset => {
                 if let Some(p) = &mut self.coding.clip_ui.preview {
                     p.result = None;
@@ -543,15 +581,16 @@ impl App {
     }
 
     fn clip_nav(&mut self, now: Ms, nav: Nav, fx: &mut Vec<Effect>) {
+        if self.coding.clip_ui.emoji.is_some() { return self.emoji_nav(nav, fx); }
         if let Some(preview_id) = self.coding.clip_ui.preview.as_ref().map(|p| p.id) {
             match nav {
                 Nav::Space => self.coding.clip_ui.preview = None,
-                Nav::Enter { shift, .. } => {
+                Nav::Enter { ctrl, shift } => {
                     self.set_open(None, fx);
-                    fx.push(Effect::ClipPaste { id: preview_id, plain: shift });
+                    fx.push(if ctrl { Effect::ClipCopy(preview_id) } else { Effect::ClipPaste { id: preview_id, plain: shift } });
                 }
                 Nav::Pin => self.clip_pin(now, preview_id, fx),
-                Nav::Delete => self.clip_drop(now, preview_id, fx),
+                Nav::Delete => self.clip_drop(now, vec![preview_id], fx),
                 _ => {}
             }
             return;
@@ -590,10 +629,10 @@ impl App {
                 self.coding.clip_ui.filter = FILTERS[next].0;
                 self.coding.sync_clip_selection();
             }
-            Nav::Enter { shift, .. } => {
+            Nav::Enter { ctrl, shift } => {
                 if let Some(id) = active() {
                     self.set_open(None, fx);
-                    fx.push(Effect::ClipPaste { id, plain: shift });
+                    fx.push(if ctrl { Effect::ClipCopy(id) } else { Effect::ClipPaste { id, plain: shift } });
                 }
             }
             Nav::Digit(d) if (1..=9).contains(&d) && self.coding.clip_ui.query.is_empty() => {
@@ -608,8 +647,10 @@ impl App {
                 }
             }
             Nav::Delete => {
-                if let Some(id) = active() {
-                    self.clip_drop(now, id, fx);
+                if !self.coding.clip_ui.picked.is_empty() {
+                    self.clip_do(now, ClipDo::DropPicked, fx);
+                } else if let Some(id) = active() {
+                    self.clip_drop(now, vec![id], fx);
                 }
             }
             Nav::Space => {
@@ -634,23 +675,42 @@ impl App {
         fx.push(Effect::ClipPin(id));
     }
 
-    fn clip_drop(&mut self, now: Ms, id: u32, fx: &mut Vec<Effect>) {
-        let Some(line) = self.coding.clips.iter().find(|c| c.id == id).map(|c| c.line.clone()) else { return };
+    fn clip_pick(&mut self, id: u32, shift: bool) {
+        if !matches!(self.open, Some(Open { place: Place::Panel(Page::Clips), .. })) { return; }
         let shown: Vec<u32> = self.coding.shown_clips().iter().map(|c| c.id).collect();
-        let next_sel = shown.iter().position(|&x| x == id).and_then(|pos| {
-            shown.get(pos + 1).or_else(|| pos.checked_sub(1).and_then(|p| shown.get(p))).copied()
-        });
-        self.coding.clips.retain(|x| x.id != id);
-        if self.coding.clip_ui.selected == Some(id) {
-            self.coding.clip_ui.selected = next_sel;
+        let Some(at) = shown.iter().position(|&x| x == id) else { return };
+        let ui = &mut self.coding.clip_ui;
+        let anchor = ui.selected.and_then(|id| shown.iter().position(|&x| x == id));
+        if shift && let Some(from) = anchor {
+            // The range keeps its starting point, so a second Shift + click can make it longer or shorter.
+            ui.picked = shown[from.min(at)..=from.max(at)].to_vec();
+            return;
+        }
+        if let Some(i) = ui.picked.iter().position(|&x| x == id) {
+            ui.picked.remove(i);
+        } else {
+            ui.picked.push(id);
+        }
+        ui.selected = Some(id);
+    }
+
+    fn clip_drop(&mut self, now: Ms, ids: Vec<u32>, fx: &mut Vec<Effect>) {
+        let mut lines = self.coding.clips.iter().filter(|c| ids.contains(&c.id)).map(|c| c.line.as_str());
+        let Some(first) = lines.next() else { return };
+        let line = deleted_line(first, 1 + lines.count());
+        let shown: Vec<u32> = self.coding.shown_clips().iter().map(|c| c.id).collect();
+        if let Some(at) = self.coding.clip_ui.selected.filter(|id| ids.contains(id)).and_then(|id| shown.iter().position(|&x| x == id)) {
+            let stays = |id: &&u32| !ids.contains(id);
+            self.coding.clip_ui.selected = shown[at..].iter().find(stays).or_else(|| shown[..at].iter().rev().find(stays)).copied();
             self.coding.clip_ui.scroll_turn = self.coding.clip_ui.scroll_turn.wrapping_add(1);
         }
-        if self.coding.clip_ui.preview.as_ref().is_some_and(|p| p.id == id) {
+        self.coding.clips.retain(|x| !ids.contains(&x.id));
+        if self.coding.clip_ui.preview.as_ref().is_some_and(|p| ids.contains(&p.id)) {
             self.coding.clip_ui.preview = None;
         }
         self.coding.clip_ui.undo = Some(ClipUndo { line, until: now.saturating_add(CLIP_UNDO_MS) });
         self.coding.sync_clip_selection();
-        fx.push(Effect::ClipDrop(id));
+        fx.push(Effect::ClipDrop(ids));
     }
 
     fn clip_preview(&mut self, id: u32, fx: &mut Vec<Effect>) {
@@ -658,7 +718,7 @@ impl App {
             return;
         }
         self.coding.clip_ui.selected = Some(id);
-        self.coding.clip_ui.preview = Some(ClipPreview { id, body: None, result: None, error: None, zoom: 100 });
+        self.coding.clip_ui.preview = Some(ClipPreview { id, body: None, result: None, error: None, zoom: 100, qr: false });
         fx.push(Effect::ClipRead(id));
     }
 }
@@ -765,6 +825,38 @@ mod tests {
         app.coding.commits.last_day = last;
         let next = Clock { year: 2027, month: 1, day: 1, ..Clock::default() };
         assert_eq!(app.coding.days(&next), [7, 9, 40, 0]);
+    }
+
+    #[test]
+    fn several_clips_are_picked_deleted_and_dragged_together() {
+        let mut app = app();
+        let clip = |id, kind| Clip { id, kind, line: format!("{id}"), thumb: None, at: 0, pinned: false };
+        let list = vec![clip(1, ClipKind::Text), clip(2, ClipKind::Files(1)), clip(3, ClipKind::Text), clip(4, ClipKind::Files(2)), clip(5, ClipKind::Text)];
+        app.on(0, Msg::Event(Event::Clips(list)));
+        let pick = |app: &mut App, id, shift| app.on(5, Msg::Do(0, Action::Clip(ClipDo::Pick { id, shift })));
+        pick(&mut app, 2, false);
+        assert!(app.coding.clip_ui.picked.is_empty(), "only in the Clipboard panel");
+        app.on(1, Msg::Do(0, Action::Open(Place::Panel(Page::Clips))));
+        pick(&mut app, 2, false);
+        pick(&mut app, 4, true);
+        assert_eq!(app.coding.clip_ui.picked, [2, 3, 4]);
+        // A longer range starts where the first one did, and Ctrl takes one out again.
+        pick(&mut app, 5, true);
+        pick(&mut app, 5, false);
+        assert_eq!(app.coding.clip_ui.picked, [2, 3, 4]);
+        let fx = app.on(6, Msg::Do(0, Action::Clip(ClipDo::Drag(4))));
+        assert!(fx.contains(&Effect::ClipDrag(vec![2, 4])), "text stays: {fx:?}");
+        let fx = app.on(7, Msg::Do(0, Action::Clip(ClipDo::Nav(Nav::Delete))));
+        assert!(fx.contains(&Effect::ClipDrop(vec![2, 3, 4])));
+        assert_eq!(app.coding.clips.iter().map(|c| c.id).collect::<Vec<_>>(), [1, 5]);
+        assert!(app.coding.clip_ui.picked.is_empty() && app.coding.clip_ui.undo.is_some());
+        // Esc lets go of the picked items first, then closes. A filter never leaves hidden ones picked.
+        pick(&mut app, 1, false);
+        app.on(8, Msg::Do(0, Action::Back));
+        assert!(app.coding.clip_ui.picked.is_empty() && app.open.is_some());
+        pick(&mut app, 1, false);
+        app.on(9, Msg::Do(0, Action::Clip(ClipDo::Filter(Filter::Files))));
+        assert!(app.coding.clip_ui.picked.is_empty());
     }
 
     #[test]
@@ -947,6 +1039,21 @@ mod tests {
     }
 
     #[test]
+    fn ctrl_enter_only_copies_from_the_list_or_preview() {
+        for preview in [false, true] {
+            let mut app = app();
+            app.on(0, Msg::Event(Event::Clips(sample_clips())));
+            app.on(1, Msg::Do(0, Action::Hot(Hot::Clips)));
+            let id = app.coding.clip_ui.selected.unwrap();
+            if preview { app.on(2, Msg::Do(0, Action::Clip(ClipDo::Preview(id)))); }
+            let fx = app.on(3, Msg::Do(0, Action::Clip(ClipDo::Nav(Nav::Enter { ctrl: true, shift: false }))));
+            assert!(app.open.is_none());
+            assert!(fx.contains(&Effect::ClipCopy(id)));
+            assert!(!fx.iter().any(|e| matches!(e, Effect::ClipPaste { .. })));
+        }
+    }
+
+    #[test]
     fn clip_keyboard_nav_quick_paste_pin_delete_undo_and_preview() {
         let mut app = app();
         app.on(0, Msg::Event(Event::Clips(sample_clips())));
@@ -993,7 +1100,7 @@ mod tests {
 
         // Del xoá và mở hoàn tác 5 giây; bấm Hoàn tác gửi ClipUndo; để quá 5 giây gửi ClipCommitDrop.
         let fx = app.on(10_000, Msg::Do(0, Action::Clip(ClipDo::Nav(Nav::Delete))));
-        assert!(fx.contains(&Effect::ClipDrop(12)));
+        assert!(fx.contains(&Effect::ClipDrop(vec![12])));
         assert_eq!(app.coding.clip_ui.undo.as_ref().map(|u| u.until), Some(15_000));
         assert!(fx.contains(&Effect::Wake(Some(15_000))));
         let fx = app.on(12_000, Msg::Do(0, Action::Clip(ClipDo::Undo)));

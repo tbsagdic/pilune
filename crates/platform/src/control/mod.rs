@@ -13,6 +13,15 @@ use crate::screens::Screen;
 use crate::status;
 use crate::worker::Worker;
 
+pub fn mode_snapshot(audio: bool) -> pilune_core::modes::Snapshot {
+    crate::icons::ensure_worker_com();
+    let power = power::read();
+    pilune_core::modes::Snapshot {
+        quiet: power.quiet, power: power.mode, dark: Some(display::dark()),
+        sound: audio.then(sound::mode_sound).flatten(), spots: Vec::new(),
+    }
+}
+
 pub struct ControlCenter {
     radio: radio::Radio,
     display: display::Display,
@@ -53,6 +62,7 @@ impl ControlCenter {
             Set::Brightness(..) | Set::Layout(_) | Set::Rate(..) | Set::KeepRate(_) | Set::Dark(_) => {
                 self.display.set(set);
             }
+            Set::Preset(p) => self.sound.preset(*p),
             Set::Volume(v) => status::set_volume(v),
             Set::Mute(on) => status::set_mute(on),
             Set::Output(_) | Set::AppVolume(..) | Set::MicVolume(_) | Set::MicMute(_) => {

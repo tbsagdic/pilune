@@ -9,6 +9,7 @@ use crate::data::{
 /// Sự kiện lịch sắp bắt đầu (trong vòng 30 phút) hiện trên pill ở mức ưu tiên ngang mục 6.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CalendarPill {
+    pub details: Option<u64>,
     pub title: String,
     pub starts_at: Unix,
 }
@@ -42,6 +43,7 @@ pub(crate) enum News {
     Meeting(CalendarPill),
     Converted(String,String),
     SnapCopied(crate::snap::CopiedShot),
+    Recorded(DownloadDone),
 }
 
 impl News {
@@ -58,7 +60,7 @@ impl News {
             | News::Site(_)
             | News::Headset(_)
             | News::DownloadDone(_)
-            | News::Meeting(_) | News::Converted(..) | News::SnapCopied(_) => 5,
+            | News::Meeting(_) | News::Converted(..) | News::SnapCopied(_) | News::Recorded(_) => 5,
         }
     }
 
@@ -70,7 +72,7 @@ impl News {
             News::TimeUp(_) => TIME_UP_MS,
             News::AgentWaiting(_) => AGENT_WAITING_MS,
             News::AgentDone(_) => notice_ms,
-            News::Renewal(..) | News::Digest(_) | News::Notice(_) | News::Ci(_) | News::Site(_) | News::DownloadDone(_) | News::Meeting(_) | News::Converted(..) | News::SnapCopied(_) => notice_ms,
+            News::Renewal(..) | News::Digest(_) | News::Notice(_) | News::Ci(_) | News::Site(_) | News::DownloadDone(_) | News::Meeting(_) | News::Converted(..) | News::SnapCopied(_) | News::Recorded(_) => notice_ms,
             News::Headset(_) => HEADSET_MS,
         }
     }
@@ -92,6 +94,7 @@ impl News {
             News::Meeting(ev) => Pill::Calendar(ev.clone()),
             News::Converted(label,_) => Pill::Converted(label.clone()),
             News::SnapCopied(shot) => Pill::SnapCopied(shot.clone()),
+            News::Recorded(file) => Pill::Recorded(file.clone()),
         }
     }
 }

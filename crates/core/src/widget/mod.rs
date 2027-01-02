@@ -25,6 +25,8 @@ pub mod services;
 pub mod days;
 pub mod downloads;
 pub mod era;
+pub mod habits;
+pub mod sounds;
 pub mod hijri;
 pub mod ics;
 pub mod jalali;
@@ -394,7 +396,7 @@ pub static ALL: crate::lang::Table<Info> = crate::lang::table!(label, [
     info("coding_time", label("Thời gian code", "Coding time"), Group::Code, "f-code", label("Hôm nay viết code bao lâu", "Time spent coding today")).page(Page::Code),
     info("dev_tools", label("Đồ nghề", "Tools"), Group::Code, "k-wrench-screwdriver", label("JSON, Base64, URL, băm, UUID, giờ Unix, hệ cơ số", "JSON, Base64, URL, hashes, UUID, Unix time and bases")),
     info("color_picker", label("Lấy màu", "Color picker"), Group::Code, "k-paint-brush", label("Lấy màu ở bất kỳ đâu trên màn hình rồi chép mã", "Pick a screen color and copy its code")),
-    info("network", label("Mạng", "Network"), Group::Machine, "k-data-trending", label("Tốc độ tải và địa chỉ IP", "Transfer speed and IP address")).net(label("ipwho.is, khi bấm xem địa chỉ ngoài", "ipwho.is when you check your public IP")),
+    info("network", label("Mạng", "Network"), Group::Machine, "k-data-trending", label("Tốc độ tải và địa chỉ IP", "Transfer speed and IP address")).net(label("ipwho.is khi bấm xem địa chỉ ngoài, speed.cloudflare.com khi bấm đo tốc độ", "ipwho.is when you check your public IP, speed.cloudflare.com when you test the speed")),
     info("ping", label("Độ trễ", "Latency"), Group::Machine, "k-heart", label("Mạng phản hồi nhanh hay chậm", "Network response time")).net("1.1.1.1"),
     info("cleanup", label("Dọn máy", "Clean up PC"), Group::Machine, "f-broom", label("Quét file rác trên ổ đĩa", "Scan for junk files")).page(Page::Sweep),
     info("disks", label("Ổ đĩa", "Drives"), Group::Machine, "f-hard-drive", label("Còn trống bao nhiêu, đang đọc ghi thế nào", "Free space and read/write speeds")),
@@ -404,6 +406,7 @@ pub static ALL: crate::lang::Table<Info> = crate::lang::table!(label, [
     info("uptime", label("Máy chạy được", "Uptime"), Group::Machine, "k-history", label("Từ lúc bật máy tới giờ", "Time since startup")),
     info("screen_time", label("Thời gian dùng máy", "Screen time"), Group::Machine, "k-data-line", label("Hôm nay dùng app nào bao lâu", "Time spent in each app today")),
     info("quick_commands", label("Nút nhanh", "Shortcuts"), Group::Machine, "k-lightbulb", label("Chụp màn hình, hiện desktop, bàn phím ảo và các việc hay làm", "Screenshots, desktop, on-screen keyboard and more")),
+    info("touch_keyboard", label("Bàn phím cảm ứng", "Touch keyboard"), Group::Machine, "f-keyboard", label("Mở bàn phím trên màn hình của Windows", "Open the on-screen keyboard of Windows")),
     info("subscriptions", label("Gói đăng ký", "Subscriptions"), Group::Time, "k-calendar-clock", label("Kỳ thanh toán và tổng chi tháng này", "Renewals and spending this month")),
     info("clock", label("Đồng hồ", "Clock"), Group::Time, "k-clock", label("Giờ", "Time")),
     info("calendar", label("Lịch", "Calendar"), Group::Time, "k-calendar", label("Lịch tháng có âm lịch, sự kiện từ Google hoặc Outlook", "Lunar dates and events from Google or Outlook")).net(label("địa chỉ lịch bạn thêm", "calendar URLs you add")),
@@ -429,6 +432,9 @@ pub static ALL: crate::lang::Table<Info> = crate::lang::table!(label, [
     info("downloads", label("Tải xuống", "Downloads"), Group::Work, "f-arrow-download", label("Tải nhiều kết nối, tạm dừng và nối tiếp, dùng chung với hyperdownload", "Parallel downloads, pause and resume with hyperdownload"))
         .net(label("các địa chỉ bạn tải", "download URLs")),
     info("unit_converter", label("Đổi đơn vị", "Unit converter"), Group::Work, "f-scales", label("Dài, nặng, dung lượng, nhiệt độ và hơn thế", "Length, weight, storage, temperature and more")),
+    info("habits", label("Thói quen", "Habits"), Group::Work, "f-task-list-square-ltr", label("Thêm thói quen", "Add habit")),
+    info("background_sounds", label("Âm thanh nền", "Background sounds"), Group::Work, "f-waves", label("Mưa, sóng, gió và tiếng ồn để tập trung hoặc dễ ngủ", "Rain, waves, wind and noise to focus or fall asleep")),
+    info("lyrics", label("Lời bài hát", "Lyrics"), Group::Work, "f-mic", label("Nhạc và lời bài hát", "Music and lyrics")).page(Page::Lyrics),
     info("quote", label("Mỗi ngày một câu", "Daily quote"), Group::Work, "f-sparkle", label("Ca dao, tục ngữ và danh ngôn mỗi ngày", "A proverb or quote each day")),
     info("currency", label("Tỷ giá", "Exchange rates"), Group::Online, "k-coin-multiple", label("Đổi tiền, có đồng Việt Nam", "Convert currencies including VND")).net("cdn.jsdelivr.net"),
     info("news", label("Tin tức", "News"), Group::Online, "k-news", label("Tin mới từ các trang RSS bạn chọn", "Latest stories from your RSS feeds")).net(label("các trang bạn chọn", "feeds you choose")),
@@ -493,6 +499,8 @@ pub fn intern(id: &str) -> WidgetId {
 /// Phần tiện ích của [`App`].
 #[derive(Default)]
 pub struct Widgets {
+    pub edit_habit: Option<u32>,
+    pub sounds: sounds::State,
     pub downloads: downloads::State,
     pub machine: machine::State,
     pub mail: mail::State,
@@ -581,6 +589,8 @@ pub enum Data {
 /// Việc người dùng làm trong thẻ của một tiện ích.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Do {
+    Habit(habits::Do),
+    Sounds(sounds::Do),
     Tab(WidgetId, usize),
     Downloads(downloads::Do),
     Machine(machine::Do),
@@ -594,6 +604,8 @@ pub enum Do {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Ask {
     Downloads(downloads::Ask),
+    /// The background sound that should play, and its volume. `None` is silence.
+    Sounds(Option<sounds::Sound>, u8),
     Machine(machine::Ask),
     Online(online::Ask),
     Time(time::Ask),
@@ -604,6 +616,8 @@ pub enum Ask {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Kept {
+    pub habits: habits::Kept,
+    pub sounds: sounds::Kept,
     pub machine: machine::Kept,
     pub time: time::Kept,
     pub tools: tools::Kept,
@@ -622,6 +636,8 @@ impl App {
             return Some(p.face.clone());
         }
         find_tile(id)?;
+        if id == "habits" { return Some(habits::face(self)); }
+        if id == sounds::ID { return Some(sounds::face(self)); }
         let fact = match id {
             "clock" => Some(self.bar_time()),
             "music" => Some(self.media.as_ref().map_or_else(String::new, |m| m.title.clone())),
@@ -681,6 +697,8 @@ impl App {
                 let secs: u32 = self.code_today().iter().map(|a| a.1).sum();
                 vec![Bit::Number(format!("{}:{:02}", secs / 3_600, secs / 60 % 60))]
             }
+            "lyrics" => vec![plain(self.current_lyric().unwrap_or_else(|| self.media.as_ref()
+                .map_or(crate::t!("Chưa phát nhạc", "No music playing"), |m| &m.title)).chars().take(36).collect())],
             "timer" => left(TimerKind::Timer),
             "focus" => left(TimerKind::Focus),
             "todos" => {
@@ -746,6 +764,8 @@ impl App {
             Do::Downloads(d) => downloads::act(self, now, d, fx),
             Do::Machine(d) => machine::act(self, now, d, fx),
             Do::Online(d) => online::act(self, now, d, fx),
+            Do::Habit(d) => habits::act(self, d, fx),
+            Do::Sounds(d) => sounds::act(self, now, d, fx),
             Do::Quote(d) => quote::act(self, now, d, fx),
             Do::Time(d) => time::act(self, now, d, fx),
             Do::Tools(d) => tools::act(self, now, d, fx),
@@ -823,12 +843,13 @@ impl App {
 
     /// Mốc sớm nhất một tiện ích cần dựng lại dù không có tin nào tới.
     pub(crate) fn widgets_wake(&self, now: Ms) -> Option<Ms> {
-        [time::wake(self, now), machine::wake(self, now)].into_iter().flatten().min()
+        [time::wake(self, now), machine::wake(self, now), sounds::wake(self, now)].into_iter().flatten().min()
     }
 
     /// Cập nhật trạng thái định kỳ của các tiện ích (như nhắc nghỉ mắt).
     pub(crate) fn widgets_tick(&mut self, now: Ms, fx: &mut Vec<Effect>) {
         time::tick(self, now, fx);
+        sounds::tick(self, now, fx);
     }
 }
 

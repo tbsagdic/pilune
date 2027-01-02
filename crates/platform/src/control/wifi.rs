@@ -265,7 +265,7 @@ fn mac(bytes: &[u8]) -> String {
 
 fn security(auth: DOT11_AUTH_ALGORITHM) -> &'static str {
     match auth {
-        DOT11_AUTH_ALGO_80211_OPEN => t!("Mạng mở", "Open"),
+        DOT11_AUTH_ALGO_80211_OPEN => t!("Mạng mở", "Open", "network"),
         DOT11_AUTH_ALGO_80211_SHARED_KEY => "WEP",
         DOT11_AUTH_ALGO_WPA | DOT11_AUTH_ALGO_WPA_PSK => "WPA",
         DOT11_AUTH_ALGO_RSNA => "WPA2 Enterprise",

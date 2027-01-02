@@ -44,7 +44,7 @@ pub(super) fn group_view(cx: &Cx, s: &Settings, win: [bool; 4]) -> N {
     let choices = [
         (Nothing, "nothing", t!("Không làm gì", "Nothing")),
         (Switch, "switch", t!("Chuyển ứng dụng", "Switch apps")),
-        (Start, "start", t!("Start", "Start")),
+        (Start, "start", t!("Start", "Start", "menu")),
         (Search, "search", t!("Tìm kiếm", "Search")),
         (
             Control,

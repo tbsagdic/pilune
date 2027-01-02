@@ -76,7 +76,7 @@ fn sort_pages() {
     })
     .collect();
     s.existing.insert(
-        r"c:\demo\downloads\tài liệu".into(),
+        r"c:\demo\downloads\documents".into(),
         ["báo cáo.pdf".into()].into(),
     );
     let f = &s.config.folders[0];
@@ -127,7 +127,7 @@ fn sort_pages() {
         );
     };
     page(&a, 600., "list");
-    a.sort.expanded.insert("Tài liệu".into());
+    a.sort.expanded.insert("Documents".into());
     page(&a, 600., "open-group");
     page(&a, 520., "panel-520");
     {
@@ -221,8 +221,9 @@ fn sort_pages() {
         let cx = Cx::new(a, 0, &ink);
         let n = pilune::view::settings::settings(&cx, a.settings.as_ref().unwrap());
         draw(&ink, n.clone(), 900., 640., name);
-        assert!(has(&n, "Luật mới"));
-        if a.sort.editor.is_some() {
+        if a.sort.editor.is_none() {
+            assert!(has(&n, "Thêm luật") && has(&n, "8 file đang chờ") && has(&n, "Documents"));
+        } else {
             assert!(has(&n, "4 file trong Tải xuống khớp"));
         }
     };

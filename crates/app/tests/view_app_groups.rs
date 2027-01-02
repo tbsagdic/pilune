@@ -270,7 +270,7 @@ fn pinned_folder_bar_menu_and_scrolling_card() {
     app.folder.entries = Some((0..100).map(|i| pilune_core::folders::Entry {
         path: if i == 0 { r"C:\Projects\Design".into() } else { format!(r"C:\Projects\Report {i}.pdf") },
         directory: i == 0,
-        modified: "01/01/2027 09:30".into(),
+        modified: Some(("01/01/2027".into(), 9, 30)),
         icon: if i == 0 { folder.clone() } else { file.clone() },
     }).collect());
     let card = view::card(&Cx::new(&app, 1, &ink), &Card::Folder(0));

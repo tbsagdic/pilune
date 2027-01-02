@@ -1,0 +1,39 @@
+name = "Toggl Track"
+description = "Việc đang bấm giờ và tổng giờ hôm nay"
+group = "Kế hoạch"
+icon = "m-plugin-toggl"
+interval = 180
+guide = "https://track.toggl.com/profile"
+
+[[step]]
+text = "Mở trang hồ sơ Toggl Track, kéo xuống cuối rồi chép API Token."
+link = "https://track.toggl.com/profile"
+
+[[field]]
+key = "key"
+label = "API Token của Toggl"
+placeholder = "abc123…"
+help = "Pilune chỉ đọc, không bật hay dừng đồng hồ."
+secret = true
+
+[[request]]
+name = "entries"
+url = "https://api.track.toggl.com/api/v9/me/time_entries?meta=true&start_date={now|days_ago:1|iso:date}&end_date={now|days_ago:-1|iso:date}"
+headers = { Authorization = "Basic {field.key|basic:api_token}" }
+
+[bar]
+pieces = [{ text = "{track.running|truncate:18}", when = "{track.running}" }, { number = "{track.total}", when = "{track.any}" }]
+
+[[card]]
+kind = "big_number"
+icon = "m-plugin-toggl"
+value = "{track.total}"
+unit = "giờ hôm nay"
+note = "{track.note}"
+
+[[card]]
+kind = "rows"
+repeat = "track.rows"
+title = "{title}"
+subtitle = "{project}"
+value = "{spent}"

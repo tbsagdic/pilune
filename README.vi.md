@@ -44,7 +44,7 @@ Mọi đoạn động dưới đây là giao diện do chính Pilune vẽ ra. G�
 | **Thời gian và kế hoạch** | [Tập trung và thời gian](#tập-trung-và-thời-gian) · [Lịch, thư và gói đăng ký](#lịch-thư-và-gói-đăng-ký) |
 | **Chăm sóc máy** | [Trình quản lý tác vụ](#trình-quản-lý-tác-vụ) · [Dọn máy](#dọn-máy) |
 | **Công cụ khác** | [Hỏi AI](#hỏi-ai) · [Terminal](#terminal) · [Lập trình](#lập-trình) |
-| **Tiện ích và plugin** | [Đủ 55 tiện ích](#đủ-55-tiện-ích) · [Đủ 29 plugin](#đủ-29-plugin) |
+| **Tiện ích và plugin** | [Đủ 60 tiện ích](#đủ-60-tiện-ích) · [Đủ 54 plugin](#đủ-54-plugin) |
 | **Phím tắt, riêng tư và khôi phục** | [Phím tắt](#phím-tắt) · [Riêng tư và khôi phục](#riêng-tư-và-khôi-phục) |
 
 ### Dùng hằng ngày
@@ -57,20 +57,26 @@ Mọi đoạn động dưới đây là giao diện do chính Pilune vẽ ra. G�
 - Nổi cách mép, hoặc dính vào mép với tai thỏ như MacBook. Pill nằm bên trái, giữa hay bên phải thanh, xen giữa các widget bạn chọn, tách riêng hoặc dời sang mép đối diện.
 - Chỉnh chiều cao, chiều rộng, độ đục và độ bo góc của thanh. Cửa sổ phóng to cạnh thanh nổi cũng bo góc được.
 - App ghim và app đang mở với icon thật. Phóng to khi rê chuột, hiện tên, mỗi cửa sổ một icon, đánh dấu app không phản hồi, đổi icon tuỳ ý.
-- Xem trước cửa sổ khi rê chuột, kể cả cửa sổ đang thu nhỏ. Kéo để đổi chỗ, hoặc thả app vào nhóm có tên rồi mở cả nhóm. Bấm vào app để thu nhỏ hoặc mở lại, làm được với mọi cửa sổ của app.
+- Chọn **Chỉ icon này** để phóng to icon dưới con trỏ mà không đẩy các icon bên cạnh.
+- Thả file lên icon để mở bằng app đó. Giữ file trên icon để đưa cửa sổ ra trước. Nếu app có nhiều cửa sổ, giữ file trên hình xem trước của cửa sổ cần dùng rồi kéo vào trong.
+- Chọn **Đang dùng** để thanh đi theo cửa sổ đang hoạt động. Rê chuột sát mép màn hình khác để gọi thanh ra tạm thời. Khoảng trống dành cho thanh vẫn giữ nguyên.
+- Có thể cho thanh chuyển sang nền đặc khi có cửa sổ phóng to trên màn hình đó. Khi thu nhỏ cửa sổ, thanh trở về nền cũ.
+- Xem trước cửa sổ khi rê chuột, kể cả cửa sổ đang thu nhỏ. Bật **Xem cả cửa sổ** để thấy cửa sổ đúng chỗ của nó khi dừng chuột trên hình xem trước. Kéo để đổi chỗ, hoặc thả app vào nhóm có tên rồi mở cả nhóm. Bấm vào app để thu nhỏ hoặc mở lại, làm được với mọi cửa sổ của app.
 - Ghim thư mục cạnh app: thả vào chỗ trống trên thanh, rồi bấm để xem file mới nhất, mở hoặc kéo ra ngoài.
 - Icon app hiện số tin chưa đọc. Trình duyệt có nhiều hồ sơ thì hiện ảnh của từng hồ sơ.
 - Đặt tiện ích ở bốn khu trên thanh và khoá lại cho khỏi kéo nhầm. Hàng app nằm ở đầu, giữa, cuối, hoặc chỗ bất kỳ theo thanh trượt.
 - Menu của app: các tác vụ trong Jump List của chính app đó, mở cửa sổ mới, chạy quyền quản trị, mở vị trí file, ghim, ẩn, giữ cửa sổ luôn ở trên cùng, chuyển sang màn hình khác, gỡ cài đặt, đóng hết cửa sổ, buộc thoát.
 - Khay hệ thống riêng. Icon có thể ẩn, luôn hiện hoặc chọn bằng phím mũi tên.
 - Cho biết app nào đang dùng micro hoặc camera.
-- Biểu tượng Wi-Fi, âm thanh, pin, bàn phím và thông báo, cái nào cũng ẩn được. Bấm vào ngôn ngữ nhập để đổi cho mọi app. Bộ gõ như UniKey, EVKey, OpenKey nằm sẵn trên thanh với icon gốc của nó.
-- Tự ẩn: không bao giờ, luôn luôn, khi có cửa sổ phóng to hoặc khi có cửa sổ đè lên. Có thể giữ thanh khi đang phát nhạc.
+- Số CPU, GPU, bộ nhớ và ổ đĩa có thể ẩn đi, chỉ hiện khi vượt mức bạn đặt.
+- Biểu tượng Wi-Fi, âm thanh, pin, bàn phím và thông báo. Ẩn cái nào cũng được, và xếp theo thứ tự bạn thích. Bấm vào ngôn ngữ nhập để đổi cho mọi app. Bộ gõ như UniKey, EVKey, OpenKey nằm sẵn trên thanh với icon gốc của nó.
+- Tự ẩn: không bao giờ, luôn luôn, khi có cửa sổ phóng to hoặc khi có cửa sổ đè lên. Khi phát nhạc hoặc video, pill tự ẩn có thể luôn hiện, hiện thoáng qua lúc đổi bài, hoặc không tự hiện. Video trong trình duyệt có thể không lên pill. Bấm chuột phải vào thanh để bật hoặc tắt tự ẩn.
 - Trong app toàn màn hình, thanh ẩn hẳn, hoặc hiện khi chạm mép 0,3 giây mà không cướp phím của game.
-- Lăn chuột trên app đang phát để chỉnh âm lượng, thêm Ctrl để chỉnh độ sáng, thêm Shift để đi từng 1 %.
+- Lăn chuột trên app đang phát để chỉnh âm lượng, thêm Ctrl để chỉnh độ sáng, thêm Shift để đi từng 1 %. Con lăn và touchpad có thể đảo chiều riêng.
 - Wi-Fi, âm thanh, pin và ngày giờ có thể mở thẳng mục của mình. Bật trong Cài đặt.
 - Bấm đúp hoặc bấm chuột giữa vào chỗ trống để hiện desktop, mở Tác vụ, tắt tiếng, chụp màn hình, mở Start hoặc ẩn thanh.
-- Đồng hồ 12 hoặc 24 giờ, có giây, thứ, âm lịch, nhiều kiểu ngày, một hoặc hai dòng.
+- Trong phần **Màn hình**, chọn thao tác cho từng góc rồi giữ con trỏ ở đó một lát để chạy. Các góc tạm tắt khi toàn màn hình và tại nơi nối hai màn hình.
+- Đồng hồ 12 hoặc 24 giờ, có giây, thứ, âm lịch, nhiều kiểu ngày, một hoặc hai dòng. Kiểu 12 hoặc 24 giờ cũng áp dụng cho tiện ích, lời nhắc và Cài đặt.
 - Nút lệnh của riêng bạn, dùng được đường dẫn dự án đang mở.
 - Không gian làm việc thử nghiệm, có thể tự xếp cửa sổ, đặt phím tắt riêng, và xem trước khi lấy cấu hình từ GlazeWM. Thanh cũng hiện được không gian làm việc của GlazeWM đang chạy. Mặc định tắt.
 - Stage (thử nghiệm) nhóm ứng dụng theo không gian làm việc và hiện cửa sổ đang chờ dưới dạng thẻ xem trước trực tiếp ở mép trái hoặc phải màn hình.
@@ -97,13 +103,17 @@ Mọi đoạn động dưới đây là giao diện do chính Pilune vẽ ra. G�
 <img src="docs/media/music.webp" width="100%" alt="Nhạc trong bảng chính, màu theo bìa">
 
 - Bìa, tên bài, tiến độ và nút điều khiển cho mọi app báo nhạc với Windows, kể cả trình duyệt.
+- Trong **Nhạc và lời bài hát**, bật **Bỏ qua video xem trước trong trình duyệt** để ẩn video im lặng khi tiêu đề không khớp với thẻ đang mở. Các thẻ khác có thể dùng chung phiên âm thanh.
 - Pill lấy màu theo bìa, kèm sóng nhạc chuyển động.
 - Lời đồng bộ từ Better Lyrics, dự phòng bằng LRCLIB, sáng từng chữ, trên pill hoặc cả trang. Bài chỉ có giờ theo dòng thì giờ từng chữ là ước lượng.
 - Khi bật lời bài hát, Pilune gửi tên bài, nghệ sĩ, album và thời lượng đến [Better Lyrics](https://docs.betterlyrics.org/) để tra trong bộ nhớ đệm. Nếu thiếu mốc từng từ hoặc cần đối chiếu xem có đúng bài không, Pilune gửi tên bài, nghệ sĩ và thời lượng đến LRCLIB. Pilune lưu thông tin bài hát và lời nếu có trong các tệp JSON không mã hóa tại `%LOCALAPPDATA%\Pilune\lyrics` (tối đa 32 MiB). Sau bảy ngày, Pilune ngừng dùng lời đã lưu. Kết quả trống chỉ được dùng trong 15 phút. Tệp vẫn còn cho đến khi bị ghi đè hoặc xóa.
 - Kéo để cuộn lời, theo lại bài hát, chép một dòng hoặc cả bài.
+- Lời chạy sớm hoặc muộn? Bấm chuột phải vào câu đang hát rồi chọn **Khớp lúc này**. Pilune nhớ độ lệch cho đúng bản thu đó.
+- Hẹn giờ tắt nhạc sau 15, 30, 60 phút hoặc khi hết bài, bằng nút đồng hồ ở trang lời bài hát hoặc gõ “tắt nhạc sau 30 phút” trong Start.
 - Hiện chữ gốc, phiên âm hoặc cả hai. Lời tiếng Trung và tiếng Hàn chưa có phiên âm được phiên âm ngay trên máy, bằng thư viện có sẵn của Windows.
 - Có thể bật bìa động của Apple Music, ba mức chất lượng, lưu sẵn trên máy.
 - Có thể bật hình trực tiếp của cửa sổ đang phát video ngay trong ô nhạc. Không ghi lại và không gửi đi đâu.
+- Cài thêm [tiện ích YouTube](tools/youtube/README.md) cho Chrome và Edge thì ô nhạc chỉ hiện đúng video, kể cả khi thẻ bị che, và lời chạy khớp với video.
 - Nhạc đang phát vẫn giữ chỗ trên pill khi có video chạy ở nơi khác.
 
 #### Thông báo
@@ -114,9 +124,12 @@ Mọi đoạn động dưới đây là giao diện do chính Pilune vẽ ra. G�
 - Mở thông báo để trả lời, chọn mục hoặc bấm nút của chính app đó. Cuộc gọi, báo thức và lời nhắc ở lại tới khi bạn xử lý.
 - Danh sách thông báo gần đây, bỏ từng cái, xoá hết, chặn app, đặt thời gian hiện từ 3 tới 15 giây. Bấm giữ một thông báo để chọn nhiều cái, rồi đánh dấu đã đọc hoặc xoá.
 - Giữ thông báo khi có app toàn màn hình, thoát ra thì pill tóm tắt một lần. Mặc định tắt.
+- Bật chế độ yên lặng trong một giờ, tới tối nay, tới sáng mai hoặc tới khi bạn tắt. Trong lúc đó chuông trên thanh có gạch chéo.
 - Chế độ yên lặng, và tiện ích Tin nhắn cho Zalo, Messenger, WhatsApp, Telegram cùng các app chat khác, kèm số tin chưa đọc.
 
 #### Start
+
+Chọn **Gỡ cài đặt** trong Start để mở trình gỡ cài đặt của ứng dụng hoặc Steam. Gói từ Store cần được xác nhận trước khi gỡ. Nếu không xác định được ứng dụng, Windows sẽ mở danh sách ứng dụng đã cài đặt.
 
 Trong **Cài đặt → Start và tìm kiếm**, chọn **Mở Start từ nút trên thanh** để giữ nguyên vị trí các biểu tượng.
 
@@ -138,6 +151,8 @@ Trong **Cài đặt → Start và tìm kiếm**, chọn **Mở Start từ nút t
   - `!g`, `!b`, `!ddg`, `!cc`, `!q`, `!k` hoặc tiền tố của bạn để tìm trên web
   - câu hỏi cho AI
 - Ngủ, khởi động lại và tắt máy, bấm lần hai để xác nhận. Có thêm nút Ngủ đông khi Windows đã bật tính năng này.
+- Giữ Shift khi xác nhận khởi động lại để mở các tùy chọn khôi phục của Windows.
+- Mở ổ USB từ Trung tâm điều khiển hoặc bấm **Tháo** và đợi thông báo trước khi rút ổ.
 - Bấm phải vào tên bạn hoặc vào Cài đặt → Start để dùng ảnh tài khoản Windows, chọn ảnh trên máy hoặc hiện chữ cái đầu.
 - Chọn ảnh của bạn làm nền cho Start, và hiện thẻ Liên kết Điện thoại với tiêu đề các thông báo điện thoại mới nhất. Cả hai mặc định tắt.
 
@@ -148,20 +163,24 @@ Trong **Cài đặt → Start và tìm kiếm**, chọn **Mở Start từ nút t
 - Ba kiểu: ảnh xem trước, biểu tượng hoặc danh sách. Chỉnh được cỡ, độ mờ nền, tiêu đề và gợi ý phím. Cửa sổ đang thu nhỏ hiện hình lần cuối của nó.
 - Gõ để lọc, bấm 1–9 để nhảy, Delete để đóng.
 - Bấm nhanh thì chuyển thẳng, không vẽ bảng. Độ trễ chỉnh được.
+- Có thể giữ bảng mở sau khi thả Alt, rồi chọn bằng phím mũi tên, Enter hoặc bấm chuột.
 - Hiện cửa sổ của mọi màn hình hoặc chỉ màn hình có chuột.
 - Xếp cửa sổ thành hai cột, ba cột, một lớn hai nhỏ hoặc lưới. Lưu vị trí với một cái tên rồi mở lại.
 
 #### Control Center
 
+Trong **Cài đặt → Thông báo và tập trung → Tập trung và thời gian dùng → Chế độ**, chọn mẫu Làm việc, Chơi game, Ban đêm hoặc tự tạo. Bạn có thể đặt chế độ yên lặng, nền tối cho ứng dụng, nguồn, âm thanh, giữ máy thức, bố cục cửa sổ, tự ẩn thanh và các app cần mở. Mục nào không cần đổi thì giữ nguyên. Chọn chế độ trong Trung tâm điều khiển, tìm tên trong Start hoặc ghi phím tắt. Chọn lại để tắt. Bạn cũng có thể hẹn giờ bật và tắt theo ngày trong tuần. Pilune khôi phục các mục bạn chưa tự đổi và để các app đã mở tiếp tục chạy.
+
 <img src="docs/media/control.webp" width="100%" alt="Âm lượng, Wi-Fi, Bluetooth, âm thanh và màn hình">
 
-- **Wi-Fi:** quét, kết nối, ngắt, xem hoặc chép mật khẩu, cường độ sóng, kênh, tốc độ, địa chỉ IP và MAC.
-- **Điểm phát sóng di động:** bật và xem tên mạng cùng mật khẩu. Máy có modem 4G hoặc 5G còn có công tắc dữ liệu di động.
+- **Wi-Fi:** quét, kết nối, ngắt, xem hoặc chép mật khẩu, cho điện thoại quét mã QR để vào mạng, cường độ sóng, kênh, tốc độ, địa chỉ IP và MAC.
+- **Điểm phát sóng di động:** bật, xem tên mạng, mật khẩu và mã QR. Máy có modem 4G hoặc 5G còn có công tắc dữ liệu di động.
 - **Bluetooth:** quét, ghép đôi bằng mã hoặc PIN, kết nối, ngắt, quên thiết bị.
 - **Công tắc:** máy bay, yên lặng, ánh sáng đêm, nền tối.
 - **Giữ máy thức:** một giờ, tới khi bạn tắt, hoặc tới khi agent làm xong.
-- **Màn hình:** nhân đôi, mở rộng hoặc chỉ một màn hình. Độ sáng từng màn hình, kể cả màn hình ngoài có hỗ trợ. Đổi tần số quét mà không xác nhận thì tự trở lại.
-- **Âm thanh:** loa đang dùng, âm lượng từng app, tắt micro và chỉnh độ nhạy.
+- **Màn hình:** nhân đôi, mở rộng hoặc chỉ một màn hình. Độ sáng từng màn hình, kể cả màn hình ngoài có hỗ trợ, hoặc một thanh kéo cho tất cả. Đổi tần số quét mà không xác nhận thì tự trở lại.
+- **Âm thanh:** loa đang dùng, âm lượng từng app, tắt micro và chỉnh độ nhạy. Lưu thiết bị phát, âm lượng và micro theo tên, rồi chọn lại tại đây hoặc tìm tên trong Start. Pilune báo nếu thiếu thiết bị.
+- Thanh kéo âm lượng và độ sáng có thể hiện phần trăm.
 - **Nguồn điện:** tiết kiệm, cân bằng, hiệu năng, và mọi gói nguồn của Windows.
 - **Pin** của máy và của chuột, bàn phím, tai nghe, tay cầm đang kết nối, như Xbox, DualSense, DualShock 4, Switch Pro và Joy-Con. Thiết bị đang sạc có dấu tia chớp.
 - Chụp màn hình, kho tạm, cài đặt, khoá, ngủ và tắt máy.
@@ -171,19 +190,22 @@ Trong **Cài đặt → Start và tìm kiếm**, chọn **Mở Start từ nút t
 <img src="docs/media/clipboard.webp" width="100%" alt="Tìm, lọc, xem trước và định dạng thứ vừa chép">
 
 - Win+V mở 30 thứ vừa chép: chữ, mã, lệnh, liên kết, màu, ảnh và file.
-- Kéo ảnh từ danh sách hoặc phần xem trước sang ứng dụng khác hay thư mục dưới dạng PNG đúng kích thước gốc. Ảnh chụp vừa chép bay về pill, bạn có thể kéo ngay từ đó hoặc từ lịch sử ảnh chụp của Pilune.
-- Tìm, lọc theo loại, xem trước bằng phím cách, dán bằng phím 1–9. Tối đa 50 mục chữ đã ghim được lưu có mã hoá.
+- Bấm nút emoji cạnh ô tìm kiếm hoặc gõ `:` trước để tìm emoji. Enter gõ thẳng vào app mà không đổi kho tạm. Ctrl+Enter chỉ chép emoji hoặc mục đang chọn.
+- Kéo file đã chép, hoặc ảnh từ danh sách hay phần xem trước, sang ứng dụng khác hay thư mục. Ảnh ra dưới dạng PNG đúng kích thước gốc. Ảnh chụp vừa chép bay về pill, bạn có thể kéo ngay từ đó hoặc từ lịch sử ảnh chụp của Pilune.
+- Tìm, lọc theo loại, xem trước bằng phím cách, dán bằng phím 1–9. Ctrl+bấm hoặc Shift+bấm để chọn nhiều mục rồi xoá hoặc kéo ra cùng lúc. Tối đa 50 mục chữ đã ghim được lưu có mã hoá.
+- Hiện mã QR của chữ hoặc liên kết đã chép để mở trên điện thoại.
 - Sửa chữ trước khi dán: định dạng hoặc thu gọn JSON, Base64, mã hoá URL, bỏ khoảng trắng thừa, đổi hoa thường, sắp dòng, bỏ dòng trùng.
 
 #### Chụp màn hình và ảnh
 
 <img src="docs/media/screenshots.webp" width="100%" alt="Chọn một vùng rồi vẽ lên">
 
-- Ghi phím tắt trong Cài đặt hoặc xóa để tắt. Bạn cũng có thể chụp cả cửa sổ Cài đặt Pilune đang hiện.
-- Dùng Print Screen, phím tắt riêng hoặc nút bấm. Kéo một vùng, bấm một cửa sổ hoặc chụp cả màn hình.
+- Bấm Win+Shift+S hoặc Print Screen. Kéo một vùng, bấm một cửa sổ hoặc chụp cả màn hình.
+- Đổi phím tắt hoặc trả phím cho Windows trong Cài đặt → Start, cửa sổ và phím → Chụp màn hình. Bạn cũng có thể chụp cả cửa sổ Cài đặt Pilune đang hiện.
 - Mũi tên, khung, bút, chữ, số thứ tự, làm mờ ô vuông và bút dạ quang, có hoàn tác và làm lại.
 - Lấy chữ trong ảnh bằng OCR của Windows, hoặc chọn từng từ/dòng ngay trên ảnh chụp. Quét mã QR để chép nội dung hoặc mở liên kết `http`/`https` đã kiểm tra. Có thể bật đặt tên file theo nội dung.
 - Chụp màn hình HDR vẫn giữ độ sáng tự nhiên.
+- **Quay màn hình:** chọn một vùng, một cửa sổ hoặc cả màn hình rồi bấm **Quay**, hoặc bấm Win+Shift+R. Bật tắt tiếng máy, micro và con trỏ tuỳ ý. Pill hiện thời gian, có nút tạm dừng và dừng, quay xong thì kéo thẳng file MP4 từ pill. Quay 30 hoặc 60 khung hình mỗi giây bằng bộ mã hoá video của card đồ hoạ.
 - Lịch sử 20 ảnh gần nhất. Thu nhỏ hoặc đổi sang JPEG, PNG, không kèm dữ liệu GPS.
 
 #### File và tải xuống
@@ -191,8 +213,9 @@ Trong **Cài đặt → Start và tìm kiếm**, chọn **Mở Start từ nút t
 <img src="docs/media/files.webp" width="100%" alt="Sắp xếp thư mục Tải xuống và theo dõi lượt tải">
 
 - **Kệ file:** thả file vào pill rồi kéo ra sau, từng file hoặc nhiều file cùng lúc. Nhấn phím cách để xem nhanh ảnh, văn bản, PDF và video. Chỉ lưu đường dẫn, file bị đổi tên hay chuyển chỗ vẫn tìm được.
-- **Sắp xếp file:** luật theo loại, tên, tuổi, dung lượng và trang đã tải file về. Có mẫu theo loại hoặc theo tháng. Xem trước khi chuyển, tự xếp file mới, hoàn tác, và khôi phục nếu lần trước bị ngắt giữa chừng.
+- **Sắp xếp file:** xem file nào đang chờ, chọn xếp theo loại hoặc theo tháng, và đọc ngay file nào sẽ vào đâu. Thêm luật riêng theo loại, tên, tuổi, dung lượng và trang đã tải file về. Xem trước khi chuyển, tự xếp file mới, hoàn tác, và khôi phục nếu lần trước bị ngắt giữa chừng.
 - **Tải xuống:** nhiều kết nối cho mỗi file, tạm dừng và nối tiếp. Liên kết magnet và torrent chuyển cho hyperdownload khi app đó đang chạy. Lượt tải của trình duyệt hiện trên pill: tải xong thì bấm để mở, hoặc tìm năm file gần nhất trong Kho tạm.
+- Sau khi mở pill, bạn vẫn có thể bấm vào mục Có gì mới và bản cập nhật đã tải. Thông báo đang hiển thị vẫn ở vị trí của pill thu gọn. Lăn chuột trên thông báo để cuộn danh sách tiện ích.
 - Mở pill để xem các lượt tải trên trang chính. Có sẵn cả Steam và Epic Games, tắt riêng từng nguồn trong **Cài đặt → Plugin và dịch vụ**. Hai nguồn này chỉ hiện trên pill và cần bật **Báo tải file trên pill**.
 
 ### Theo ý bạn
@@ -234,14 +257,16 @@ Mở Pilune lần nữa để vào Cài đặt hoặc quay lại trang đang xem
 
 - Tập trung 15, 25, 50 phút hoặc số phút tuỳ ý, gắn với một việc. Có thể bật nghỉ 5 phút, hoặc 15 phút sau bốn phiên.
 - Thu nhỏ app và trang web trong danh sách của bạn khi phiên đang chạy. Cho dùng lại năm phút ngay từ pill. Biểu đồ bảy ngày.
+- Đặt giới hạn mỗi ngày cho từng ứng dụng trong thẻ Thời gian dùng máy hoặc cài đặt. Pill nhắc trước 5 phút và khi hết giờ, cho thêm 15 phút hoặc bỏ giới hạn hôm nay. Ứng dụng vẫn mở.
 - Hẹn giờ, bấm giờ có vòng, đếm ngược tới một ngày, giờ thế giới, nhắc nghỉ mắt, thời gian dùng máy, và ngày, tháng, năm đã qua bao nhiêu.
+- **Âm thanh nền:** mưa, sóng biển, gió và ồn nâu, hồng, trắng, có âm lượng riêng. Tự tắt sau 15 đến 60 phút hoặc cùng phiên tập trung. Pilune tự tạo âm thanh ngay trên máy.
 - **Nhắc lời:** kịch bản cuộn dưới webcam, chỉnh tốc độ, có thể dừng khi bạn ngừng nói và ẩn khi chia sẻ màn hình.
 
 #### Lịch, thư và gói đăng ký
 
 <img src="docs/media/planning.webp" width="100%" alt="Lịch, thư, gói đăng ký, việc cần làm và ghi chú">
 
-- [Plugin CalDAV](docs/plugins.md#caldav-in-the-calendar) đồng bộ sự kiện vào lịch này qua HTTPS. Chọn lịch cần đọc trong plugin hoặc mục **Lịch và nhắc hẹn**.
+- [Plugin CalDAV](docs/plugins.md#caldav-in-the-calendar) đồng bộ sự kiện vào lịch này qua HTTPS. Chọn lịch cần đọc trong plugin hoặc mục **Lịch và nhắc hẹn**. Trong Lịch, Hôm nay và lời nhắc trên pill, bấm vào sự kiện có dấu mũi tên để mở hoặc thu gọn mô tả, địa điểm và liên kết họp. Nút Tham gia vẫn hoạt động riêng.
 - **Lịch** từ Google, Outlook hoặc bất kỳ liên kết ICS nào; có thể hiện ngày âm lịch Việt Nam khi dùng dương lịch. Hai lần nhắc và nút Tham gia cho cuộc họp trực tuyến.
 - **Hệ lịch:** vào Cài đặt → Lịch và nhắc hẹn → Hệ lịch để chọn **Dương lịch** (mặc định), **Jalali** (lịch Ba Tư theo mặt trời) hoặc **Hijri** (lịch Hồi giáo Umm al-Qura). Lưới tháng, ô **Hôm nay** và ngày trên thanh đều theo lựa chọn này. Bật **Kèm dương lịch** để thấy cả hai: tháng theo dương lịch, ngày của lịch kia nằm bên dưới.
 - **Dải tuần của ô Hôm nay:** khi hiện cả hai lịch, mỗi cột trong bảy ngày hiển thị ngày dương lịch trong vòng tròn và ngày của lịch kia bên dưới. Ví dụ, ngày 30 tháng 12 năm 2026 hiển thị `30` phía trên, phía dưới là `9` với Jalali hoặc `21` với Hijri. Ngày đầu tháng của lịch kia còn kèm số tháng, chẳng hạn `1/11`. Bấm một ngày để xem sự kiện của đúng ngày đó.
@@ -263,6 +288,8 @@ Mở Pilune lần nữa để vào Cài đặt hoặc quay lại trang đang xem
 - **Hiệu năng:** CPU có phân biệt nhân mạnh và nhân tiết kiệm, bộ nhớ, ổ đĩa, mạng và GPU.
 - **Lịch sử:** tối đa 30 ngày, đánh dấu lúc ngủ và tắt máy. Bấm một điểm để xem năm app dùng nhiều nhất.
 - **Kết nối:** TCP và UDP, kèm tiến trình đứng sau.
+- **Đo tốc độ mạng:** tải xuống, tải lên và độ trễ ngay trong thẻ Mạng, kèm các lần đo gần nhất. Dùng speed.cloudflare.com và chỉ chạy khi bạn bấm nút.
+- **Nhắc rút sạc:** pill nhắc rút sạc khi pin đạt 80, 90 hoặc 100%. Chọn mức trong thẻ Pin.
 - **Khởi động:** bật, tắt, xoá mục, và dọn các mục đã mất file.
 
 #### Dọn máy
@@ -301,7 +328,7 @@ Mở Pilune lần nữa để vào Cài đặt hoặc quay lại trang đang xem
 <img src="docs/media/agents.webp" width="100%" alt="Agent chờ duyệt, rồi làm xong">
 
 - **Agent:** các agent đang chạy trong T3 Code, agent nào chờ duyệt hoặc chờ trả lời. Pilune báo khi có agent làm xong và mở đúng thread của nó.
-- **Hạn mức AI:** hạn mức 5 giờ và theo tuần của Claude, Codex, Antigravity, thêm Cursor và Command Code nếu bạn bật, nhiều tài khoản, kèm giờ đặt lại và dự đoán có đủ dùng hay không.
+- **Hạn mức AI:** hạn mức 5 giờ và theo tuần của Claude, Codex, Antigravity, thêm Cursor và Command Code nếu bạn bật, nhiều tài khoản, kèm giờ đặt lại và dự đoán có đủ dùng hay không. Chỉ cần ứng dụng ChatGPT hoặc Antigravity, không phải cài công cụ dòng lệnh. Ứng dụng Claude cần đăng nhập thêm một lần.
 - **Dự án:** nhánh, file chưa commit, commit chưa đẩy. Mở bằng VS Code, T3 Code hoặc terminal.
 - **GitHub:** pull request, yêu cầu review, kiểm tra tự động và lưới đóng góp, qua lệnh `gh` bạn đã đăng nhập.
 - **Cổng dev và Docker:** cái gì đang nghe ở cổng nào. Mở, dừng, chạy và dừng container.
@@ -312,7 +339,11 @@ Mở Pilune lần nữa để vào Cài đặt hoặc quay lại trang đang xem
 
 ### Tiện ích và plugin
 
-#### Đủ 55 tiện ích
+#### Đủ 60 tiện ích
+
+**Thói quen** cho phép chọn ngày trong tuần, đánh dấu việc đã làm và xem chuỗi ngày duy trì. Trên màn hình nền, chọn Hôm nay, Lưới hoặc Năm. Bấm **Bàn phím cảm ứng** trên thanh để mở bàn phím Windows.
+
+**Lời bài hát** chạy theo nhạc trên màn hình nền. Chọn hai câu, danh sách hoặc chữ trên bìa. Bấm để mở trang lời bài hát.
 
 <img src="docs/media/widgets-time.webp" width="100%" alt="Tiện ích thời gian và thời tiết">
 
@@ -333,16 +364,17 @@ Trang trí tất cả như nhau hoặc từng cái một: kính mờ, kính lỏ
 | Nhóm | Tiện ích |
 |---|---|
 | Lập trình | Dự án, Hạn mức AI, GitHub, Cổng dev, Server, Thời gian code, Đồ nghề, Lấy màu, Agent* |
-| Máy | Máy tính, Mạng, Độ trễ, Dọn máy, Ổ đĩa, Thùng rác, Pin, Pin thiết bị, Máy chạy được, Thời gian dùng máy, Nút nhanh |
+| Máy | Máy tính, Mạng, Độ trễ, Dọn máy, Ổ đĩa, Thùng rác, Pin, Pin thiết bị, Máy chạy được, Thời gian dùng máy, Nút nhanh, Bàn phím cảm ứng |
 | Thời gian | Gói đăng ký, Đồng hồ, Lịch, Giờ thế giới, Hẹn giờ, Tập trung, Bấm giờ, Đếm ngược, Nghỉ mắt, Ngày tháng năm |
 | Thời tiết | Thời tiết, Không khí, Mặt trời, Mặt trăng |
-| Công việc | Hình nền, Ứng dụng, Việc cần làm, Nhắc lời, Ghi chú, Kho tạm, Kệ file, Sắp xếp file, Ảnh chụp, Tải xuống, Đổi đơn vị, Mỗi ngày một câu, Nhạc đang phát*, Thông báo*, Bố cục*, Ảnh* |
+| Công việc | Âm thanh nền, Hình nền, Ứng dụng, Không gian làm việc, Thói quen, Việc cần làm, Nhắc lời, Ghi chú, Kho tạm, Kệ file, Sắp xếp file, Ảnh chụp, Tải xuống, Đổi đơn vị, Mỗi ngày một câu, Lời bài hát, Nhạc đang phát*, Thông báo*, Bố cục*, Ảnh* |
 | Trực tuyến | Tỷ giá, Tin tức, Thư, Tin nhắn, Discord |
 
-#### Đủ 29 plugin
+#### Đủ 54 plugin
 
 [Plugin cục bộ](docs/plugins.md#local-plugins-in-this-build)
 
+- CalDAV đồng bộ lịch bạn chọn.
 - Steam hiện tiến độ tải từ nhật ký và tệp trạng thái trên máy.
 - Epic Games hiện tiến độ từ hàng đợi và cửa sổ ứng dụng.
 - CS2 hiện tỉ số và thông báo trận đấu qua Game State Integration.
@@ -353,9 +385,15 @@ Trang trí tất cả như nhau hoặc từng cái một: kính mờ, kính lỏ
 
 | Loại | Plugin |
 |---|---|
+| Nhà ở | Home Assistant, AdGuard Home |
+| Thể thao | Bóng đá, Formula 1 |
+| Giải trí | Lịch chiếu cho AniList, Phim bộ, Last.fm, Bluesky, Mastodon |
+| Trò chơi | Cờ vua, Giảm giá game |
+| Kế hoạch | Todoist, Toggl Track, Ngày nghỉ lễ |
+| Học tập | Hacker News, Codeforces, Ngày này năm xưa, Động đất |
 | Thanh toán và bán hàng | Stripe, Paddle, Lemon Squeezy, Gumroad, Polar, Dodo Payments, Shopify |
 | Trang web và lượt truy cập | Google Analytics, Search Console, Plausible, DataFast, Dub |
-| Làm và chạy phần mềm | Vercel, Supabase, Sentry, Linear, Resend, Tình trạng dịch vụ |
+| Làm và chạy phần mềm | Vercel, Supabase, Sentry, Linear, Resend, Tình trạng dịch vụ, WakaTime |
 | Gói thư viện | npm, crates.io, PyPI |
 | Số dư AI | OpenRouter, DeepSeek |
 | Người theo dõi | YouTube, X, Instagram |
@@ -371,6 +409,7 @@ Dịch vụ nào hỗ trợ thì có đăng nhập qua trình duyệt, hoặc d�
 |---|---|
 | Win | Start |
 | Win+S, Win+Q | Tìm kiếm |
+| Alt+Space | Tìm kiếm, nếu bạn bật |
 | Win+A | Control Center |
 | Win+N | Thông báo |
 | Win+V | Kho tạm |
@@ -384,7 +423,8 @@ Dịch vụ nào hỗ trợ thì có đăng nhập qua trình duyệt, hoặc d�
 | Alt+Tab | Chuyển cửa sổ |
 | Alt+C | Hỏi AI |
 | Ctrl+Shift+Esc | Trình quản lý tác vụ |
-| Print Screen | Chụp màn hình |
+| Win+Shift+S, Print Screen | Chụp màn hình |
+| Win+Shift+R | Quay màn hình |
 | Phím âm lượng | Âm lượng trên pill |
 
 Phím nào cũng trả lại cho Windows được trong Cài đặt → Start, cửa sổ và phím → Phím tắt. Có thể chặn riêng phím Windows trong game toàn màn hình.
@@ -406,6 +446,7 @@ Trên các icon của thanh:
 
 - Không gửi dữ liệu đo đạc, không cần tài khoản Pilune. Cài đặt → Hệ thống → Riêng tư và dữ liệu liệt kê mọi địa chỉ mà cấu hình hiện tại kết nối tới. Chi tiết trong [PRIVACY.md](PRIVACY.md).
 - Khoá và mật khẩu nằm trong Windows Credential Manager.
+- Trong **Riêng tư và dữ liệu**, ẩn Pilune khi chia sẻ, quay hoặc chụp màn hình bằng ứng dụng tuân theo cài đặt chụp của Windows.
 - Quyền quản trị là tuỳ chọn. Một trợ thủ, đồng ý một lần, lo phím tắt trong app quyền cao và dọn RAM sâu hơn. Chi tiết trong [SECURITY.md](SECURITY.md).
 - Một tiến trình thứ hai trông chừng thanh. Nếu thanh tắt đột ngột, taskbar Windows hiện lại và Pilune tự mở lại.
 - `pilune.exe --restore` trả lại taskbar Windows bất cứ lúc nào.
@@ -418,7 +459,7 @@ Bài hát là thật: *Blinding Lights* của The Weeknd và *Kill Bill* của S
 
 ## Tải và cài
 
-Pilune hỗ trợ chính thức Windows 11 (x64). Tải `Pilune-Setup.exe` ở [Releases](https://github.com/JunnDung/pilune/releases) hoặc [tự dựng](#dựng-từ-mã-nguồn). Bộ cài chỉ cài cho người dùng hiện tại, không cần quyền quản trị, cho chọn ngôn ngữ và thư mục, hiện ngay khi bạn đăng nhập Windows và tự cập nhật từ GitHub Releases. Bộ cài chưa có chữ ký số nên SmartScreen có thể cảnh báo. Hãy so mã SHA-256 trên trang phát hành trước khi chạy.
+Pilune hỗ trợ chính thức Windows 11 (x64). Tải `Pilune-Setup.exe` ở [Releases](https://github.com/JunnDung/pilune/releases) hoặc [tự dựng](#dựng-từ-mã-nguồn). Bộ cài chỉ cài cho người dùng hiện tại, không cần quyền quản trị, cho chọn ngôn ngữ và thư mục, hiện ngay khi bạn đăng nhập Windows và tự cập nhật từ GitHub Releases. Bộ cài chưa có chữ ký số nên SmartScreen có thể cảnh báo. Hãy so mã SHA-256 trên trang phát hành trước khi chạy. Xem [chính sách ký mã](docs/code-signing.md).
 
 **Windows 10 22H2 (x64, build 19045) đang được thử nghiệm.** Pilune dùng nền đặc thay cho kính mờ và mở Cài đặt Windows khi bạn chọn Yên lặng hoặc Ánh sáng đêm. Một số trang chỉ có trên Windows 11 được ẩn khỏi tìm kiếm. Chưa xác nhận hoạt động của bộ cài, khay hệ thống và khả năng khôi phục taskbar trên máy Windows 10 thật.
 

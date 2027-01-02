@@ -3,6 +3,7 @@
 //! Chỉ trải sự kiện trong khoảng từ 1 tháng trước tới 13 tháng sau. Không ghi log hay lưu nội dung sự kiện.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
+use std::sync::Arc;
 
 use super::time::{date_of, day_number, days_in, weekday_of, zones};
 use crate::data::Unix;
@@ -25,8 +26,9 @@ pub struct LocalDateTime {
 }
 
 /// Một lần diễn ra cụ thể của sự kiện lịch đã trải xong.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct CalendarEvent {
+    pub description: Arc<str>,
     pub title: String,
     pub source: String,
     pub meeting: Option<String>,
@@ -204,6 +206,7 @@ fn duration_days(raw: &str) -> i64 {
 
 #[derive(Default)]
 struct RawEvent {
+    description: Arc<str>,
     uid: String,
     summary: String,
     meeting: Option<String>,
@@ -315,6 +318,7 @@ pub fn parse_and_expand(
                 out.push(CalendarEvent {
                     title: title.clone(),
                     source: source.to_string(),
+                    description: ev.description.clone(),
                     location: ev.location.clone(),
                     meeting: ev.meeting.clone(),
                     all_day: true,
@@ -347,6 +351,7 @@ pub fn parse_and_expand(
                 out.push(CalendarEvent {
                     title: title.clone(),
                     source: source.to_string(),
+                    description: ev.description.clone(),
                     location: ev.location.clone(),
                     meeting: ev.meeting.clone(),
                     all_day: false,
@@ -527,12 +532,16 @@ fn split_content_line(line: &str) -> Option<ContentLine<'_>> {
 }
 
 fn unescape_text(raw: &str) -> String {
+    unescape(raw, false)
+}
+
+fn unescape(raw: &str, multiline: bool) -> String {
     let mut out = String::with_capacity(raw.len());
     let mut chars = raw.chars();
     while let Some(ch) = chars.next() {
         if ch == '\\' {
             match chars.next() {
-                Some('n' | 'N') => out.push(' '),
+                Some('n' | 'N') => out.push(if multiline { '\n' } else { ' ' }),
                 Some('\\') => out.push('\\'),
                 Some(',') => out.push(','),
                 Some(';') => out.push(';'),
@@ -545,7 +554,11 @@ fn unescape_text(raw: &str) -> String {
             out.push(ch);
         }
     }
-    out.split_whitespace().collect::<Vec<_>>().join(" ")
+    if multiline {
+        out.trim().to_owned()
+    } else {
+        out.split_whitespace().collect::<Vec<_>>().join(" ")
+    }
 }
 
 fn param<'a>(params: &'a [(String, String)], key: &str) -> Option<&'a str> {
@@ -688,7 +701,12 @@ fn parse_raw_events(text: &str) -> Vec<RawEvent> {
                         if ev.meeting.is_none(){ev.meeting=meeting_url(&ev.location);}
                     }
                     "DESCRIPTION" | "URL" | "CONFERENCE" | "X-GOOGLE-CONFERENCE" | "HANGOUTLINK" => {
-                        if let Some(url)=meeting_url(&unescape_text(val)){ev.meeting=Some(url);}
+                        let value = unescape(val, name == "DESCRIPTION");
+                        if let Some(url) = meeting_url(&value) { ev.meeting = Some(url); }
+                        if name == "DESCRIPTION" || (name == "URL" && ev.description.is_empty() && ev.meeting.is_none()) {
+                            // Share the text across recurring instances, keeping it in memory only.
+                            ev.description = value.into();
+                        }
                     }
                     "STATUS" => ev.cancelled = val.trim().eq_ignore_ascii_case("CANCELLED"),
                     "DTSTART" => ev.dtstart = parse_dt(val, tzid, force_date),
@@ -1019,7 +1037,8 @@ fn expand_rrule(
                 }
             }
             let months: Vec<u8> = if rule.bymonth.is_empty() {
-                if rule.byday.is_empty() && rule.bymonthday.is_empty() { vec![start.month] } else { (1..=12).collect() }
+                // A birthday written with only the day of the month still comes once a year.
+                if rule.byday.is_empty() { vec![start.month] } else { (1..=12).collect() }
             } else {
                 let mut ms = rule.bymonth.clone();
                 ms.sort_unstable();
@@ -1146,6 +1165,13 @@ mod tests {
     }
 
     #[test]
+    fn a_yearly_day_without_a_month_keeps_the_month_it_started_in() {
+        let day = day_number(2026, 12, 30);
+        let events = parse_and_expand_fixed("BEGIN:VEVENT\nDTSTART;VALUE=DATE:20261230\nRRULE:FREQ=YEARLY;BYMONTHDAY=30;COUNT=2\nEND:VEVENT", "", day, 0);
+        assert_eq!(events.iter().map(|e| e.start_day).collect::<Vec<_>>(), [day, day_number(2027, 12, 30)]);
+    }
+
+    #[test]
     fn select_by_period_before_cutoff() {
         let events = parse_and_expand_fixed("BEGIN:VEVENT\nDTSTART:20261208T090000\nRRULE:FREQ=MONTHLY;BYDAY=TU;BYSETPOS=2;COUNT=2\nEND:VEVENT", "", day_number(2026,12,8),420);
         assert_eq!(events.iter().map(|e| e.start_day).collect::<Vec<_>>(), [day_number(2026,12,8), day_number(2027,1,12)]);
@@ -1199,11 +1225,14 @@ mod tests {
             "SUMMARY:Họp dự \r\n",
             " án lớn\r\n",
             "LOCATION:Phòng 3A\r\n",
+            "DESCRIPTION:Plan\\, part 1\\nSecond \r\n",
+            " line\r\n",
             "DTSTART:20261225T073000Z\r\n",
             "DURATION:PT1H30M\r\n",
             "BEGIN:VALARM\r\n",
             "ACTION:DISPLAY\r\n",
             "SUMMARY:Báo thức giả\r\n",
+            "DESCRIPTION:Not the event description\r\n",
             "DURATION:PT5M\r\n",
             "END:VALARM\r\n",
             "END:VEVENT\r\n",
@@ -1241,6 +1270,7 @@ mod tests {
         assert_eq!(e1.start_hm, (14, 30)); // 07:30Z -> 14:30 UTC+7
         assert_eq!(e1.end_hm, (16, 0));
         assert_eq!(e1.location, "Phòng 3A");
+        assert_eq!(&*e1.description, "Plan, part 1\nSecond line");
 
         let e2 = evs.iter().find(|e| e.title == "Nghỉ phép").unwrap();
         assert!(e2.all_day);

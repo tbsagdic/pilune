@@ -11,6 +11,7 @@ use crate::windows_pages;
 /// Một dòng kết quả.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Found {
+    Mode { id: u32, title: String, current: String },
     /// Sự kiện lịch đọc từ câu gõ, luôn nằm dòng đầu.
     Event(When),
     /// Việc cần làm gõ bằng `việc …`, `nhớ …`, `todo …`.
@@ -29,6 +30,8 @@ pub enum Found {
     Calc { value: String, input: String },
     /// Số phút.
     Timer(u32),
+    /// Stop the music after this many minutes.
+    MusicTimer(u32),
     Focus(u32),
     Control { set: Set, title: String, current: String },
     Power(PowerPlan),
@@ -51,6 +54,7 @@ pub enum Setting {
     Layouts,
     /// Mở công cụ chụp màn hình.
     Screenshot,
+    Record,
     /// Mở cửa sổ Trình quản lý tác vụ của Pilune.
     TaskManager,
     /// Mở file cấu hình.
@@ -70,7 +74,7 @@ pub struct Source<'a> {
 }
 
 /// Số dòng kết quả, không tính dòng tìm trên web.
-const ROWS: usize = 6;
+pub(crate) const ROWS: usize = 6;
 /// Nhiều nhất bốn trang cài đặt hoặc công cụ Windows trong một lần tìm.
 const MAX_WIN_PAGES: usize = 4;
 const DAY: Unix = 86_400;
@@ -85,6 +89,7 @@ pub static SETTINGS: crate::lang::Table<(Setting, &'static str, &'static str)> =
     (Setting::CleanRam, label("Dọn RAM", "Free up RAM"), "bo nho memory"),
     (Setting::Layouts, label("Bố cục cửa sổ", "Window layouts"), "xep cua so layout chia man hinh"),
     (Setting::Screenshot, label("Chụp màn hình", "Screenshot"), "chup man hinh screenshot snip chup anh"),
+    (Setting::Record, label("Quay màn hình", "Record screen"), "quay man hinh video screen recorder recording capture"),
     (Setting::TaskManager, label("Trình quản lý tác vụ", "Task manager"), "task manager tien trinh tac vu quan ly tac vu taskmgr"),
     (Setting::Pilune, label("Cài đặt Pilune", "Pilune settings"), "cau hinh config"),
 ]);
@@ -498,7 +503,7 @@ impl PowerPlan {
         }
     }
 
-    pub fn time(self, clock: &Clock, now: Unix) -> String {
+    pub fn time(self, clock: &Clock, now: Unix, cfg: &crate::config::ClockConfig) -> String {
         let offset = when::clock_offset_secs(clock);
         let local = self.at + offset;
         let day = if local.div_euclid(86400) > (now + offset).div_euclid(86400) {
@@ -506,7 +511,7 @@ impl PowerPlan {
         } else {
             t!("Hôm nay", "Today")
         };
-        format!("{day} · {:02}:{:02}:{:02}", local / 3600 % 24, local / 60 % 60, local % 60)
+        format!("{day} · {}", cfg.time((local / 3600 % 24) as u8, (local / 60 % 60) as u8, Some((local % 60) as u8)))
     }
 }
 
@@ -550,6 +555,9 @@ fn commands(query: &str, ways: &[String], clock: &Clock, now: Unix, decimal: cha
             (["", "phut", "p", "m", "min", "minutes"].contains(&unit) && (1..=999).contains(&n)).then_some(Some(n))
         })
     };
+    if let Some(Some(n)) = minutes(&["tat nhac sau", "dung nhac sau", "stop music in", "pause music in", "sleep timer"]) {
+        out.push(Found::MusicTimer(n));
+    }
     if let Some(Some(n)) = minutes(&["hen gio", "timer"]) {
         out.push(Found::Timer(n));
     }
@@ -838,6 +846,9 @@ mod tests {
     fn commands_are_read_with_and_without_marks() {
         for q in ["hẹn giờ 10", "hen gio 10 phut", "timer 10", "tỉme 10"] {
             assert_eq!(find1(q), Found::Timer(10), "{q}");
+        }
+        for q in ["tắt nhạc sau 30 phút", "dừng nhạc sau 30", "stop music in 30 minutes", "sleep timer 30"] {
+            assert_eq!(find1(q), Found::MusicTimer(30), "{q}");
         }
         assert_eq!(find1("tập trung"), Found::Focus(25));
         assert_eq!(find1("fócu 40"), Found::Focus(40));

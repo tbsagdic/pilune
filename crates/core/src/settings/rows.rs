@@ -46,7 +46,7 @@ pub static ROWS: &[Row] = &[
     Row { tab: Tab::Pill, title: || crate::t!("Vị trí pill", "Pill position"), terms: &["Vị trí pill", "Pill position"], advanced: false }, // 37
     Row { tab: Tab::Pill, title: || crate::t!("Mở bảng chính khi", "Open panel on"), terms: &["Mở bảng chính khi", "Open panel on"], advanced: false }, // 38
     Row { tab: Tab::Pill, title: || crate::t!("Khi pill nằm khác mép với thanh", "Pill on opposite edge"), terms: &["Khi pill nằm khác mép với thanh", "Pill on opposite edge"], advanced: false }, // 39
-    Row { tab: Tab::Pill, title: || crate::t!("Luôn hiện khi đang phát nhạc", "Keep visible while music plays"), terms: &["Luôn hiện khi đang phát nhạc", "Keep visible while music plays"], advanced: false }, // 40
+    Row { tab: Tab::Pill, title: || crate::t!("Hiện pill khi phát nội dung", "Show pill during playback"), terms: &["Luôn hiện khi đang phát nhạc", "Keep visible while music plays", "media", "video", "playback"], advanced: false }, // 40
     Row { tab: Tab::Pill, title: || crate::t!("Có tin mới thì hiện trong", "Show new alerts for"), terms: &["Có tin mới thì hiện trong", "Show new alerts for"], advanced: false }, // 41
     Row { tab: Tab::Pill, title: || crate::t!("Lịch sử chép", "Clipboard history"), terms: &["Lịch sử chép", "Clipboard history", "Lịch sử chép (Kho tạm)", "Kho tạm", "Clipboard", "clipboard history"], advanced: false }, // 42
     Row { tab: Tab::Tiles, title: || crate::t!("Các trang của bảng", "Panel pages"), terms: &["Các trang của bảng", "Panel pages", "Quản lý các trang của bảng (+ Lời bài hát)", "Panel pages (+ Lyrics)", "+ Thêm trang, + Lời bài hát, Đổi tên, Xoá", "+ Add page, + Lyrics, Rename, Delete"], advanced: false }, // 43
@@ -115,7 +115,7 @@ pub static ROWS: &[Row] = &[
     Row { tab: Tab::Keys, title: || crate::t!("Phím âm lượng hiện trên pill", "Volume keys on pill"), terms: &["Phím âm lượng hiện trên pill", "Volume keys on pill"], advanced: false }, // 106
     Row { tab: Tab::Capture, title: || crate::t!("Công cụ chụp màn hình", "Capture tool"), terms: &["Công cụ chụp màn hình", "Capture tool", "Công cụ chụp", "chup man hinh"], advanced: false }, // 107
     Row { tab: Tab::Capture, title: || crate::t!("Nhấn Print Screen để chụp bằng Pilune", "Print Screen opens Pilune"), terms: &["Nhấn Print Screen để chụp bằng Pilune", "Print Screen opens Pilune", "Phím Print Screen mở Pilune", "print screen"], advanced: false }, // 108
-    Row { tab: Tab::Capture, title: || crate::t!("Phím tắt chụp màn hình", "Screenshot shortcut"), terms: &["Phím tắt chụp màn hình", "Screenshot shortcut", "Phím tắt riêng", "Custom shortcut"], advanced: false }, // 109
+    Row { tab: Tab::Capture, title: || crate::t!("Phím tắt chụp màn hình", "Screenshot shortcut"), terms: &["Phím tắt chụp màn hình", "Screenshot shortcut", "Phím tắt riêng", "Custom shortcut", "Win+Shift+S"], advanced: false }, // 109
     Row { tab: Tab::Capture, title: || crate::t!("Thư mục lưu ảnh", "Save folder"), terms: &["Thư mục lưu ảnh", "Save folder"], advanced: false }, // 110
     Row { tab: Tab::Capture, title: || crate::t!("Tự đặt tên ảnh theo nội dung", "Name screenshots automatically"), terms: &["Tự đặt tên ảnh theo nội dung", "Name screenshots automatically"], advanced: true }, // 111
     Row { tab: Tab::Terminal, title: || crate::t!("Terminal nhanh", "Quick terminal"), terms: &["Terminal nhanh", "Quick terminal"], advanced: false }, // 112
@@ -157,12 +157,12 @@ pub static ROWS: &[Row] = &[
     Row { tab: Tab::Memory, title: || crate::t!("Danh sách đã sửa", "Modified list"), terms: &["Danh sách đã sửa", "Modified list"], advanced: true }, // 148
     Row { tab: Tab::Memory, title: || crate::t!("Không đụng tới các app này", "Exclude these apps"), terms: &["Không đụng tới các app này", "Exclude these apps", "Thêm app", "Add app"], advanced: true }, // 149
     Row { tab: Tab::Sort, title: || crate::t!("Thư mục cần sắp xếp", "Folders to sort"), terms: &["Thư mục cần sắp xếp", "Folders to sort", "Thêm thư mục (+)", "Add folder (+)"], advanced: false }, // 150
-    Row { tab: Tab::Sort, title: || crate::t!("Luật sắp xếp", "Sorting rules"), terms: &["Luật sắp xếp", "Sorting rules", "Luật mới", "New rule", "sort downloads folder"], advanced: false }, // 151
-    Row { tab: Tab::Sort, title: || crate::t!("Bộ luật có sẵn", "Rule presets"), terms: &["Bộ luật có sẵn", "Rule presets", "Bộ luật có sẵn (Theo loại, Theo tháng, Bắt đầu lại)", "Presets (By type, By month, Reset)"], advanced: false }, // 152
+    Row { tab: Tab::Sort, title: || crate::t!("File nào vào đâu", "What goes where"), terms: &["File nào vào đâu", "What goes where", "Luật sắp xếp", "Sorting rules", "Luật mới", "New rule", "sort downloads folder"], advanced: false }, // 151
+    Row { tab: Tab::Sort, title: || crate::t!("Cách xếp", "How to sort"), terms: &["Cách xếp", "How to sort", "Theo loại", "By type", "Theo tháng", "By month", "Bộ luật có sẵn", "Rule presets"], advanced: false }, // 152
     Row { tab: Tab::Sort, title: || crate::t!("Bỏ qua mẫu tên file", "Skip file patterns"), terms: &["Bỏ qua mẫu tên file", "Skip file patterns", "Bỏ qua các mẫu tên file (ví dụ *.bak)", "Skip file patterns (e.g. *.bak)", "Không đụng tới", "Exclude"], advanced: false }, // 153
     Row { tab: Tab::Downloads, title: || crate::t!("Thư mục lưu file tải bằng Pilune", "Pilune download folder"), terms: &["Thư mục lưu file tải bằng Pilune", "Pilune download folder"], advanced: false }, // 154
     Row { tab: Tab::Downloads, title: || crate::t!("Tải qua hyperdownload", "Use hyperdownload"), terms: &["Tải qua hyperdownload", "Use hyperdownload"], advanced: true }, // 155
-    Row { tab: Tab::Ai, title: || crate::t!("Lấy số liệu AI từ T3 Code", "Get AI usage from T3 Code"), terms: &["Lấy số liệu AI từ T3 Code", "Get AI usage from T3 Code"], advanced: false }, // 156
+    Row { tab: Tab::Ai, title: || crate::t!("Lấy số liệu AI từ T3 Code", "Get AI usage from T3 Code"), terms: &["Lấy số liệu AI từ T3 Code", "Get AI usage from T3 Code", "Ứng dụng AI trên máy này", "AI apps on this PC", "Claude, ChatGPT, Codex, Antigravity"], advanced: false }, // 156
     Row { tab: Tab::Ai, title: || crate::t!("Hạn mức Cursor", "Cursor usage"), terms: &["Hạn mức Cursor", "Cursor usage", "hạn mức cursor"], advanced: false }, // 157
     Row { tab: Tab::Ai, title: || crate::t!("Hạn mức Command Code", "Command Code usage"), terms: &["Hạn mức Command Code", "Command Code usage", "command code"], advanced: false }, // 158
     Row { tab: Tab::Ai, title: || crate::t!("Báo khi agent xong hoặc chờ duyệt", "Agent done or needs approval"), terms: &["Báo khi agent xong hoặc chờ duyệt", "Agent done or needs approval", "Công tắc báo tin cho từng công cụ agent", "Per-agent notification switches"], advanced: false }, // 159
@@ -215,7 +215,7 @@ pub static ROWS: &[Row] = &[
     Row { tab: Tab::Chat, title: || crate::t!("Hồ sơ máy chủ MCP", "MCP server profile"), terms: &["MCP", "Hồ sơ máy chủ MCP", "MCP server profile"], advanced: false }, // 206
     Row { tab: Tab::Look, title: || crate::t!("Sáng tối", "Brightness"), terms: &["Sáng tối", "Brightness", "giao diện sáng", "chế độ tối", "light theme", "dark theme"], advanced: false }, // 207
     Row { tab: Tab::Calendar, title: || crate::t!("Hệ lịch", "Calendar system"), terms: &["Hệ lịch", "Calendar system", "Gregorian", "Jalali", "Persian", "Solar Hijri", "Jalali date", "Ba Tư", "Celali", "Şemsi Hicri", "Dương lịch", "Hijri", "Islamic", "Hồi giáo", "Umm al-Qura", "Hicri"], advanced: false }, // 208
-    Row { tab: Tab::Capture, title: || crate::t!("Chụp cả cửa sổ Cài đặt Pilune", "Include Pilune settings in screenshots"), terms: &["Chụp cả cửa sổ Cài đặt Pilune", "Include Pilune settings in screenshots"], advanced: false }, // 209
+    Row { tab: Tab::Capture, title: || crate::t!("Hiện Pilune trong ảnh chụp", "Show Pilune in screenshots"), terms: &["Hiện Pilune trong ảnh chụp", "Show Pilune in screenshots"], advanced: false }, // 209
     Row { tab: Tab::Music, title: || crate::t!("Chữ hiển thị lời bài hát", "Lyrics script"), terms: &["Chữ hiển thị lời bài hát", "Lyrics script", "Phiên âm", "Romanized", "Romanization", "Original", "Both"], advanced: false }, // 210
     Row { tab: Tab::Bar, title: || crate::t!("Độ bo góc", "Corner radius"), terms: &["Độ bo góc", "Corner radius", "bo góc thanh", "round bar"], advanced: false }, // 211
     Row { tab: Tab::Alerts, title: || crate::t!("Gom vào một icon trên thanh", "Collect behind a bar icon"), terms: &["Gom vào một icon trên thanh", "Collect behind a bar icon", "chuông", "bell"], advanced: false }, // 212
@@ -228,6 +228,16 @@ pub static ROWS: &[Row] = &[
     Row { tab: Tab::Pill, title: || crate::t!("Căn pill", "Pill alignment"), terms: &["Căn pill", "Pill alignment", "align pill"], advanced: false }, // 219
     Row { tab: Tab::Desktop, title: || crate::t!("Kéo tiện ích đến mọi nơi", "Drag widgets anywhere"), terms: &["Kéo tiện ích đến mọi nơi", "Drag widgets anywhere", "desktop widgets", "Drag widgets to the desktop", "Kéo tiện ích ra màn hình nền"], advanced: false }, // 220
     Row { tab: Tab::Desktop, title: || crate::t!("Đặt trên màn hình nền", "Put on desktop"), terms: &["Đặt trên màn hình nền", "Put on desktop", "gallery", "kính mờ", "frosted glass", "liquid glass", "tuỳ chỉnh tiện ích", "customize widgets", "tilt", "nghiêng"], advanced: false }, // 221
+    Row { tab: Tab::Privacy, title: || crate::t!("Ẩn Pilune khi chia sẻ màn hình", "Hide Pilune when sharing your screen"), terms: &["recording", "screenshots", "chia sẻ màn hình", "ghi màn hình"], advanced: false },
+    Row { tab: Tab::Displays, title: || crate::t!("Góc màn hình", "Screen corners"), terms: &["Góc màn hình", "Screen corners", "hot corners"], advanced: false },
+    Row { tab: Tab::Capture, title: || crate::t!("Khung hình mỗi giây", "Frames per second"), terms: &["Khung hình mỗi giây", "Frames per second", "Quay màn hình", "Screen recording", "record screen", "fps", "video"], advanced: false }, // 224
+    Row { tab: Tab::Capture, title: || crate::t!("Quay cả âm thanh máy", "Record PC sound"), terms: &["Quay cả âm thanh máy", "Record PC sound", "system audio"], advanced: false }, // 225
+    Row { tab: Tab::Capture, title: || crate::t!("Quay cả micro", "Record microphone"), terms: &["Quay cả micro", "Record microphone", "voice"], advanced: false }, // 226
+    Row { tab: Tab::Capture, title: || crate::t!("Hiện con trỏ trong video", "Show the pointer in videos"), terms: &["Hiện con trỏ trong video", "Show the pointer in videos", "cursor", "mouse"], advanced: false }, // 227
+    Row { tab: Tab::Capture, title: || crate::t!("Đếm ngược 3 giây", "Count down 3 seconds"), terms: &["Đếm ngược 3 giây", "Count down 3 seconds", "countdown"], advanced: false }, // 228
+    Row { tab: Tab::Capture, title: || crate::t!("Phím tắt quay màn hình", "Recording shortcut"), terms: &["Phím tắt quay màn hình", "Recording shortcut", "Win+Shift+R"], advanced: false }, // 229
+    Row { tab: Tab::Capture, title: || crate::t!("Thư mục lưu video", "Video folder"), terms: &["Thư mục lưu video", "Video folder", "Videos\\Pilune"], advanced: false }, // 230
+    Row { tab: Tab::Focus, title: || crate::t!("Chế độ", "Modes"), terms: &["Chế độ", "Modes", "Chế độ làm việc", "Work mode", "Gaming mode", "Night mode"], advanced: false },
 ];
 pub fn row(id: usize) -> &'static Row { &ROWS[id-1] }
 

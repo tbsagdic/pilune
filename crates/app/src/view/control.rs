@@ -4,7 +4,9 @@ use pilune_core::{t, tf};
 use pilune_core::color::{BLACK, Color, MUTED, OK, TILE, WARN, WHITE};
 use pilune_core::control::{Awake, Hotspot};
 use pilune_core::data::{BtDevice, DeviceKind, Display, Layout, Net, PowerMode, Secret, Wifi, WifiAbout, WifiIssue, WifiNet};
+use pilune_core::config::Value;
 use pilune_core::fmt;
+use pilune_core::settings;
 use pilune_core::msg::{Action, Card, ControlPage, Nav, Place, Set, Sys};
 use pilune_core::wifi::{Do, Joining, KeyView, band};
 use pilune_ui::layout;
@@ -131,13 +133,21 @@ pub(super) struct Slider {
     pub make: fn(u64, f32) -> Action,
 }
 
-fn percent(v: f32) -> u8 {
+pub(super) fn percent(v: f32) -> u8 {
     (v * 100.0).round() as u8
 }
 
 impl Slider {
     /// Thanh dày có icon. Các phần động là lớp màu trơn riêng, nên kéo không phải vẽ lại gì.
-    fn thick(mut self, cx: &Cx, image: Node<Action>) -> Node<Action> {
+    pub(super) fn thick(mut self, cx: &Cx, image: Node<Action>) -> Node<Action> {
+        if !cx.app.config.bar.slider_numbers { return self.track(cx, image); }
+        let (width, number) = (self.w, format!("{}%", self.value));
+        self.w -= 46.;
+        row([self.track(cx, image), text(number, 13., 600).color(MUTED).w(Len::Px(38.)).justify(Align::End)])
+            .gap(8.).size(width, 32.).align(Align::Center)
+    }
+
+    fn track(mut self, cx: &Cx, image: Node<Action>) -> Node<Action> {
         if cx.theme().surface.light {
             // Reserve the icon's own space so the thumb never crosses it.
             let width = self.w;
@@ -258,18 +268,62 @@ fn screen_name(monitor: usize) -> String {
 
 fn main(cx: &Cx) -> Vec<Node<Action>> {
     let mut rows = vec![top(cx)];
+    if !cx.app.config.modes.is_empty() {
+        rows.push(choices(cx, "control-modes", cx.app.config.modes.iter().map(|m| {
+            (m.glyph(), m.name.clone(), cx.app.active_mode() == Some(m.id), Action::ToggleMode(m.id))
+        }).collect()));
+    }
+    rows.extend(quiet(cx));
     rows.extend(screens(cx));
     rows.push(volume(cx));
     rows.extend(power(cx));
     rows.push(actions(cx));
-    if let Some(sharing) = sharing(cx) {
-        rows.push(sharing);
-    }
+    rows.extend(sharing(cx));
+    rows.extend(sticks(cx));
     let mut out: Vec<Node<Action>> = Vec::with_capacity(rows.len());
     for (i, n) in rows.into_iter().enumerate() {
         out.push(if i == 0 { n } else { below(n, GAP) });
     }
     out
+}
+
+/// How long quiet mode stays, only while it is on.
+fn quiet(cx: &Cx) -> Option<Node<Action>> {
+    if cx.app.control.power.quiet != Some(true) { return None; }
+    let until = cx.app.saved.quiet_until;
+    let list = cx.app.quiet_choices();
+    let picked = list.iter().position(|c| c.1 == until).unwrap_or(0);
+    let accent = cx.theme().accent;
+    let chips = list.into_iter().enumerate().map(|(i, (name, at))| {
+        let on = i == picked;
+        row([text(name, 12., 600).color(if on { BLACK } else { WHITE })]).h(Len::Px(28.)).pad(9., 0., 9., 0.).center().radius(14.)
+            .bg(if on { accent } else { WHITE.alpha(0.08) }).hover(HOVER).button(name, Action::Quiet(at))
+    });
+    let end = until.map_or_else(String::new, |at| tf!("Tới {}", "Until {}", fmt::reset_time(&cx.app.clock, &cx.app.config.clock, at)));
+    Some(tile(vec![
+        row([text(t!("Yên lặng", "Quiet"), 13., 600).color(MUTED), space(), text(end, 13., 600).color(MUTED)]).h(Len::Px(16.25)),
+        below(row(chips.collect::<Vec<_>>()).gap(5.), 9.),
+    ]))
+}
+
+/// One row for every USB drive, only while one is plugged in.
+fn sticks(cx: &Cx) -> Option<Node<Action>> {
+    let c = &cx.app.control;
+    let rows: Vec<_> = c.sticks.iter().map(|s| {
+        let name = if s.name.is_empty() { format!("USB {}", s.letter) } else { format!("{} {}", s.name, s.letter) };
+        let out = if c.ejecting.as_deref() == Some(&s.letter) {
+            text(t!("Đang tháo…", "Ejecting…"), 13., 500).color(MUTED)
+        } else {
+            super::small_button(t!("Tháo", "Eject"), Action::Eject(s.letter.clone()))
+        };
+        let open = row([
+            row([icon("f-usb-stick", 20.)]).size(36., 36.).center(),
+            col([ellipsis(&name, 14., 600), subtitle(&fmt::bytes(s.total))]).grow(),
+        ]).gap(10.).h(Len::Px(44.)).radius(10.).hover(HOVER).grow()
+            .button(tf!("Mở {name}", "Open {name}"), Action::FileOpen(format!("{}\\", s.letter)));
+        row([open, out]).gap(8.)
+    }).collect();
+    (!rows.is_empty()).then(|| col(rows).pad(12., 8., 12., 8.).bg(TILE).radius(18.))
 }
 
 fn hotspot_status(state: Hotspot) -> String {
@@ -342,6 +396,7 @@ fn hotspot(cx: &Cx) -> Vec<Node<Action>> {
             small_button(label, Action::Set(Set::HotspotKey(c.key_request)))])];
         if let Some(secret) = &c.hotspot_key {
             fields.push(below(Node::new(Kind::Text(secret.0.clone(), TextStyle { lines: 4, ..TextStyle::new(14., 500) })), 6.));
+            fields.extend(join_code(ssid, &secret.0));
         }
         out.push(below(tile(fields), 10.));
     }
@@ -477,7 +532,7 @@ fn awake_state(cx: &Cx) -> (bool, String) {
     match cx.app.control.awake {
         Awake::Off => (false, t!("Đang tắt", "Off").into()),
         Awake::Agents => (true, t!("Tới khi agent xong", "Until agent finishes").into()),
-        Awake::Until(at) => (true, tf!("Tới {}", "Until {}", fmt::reset(&cx.app.clock, at))),
+        Awake::Until(at) => (true, tf!("Tới {}", "Until {}", fmt::reset_time(&cx.app.clock, &cx.app.config.clock, at))),
         Awake::Always => (true, t!("Tới khi tắt", "Until disabled").into()),
     }
 }
@@ -510,8 +565,9 @@ fn screens(cx: &Cx) -> Option<Node<Action>> {
     let label = d.layout.map_or(t!("Chi tiết", "Details"), |l| layout_name(l, d.laptop).1);
     let mut kids = vec![head(t!("Màn hình", "Display"), more(label, ControlPage::Display))];
     let bright: Vec<_> = d.list.iter().filter_map(|s| Some((s, s.brightness?))).collect();
-    for (i, (s, level)) in bright.iter().enumerate() {
-        let line = if d.list.len() == 1 {
+    let one = cx.app.config.bar.one_brightness && bright.len() > 1;
+    for (i, (s, level)) in bright.iter().take(if one { 1 } else { usize::MAX }).enumerate() {
+        let line = if d.list.len() == 1 || one {
             row([brightness(cx, s, *level, FULL - 2.0 * INNER)])
         } else {
             row([brightness(cx, s, *level, 252.0), text(screen_name(s.monitor), 13.0, 500).color(MUTED)]).gap(12.0)
@@ -839,6 +895,7 @@ fn connected(cx: &Cx, w: &Wifi) -> Vec<Node<Action>> {
             .h(Len::Px(32.0))
             .gap(10.0),
         );
+        if let (KeyView::Shown(key), Some(name)) = (&ui.key, &w.name) { kids.extend(join_code(name, &key.0)); }
     }
     if let Some(ip) = &w.ip {
         let copy = super::icon_button("f-copy", 16.0, t!("Chép địa chỉ IP", "Copy IP address"), Action::Wifi(Do::Copy(t!("địa chỉ IP", "IP address"), ip.clone())));
@@ -858,6 +915,14 @@ fn connected(cx: &Cx, w: &Wifi) -> Vec<Node<Action>> {
         }
     }
     kids
+}
+
+/// A phone joins the network by scanning this. Only built while its password is on screen.
+fn join_code(name: &str, password: &str) -> Option<Node<Action>> {
+    let hint = TextStyle { lines: 4, line: 1.35, ..TextStyle::new(13.0, 500) };
+    let code = super::qr_code(&pilune_core::qr::wifi(name, password), 148.0)?;
+    Some(row([code, Node::new(Kind::Text(t!("Quét bằng camera điện thoại để vào mạng này", "Scan with a phone camera to join this network").into(), hint)).color(MUTED).grow()])
+        .gap(14.0).pad(0.0, 6.0, 0.0, 8.0))
 }
 
 fn details(a: &WifiAbout) -> Vec<Node<Action>> {
@@ -961,7 +1026,7 @@ fn password(cx: &Cx, j: &Joining) -> Node<Action> {
         .hover(WHITE.alpha(0.1))
         .button(name, Action::Wifi(Do::Reveal));
     let field = row([field, eye]).h(Len::Px(34.0)).pad(11.0, 0.0, 3.0, 0.0).bg(BLACK.alpha(0.35)).radius(10.0).grow();
-    let join = row([text(t!("Nối", "Join"), 13.0, 600).color(BLACK)])
+    let join = row([text(t!("Nối", "Join", "network"), 13.0, 600).color(BLACK)])
         .h(Len::Px(34.0))
         .pad(15.0, 0.0, 15.0, 0.0)
         .center()
@@ -1097,6 +1162,34 @@ fn pairing(p: &Pending, serial: u64) -> Node<Action> {
 
 // ---- Trang âm thanh ----
 
+fn sound_presets(cx: &Cx, out: &mut Vec<Node<Action>>) {
+    use pilune_core::presets::Do;
+    let c = &cx.app.control;
+    out.push(heading(t!("Cấu hình âm thanh", "Sound presets"), 15.));
+    if c.sound.iter().flat_map(|s| &s.outputs).any(|o| o.active) {
+        let input = Node::new(Kind::Input {
+            hint: t!("Tên", "Name").into(), style: TextStyle::new(14., 500),
+            make: |s| Action::Preset(Do::Name(s)),
+            live: Some(Live {
+                value: c.preset_name.clone(), turn: c.preset_turn,
+                typed: |s| Action::Preset(Do::Name(s)),
+                nav: |n| matches!(n, Nav::Enter { .. }).then_some(Action::Preset(Do::Save)),
+            }),
+            secret: false,
+        }).grow().key(Key::at("preset-name", 0), Motion::Slide);
+        let field = row([input]).pad(10., 0., 10., 0.).h(Len::Px(36.)).bg(SHADE).radius(10.).grow();
+        out.push(row([field, small_button(t!("Lưu", "Save"), Action::Preset(Do::Save))]).gap(8.));
+    }
+    for p in &cx.app.saved.sound_presets {
+        let sub = format!("{}% · {}", if p.muted { 0 } else { p.level }, p.device);
+        let apply = col([tight(&p.name), text(sub, 12., 500).color(MUTED)])
+            .pad(10., 6., 10., 6.).grow().radius(10.).hover(HOVER)
+            .button(&p.name, Action::Set(Set::Preset(Box::new(p.clone()))));
+        let remove = small_button(t!("Xoá", "Remove"), Action::Preset(Do::Remove(p.name.clone())));
+        out.push(below(row([apply, remove]).gap(8.), 4.));
+    }
+}
+
 fn sound(cx: &Cx) -> Vec<Node<Action>> {
     let vol = cx.app.volume;
     let shown = if vol.muted { 0 } else { vol.level };
@@ -1108,6 +1201,7 @@ fn sound(cx: &Cx) -> Vec<Node<Action>> {
     let mut out = vec![back(t!("Âm thanh", "Sound"), None), below(line, 14.0)];
     let Some(s) = &cx.app.control.sound else {
         out.push(below(note(t!("Chưa đọc được thiết bị âm thanh", "Audio devices unavailable")), 8.0));
+        sound_presets(cx, &mut out);
         return out;
     };
     if !s.outputs.is_empty() {
@@ -1147,6 +1241,7 @@ fn sound(cx: &Cx) -> Vec<Node<Action>> {
         out.push(heading(t!("Micro", "Mic"), 15.0));
         out.push(mix(button, 7.0, &m.name, slider).pad(1.0, 0.0, 6.0, 0.0));
     }
+    sound_presets(cx, &mut out);
     out
 }
 
@@ -1202,6 +1297,11 @@ fn display(cx: &Cx) -> Vec<Node<Action>> {
     let dark = switch(cx, t!("Nền tối cho ứng dụng", "Dark mode for apps"), d.dark, Action::Set(Set::Dark(!d.dark)));
     let line = row([text(t!("Nền tối cho ứng dụng", "Dark mode for apps"), 14.0, 500).color(MUTED).grow(), dark]).h(Len::Px(32.0));
     out.push(below(line, 12.0));
+    if d.list.iter().filter(|s| s.brightness.is_some()).nth(1).is_some() {
+        let (name, on) = (t!("Chỉnh độ sáng mọi màn hình cùng lúc", "Change brightness on all displays"), cx.app.config.bar.one_brightness);
+        let change = settings::Do::Put("bar".into(), "one_brightness".into(), Value::Bool(!on));
+        out.push(row([text(name, 14.0, 500).color(MUTED).grow(), switch(cx, name, on, Action::Settings(change))]).h(Len::Px(32.0)));
+    }
     out
 }
 
@@ -1279,7 +1379,7 @@ fn awake(cx: &Cx) -> Vec<Node<Action>> {
         rows.push(("f-bot", t!("Tới khi agent xong", "Until agent finishes").into(), now == Awake::Agents, Action::Awake(Awake::Agents)));
     }
     let until = match now {
-        Awake::Until(at) => tf!("Tới {}", "Until {}", fmt::reset(&cx.app.clock, at)),
+        Awake::Until(at) => tf!("Tới {}", "Until {}", fmt::reset_time(&cx.app.clock, &cx.app.config.clock, at)),
         _ => t!("1 giờ", "1 hour").into(),
     };
     rows.push(("f-timer", until, matches!(now, Awake::Until(_)), Action::Awake(Awake::Until(hour))));

@@ -427,3 +427,127 @@ Dùng tên đăng nhập của tài khoản lịch.	Use your calendar account lo
 Mật khẩu ứng dụng	App password
 Tạo mật khẩu ứng dụng trong phần bảo mật của tài khoản.	Create an app password in your account security settings.
 sự kiện	events
+Xem thiết bị, bật tắt đèn và công tắc	Check devices and control lights and switches
+Nhà ở	Home
+Mở hồ sơ, chọn Bảo mật rồi tạo khoá dài hạn.	Open your profile, choose Security and create a long-lived token.
+Chép mã thiết bị từ Công cụ nhà phát triển → Trạng thái.	Copy entity IDs from Developer tools → States.
+Địa chỉ nhà	Home address
+Dùng HTTPS hoặc địa chỉ IP riêng trong mạng nhà. HTTP không mã hoá khoá.	Use HTTPS or a private home IP. HTTP sends the token unencrypted.
+Khoá dài hạn	Long-lived token
+Chỉ dùng khoá của máy chủ trên.	Only use a token for the server above.
+Mã thiết bị	Entity IDs
+Phân cách bằng dấu phẩy, tối đa tám thiết bị.	Separate up to eight IDs with commas.
+Bóng đá	Football
+Lịch đấu và tỉ số của đội hoặc giải	Fixtures and scores by team or league
+Thể thao	Sport
+Đăng ký rồi chép khoá trong email.	Register and copy the key from your email.
+Chọn mã giải hoặc số của đội. Gói miễn phí có thể chậm.	Enter a league code or team number. Free scores can be delayed.
+Khoá bóng đá	Football key
+Dùng khoá riêng cho Pilune.	Use a dedicated key for Pilune.
+Đội hoặc giải	Team or league
+Ví dụ PL cho Ngoại hạng Anh hoặc 57 cho Arsenal.	Try PL for the Premier League or 57 for Arsenal.
+Đếm ngược đến phiên đua và bảng điểm tay đua	Next session countdown and driver standings
+Bật để xem mùa hiện tại. Dữ liệu chỉ dùng phi thương mại.	Enable for the current season. Data is for non-commercial use only.
+Tập	Episode
+Chưa có lịch chiếu	No scheduled episodes
+Lịch chiếu cho AniList	Airing for AniList
+Tập sắp chiếu trong danh sách đang xem	Upcoming episodes on your watching list
+Giải trí	Entertainment
+Nhập tên tài khoản có danh sách xem công khai.	Enter a username with a public watching list.
+Tên trên AniList	AniList username
+Chỉ đọc mục đang xem.	Only reads the Watching list.
+Cờ vua	Chess
+Điểm và ván gần đây trên Lichess hoặc Chess.com	Ratings and recent games on Lichess or Chess.com
+Trò chơi	Games
+Chọn một trang rồi điền tên người chơi công khai.	Choose one site and enter a public player name.
+Tên người chơi	Player name
+Điền tên trên trang đã chọn.	Use the username on the selected site.
+Trang cờ vua	Chess site
+Nhập lichess hoặc chess.com.	Enter lichess or chess.com.
+việc hôm nay	tasks today
+Bấm để hoàn thành	Click to complete
+Việc hôm nay, bấm để hoàn thành	Today's tasks, click to complete
+Kế hoạch	Planning
+Vào Cài đặt → Tích hợp → Nhà phát triển rồi chép khoá API.	Open Settings → Integrations → Developer and copy the API token.
+Bấm vào việc để hoàn thành cả các việc con.	Click a task to complete it and its subtasks.
+Khoá Todoist	Todoist token
+Việc đang bấm giờ và tổng giờ hôm nay	The running timer and today's hours
+Mở trang hồ sơ Toggl Track, kéo xuống cuối rồi chép API Token.	Open your Toggl Track profile, scroll to the end and copy the API Token.
+API Token của Toggl	Toggl API token
+Pilune chỉ đọc, không bật hay dừng đồng hồ.	Pilune only reads. It never starts or stops the timer.
+giờ hôm nay	hours today
+Khoá này cũng cho phép sửa việc.	This token can also edit tasks.
+điểm	points
+Tin nổi bật trên Hacker News	Top Hacker News stories
+Học tập	Learning
+Bật rồi bấm vào tiêu đề để mở bài trong trình duyệt.	Enable and click a headline to open it in your browser.
+Ngày nghỉ lễ	Public holidays
+Ngày nghỉ toàn quốc sắp tới	Upcoming national days off
+Kiểm tra mã quốc gia. Chỉ dùng cá nhân hoặc phi lợi nhuận.	Check the country code. Private or non-profit use only.
+Mã quốc gia	Country code
+Dùng hai chữ cái như VN, DE hoặc US.	Use two letters such as VN, DE or US.
+lượt nghe hôm nay	plays today
+Nghệ sĩ trong 7 ngày	Artists in the last 7 days
+Lượt nghe hôm nay và nghệ sĩ nghe nhiều trong tuần	Plays today and top artists this week
+Dùng tài khoản Pro và tạo khoá riêng cho mục đích cá nhân.	Use a Pro account and create a key for personal use.
+Tên trên Last.fm	Last.fm username
+Nhập tên tài khoản của bạn.	Enter your own username.
+Khoá Last.fm	Last.fm key
+Chép API key, bỏ qua shared secret.	Copy the API key, skip the shared secret.
+Người theo dõi và bài đăng mới	Followers and latest posts
+Chép tên đầy đủ bên dưới tên hiển thị.	Copy the full handle below the display name.
+Tên trên Bluesky	Bluesky handle
+Nhập cả phần sau dấu chấm.	Include the part after the dot.
+Điểm cá nhân và kỳ thi tiếp theo	Your rating and next contest
+Chép tên từ trang cá nhân Codeforces.	Copy the handle from your Codeforces profile.
+Tên trên Codeforces	Codeforces handle
+Chỉ nhập tên sau /profile/.	Enter only the name after /profile/.
+Chưa có trận đấu	No upcoming matches
+Chưa có lịch đua	No session scheduled
+Chưa có ngày nghỉ lễ	No holidays listed
+Phim bộ	TV shows
+Tập sắp chiếu của tối đa năm bộ phim	Next episode of up to five shows
+Nhập tối đa năm tên phim hoặc mã TVmaze, cách nhau bằng dấu phẩy.	Enter up to five show names or TVmaze IDs, separated by commas.
+Tên hoặc mã phim	Show names or IDs
+Dùng tên phim hoặc số trong địa chỉ tvmaze.com/shows/…	Use show names or the number in a tvmaze.com/shows/… URL.
+Ngày này năm xưa	On this day
+Sự kiện nổi bật trong lịch sử hôm nay	Historical events from this date
+Bật để xem sự kiện trong ngày từ Wikipedia. Bấm một dòng để đọc bài.	Enable for today's events from Wikipedia. Click a row to read the article.
+Chưa có sự kiện hôm nay	No events for today
+Động đất	Earthquakes
+Trận động đất gần đây theo độ lớn tối thiểu	Recent earthquakes above a chosen magnitude
+Chọn độ lớn tối thiểu rồi bật. Dữ liệu từ USGS.	Pick a minimum magnitude and turn it on. Data from USGS.
+Độ lớn tối thiểu	Minimum magnitude
+Ví dụ 2.5, 4.5 hoặc 6.0.	For example 2.5, 4.5 or 6.0.
+Không có trận động đất nào	No recent earthquakes
+Giảm giá game	Game deals
+Ưu đãi game PC nổi bật trên các cửa hàng	Best current PC game deals across stores
+Bật để xem ưu đãi mới nhất. Bấm một game để mở qua CheapShark.	Enable for current deals. Click a game to open it through CheapShark.
+Chưa có ưu đãi nào	No deals right now
+Người theo dõi, số bài và bài đăng mới	Followers, post count and latest posts
+Nhập tên máy chủ và tên tài khoản công khai trên Mastodon.	Enter the server domain and public handle on Mastodon.
+Máy chủ Mastodon	Mastodon server
+Tên miền máy chủ chứa tài khoản.	Domain of the server hosting the account.
+Tên trên Mastodon	Mastodon handle
+Tên tài khoản không cần ký tự @.	Account handle without the @ sign.
+Chưa có bài đăng công khai	No public posts yet
+Giờ lập trình hôm nay, 7 ngày qua, ngôn ngữ và dự án	Coding time today and over 7 days, top languages and projects
+Mở trang OAuth của WakaTime rồi tạo mã đọc cá nhân (read_summaries, read_stats).	Open WakaTime OAuth and create a personal read token (read_summaries, read_stats).
+Dán mã vào ô bên dưới. API key thường của WakaTime chỉ dùng để gửi dữ liệu.	Paste the token below. Standard WakaTime API keys are write-only.
+Mã đọc WakaTime	WakaTime token
+Lấy mã truy cập cá nhân tại wakatime.com/oauth.	Get a personal access token at wakatime.com/oauth.
+Ngôn ngữ	Languages
+Các dự án	Projects
+Lượt truy vấn DNS, tỷ lệ chặn hôm nay và trạng thái bảo vệ	DNS queries, share blocked today and protection status
+Nhập địa chỉ trang quản trị AdGuard Home trên mạng nhà hoặc HTTPS.	Enter your AdGuard Home admin URL on your local network or over HTTPS.
+Điền tên đăng nhập và mật khẩu quản trị. Pilune chỉ đọc số liệu.	Enter the admin username and password. Pilune only reads statistics.
+Địa chỉ máy chủ	Server address
+Dùng HTTPS hoặc địa chỉ IP riêng trong mạng nhà. HTTP không mã hoá mật khẩu.	Use HTTPS or a private IP on your home network. HTTP sends the password in plain text.
+Tên đăng nhập	Username
+Tài khoản quản trị của AdGuard Home.	Your AdGuard Home admin username.
+Mật khẩu	Password
+Chỉ gửi tới máy chủ ở trên.	Only sent to the server above.
+bị chặn	blocked
+Truy vấn hôm nay	Queries today
+Đã chặn	Blocked
+Bảo vệ DNS	DNS protection

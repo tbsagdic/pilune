@@ -27,5 +27,5 @@ pub use layout::{Laid, RectF, layout};
 pub use sample::{Diff, changes, compare_with, covered, sample_pic, save_png};
 pub use paint::{Ink, backdrop, load, load_cover, paint, paint_layer};
 pub use surface::Surface;
-pub use win::{Frame, Input, Shadow, Ui, Win, run};
+pub use win::{Frame, Input, Shadow, Ui, Win, from_touchpad, run};
 pub mod grid;

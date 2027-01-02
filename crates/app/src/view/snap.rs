@@ -4,9 +4,10 @@
 use pilune_core::{t, tf};
 use std::collections::HashMap;
 
-use pilune_core::color::{BLACK, Color, MUTED, WHITE, mix_color};
+use pilune_core::color::{BAD, BLACK, Color, MUTED, WHITE, mix_color};
 use pilune_core::data::{Bitmap, Rect};
 use pilune_core::msg::Action;
+use pilune_core::record::Extras;
 use pilune_core::snap::{
     Editor, MonitorShot, OcrLayout, PALETTE, Phase, SelectionState, StrokeSize, TextSelection, ToolKind,
     crop_virtual, draw_polyline, qr_hidden_char, rect_intersect, render_annotated, safe_qr_url, sample_loupe,
@@ -43,6 +44,21 @@ pub enum ToolbarCmd {
     ExitScan,
     Pin,
     Cancel,
+    /// From a picture to a video of the same area, and back.
+    Video,
+    Record,
+    Sound,
+    Microphone,
+    Pointer,
+}
+
+/// What lies below the chosen area.
+#[derive(Clone, Copy)]
+pub enum Bar<'a> {
+    /// A picture from the history has no place on the screen that could be recorded.
+    Draw { record: bool },
+    Scan(&'a Scan, Option<&'a str>),
+    Video(Extras),
 }
 
 /// Vùng bấm của thanh công cụ theo toạ độ màn hình ảo (pixel thật).
@@ -79,9 +95,10 @@ pub fn size_badge(w: i32, h: i32) -> Node<Action> {
 }
 
 /// Dải hướng dẫn ngắn ở mép trên trong lúc chọn vùng.
-pub fn hint_badge() -> Node<Action> {
+pub fn hint_badge(video: bool) -> Node<Action> {
+    let title = if video { t!("Kéo chọn vùng quay", "Drag to select the area to record") } else { t!("Kéo chọn vùng", "Drag to select") };
     row([
-        text(t!("Kéo chọn vùng", "Drag to select"), 13.0, 600).color(WHITE),
+        text(title, 13.0, 600).color(WHITE),
         text(t!("· Bấm chọn cửa sổ · F cả màn hình · Esc thôi", "· Click window · F full screen · Esc cancel"), 13.0, 500).color(MUTED),
     ])
     .gap(6.0)
@@ -140,7 +157,7 @@ fn action_button(
 }
 
 /// Thanh công cụ nổi ngay dưới vùng chọn: bảy công cụ vẽ, hoàn tác/làm lại, nút xuất, sáu màu và ba nét.
-pub fn toolbar(editor: &Editor, accent: Color, hovered: Option<ToolbarCmd>) -> Node<ToolbarCmd> {
+pub fn toolbar(editor: &Editor, accent: Color, hovered: Option<ToolbarCmd>, record: bool) -> Node<ToolbarCmd> {
     let accent = toolbar_accent(accent);
     let icon_btn = |name: &'static str, label: &str, cmd: ToolbarCmd, active: bool, enabled: bool| {
         let bg = if active {
@@ -181,6 +198,9 @@ pub fn toolbar(editor: &Editor, accent: Color, hovered: Option<ToolbarCmd>) -> N
     top.push(pill_btn("f-document", t!("Lấy chữ", "Get text"), ToolbarCmd::Ocr, false));
     top.push(pill_btn("f-grid", t!("Quét QR", "Scan QR"), ToolbarCmd::Qr, false));
     top.push(pill_btn("f-pin", t!("Ghim", "Pin"), ToolbarCmd::Pin, false));
+    if record {
+        top.push(pill_btn("f-video", t!("Quay", "Record", "screen"), ToolbarCmd::Video, false));
+    }
     top.push(icon_btn("f-dismiss", t!("Thôi (Esc)", "Cancel (Esc)"), ToolbarCmd::Cancel, false, true));
 
     // Hàng dưới: 6 màu | 3 cỡ nét | tên công cụ đang chọn.
@@ -240,6 +260,42 @@ pub fn toolbar(editor: &Editor, accent: Color, hovered: Option<ToolbarCmd>) -> N
     .bg(DARK.alpha(0.95))
     .radius(14.0)
     .key(Key::of("snap-toolbar"), Motion::Jump)
+}
+
+fn video_bar(extras: Extras, hovered: Option<ToolbarCmd>) -> Node<ToolbarCmd> {
+    let plain = |image: &'static str, label: &str, cmd: ToolbarCmd| {
+        row([icon(image, 16.0).color(WHITE)]).size(30.0, 30.0).center().radius(8.0)
+            .bg(if hovered == Some(cmd) { HOVER } else { WHITE.alpha(0.0) })
+            .button(label, cmd).tip(label)
+    };
+    let choice = |image: &'static str, label: &str, cmd: ToolbarCmd, on: bool| {
+        let bg = WHITE.alpha(if on { 0.18 } else { 0.0 } + if hovered == Some(cmd) { 0.08 } else { 0.0 });
+        let color = if on { WHITE } else { MUTED };
+        row([icon(image, 15.0).color(color), text(label, 12.5, 600).color(color)])
+            .gap(6.0).h(Len::Px(30.0)).pad(10.0, 0.0, 10.0, 0.0).center().bg(bg).radius(8.0)
+            .button(label, cmd)
+    };
+    let dot = Node::new(Kind::Space).size(10.0, 10.0).bg(WHITE).radius(5.0);
+    let record = row([dot, text(t!("Bắt đầu quay", "Start recording"), 12.5, 650).color(WHITE)])
+        .gap(7.0).h(Len::Px(30.0)).pad(11.0, 0.0, 12.0, 0.0).center().radius(8.0)
+        .bg(mix_color(BAD, BLACK, if hovered == Some(ToolbarCmd::Record) { 0.14 } else { 0.24 }))
+        .button(t!("Bắt đầu quay", "Start recording"), ToolbarCmd::Record);
+    row([
+        record,
+        divider(),
+        choice(if extras.sound { "f-speaker-2" } else { "f-speaker-mute" }, t!("Âm thanh máy", "PC sound"), ToolbarCmd::Sound, extras.sound),
+        choice(if extras.microphone { "f-mic" } else { "f-mic-off" }, t!("Micro", "Microphone"), ToolbarCmd::Microphone, extras.microphone),
+        choice("f-cursor", t!("Con trỏ", "Pointer"), ToolbarCmd::Pointer, extras.pointer),
+        divider(),
+        plain("f-screenshot", t!("Chụp màn hình", "Screenshot"), ToolbarCmd::Video),
+        plain("f-dismiss", t!("Thôi (Esc)", "Cancel (Esc)"), ToolbarCmd::Cancel),
+    ])
+    .gap(5.0)
+    .pad(10.0, 8.0, 10.0, 8.0)
+    .align(Align::Center)
+    .bg(DARK.alpha(0.97))
+    .radius(14.0)
+    .key(Key::of("snap-video"), Motion::Jump)
 }
 
 /// Chỉ dùng khi xem ảnh gốc. Không ghi lớp đánh dấu vào ảnh xuất.
@@ -496,7 +552,9 @@ pub fn compose_selection(
     accent: Color,
     view: Rect,
     scale: f32,
+    video: bool,
 ) -> Bitmap {
+    let accent = if video { BAD } else { accent };
     let mut bmp = crop_virtual(shots, view);
     let active = sel.active_rect();
     dim_outside(&mut bmp, view, active);
@@ -515,7 +573,7 @@ pub fn compose_selection(
     if sel.phase == Phase::Selecting {
         let (cx, cy) = sel.cursor;
         if cx >= view.x && cx < view.x + view.w && cy >= view.y && cy < view.y + view.h {
-            let hint = render_node(ink, &hint_badge(), scale);
+            let hint = render_node(ink, &hint_badge(video), scale);
             let hx = (view.w - hint.w as i32) / 2;
             let hy = (18.0 * scale).round() as i32;
             alpha_blit(&mut bmp, &hint, hx, hy);
@@ -559,7 +617,7 @@ pub fn compose_editing(
     scale: f32,
     place_toolbar: bool,
 ) -> (Bitmap, Option<ToolbarHit>) {
-    compose_frame(shots, region, annotated, editor, hovered, ink, accent, view, scale, place_toolbar, None)
+    compose_frame(shots, region, annotated, editor, hovered, ink, accent, view, scale, place_toolbar, Bar::Draw { record: true })
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -574,8 +632,9 @@ pub fn compose_frame(
     view: Rect,
     scale: f32,
     place_toolbar: bool,
-    inspection: Option<(&Scan, Option<&str>)>,
+    bar: Bar,
 ) -> (Bitmap, Option<ToolbarHit>) {
+    let accent = if matches!(bar, Bar::Video(_)) { BAD } else { accent };
     let mut bmp = crop_virtual(shots, view);
     dim_outside(&mut bmp, view, Some(region));
     copy_opaque(&mut bmp, annotated, region.x - view.x, region.y - view.y);
@@ -594,7 +653,7 @@ pub fn compose_frame(
     stroke_rect(&mut bmp, view, region, accent, border_px);
 
     let pad = (8.0 * scale).round() as i32;
-    if let Some((scan, _)) = inspection {
+    if let Bar::Scan(scan, _) = bar {
         mark_scan(&mut bmp, region, view, scan, accent, scale);
     } else {
         let badge = render_node(ink, &size_badge(region.w, region.h), scale);
@@ -606,9 +665,10 @@ pub fn compose_frame(
 
     let mut hit_out = None;
     if place_toolbar {
-        let tb_node = match inspection {
-            Some((scan, notice)) => scan_bar(scan, notice, accent, hovered, (view.w - 2 * pad) as f32 / scale),
-            None => toolbar(editor, accent, hovered),
+        let tb_node = match bar {
+            Bar::Scan(scan, notice) => scan_bar(scan, notice, accent, hovered, (view.w - 2 * pad) as f32 / scale),
+            Bar::Draw { record } => toolbar(editor, accent, hovered, record),
+            Bar::Video(extras) => video_bar(extras, hovered),
         };
         let tb_laid = layout(ink, &tb_node, 1200.0, 200.0);
         let scale = scale.min((view.w - 2 * pad).max(1) as f32 / tb_laid.rect.w.max(1.0));

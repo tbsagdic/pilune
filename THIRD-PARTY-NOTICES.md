@@ -8,7 +8,7 @@ Everything that ships inside `pilune.exe` and `pilune-clean.exe`. Mockup artwork
 
 ## Local integrations
 
-- [Smooth](https://github.com/fursonek/Smooth) (GPL-3.0, Copyright (C) its contributors). The CalDAV reader in `crates/platform/src/plugins/caldav.rs` and the launcher and match integrations in `crates/platform/src/plugins/games.rs` and `games/{cs2,egl,league}.rs` were adapted for Pilune in 2027. They remain GPL-3.0-only.
+- [Smooth](https://github.com/fursonek/Smooth) (GPL-3.0, Copyright (C) its contributors). The uninstaller in `crates/platform/src/catalog/uninstall.rs`, the CalDAV reader in `crates/platform/src/plugins/caldav.rs` and the launcher and match integrations in `crates/platform/src/plugins/games.rs` and `games/{cs2,egl,league}.rs` were adapted for Pilune in 2027. They remain GPL-3.0-only.
 - [GlazeWM](https://github.com/glzr-io/glazewm) (GPL-3.0, Copyright (C) its contributors). Four files are rewrites based on GlazeWM or a fork of it: the tiling algorithms in `crates/core/src/tiling.rs`, workspace layout rules and default shortcuts in `crates/core/src/desks.rs`, the command vocabulary in `crates/core/src/binds.rs` and window hiding in `crates/platform/src/cloak.rs`. They were adapted for Pilune in 2026, with its own window exclusions and recovery logic. GlazeWM grants no later version, so these files are GPL-3.0-only and Pilune as a whole is distributed under GPL-3.0. Its sample window rules are not included.
 
 - The optional Workspaces widget reads the local WebSocket protocol of [GlazeWM](https://github.com/glzr-io/glazewm). Pilune ships its own client. It does not bundle GlazeWM, its sample configuration or its window rules.
@@ -41,7 +41,7 @@ Generated from `cargo metadata --format-version 1 --locked` for the whole worksp
 | Apache-2.0 | alacritty_terminal |
 | Apache-2.0 OR MIT | atomic-waker, concurrent-queue, equivalent, fastrand, indexmap, pin-project-lite, polling, vte |
 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | linux-raw-sys, rustix, rustix-openpty |
-| MIT | libsqlite3-sys, lru, redox_syscall, rsqlite-vfs, rusqlite, sqlite-wasm-rs, winnow, zmij |
+| MIT | libsqlite3-sys, lru, qrcodegen, redox_syscall, rsqlite-vfs, rusqlite, sqlite-wasm-rs, winnow, zmij |
 | MIT OR Apache-2.0 | arrayvec, base64, bitflags, cc, cfg-if, crossbeam-utils, errno, find-msvc-tools, futures-io, hashbrown, hashlink, hermit-abi, home, itoa, libc, lock_api, log, miow, parking_lot, parking_lot_core, piper, pkg-config, proc-macro2, quote, regex-automata, regex-syntax, roxmltree, scopeguard, serde, serde_core, serde_derive, serde_json, serde_spanned, shlex, signal-hook, signal-hook-registry, smallvec, syn, thiserror, thiserror-impl, toml_datetime, toml_edit, toml_parser, toml_writer, unicode-width, windows, windows-collections, windows-core, windows-future, windows-implement, windows-interface, windows-link, windows-numerics, windows-reference, windows-result, windows-strings, windows-sys, windows-targets, windows-threading, windows-time, windows_aarch64_gnullvm, windows_aarch64_msvc, windows_i686_gnu, windows_i686_gnullvm, windows_i686_msvc, windows_x86_64_gnu, windows_x86_64_gnullvm, windows_x86_64_msvc |
 | MIT OR Apache-2.0 OR Zlib | cursor-icon |
 | MIT/Apache-2.0 | fallible-iterator, fallible-streaming-iterator, g2gen, g2p, g2poly, vcpkg |
@@ -354,4 +354,52 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+Plugin logos (Home Assistant, Codeforces, Bluesky, Last.fm, Hacker News, Todoist, Toggl Track, Cờ vua~Chess, AniList, Formula 1, Epic Games, On this day / Wikipedia, Mastodon, WakaTime, AdGuard Home): Simple Icons 15.0.0 (CC0-1.0, https://github.com/simple-icons/simple-icons/tree/15.0.0). Steam and Polar: SVGL (MIT, https://github.com/pheralb/svgl). League of Legends, Counter-Strike 2 and Dub: Dashboard Icons (Apache-2.0, https://github.com/homarr-labs/dashboard-icons). Names and logos belong to their owners, only identify the app or service, and do not imply sponsorship.
+
 Subscription logos: Simple Icons 15.0.0 (CC0-1.0, https://github.com/simple-icons/simple-icons/tree/15.0.0) and LobeHub Icons (MIT, https://github.com/lobehub/lobe-icons, compared with Simple Icons 16.41.0, with Pilune's own GitHub Copilot and Cursor shapes reused). Names and logos belong to their owners, only identify the service, and do not imply sponsorship.
+
+## Unicode emoji data and annotations
+
+The emoji picker uses [emoji-test.txt](https://www.unicode.org/Public/emoji/latest/emoji-test.txt) and names and keywords from [Unicode CLDR](https://cldr.unicode.org/). The following [Unicode License v3](https://www.unicode.org/license.txt) covers both datasets.
+
+```text
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 1991-2027 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
+```

@@ -1,0 +1,50 @@
+name = "Giảm giá game"
+description = "Ưu đãi game PC nổi bật trên các cửa hàng"
+group = "Trò chơi"
+icon = "f-gamepad"
+interval = 3600
+guide = "https://apidocs.cheapshark.com/"
+
+[[step]]
+text = "Bật để xem ưu đãi mới nhất. Bấm một game để mở qua CheapShark."
+link = "https://www.cheapshark.com/"
+
+[[request]]
+name = "stores"
+url = "https://www.cheapshark.com/api/1.0/stores"
+headers = { User-Agent = "Pilune (https://github.com/JunnDung/pilune)" }
+allow_error = true
+
+[[request]]
+name = "deals"
+url = "https://www.cheapshark.com/api/1.0/deals?onSale=1&pageSize=8"
+headers = { User-Agent = "Pilune (https://github.com/JunnDung/pilune)" }
+
+[bar]
+pieces = [{ text = "{offers[0].cut}", color = "good", when = "{offers[0].cut}" }]
+
+[[card]]
+kind = "big_number"
+icon = "f-gamepad"
+value = "{offers[0].sale}"
+unit = "{offers[0].cut}"
+note = "{offers[0].title} · {offers[0].store}"
+when = "{offers[0].title}"
+
+[[card]]
+kind = "rows"
+repeat = "offers"
+title = "{title}"
+subtitle = "{detail}"
+value = "{cut}"
+color = "good"
+link = "{link}"
+
+[[card]]
+kind = "note"
+text = "Chưa có ưu đãi nào"
+when = "{offers|count|map:0=1,*=}"
+
+[[card]]
+kind = "note"
+text = "CheapShark"

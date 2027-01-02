@@ -278,6 +278,11 @@ impl Tool {
             Tool::Other => "other",
         }
     }
+
+    /// Whether the tool has a sign-in command that needs nothing but a browser.
+    pub fn signs_in(self) -> bool {
+        matches!(self, Tool::Claude | Tool::Codex)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -795,6 +800,15 @@ pub struct Displays {
     pub dark: bool,
 }
 
+/// A drive plugged in over USB or a card reader.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Stick {
+    /// With the colon, such as `E:`.
+    pub letter: String,
+    pub name: String,
+    pub total: u64,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Display {
     pub monitor: MonitorId,
@@ -807,7 +821,8 @@ pub struct Display {
     pub brightness: Option<u8>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum PowerMode {
     Saver,
     Balanced,
@@ -1157,6 +1172,18 @@ pub struct CodeDay {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Saved {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mode_occurrence: Option<(u32,i64)>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub active_mode: Option<Box<crate::modes::Active>>,
+    /// Do not disturb goes off at this time.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub quiet_until: Option<Unix>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub sound_presets: Vec<crate::presets::Preset>,
+    /// Milliseconds to delay lyrics, indexed by track and duration. No titles or lyrics.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub lyric_delays: Vec<(u64, i64)>,
     #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub desktop: std::collections::BTreeMap<String, crate::desktop::Widget>,
     pub desktop_look: crate::desktop::Look,
@@ -1185,6 +1212,7 @@ pub struct Saved {
     pub code: Vec<CodeDay>,
     pub layouts: Vec<crate::layout::Layout>,
     pub widgets: crate::widget::Kept,
+    pub emoji: crate::emoji::Kept,
     /// Thông báo đến từ mốc này trở về trước là đã đọc.
     pub notices_read: Unix,
     /// Các tin vẫn mới hơn `notices_read` nhưng người dùng đã đánh dấu đọc riêng.
@@ -1208,6 +1236,7 @@ impl Saved {
         for (id, widget) in old.desktop { self.desktop.entry(id).or_insert(widget); }
         self.disable_widget_drag |= old.disable_widget_drag;
         if self.desktop_look == Default::default() { self.desktop_look = old.desktop_look; }
+        if self.emoji == Default::default() { self.emoji = old.emoji; }
         // ID cấp từ kho rỗng có thể trùng với ID cũ.
         macro_rules! merge_ids {
             ($new:expr, $old:expr) => {{
@@ -1227,6 +1256,9 @@ impl Saved {
             }};
         }
         merge_ids!(self.todos, old.todos);
+        merge_ids!(self.widgets.habits.items, old.widgets.habits.items);
+        self.widgets.habits.hide_done |= old.widgets.habits.hide_done;
+        if self.widgets.sounds == Default::default() { self.widgets.sounds = old.widgets.sounds; }
         merge_ids!(self.layouts, old.layouts);
         merge_ids!(self.widgets.time.events, old.widgets.time.events);
         merge_ids!(self.widgets.time.plans, old.widgets.time.plans);
@@ -1264,6 +1296,10 @@ impl Saved {
             }
         }
         self.code.sort_by_key(|d| d.day);
+        if self.widgets.machine.charge_at == 0 { self.widgets.machine.charge_at = old.widgets.machine.charge_at; }
+        for (name, limit) in old.widgets.machine.limits {
+            self.widgets.machine.limits.entry(name).or_insert(limit);
+        }
         let usage = &mut self.widgets.machine.usage;
         for day in old.widgets.machine.usage {
             if let Some(d) = usage.iter_mut().find(|d| d.day == day.day) {

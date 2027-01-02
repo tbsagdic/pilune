@@ -74,8 +74,11 @@ impl ExcludeGuard {
             let hwnd = HWND(id as _);
             // SAFETY: Chỉ áp dụng `WDA_EXCLUDEFROMCAPTURE` lên cửa sổ thuộc chính Pilune còn hợp lệ.
             unsafe {
+                let mut affinity = 0;
                 if IsWindow(Some(hwnd)).as_bool()
                     && IsWindowVisible(hwnd).as_bool()
+                    && windows::Win32::UI::WindowsAndMessaging::GetWindowDisplayAffinity(hwnd, &mut affinity).is_ok()
+                    && affinity == WDA_NONE.0
                     && SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE).is_ok()
                 {
                     hwnds.push(hwnd);
@@ -105,7 +108,7 @@ impl Drop for ExcludeGuard {
     }
 }
 
-fn ensure_winrt() {
+pub(super) fn ensure_winrt() {
     thread_local! {
         static INIT: Cell<bool> = const { Cell::new(false) };
     }
@@ -119,7 +122,7 @@ fn ensure_winrt() {
     });
 }
 
-fn create_d3d_device() -> Result<(ID3D11Device, ID3D11DeviceContext)> {
+pub(super) fn create_d3d_device() -> Result<(ID3D11Device, ID3D11DeviceContext)> {
     for driver in [D3D_DRIVER_TYPE_HARDWARE, D3D_DRIVER_TYPE_WARP] {
         let mut dev = None;
         let mut ctx = None;
@@ -193,7 +196,7 @@ fn convert_row(src: &[u8], dst: &mut [u8], table: Option<&[u8]>) {
     }
 }
 
-fn read_texture_bgra(
+pub(super) fn read_texture_bgra(
     device: &ID3D11Device,
     ctx: &ID3D11DeviceContext,
     tex: &ID3D11Texture2D,
@@ -261,7 +264,7 @@ fn capture_item_wgc(item: &GraphicsCaptureItem, hdr_white: Option<f32>) -> Resul
     capture_format(item, None)
 }
 
-fn frame_fits(pool: (i32, i32), content: (i32, i32)) -> bool {
+pub(super) fn frame_fits(pool: (i32, i32), content: (i32, i32)) -> bool {
     // A resized frame can have undefined borders or be cropped by the old pool.
     pool == content && pool.0 > 0 && pool.1 > 0
 }
@@ -363,7 +366,7 @@ fn dxgi_output(screen: &Screen) -> Result<(IDXGIAdapter1, IDXGIOutput)> {
     }
 }
 
-fn hdr_white_level(screen: &Screen) -> Option<f32> {
+pub(super) fn hdr_white_level(screen: &Screen) -> Option<f32> {
     // A fresh factory observes HDR toggles even when the monitor handle stays the same.
     let (_, output) = dxgi_output(screen).ok()?;
     let output: IDXGIOutput6 = output.cast().ok()?;

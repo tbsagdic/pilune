@@ -1,4 +1,5 @@
 繁體中文（台灣）
+Sync now	同步至此刻
 {} of {} tokens	{} / {} 個詞元
 {} tokens	{} 個詞元
  AM	 上午
@@ -351,7 +352,6 @@ Customize style, size and display scope of the Alt+Tab window switcher	自訂 Al
 Keyboard shortcuts	鍵盤快速鍵
 Toggle global shortcuts for Pilune panels and block Win key in games	設定 Pilune 面板的全域快速鍵，以及遊戲中是否停用 Win 鍵
 Screenshots	螢幕擷取畫面
-Choose capture tool, Print Screen behavior, shortcut and save folder	選擇擷取工具、Print Screen 動作、快速鍵和儲存資料夾
 Quick terminal	快速終端機
 Configure shortcut, shell, font and height for the drop-down Terminal	設定下拉式終端機的快速鍵、殼層、字型和高度
 Clock and world time	時鐘與世界時間
@@ -425,7 +425,7 @@ Pill / Notch shape	動態膠囊 / 瀏海形狀
 Pill position	動態膠囊位置
 Open panel on	開啟面板的方式
 Pill on opposite edge	在對側邊緣顯示動態膠囊
-Keep visible while music plays	音樂播放時保持顯示
+Show pill during playback	播放時顯示膠囊
 Show new alerts for	新通知顯示時間
 Clipboard history	剪貼簿歷程記錄
 Panel pages	面板頁面
@@ -551,8 +551,6 @@ Entire standby list	整份待命清單
 Modified list	已修改清單
 Exclude these apps	排除這些應用程式
 Folders to sort	要整理的資料夾
-Sorting rules	整理規則
-Rule presets	預設規則
 Skip file patterns	略過的檔名模式
 Pilune download folder	Pilune 下載資料夾
 Use hyperdownload	使用 hyperdownload
@@ -616,7 +614,8 @@ Dark mode	深色模式
 Light mode	淺色模式
 Quiet mode	靜音模式
 Calendar system	曆法
-Include Pilune settings in screenshots	擷取畫面時包含 Pilune 設定
+Show Pilune in screenshots	在擷取畫面中顯示 Pilune
+Keep the bar, widgets, open panels and Pilune's windows in the picture	圖片中保留工具列、小工具、開啟的面板和 Pilune 視窗
 Lyrics script	歌詞顯示方式
 Corner radius	圓角半徑
 Collect behind a bar icon	收合到工具列圖示
@@ -830,7 +829,7 @@ Update failed: {why}	更新失敗：{why}
 Pilune {version} is ready. Click to update	Pilune {version} 已就緒。按一下即可更新
 Release to put it on the bar	放開即可加入工具列
 {date_part} · All day	{date_part} · 全天
-{date_part} at {h:02}:{min:02}–{:02}:{:02}	{date_part} {h:02}:{min:02}–{:02}:{:02}
+{date_part} at {start}–{end}	{date_part} {start}–{end}
 Subscriptions	訂閱
 Check name and note. Never enter card numbers.	請檢查名稱和備註。切勿輸入信用卡號。
 Enter a currency like VND, USD, EUR.	請輸入貨幣代碼，例如 VND、USD、EUR。
@@ -958,8 +957,8 @@ Slowest	最慢
 Jitter	抖動
 Reading drives…	正在讀取磁碟機…
 free	可用
-Reading	讀取
-Writing	寫入
+Reading	閱讀
+Writing	寫作
 Busy	忙碌
 Clean up PC	清理電腦
 Checking recycle bin…	正在檢查資源回收筒…
@@ -977,7 +976,7 @@ on battery	使用電池
 full · plugged in	已充飽 · 已接上電源
 Output	輸出
 Output [sound]	輸出
-Power	功率
+Power	電源
 Current	目前容量
 Wear	損耗率
 Cycles	循環次數
@@ -1023,8 +1022,8 @@ Windows, build {}	Windows，組建 {}
 {hours}h {rem_mins}m	{hours} 小時 {rem_mins} 分
 {hours}h	{hours} 小時
 {rem_mins} min	{rem_mins} 分鐘
-{hh:02}:{mm:02} today	今天 {hh:02}:{mm:02}
-{hh:02}:{mm:02} yesterday	昨天 {hh:02}:{mm:02}
+{time} today	今天 {time}
+{time} yesterday	昨天 {time}
 Pilune counts unread mail and fetches the sender, subject and date of up to 8 unread messages per account without marking them read.	Pilune 會統計未讀郵件數，並從每個帳戶取得最多 8 封未讀郵件的寄件者、主旨和日期，不會將郵件標示為已讀。
 Enter only the email, IMAP host, optional port, security (STARTTLS or None) and sign-in name (user=name)	只需輸入電子郵件地址、IMAP 主機、連接埠（選填）、安全性（STARTTLS 或 None）和登入名稱（user=name）
 Enter an email address	請輸入電子郵件地址
@@ -1107,7 +1106,6 @@ Color picker	色彩選擇器
 Pick a screen color and copy its code	選取螢幕上的顏色並複製色碼
 Network	網路
 Transfer speed and IP address	傳輸速度與 IP 位址
-ipwho.is when you check your public IP	查詢公用 IP 時會連線至 ipwho.is
 Latency	延遲
 Network response time	網路回應時間
 Scan for junk files	掃描垃圾檔案
@@ -1205,7 +1203,7 @@ No news from selected feeds	所選來源沒有新聞
 Could not load news ({err})	無法載入新聞（{err}）
 Offline · as of {at}	離線 · 截至 {at}
 As of {at}	截至 {at}
-Clear	晴朗
+Clear	清除
 Mostly clear	大致晴朗
 Cloudy	多雲
 Overcast	陰天
@@ -1434,8 +1432,7 @@ Invalid JWT	JWT 無效
 {line_count} lines	{line_count} 行
 Line {line}, column {col}	第 {line} 行第 {col} 欄
 \n… ({} more lines)	\n…（還有 {} 行）
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}
+{y:04}-{m:02}-{d:02} {time}	{y:04}-{m:02}-{d:02} {time}
 Local ({})	當地時間（{}）
 Expired · {dt}	已過期 · {dt}
 Expires {dt}	到期時間：{dt}
@@ -1662,7 +1659,6 @@ Disk writes may cause lag	寫入磁碟時可能會有延遲
 Skip both areas that may cause lag	略過兩個可能造成延遲的區域
 All but the first area need administrator rights	除了第一項，其餘皆需系統管理員權限
 Other tools	其他工具
-No AI tools found. Install Claude Code or Codex and sign in. For Antigravity desktop, install the agy CLI and sign in to see usage.	找不到 AI 工具。請安裝 Claude Code 或 Codex 並登入。若要查看 Antigravity 桌面版用量，請安裝 agy CLI 並登入。
 AI settings	AI 設定
 Used	已使用
 Cached	已快取
@@ -1748,7 +1744,7 @@ Display {}	顯示器 {}
 No memory freed at {when}	{when} 未釋放任何記憶體
 Freed {freed} at {when}	{when} 已釋放 {freed}
 Freed {freed} at {when}, {left} after 60 s	{when} 已釋放 {freed}，60 秒後剩餘 {left}
-Claude tokens since {hh}:{mm:02}	自 {hh}:{mm:02} 起的 Claude 詞元用量
+Claude tokens since {time}	自 {time} 起的 Claude 詞元用量
 {}B	{}B
 {}M	{}M
 {}K	{}K
@@ -2566,7 +2562,9 @@ Always show	一律顯示
 3 s	3 秒
 5 s	5 秒
 10 s	10 秒
-Hide only when music stops	音樂停止時才隱藏
+Briefly uses the duration below	短暫顯示的時間由下方設定決定
+Briefly	短暫顯示
+Never	永不
 Then hide the pill	接著隱藏動態膠囊
 Hide after	自動隱藏前的時間
 Separate for more lyric space	分離後可顯示更多歌詞
@@ -2668,7 +2666,6 @@ Use {} for the search term	使用 {} 代表搜尋字詞
 Pinned folders	已釘選的資料夾
 Open in File Explorer	在檔案總管中開啟
 Add folder	新增資料夾
-Folder containing repos	包含存放庫的資料夾
 Leave blank to find projects from VS Code and T3 Code history.	留空即可從 VS Code 和 T3 Code 的歷程記錄尋找專案。
 Press a shortcut	請按下快速鍵
 Record	錄製
@@ -2696,11 +2693,9 @@ Not signed in	尚未登入
 Installing…	正在安裝…
 Waiting for you to sign in…	正在等候登入…
 Provider	提供者
-When off, query Claude Code, Codex and Antigravity directly	關閉時直接向 Claude Code、Codex 和 Antigravity 查詢
 Reads Cursor's sign-in file on this PC and sends it only to Cursor	讀取本機的 Cursor 登入檔，僅傳送給 Cursor
 Reads Command Code's sign-in file on this PC and sends it only to Command Code	讀取本機的 Command Code 登入檔，僅傳送給 Command Code
 Antigravity app usage	Antigravity 應用程式用量
-Without agy, Pilune asks the Antigravity app on this PC	沒有 agy 時，Pilune 會向本機的 Antigravity 應用程式查詢
 Turn off MCP	關閉 MCP
 Reading…	正在讀取…
 Retry	重試
@@ -2738,7 +2733,6 @@ Claude Code permissions	Claude Code 權限
 Claude may receive file contents.	Claude 可能收到檔案內容。
 Claude can overwrite files without asking.	Claude 可以不經詢問直接覆寫檔案。
 Commands have your full access, even with the switches above off.	即使關閉上方選項，命令仍具有你的完整存取權。
-Blank for a temporary folder	留空則使用暫存資料夾
 The working folder does not limit access.	工作資料夾不會限制存取範圍。
 Sign in with gh first	請先透過 gh 登入
 Name and URL, e.g. api https://…	名稱和網址，例如 api https://…
@@ -2774,7 +2768,6 @@ City or country, e.g. Paris, Germany	城市或國家，例如巴黎、德國
 Not found. Try a large city in the same zone or a country.	找不到結果。請試試同時區的大城市或國家名稱。
 Cache, temp files, old builds	快取、暫存檔和舊版建置產物
 Days without Git changes	Git 未變更天數
-Full path	完整路徑
 Always skip areas that may cause lag	一律略過可能造成延遲的區域
 Auto-clean	自動清理
 Areas	範圍
@@ -2878,7 +2871,6 @@ Copy selected	複製選取範圍
 Open link	開啟連結
 Exit (Esc)	結束（Esc）
 Color {}	色彩 {}
-Rules	規則
 Sort	整理
 No folders. Click + to add one	沒有資料夾。按 + 新增
 Last sort was interrupted	上次整理已中斷
@@ -2896,12 +2888,7 @@ Auto-sort new files	自動整理新檔案
 Working…	處理中…
 Skip this file	略過此檔案
 Make rule from file	依檔案建立規則
-Top rules run first	先執行上方的規則
-Presets	預設組合
 By type	依類型
-Sort into 6 folders by type	依類型整理至 6 個資料夾
-One folder per month, e.g. 2026-12	每月一個資料夾，例如 2026-12
-Clear rules for this folder	清除此資料夾的規則
 Exclude	排除
 E.g. *.bak	例如 *.bak
 Rule name	規則名稱
@@ -2909,15 +2896,8 @@ Match all	符合所有條件
 Match any	符合任一條件
 Remove condition	移除條件
 Open file	開啟檔案
-Change condition	變更條件
-Change operator	變更運算子
 Days	天數
-Domain	網域
-Phrase	片語
 Add condition	新增條件
-Destination	目的地
-Name or path	名稱或路徑
-Pick folder	選擇資料夾
 Delete rule	刪除規則
 Choose a folder with +, then add a sorting rule.	按 + 選擇資料夾，再新增整理規則。
 Folder {name}	資料夾 {name}
@@ -3019,7 +2999,7 @@ Toggle startup with Windows	切換是否隨 Windows 啟動
 Disable startup	停用自動啟動
 Enable startup	啟用自動啟動
 Remove from startup	從啟動清單移除
-{wd}, {month} {day} {h:02}:{m:02}	{month}{day}日（{wd}）{h:02}:{m:02}
+{wd}, {month} {day} {time}	{month}{day}日（{wd}）{time}
 Peak {}	峰值 {}
 Asleep at {tip_time}	{tip_time} 進入睡眠
 Shutdown at {tip_time}	{tip_time} 關機
@@ -3898,3 +3878,216 @@ Technical	科技
 Pictures here are online only. Keep them on this device first.	此處的圖片僅限線上使用。請先將其保留在此裝置上。
 Change picture every	圖片更換間隔
 Only {}	僅 {}
+Clouds drift by	白雲飄過
+Sun on the roof	陽光灑在屋頂
+Habits	習慣
+Add habit	新增習慣
+Hide on bar when done	完成後在工作列上隱藏
+Up	上移
+Down	下移
+Streak {n}	連續 {n} 天
+Only this icon	僅此圖示
+Solid behind maximized windows	視窗最大化時不透明
+The bar loses its glass while a window fills that display	視窗填滿該顯示器時，工作列不再使用玻璃效果
+Touch keyboard	觸控式鍵盤
+Open the on-screen keyboard of Windows	開啟 Windows 螢幕小鍵盤
+Recently used	最近使用
+Smileys	笑臉
+People	人物
+Animals and nature	動物與自然
+Food	食物
+Travel	旅行
+Activities	活動
+Objects	物品
+Symbols	符號
+Flags	旗幟
+Skin tone	膚色
+Search emoji	搜尋表情符號
+No emoji used yet	尚未使用過表情符號
+Back to clipboard	返回剪貼簿
+Enter types it · Ctrl+Enter copies it	按 Enter 輸入 · 按 Ctrl+Enter 複製
+Could not type into this app	無法在此應用程式中輸入
+Eject	退出
+Ejecting…	正在退出…
+Safe to remove {letter}	可以安全移除 {letter}
+{app} is using {letter}	{app} 正在使用 {letter}
+{letter} is still in use	{letter} 仍在使用中
+Sound presets	音效預設
+Audio device unavailable for {}	{} 的音訊裝置無法使用
+Hide Pilune when sharing your screen	分享螢幕時隱藏 Pilune
+This also hides Pilune in screen recordings and screenshots.	螢幕錄影和截圖時也會隱藏 Pilune。
+Screen corners	螢幕角落
+Top left	左上角
+Top right	右上角
+Bottom left	左下角
+Bottom right	右下角
+This corner is unavailable	此角落無法使用
+This evening	今晚
+Delete selected items	刪除所選項目
+Clear selection	取消選取
+{count} items	{count} 個項目
+Change brightness on all displays	同時調整所有顯示器亮度
+One slider instead of one per display	用一個滑桿取代每個顯示器一個
+Percentages on sliders	滑桿顯示百分比
+Volume and brightness	音量和亮度
+Reverse the wheel	反轉滾輪方向
+Scroll up to lower volume or brightness	向上捲動時降低音量或亮度
+Reverse the touchpad	反轉觸控板方向
+Order on the bar	在列上的順序
+Show the whole window	顯示整個視窗
+Rest on a preview to see the window in its own place	指標停在預覽上即可在原位置查看視窗
+Keep open after releasing Alt	放開 Alt 後保持開啟
+Enter or a click chooses, Esc closes	按 Enter 或點擊選擇，Esc 關閉
+Search with Alt+Space	用 Alt+空白鍵搜尋
+Instead of the window menu	取代視窗選單
+Show only when high	僅在過高時顯示
+Appears after 10 seconds above the limit and leaves after 30 seconds well below it	超過上限 10 秒後出現，明顯低於上限 30 秒後消失
+When to show	何時顯示
+Stop {}	停止{}
+Background sound volume	背景聲音音量
+{n} min left	剩餘 {n} 分鐘
+Stop after (min)	定時停止（分鐘）
+Click to play	點擊播放
+Playing	正在播放
+No timer running	沒有正在進行的計時
+Untitled	未命名
+{title} · since {}	{title} · 自 {}
+Background sounds	背景聲音
+Rain, waves, wind and noise to focus or fall asleep	適合專注或入睡的雨聲、海浪、風聲和噪音
+Waves	海浪
+Wind	風聲
+Brown noise	棕噪音
+Pink noise	粉紅噪音
+White noise	白噪音
+{n} min	{n} 分鐘
+Could not open the speakers	無法開啟喇叭
+YouTube video in the music tile	音樂磚中的 YouTube 影片
+Just the video, even behind other tabs. Needs a browser extension	只顯示影片，被其他分頁遮住也行。需要瀏覽器擴充功能
+Set up	設定
+Waiting for a video on YouTube	正在等待 YouTube 影片
+Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	開啟 chrome://extensions 或 edge://extensions，啟用開發人員模式，將 Pilune YouTube 資料夾拖進去，然後重新整理 YouTube 分頁。
+Now remove the Pilune extension in the browser	接著請在瀏覽器中移除 Pilune 擴充功能
+Could not set up the YouTube extension	無法設定 YouTube 擴充功能
+Videos on the pill	在膠囊上顯示影片
+When off, browser videos only show in the music tile	關閉後，瀏覽器影片只顯示在音樂磚中
+Sleep timer	睡眠定時器
+End of song	播完這首
+Sleep timer stopped the music	睡眠定時器已停止音樂
+Stop music in {n} min	{n} 分鐘後停止音樂
+Scan with a phone camera to join this network	用手機相機掃描即可加入此網路
+Scan with a phone camera	用手機相機掃描
+Show QR code	顯示 QR 碼
+Daily limit	每日上限
+No limit today	今天不限時
+15 more minutes	再用 15 分鐘
+{name} · Time is up	{name} · 時間到
+{name} · 5 min left	{name} · 還剩 5 分鐘
+Pick an app to set a daily limit	選擇應用程式以設定每日上限
+ipwho.is when you check your public IP, speed.cloudflare.com when you test the speed	查看公用 IP 時使用 ipwho.is，測速時使用 speed.cloudflare.com
+Remind me to unplug at	提醒我拔除電源的電量
+Battery at {}%. You can unplug	電量已達 {}%，可以拔除電源
+Speed test	網速測試
+Tests against speed.cloudflare.com and uses up to 200 MB of data	透過 speed.cloudflare.com 測速，最多使用 200 MB 流量
+Stop test	停止測速
+Test speed	開始測速
+Test again	重新測速
+Cannot reach {host}	無法連線到 {host}
+The server refused the test for now ({status})	伺服器暫時拒絕測速（{status}）
+Could not record this display	無法錄製此螢幕
+No PC sound. Still recording	沒有電腦聲音，仍在錄製
+No microphone. Still recording	沒有麥克風，仍在錄製
+The display changed or the disk is almost full. Recording stopped	螢幕已變更或磁碟快滿了，錄製已停止
+Recording saved 	已儲存錄影 
+Click to play, drag to another app	點擊播放，可拖到其他應用程式
+Recording in	即將錄製
+Recording paused	錄製已暫停
+Recording	正在錄製
+Resume recording	繼續錄製
+Stop and save	停止並儲存
+Screen recording	螢幕錄影
+60 is smoother for games and makes larger files	60 張玩遊戲更流暢，檔案也更大
+Default: Videos\\Pilune	預設：影片\\Pilune
+Drag to select the area to record	拖曳選擇錄製範圍
+Start recording	開始錄製
+PC sound	電腦聲音
+Microphone	麥克風
+Pointer	游標
+screen recordings	螢幕錄影
+Recording cancelled	已取消錄製
+Record screen	錄製螢幕
+Screenshots and recording	螢幕擷取與錄影
+Choose the capture tool, shortcuts, sound in recordings and save folders	選擇擷取工具、快速鍵、錄影聲音和儲存資料夾
+Frames per second	每秒影格數
+Record PC sound	錄製電腦聲音
+Record microphone	錄製麥克風
+Show the pointer in videos	在影片中顯示游標
+Count down 3 seconds	倒數 3 秒
+Recording shortcut	錄製快速鍵
+Video folder	影片資料夾
+Not enough free space to record	可用空間不足，無法錄製
+Cannot write to the video folder	無法寫入影片資料夾
+Record [screen]	錄製
+Choose…	選擇…
+Default: a temporary folder	預設：暫存資料夾
+How to sort	整理方式
+{n} files are waiting	{n} 個檔案待整理
+You can undo it afterwards	之後可以復原
+Finished downloads go straight to the folders below	下載完成後直接進入下面的資料夾
+Your own rules	自訂規則
+Pick types, names or websites	選擇類型、名稱或網站
+Edit rule {}	編輯規則 {}
+Add rule	新增規則
+Rules at the top go first. Drag to reorder. Files that fit no rule stay where they are.	上面的規則優先。拖曳可調整順序。不符合任何規則的檔案保持不動。
+What goes where	檔案去向
+Open rules file	開啟規則檔案
+Remove {} from the list	從清單移除 {}
+All but these	除這些以外
+Days, e.g. 30	天數，例如 30
+E.g. 10 MB	例如 10 MB
+Website, e.g. github.com	網站，例如 github.com
+E.g. invoice, report	例如 發票, 報告
+Edit rule	編輯規則
+1. Which files?	1. 哪些檔案？
+Folder name, e.g. Invoices	資料夾名稱，例如 Invoices
++ Year	+ 年
++ Month	+ 月
+2. Where to?	2. 移到哪裡？
+3. Preview	3. 預覽
+Leave blank for an automatic name	留空則自動命名
+Modes	模式
+Gaming	遊戲
+Time and shortcut	時間與快速鍵
+Invalid time	時間無效
+Start mode	開啟模式
+End mode	結束模式
+Unavailable: {}	無法使用：{}
+No date	暫無日期
+{year} BCE	西元前{year}年
+Free [price]	免費
+{n} posts	{n} 則貼文
+Last 7 days: {total}	最近 7 天：{total}
+{queries} queries · {blocked} blocked	{queries} 次查詢 · 封鎖 {blocked}
+Clear [sky]	晴朗
+Clear [look]	透明
+Background [processes]	背景
+Clock [speed]	時脈
+Empty [action]	清空
+Join [network]	連線
+Open [network]	開放
+Power [watts]	功率
+Wallpaper [colors]	桌布
+Start [menu]	開始
+Input [watts]	輸入
+Reading [disk]	讀取
+Writing [disk]	寫入
+AI apps on this PC	這台電腦上的 AI 應用程式
+Usage is showing	正在顯示用量
+Sign in once in your browser to see usage	在瀏覽器中登入一次即可查看用量
+Install the Claude app and open Code in it once	安裝 Claude 應用程式並開啟一次 Code
+Install the ChatGPT app and sign in	安裝 ChatGPT 應用程式並登入
+Open the Antigravity app to read usage	開啟 Antigravity 應用程式以讀取用量
+When off, asks Claude, ChatGPT and Antigravity directly	關閉時直接詢問 Claude、ChatGPT 和 Antigravity
+Asks the open Antigravity app, nothing leaves this PC	詢問已開啟的 Antigravity 應用程式，不會向外傳送任何內容
+No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	找不到 AI 應用程式。安裝 Claude、ChatGPT 或 Antigravity 並登入，即可在此查看用量。使用 Claude 時，請在應用程式中開啟一次 Code。
+Ignore automatic browser previews	忽略瀏覽器自動預覽
+Hide silent videos when the title does not match the active tab	標題與目前分頁不符時隱藏無聲影片

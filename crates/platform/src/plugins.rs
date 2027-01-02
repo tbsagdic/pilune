@@ -59,6 +59,25 @@ macro_rules! bundled {
 
 /// Plugin kèm sẵn. Phần lớn cần khoá của người dùng, chưa điền thì không gửi gì ra mạng.
 pub const BUNDLED: &[(&str, &str)] = bundled![
+    "tv-shows",
+    "on-this-day",
+    "earthquakes",
+    "game-deals",
+    "mastodon",
+    "wakatime",
+    "adguard-home",
+    "codeforces",
+    "bluesky",
+    "lastfm",
+    "holidays",
+    "hacker-news",
+    "todoist",
+    "toggl",
+    "chess",
+    "anilist",
+    "formula-one",
+    "football",
+    "home-assistant",
     "stocks",
     "coin",
     "crates-io",
@@ -100,9 +119,20 @@ fn watch_custom_plugins(folder: &Path) -> bool {
     })
 }
 
+/// Writes the stock manifests once. Later versions replace the ones that nobody edited since.
 fn install_local(folder: &Path) -> io::Result<()> {
     let marker = folder.join(".pilune-local-v1");
-    if marker.exists() { return Ok(()); }
+    if let Ok(installed) = fs::metadata(&marker).and_then(|m| m.modified()) {
+        for &(id, source) in LOCAL {
+            let path = folder.join(id).join("plugin.toml");
+            let untouched = fs::metadata(&path).and_then(|m| m.modified()).is_ok_and(|at| at <= installed);
+            if untouched && fs::read(&path).is_ok_and(|old| old != source.as_bytes()) {
+                fs::write(&path, source)?;
+                fs::File::options().write(true).open(&path)?.set_modified(installed)?;
+            }
+        }
+        return Ok(());
+    }
     fs::create_dir_all(folder)?;
     for &(id, source) in LOCAL {
         let dir = folder.join(id);
@@ -195,8 +225,13 @@ struct Entry {
 }
 
 impl Entry {
+    fn interval(&self) -> Duration {
+        let live = self.id == "football" && !self.face.chip.is_empty();
+        Duration::from_secs(if live { 60 } else { self.spec.interval })
+    }
+
     fn due(&self, now: Instant, is_open: bool) -> bool {
-        let due_open = is_open
+        let due_open = is_open && !matches!(self.id, "chess" | "holidays" | "tv-shows" | "on-this-day" | "game-deals")
             && self.errors == 0
             && self.last_ok.is_none_or(|(at, _)| now.saturating_duration_since(at) >= OPEN_STALE)
             && self.last_attempt.is_none_or(|at| now.saturating_duration_since(at) >= OPEN_STALE);
@@ -233,6 +268,7 @@ struct Shared {
     account_jobs: Vec<(WidgetId, Account)>,
     active: HashMap<WidgetId, Arc<AtomicBool>>,
     finished: Vec<(WidgetId, Option<&'static str>)>,
+    post: Option<(WidgetId, String)>,
     checks: std::collections::VecDeque<PluginCheck>,
     pending_secrets: Vec<(String, String, String)>,
     activity: games::Activity,
@@ -334,6 +370,7 @@ impl Plugins {
                 account_jobs: Vec::new(),
                 active: HashMap::new(),
                 finished: Vec::new(),
+                post: None,
                 checks: Default::default(),
                 pending_secrets: Vec::new(),
                 activity: games::Activity::default(),
@@ -387,6 +424,13 @@ impl Plugins {
 
     pub fn ask(&mut self, what: &Ask) {
         match what {
+            Ask::PluginPost(id, key) => {
+                let mut st = self.shared.0.lock().unwrap();
+                if !st.paused && st.post.is_none() && (st.open == Some(*id) || st.on.contains(id)) {
+                    st.post = Some((*id, key.clone()));
+                    self.shared.1.notify_one();
+                }
+            }
             Ask::CheckPlugin(check) => {
                 let mut st = self.shared.0.lock().unwrap();
                 st.checks.push_back((**check).clone());
@@ -443,12 +487,15 @@ impl Plugins {
             | Ask::CopyDiagnostics
             | Ask::ImportConfig
             | Ask::ClearArtworkCache
+            | Ask::Youtube(_)
             | Ask::SaveThemes(_)
             | Ask::PickColor(_)
             | Ask::Reset(_)
             | Ask::PasteThemeCode
             | Ask::ListCliModels(_)
             | Ask::PreviewGlaze
+            | Ask::PickFolder(..)
+            | Ask::OpenFolder(..)
             | Ask::CliSetup(..) => {}
         }
     }
@@ -641,7 +688,7 @@ fn run_loop(
                             e.last_attempt = Some(now);
                             e.errors = 0;
                             e.state = PluginState::Off;
-                            e.next_run = Some(now + Duration::from_secs(e.spec.interval));
+                            e.next_run = Some(now + e.interval());
                         }
                         changed = true;
                         summary
@@ -657,6 +704,10 @@ fn run_loop(
                     continue;
                 }
                 let now = Instant::now();
+                let post = st.post.take().filter(|(id, key)| {
+                    !st.paused && (st.open == Some(*id) || st.on.contains(id))
+                        && entries.iter().any(|e| e.bundled && e.id == *id && e.spec.has_action(&e.face, key))
+                });
                 let mut pick: Option<usize> = None;
                 let mut earliest: Option<Instant> = None;
 
@@ -692,7 +743,9 @@ fn run_loop(
                         changed = true;
                     }
 
-                    if e.due(now, is_open) {
+                    if post.as_ref().is_some_and(|(id, _)| *id == e.id) {
+                        pick = Some(idx);
+                    } else if e.due(now, is_open) {
                         if pick.is_none() {
                             pick = Some(idx);
                         }
@@ -719,7 +772,8 @@ fn run_loop(
                     let hist = e.history.clone();
                     let history_dir = st.history_dir.clone();
                     let google_token = e.google_token.clone();
-                    break Some((id, spec, dir, cfg, secs, sig, hist, history_dir, google_token, e.owner.clone()));
+                    break Some((id, spec, dir, cfg, secs, sig, hist, history_dir, google_token, e.owner.clone(),
+                        post.filter(|(target, _)| *target == id).map(|(_, key)| key)));
                 }
 
                 if changed {
@@ -740,7 +794,7 @@ fn run_loop(
             }
         };
 
-        let Some((id, spec, dir, cfg, mut secs, sig, hist, history_dir, google_token, owner)) = job else { continue };
+        let Some((id, spec, dir, cfg, mut secs, sig, hist, history_dir, google_token, owner, post)) = job else { continue };
         let oauth = account(&spec, &owner).filter(|(k, _)| secs.get(*k).is_some_and(|v| v.starts_with("\0oauth:")));
         let mut calendars = None;
         let (result, updated_token) = match oauth.map(|(key, flow)| flow.access().map(|token| (key, token))).transpose() {
@@ -750,7 +804,13 @@ fn run_loop(
                 if let Some((key, token)) = session {
                     secs.insert(key.into(), token);
                 }
-                execute_plugin_with(&spec, dir.as_deref(), &cfg, &secs, sig, hist, &history_dir, google_token, signed_in, &*log, &mut calendars)
+                if let Some(key) = post
+                    && let Err(error) = spec.prepare_post(&key, &cfg, &secs, local_now()).and_then(|req| fetch_json(&req))
+                {
+                    (Err(error), google_token)
+                } else {
+                    execute_plugin_with(&spec, dir.as_deref(), &cfg, &secs, sig, hist, &history_dir, google_token, signed_in, &*log, &mut calendars)
+                }
             }
         };
         let finished = Instant::now();
@@ -776,7 +836,7 @@ fn run_loop(
                     e.history = history;
                     e.last_ok = Some((finished, finished_unix));
                     e.errors = 0;
-                    e.next_run = Some(finished + Duration::from_secs(e.spec.interval));
+                    e.next_run = Some(finished + e.interval());
                     e.state = if wanted { PluginState::Ok(finished_unix) } else { PluginState::Off };
                 }
                 Err(raw_reason) => {
@@ -858,6 +918,9 @@ fn input_signature(spec: &Spec, cfg: &BTreeMap<String, String>, secs: &BTreeMap<
     };
     if spec.native() == Some("caldav") {
         mix(cfg.get("excluded").map_or("", String::as_str).as_bytes());
+    }
+    if spec.id == "on-this-day" {
+        mix(pilune_core::lang::code().as_bytes());
     }
     for f in &spec.fields {
         mix(f.key.as_bytes());
@@ -959,6 +1022,13 @@ fn load_all(
             }
             match Spec::parse(name, src) {
                 Ok(mut spec) => {
+                    if name == "holidays"
+                        && let Some(field) = spec.fields.iter_mut().find(|f| f.key == "country")
+                        && let Ok(region) = windows::Globalization::GeographicRegion::new().and_then(|v| v.CodeTwoLetter())
+                        && region.len() == 2
+                    {
+                        field.default = region.to_string_lossy().to_ascii_uppercase();
+                    }
                     if name == "polar"
                         && let Some(field) = spec.fields.iter_mut().find(|f| f.key == "timezone")
                         && let Ok(zone) = windows::Globalization::Calendar::new().and_then(|c| c.GetTimeZone())
@@ -1391,7 +1461,16 @@ fn fetch_json(req: &PreparedRequest) -> Result<Value, String> {
 
 fn fetch_with_timeout(req: &PreparedRequest, timeout: Duration) -> Result<Value, String> {
     let hdrs: Vec<(&str, &str)> = req.headers.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
-    let redirects = if req.uses_secret { Redirects::SameHost } else { Redirects::Follow };
+    // Codeforces allows a single call every two seconds, including setup checks.
+    if req.url.starts_with("https://codeforces.com/api/") {
+        static LAST: Mutex<Option<Instant>> = Mutex::new(None);
+        let mut last = LAST.lock().unwrap();
+        if let Some(at) = *last {
+            thread::sleep(Duration::from_millis(2100).saturating_sub(at.elapsed()));
+        }
+        *last = Some(Instant::now());
+    }
+    let redirects = if req.no_redirect { Redirects::Never } else if req.uses_secret { Redirects::SameHost } else { Redirects::Follow };
     let reply = http::send(
         &req.method,
         &req.url,
@@ -1402,7 +1481,14 @@ fn fetch_with_timeout(req: &PreparedRequest, timeout: Duration) -> Result<Value,
         redirects,
     )
     .map_err(connection_error)?;
-    let parsed = serde_json::from_slice::<Value>(&reply.body);
+    if reply.status == 204 && req.no_redirect && req.method == "POST" {
+        return Ok(Value::Null);
+    }
+    let parsed = if req.url.starts_with("https://lichess.org/api/games/user/") && reply.status == 200 {
+        serde_json::Deserializer::from_slice(&reply.body).into_iter::<Value>().collect::<Result<Vec<_>, _>>().map(Value::Array)
+    } else {
+        serde_json::from_slice::<Value>(&reply.body)
+    };
     if !(200..300).contains(&reply.status) {
         return Err(service_error(reply.status, &parsed.unwrap_or_default()));
     }
@@ -1416,6 +1502,15 @@ fn fetch_with_timeout(req: &PreparedRequest, timeout: Duration) -> Result<Value,
         || req.url.starts_with("https://api.x.com/") && v["data"].is_null()
         || req.url.starts_with("https://api.coingecko.com/") && v[0].is_null()
     {
+        return Err(service_error(404, &v));
+    }
+    if req.url.starts_with("https://codeforces.com/api/") && v["status"] == "FAILED" {
+        return Err(service_error(if v["comment"].as_str().is_some_and(|s| s.contains("limit")) { 429 } else { 404 }, &v));
+    }
+    if req.url.starts_with("https://ws.audioscrobbler.com/") && let Some(code) = v["error"].as_u64() {
+        return Err(service_error(match code { 6 => 404, 10 | 26 => 401, 29 => 429, _ => 503 }, &v));
+    }
+    if req.url == "https://graphql.anilist.co" && v["data"]["MediaListCollection"].is_null() {
         return Err(service_error(404, &v));
     }
     if req.url.starts_with("https://api.linear.app/") && v["data"]["viewer"].is_null() {
@@ -1603,6 +1698,12 @@ fn collect_data(
             }
         }
         data.insert(name, merged);
+    }
+    if matches!(spec.id.as_str(), "chess" | "tv-shows") && data.is_empty() { return Err(service_error(404, &Value::Null)); }
+    if spec.id == "home-assistant" && !cfg.get("entities").is_some_and(|ids|
+        ids.split(',').map(str::trim).any(|id| data["states"].as_array().is_some_and(|rows| rows.iter().any(|v| v["entity_id"] == id))))
+    {
+        return Err(service_error(404, &Value::Null));
     }
     Ok(data)
 }
@@ -1927,8 +2028,21 @@ mod tests {
         assert!(!load().iter().any(|e| e.id == "caldav"));
         fs::remove_file(dir.0.join("league/plugin.toml")).unwrap();
         let steam = dir.0.join("steam/plugin.toml");
-        fs::write(&steam, fs::read_to_string(&steam).unwrap().replace("Steam", "Steam A")).unwrap();
-        install_local(&dir.0).unwrap();
+        let put = |path: &Path, text: &str, edited: bool| {
+            fs::write(path, text).unwrap();
+            let at = fs::metadata(dir.0.join(".pilune-local-v1")).unwrap().modified().unwrap();
+            let at = if edited { at + Duration::from_secs(1) } else { at - Duration::from_secs(1) };
+            fs::File::options().write(true).open(path).unwrap().set_modified(at).unwrap();
+        };
+        put(&steam, &fs::read_to_string(&steam).unwrap().replace("Steam", "Steam A"), true);
+        // An old stock manifest that nobody edited follows the new version, each time it changes.
+        let epic = dir.0.join("epic/plugin.toml");
+        let new = fs::read_to_string(&epic).unwrap();
+        for _ in 0..2 {
+            put(&epic, &new.replace("m-plugin-epicgames", "f-games"), false);
+            install_local(&dir.0).unwrap();
+            assert_eq!(fs::read_to_string(&epic).unwrap(), new);
+        }
         let entries = load();
         assert!(!entries.iter().any(|e| e.id == "league"));
         assert!(entries.iter().any(|e| e.spec.name == "Steam A"));
@@ -2003,6 +2117,50 @@ arguments = { startAt = "{now|iso:date}" }
     }
 
     #[test]
+    fn home_control_rejects_even_same_origin_redirects() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let spec = Spec::parse("home-assistant", include_str!("../plugin/home-assistant/plugin.toml")).unwrap();
+        let cfg = BTreeMap::from([("host".into(), url), ("entities".into(), "light.desk".into())]);
+        let other = BTreeMap::from([("host".into(), "https://example.org".into())]);
+        assert_ne!(secret_owner(&spec, true, &cfg), secret_owner(&spec, true, &other));
+        let secrets = BTreeMap::from([("key".into(), "demo-key".into())]);
+        let post = spec.prepare_post("light.desk", &cfg, &secrets, local_now()).unwrap();
+        let server = thread::spawn(move || {
+            let (mut s, _) = listener.accept().unwrap();
+            let request = google::tests::read_http_request(&mut s);
+            assert!(request.starts_with("POST /api/services/light/toggle "));
+            assert!(request.contains("Bearer demo-key"));
+            s.write_all(b"HTTP/1.1 307 Redirect\r\nLocation: /other\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").unwrap();
+        });
+        let error = fetch_with_timeout(&post, Duration::from_secs(4)).unwrap_err();
+        server.join().unwrap();
+        assert!(error.contains("307") && !error.contains("demo-key"));
+    }
+
+    #[test]
+    fn adguard_home_scopes_credentials_and_rejects_redirects() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let spec = Spec::parse("adguard-home", include_str!("../plugin/adguard-home/plugin.toml")).unwrap();
+        let cfg = BTreeMap::from([("host".into(), url), ("user".into(), "admin".into())]);
+        let other = BTreeMap::from([("host".into(), "https://example.org".into()), ("user".into(), "admin".into())]);
+        assert_ne!(secret_owner(&spec, true, &cfg), secret_owner(&spec, true, &other));
+        let secrets = BTreeMap::from([("password".into(), "demo-pass".into())]);
+        let get = spec.prepare_request(0, &Map::new(), &cfg, &secrets, local_now()).unwrap().unwrap();
+        let server = thread::spawn(move || {
+            let (mut s, _) = listener.accept().unwrap();
+            let request = google::tests::read_http_request(&mut s);
+            assert!(request.starts_with("GET /control/status "));
+            assert!(request.contains("Basic YWRtaW46ZGVtby1wYXNz"));
+            s.write_all(b"HTTP/1.1 307 Redirect\r\nLocation: /other\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").unwrap();
+        });
+        let error = fetch_with_timeout(&get, Duration::from_secs(4)).unwrap_err();
+        server.join().unwrap();
+        assert!(error.contains("307") && !error.contains("demo-pass"));
+    }
+
+    #[test]
     fn check_with_local_server_only_saves_successful_drafts() {
         let dir = Temp::new();
         let reader: SecretReader = Arc::new(no_secrets);
@@ -2065,7 +2223,7 @@ pieces = [{{number = "{{r.value}}"}}]
             thread::sleep(Duration::from_millis(600));
         });
         let req = PreparedRequest { mcp: None, name: "demo".into(), method: "GET".into(), url,
-            headers: vec![], body: None, uses_secret: false };
+            headers: vec![], body: None, no_redirect: false, uses_secret: false };
         let err = fetch_with_timeout(&req, Duration::from_millis(200)).unwrap_err();
         assert!(err.contains("Chờ quá lâu"), "{err}");
         server.join().unwrap();

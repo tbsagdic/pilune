@@ -1,0 +1,49 @@
+name = "Động đất"
+description = "Trận động đất gần đây theo độ lớn tối thiểu"
+group = "Học tập"
+icon = "f-pulse"
+interval = 600
+guide = "https://earthquake.usgs.gov/fdsnws/event/1/"
+
+[[step]]
+text = "Chọn độ lớn tối thiểu rồi bật. Dữ liệu từ USGS."
+link = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php"
+
+[[field]]
+key = "min"
+label = "Độ lớn tối thiểu"
+placeholder = "4.5"
+help = "Ví dụ 2.5, 4.5 hoặc 6.0."
+default = "4.5"
+
+[[request]]
+name = "feed"
+url = "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minmagnitude={min_mag}&limit=8&orderby=time"
+
+[bar]
+pieces = [{ text = "{quakes[0].strength}", color = "{quakes[0].tone}", when = "{quakes[0].strength}" }]
+
+[[card]]
+kind = "big_number"
+icon = "f-pulse"
+value = "{quakes[0].strength}"
+note = "{quakes[0].place} · {quakes[0].when}"
+when = "{quakes[0].strength}"
+
+[[card]]
+kind = "rows"
+repeat = "quakes"
+title = "{place}"
+subtitle = "{when} · {clock}"
+value = "{strength}"
+color = "{tone}"
+link = "{link}"
+
+[[card]]
+kind = "note"
+text = "Không có trận động đất nào"
+when = "{quakes|count|map:0=1,*=}"
+
+[[card]]
+kind = "note"
+text = "USGS"

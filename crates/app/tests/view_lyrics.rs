@@ -46,6 +46,46 @@ const SONG: &str = "[00:00]Sáng nay phố gấp đôi
 [00:46]Bên kia một dòng sông";
 
 #[test]
+fn lyrics_sync_follows_playback_and_is_specific_to_one_recording() {
+    let ink = Ink::new().unwrap();
+    let mut app = sample::app(&|name| sample_pic(&ink, name));
+    let m = app.media.as_mut().unwrap();
+    m.length = 57000;
+    m.position = 7100;
+    m.playing = false;
+    m.can_seek = true;
+    let key = track_key(m).unwrap();
+    let id = key.id();
+    app.config.music.lyrics = true;
+    app.lyrics.insert(key, Some(parse_lrc("[00:01]one\n[00:03]two\n[00:06]three")));
+    app.on(0, Msg::Do(0, Action::Open(Place::Panel(Page::Lyrics))));
+    let sync = |key, row| Msg::Do(0, Action::Lyric(Do::Sync(key, row)));
+    app.on(1, sync(id, Some(1)));
+    assert_eq!(app.lyric_delay(id), 4100);
+    assert_eq!(app.current_lyric(), Some("two"));
+    app.on(2, sync(id + 1, Some(0)));
+    assert_eq!(app.lyric_delay(id + 1), 0);
+    app.on(3, Msg::Do(0, Action::Lyric(Do::Seek(id, 2))));
+    assert_eq!(app.media.as_ref().unwrap().position, 10100);
+    app.on(4, sync(id, None));
+    assert!(app.saved.lyric_delays.is_empty());
+
+    // A shorter intro needs the opposite sign. Replaying the same title with
+    // a different duration must not inherit that correction.
+    app.media.as_mut().unwrap().position = 2000;
+    app.on(5, sync(id, Some(1)));
+    assert_eq!(app.lyric_delay(id), -1000);
+    assert_eq!(app.current_lyric(), Some("two"));
+    app.on(6, Msg::Do(0, Action::Lyric(Do::Seek(id, 2))));
+    assert_eq!(app.media.as_ref().unwrap().position, 5000);
+    let mut alternate = app.media.clone().unwrap();
+    alternate.length += 20_000;
+    let alternate_id = track_key(&alternate).unwrap().id();
+    assert_eq!(app.lyric_delay(alternate_id), 0);
+    assert_eq!(app.lyric_position(&alternate, alternate_id, 6), 5000);
+}
+
+#[test]
 fn lyrics_gallery_and_clicks() {
     let ink = Ink::new().unwrap();
     let mut app = sample::app(&|name| sample_pic(&ink, name));
@@ -266,6 +306,46 @@ fn held_lyric_and_seek_bar_belong_to_the_original_track() {
     let (_, new) = controls("Mây");
     app.on(1, Msg::Do(0, click));
     assert_eq!((app.seeking(), old == new), (false, false));
+}
+
+#[test]
+fn the_sleep_timer_opens_from_the_lyrics_page_and_shows_what_is_left() {
+    use pilune_core::{color::Color, music_timer::Do as Timer};
+    use pilune_ui::{hit, node::{Gesture, col}};
+    let ink = Ink::new().unwrap();
+    let mut app = sample::app(&|name| sample_pic(&ink, name));
+    let m = app.media.as_mut().unwrap();
+    (m.length, m.position, m.at, m.playing) = (57_000, 7_000, 0, true);
+    let key = track_key(m).unwrap();
+    app.lyrics.insert(key, Some(parse_lrc(SONG)));
+    let page = |app: &pilune_core::app::App, name: &str, light: bool| {
+        let mut n = view::lyrics(&Cx::new(app, 0, &ink), 438., 510.);
+        if light { pilune::frames::light_content(&mut n); }
+        let back = if light { Color::rgb(0xf4f0ee) } else { Color::rgb(0x1c1c20) };
+        let n = col([n]).bg(back);
+        let l = layout(&ink, &n, 438., 510.);
+        check_buttons(name, &n, &l);
+        if let Ok(out) = std::env::var("PILUNE_OUT") {
+            save_png(&paint(&ink, &n, &l, 1.5), &std::path::Path::new(&out).join(format!("{name}.png"))).unwrap();
+        }
+        let tree = hit::build(&n, &l, (0., 0.), &Default::default());
+        tree.targets.iter().filter_map(|t| match t.gesture(Gesture::Click) {
+            Some(Action::MusicTimer(what)) => Some(*what),
+            _ => None,
+        }).collect::<Vec<_>>()
+    };
+    assert_eq!(page(&app, "sleep-timer-closed", false), [Timer::Open]);
+    app.on(0, Msg::Do(0, Action::MusicTimer(Timer::Open)));
+    let choices = [Timer::Open, Timer::Minutes(15), Timer::Minutes(30), Timer::Minutes(60), Timer::Song];
+    assert_eq!(page(&app, "sleep-timer-dark", false), choices);
+    assert_eq!(page(&app, "sleep-timer-light", true), choices);
+    app.on(0, Msg::Do(0, Action::MusicTimer(Timer::Minutes(30))));
+    assert_eq!(page(&app, "sleep-timer-set", false), [Timer::Open]);
+    app.on(0, Msg::Do(0, Action::MusicTimer(Timer::Open)));
+    assert_eq!(page(&app, "sleep-timer-set-open", false).last(), Some(&Timer::Off));
+    // A live stream has no end to wait for.
+    app.media.as_mut().unwrap().length = 0;
+    assert!(!page(&app, "sleep-timer-stream", false).contains(&Timer::Song));
 }
 
 #[test]

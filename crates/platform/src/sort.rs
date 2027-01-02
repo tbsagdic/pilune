@@ -18,7 +18,7 @@ use std::sync::{Arc, Mutex, mpsc};
 use pilune_core::data::Pic;
 use pilune_core::msg::{Emit, Event};
 use pilune_core::sort::{
-    Ask, Batch, BrokenRule, Folder, ICON_DIR, ICON_FILE, Kind, SortConfig, format_toml, icon_key_for_kind,
+    Ask, Batch, BrokenRule, Folder, ICON_DIR, ICON_FILE, Kind, SortConfig, english_folders, format_toml, icon_key_for_kind,
     icon_key_for_name, normalize_path, parse_toml, preset_by_kind,
 };
 
@@ -424,7 +424,11 @@ fn flush_sort_config(
 fn load_config(path: &Path) -> SortConfig {
     let ext = to_extended(path);
     match fs::read_to_string(&ext) {
-        Ok(text) if !text.trim().is_empty() => parse_toml(&text),
+        Ok(text) if !text.trim().is_empty() => {
+            let mut config = parse_toml(&text);
+            english_folders(&mut config.folders, |dir| to_extended(Path::new(dir)).exists());
+            config
+        }
         Ok(_) => SortConfig {
             ignore: Vec::new(),
             folders: default_folders(),

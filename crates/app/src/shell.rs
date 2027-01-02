@@ -12,15 +12,16 @@ use std::time::{Duration, Instant};
 use pilune_core::app::{App, EdgePeek, Open, Pill};
 use pilune_core::config::{Config, Edge, Edit, FullscreenBar, MotionFeel, SnapTool, Value, WeekStart};
 use pilune_core::data::{MonitorId, Ms, Rect, Tool, TrayClick, TrayId, WindowId};
+use pilune_core::coding::ClipDo;
 use pilune_core::msg::{Action, Card, Effect, Emit, Event, Hot, Menu, Msg, Place, Why};
-use pilune_core::update::{Update, ready_notice};
-use pilune_core::{layout, procs, settings, snap as core_snap, taskmgr, widget};
+use crate::view::pill::{admin_hint, admin_update};
+use pilune_core::{layout, procs, record, settings, snap as core_snap, taskmgr, widget};
 use pilune_platform::agents::T3;
 use pilune_platform::apps::{self, Apps};
 use pilune_platform::arrange::Arrange;
 use pilune_platform::artwork::{ArtPlayer, ArtworkSource};
 use pilune_platform::catalog::{self, Catalog};
-use pilune_platform::clips::{Clips, DragImage};
+use pilune_platform::clips::{Clips, DragImage, DraggedClips};
 use pilune_platform::control::{self, ControlCenter};
 use pilune_platform::dev::Dev;
 use pilune_platform::discord::{self, Discord, SignIn};
@@ -86,6 +87,7 @@ mod stage;
 use crate::check::Check;
 use crate::frames;
 use crate::snap::{PinEvent, PinnedSnap, SnapOut, SnapOverlay};
+use pilune_platform::snap::record::{Frame as RecordFrame, Recording};
 use crate::view::{self, ARROW, Cluster, Cx, LYRIC_W, lyric_room, tray_key};
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -115,6 +117,7 @@ const TIMER_BAR_NEAR: usize = 13;
 const TIMER_TASKBAR: usize = 14;
 const TIMER_VOICE_FLY: usize = 18;
 const TIMER_GLASS: usize = 19;
+const TIMER_VIDEO: usize = 23;
 const TIMER_SHOT_FLY: usize = 20;
 const TIMER_DRAG_CLEAN: usize = 21;
 const TIMER_WIDGET_DRAG: usize = 22;
@@ -204,20 +207,15 @@ mod term;
 mod diagnostics;
 mod float;
 mod desktop_widgets;
-
-fn admin_update() -> &'static str {
-    pilune_core::t!("Bấm để cập nhật trợ thủ quản trị", "Click to update the administrator helper")
-}
-
-fn admin_hint() -> &'static str {
-    pilune_core::t!("Game này chạy quyền quản trị nên Windows giữ Alt+Tab", "This game runs as administrator, so Windows keeps Alt+Tab")
-}
+mod corners;
 
 enum Item {
     Pad(isize, PadGesture),
     PadChanged,
+    DrivesChanged,
     Stage(pilune_platform::desks::stage::Update),
     StageClick(usize, stage::Click),
+    Youtube(std::sync::Weak<AtomicBool>, Ms, Option<pilune_core::data::Pic>),
     PreparePage(MonitorId, usize),
     AdminSetup(bool, bool),
     AdminStatus(bool),
@@ -229,7 +227,7 @@ enum Item {
     Pick(Pick),
     Prompt(prompt::Cmd),
     Snap(SnapOut),
-    DragImage(DragImage),
+    DragClips(DraggedClips),
     SnapReopen(pilune_core::data::Bitmap),
     Pin(PinEvent),
     PinnedTodoMoved([i32; 2]),
@@ -382,7 +380,14 @@ const JUMP_MS: Ms = 620;
 
 mod video;
 
+struct Youtube {
+    key: (u64, bool),
+    _pending: Arc<AtomicBool>,
+    _receiver: Option<pilune_platform::youtube::Receiver>,
+}
+
 struct Shell {
+    youtube: Option<Youtube>,
     taskbar_attempt: u8,
     taskbar_starting: bool,
     next_ram: Ms,
@@ -402,6 +407,7 @@ struct Shell {
     /// Danh sách màn hình gốc theo DPI của Windows, trước khi nhân hệ số `[appearance] size`.
     raw_screens: Vec<Screen>,
     monitors: Vec<Monitor>,
+    corners: Vec<corners::Target>,
     stage: Option<Box<stage::Strip>>,
     pop: Win<Action>,
     pop_on: Option<MonitorId>,
@@ -412,6 +418,10 @@ struct Shell {
     switch: Win<Action>,
     /// Cửa sổ toàn màn hình đã nhường chỗ cho bảng Alt+Tab, để trả lại khi huỷ chọn.
     switch_back: Option<HWND>,
+    /// The window whose preview the pointer rests on, shown in full.
+    peek: Option<pilune_platform::peek::Peek>,
+    /// Tells the keyboard hooks that the switcher is open, when it stays open without Alt.
+    switch_open: Option<pilune_platform::keys::SwitcherOpen>,
     /// Đợi luồng kích hoạt chuyển tiêu điểm trước khi ẩn bảng đang ở trước.
     switch_wait: Option<Instant>,
     screens_pending: bool,
@@ -441,6 +451,8 @@ struct Shell {
     /// Các ảnh đã ghim nổi lên màn hình.
     prompt: Option<Box<prompt::Prompt>>,
     pinned_snaps: Vec<PinnedSnap>,
+    recording: Option<Recording>,
+    record_frame: Option<RecordFrame>,
     /// Cửa sổ đang giữ quyền gõ, và cửa sổ của app khác để trả lại khi đóng.
     typing: Option<Role>,
     /// Mạng Wi-Fi đang có ô mật khẩu.
@@ -470,7 +482,7 @@ struct Shell {
     opt: Options,
     check: Option<Check>,
     voice_float: Option<float::VoiceFloat>,
-    dragged_images: Vec<(Instant, DragImage)>,
+    dragged_clips: Vec<(Instant, DraggedClips)>,
     pending_shot: bool,
     shot_flight: Option<Win<Action>>,
     pinned_todos: Option<PinnedTodos>,
@@ -589,6 +601,7 @@ fn start(opt: Options) -> windows::core::Result<()> {
     #[cfg(feature = "measure")]
     pilune_ui::measure::startup("Ui");
     HOST_QUEUE.set(Arc::downgrade(&queue));
+    queue.push(Item::DrivesChanged);
     let host = host_window()?;
     let raw_screens = match screens::screens() {
         Ok(screens) => screens,
@@ -610,6 +623,16 @@ fn start(opt: Options) -> windows::core::Result<()> {
     });
     let first_open = files.config_created();
     first_run(&files, &mut config, !opt.check, first_open);
+    if !opt.check && !first_open && !pilune_core::update::reached(&saved.seen_version, "0.2.6") {
+        for (key, value) in config.screenshot.take_keys(pilune_platform::snap::print_screen_free()) {
+            files.edit(&Edit::Put("screenshot".into(), key.into(), value));
+        }
+        // Every file from before 0.2.6 names the old default.
+        if !config.quota.antigravity_app {
+            config.quota.antigravity_app = true;
+            files.edit(&Edit::Put("quota".into(), "antigravity_app".into(), Value::Bool(true)));
+        }
+    }
     apply_language(&config);
     apply_look_ui(&ui, &config);
     let screens = scale_screens(&raw_screens, &config);
@@ -663,7 +686,7 @@ fn start(opt: Options) -> windows::core::Result<()> {
         ),
         apps: Apps::start(&worker, emit.clone()),
         landing: (!opt.check).then(Landing::start),
-        media: MediaSource::start(emit.clone(), pilune_ui::load_cover),
+        media: MediaSource::start(emit.clone(), pilune_ui::load_cover, config.music.ignore_browser_previews),
         notices: Notices::start(&worker, own_banners(&config, opt.check, hidden.is_some()), emit.clone()),
         machine: Machine::start(&worker, emit.clone()),
         procs: Procs::start(&worker, emit.clone()),
@@ -708,7 +731,7 @@ fn start(opt: Options) -> windows::core::Result<()> {
         update: Updater::start(&worker, config.updates.auto && !opt.check, emit.clone(), files.logger()),
         hidden,
     };
-    src.apps.watch_bounds(config.bar.auto_hide.smart() || config.bar.round_window_corners);
+    src.apps.watch_bounds(config.bar.auto_hide.smart() || config.bar.round_window_corners || config.bar.solid_maximized);
     src.apps.configure(&config);
     if !config.start.background.is_empty() {
         let dir = files.local().join("start-background");
@@ -756,6 +779,7 @@ fn start(opt: Options) -> windows::core::Result<()> {
     switch.raw_input(src.shelf.shell_moves(switch.hwnd()));
     #[cfg(feature = "measure")]
     pilune_ui::measure::startup("cửa sổ phụ");
+    let _ = pilune_core::emoji::DRAWS.set(pilune_ui::text::draws_emoji);
     let mut app = App::new(config, saved);
     let folder_emit = emit.clone();
     worker::aside(move || {
@@ -810,6 +834,7 @@ fn start(opt: Options) -> windows::core::Result<()> {
     let drawer = pilune_platform::drawer::Drawer::new(emit.clone(), files.local().to_path_buf());
     let window_apps = Arc::new(Mutex::new(HashMap::<WindowId, String>::new()));
     let mut shell = Shell {
+        youtube: None,
         taskbar_attempt: 0,
         taskbar_starting: false,
         focus_read: None,
@@ -828,6 +853,7 @@ fn start(opt: Options) -> windows::core::Result<()> {
         ui,
         raw_screens,
         monitors: Vec::new(),
+        corners: Vec::new(),
         stage: None,
         pop,
         pop_on: None,
@@ -835,6 +861,8 @@ fn start(opt: Options) -> windows::core::Result<()> {
         pop_frames: Vec::new(),
         switch,
         switch_back: None,
+        peek: None,
+        switch_open: None,
         switch_wait: None,
         screens_pending: false,
         glass_probe: None,
@@ -856,6 +884,8 @@ fn start(opt: Options) -> windows::core::Result<()> {
         snapping: None,
         prompt: None,
         pinned_snaps: Vec::new(),
+        recording: None,
+        record_frame: None,
         typing: None,
         asking: None,
         clips_focus: None,
@@ -879,7 +909,7 @@ fn start(opt: Options) -> windows::core::Result<()> {
         opt,
         check: opt.check.then(Check::new),
         voice_float: None,
-        dragged_images: Vec::new(),
+        dragged_clips: Vec::new(),
         pending_shot: false,
         shot_flight: None,
         pinned_todos: None,
@@ -897,6 +927,11 @@ fn start(opt: Options) -> windows::core::Result<()> {
     shell.set_screens(screens, &mut effects)?;
     shell.sync_machine_need();
     shell.src.apps.desktop_widgets(!shell.app.saved.desktop.is_empty());
+    if !opt.check && pilune_platform::youtube::installed() {
+        shell.app.youtube.ready = true;
+        let local = shell.files.local().to_path_buf();
+        worker::aside(move || pilune_platform::youtube::refresh(&local));
+    }
     #[cfg(feature = "measure")]
     pilune_ui::measure::startup("cửa sổ thanh");
     shell.render();
@@ -1005,6 +1040,20 @@ fn hidden_settings_skip_frames_until_restored() {
     assert!(settings_should_render(false, false, || false));
     assert!(settings_should_render(true, false, || panic!()));
     assert!(settings_should_render(false, true, || panic!()));
+}
+
+fn restart_in_recovery(what: pilune_core::msg::Sys, shift: bool) -> bool {
+    what == pilune_core::msg::Sys::Restart && shift
+}
+
+#[test]
+fn shift_only_changes_restart() {
+    use pilune_core::msg::Sys;
+    assert!(restart_in_recovery(Sys::Restart, true));
+    assert!(!restart_in_recovery(Sys::Restart, false));
+    for what in [Sys::ShutDown, Sys::Sleep, Sys::SignOut, Sys::Hibernate] {
+        assert!(!restart_in_recovery(what, true));
+    }
 }
 
 fn system_failure(what: pilune_core::msg::Sys) -> Option<Event> {
@@ -1141,6 +1190,10 @@ fn first_run(files: &Files, config: &mut Config, write: bool, new: bool) {
         }
         config.clock.twelve_hour = twelve;
         config.calendar.week_start = week;
+        config.screenshot.print_screen = pilune_platform::snap::print_screen_free();
+        if write && !config.screenshot.print_screen {
+            files.edit(&Edit::Put("screenshot".into(), "print_screen".into(), Value::Bool(false)));
+        }
     }
     if config.apps.pinned.is_none() {
         let pins = apps::taskbar_pins();
@@ -1207,6 +1260,8 @@ fn keys_want(config: &Config, hidden: bool) -> Want {
         win: config.start.win_key,
         disable_game_win: config.keys.block_win_in_games,
         tab: config.start.alt_tab,
+        tab_stays: config.start.alt_tab_stays,
+        alt_space: config.keys.alt_space,
         win_a: config.keys.win_a,
         win_b: config.keys.win_b,
         win_v: config.keys.win_v && config.clipboard.enabled,
@@ -1222,8 +1277,12 @@ fn keys_want(config: &Config, hidden: bool) -> Want {
             .enabled
             .then(|| core_snap::parse_shortcut(&config.chat.shortcut))
             .flatten(),
+        modes: std::array::from_fn(|i| core_snap::parse_shortcut(&config.modes.get(i)?.shortcut)),
         snap: pilune_snap
             .then(|| core_snap::parse_shortcut(&config.screenshot.shortcut))
+            .flatten(),
+        record: pilune_snap
+            .then(|| core_snap::parse_shortcut(&config.record.shortcut))
             .flatten(),
         terminal: config.terminal.hotkey(),
         workspaces: hidden && config.dock.workspaces
@@ -1417,6 +1476,21 @@ fn bar_click_modifiers_only_apply_to_launchers() {
     assert_eq!(bar_click(Action::StartButton, true, true), Action::StartButton);
 }
 
+#[test]
+fn holding_a_file_over_a_window_activates_it_without_a_click() {
+    let ink = pilune_ui::Ink::new().unwrap();
+    let mut app = pilune_core::sample::app(&|name| pilune_ui::sample_pic(&ink, name));
+    let entry = app.apps.iter().find(|a| !a.windows.is_empty()).unwrap();
+    let id = entry.windows[0].id;
+    let hover = |action| Msg::Do(0, drag_target(Some(&action)));
+    assert_eq!(drag_target(Some(&Action::AppClick(entry.id.clone()))), Action::DragApp(entry.id.clone()));
+    app.on(1, hover(Action::WindowClick(id)));
+    assert!(!app.on(500, Msg::Event(Event::Wake)).contains(&Effect::Activate(id)));
+    assert!(app.on(501, Msg::Event(Event::Wake)).contains(&Effect::Activate(id)));
+    assert!(app.open.is_none());
+    assert_eq!(drag_target(None), Action::DragAway);
+}
+
 fn drag_target(click: Option<&Action>) -> Action {
     match click {
         Some(Action::AppClick(id)) => Action::DragApp(id.clone()),
@@ -1442,6 +1516,14 @@ fn item(input: Input<Action>, role: Role, monitor: MonitorId) -> Item {
                 (GetAsyncKeyState(i32::from(VK_CONTROL.0)) < 0, GetAsyncKeyState(i32::from(VK_SHIFT.0)) < 0)
             };
             Item::Msg(Msg::Do(monitor, Action::TaskMgr(taskmgr::Do::RowClick { key, ctrl, shift })))
+        }
+        // A click means something else while Ctrl or Shift is held: the row joins the picked ones.
+        Input::Do(action @ (Action::Clip(ClipDo::Paste { id, plain: false }) | Action::ClipCopy(id))) if matches!(role, Role::Pill(_)) => {
+            // SAFETY: Read modifiers while processing the row click.
+            let (ctrl, shift) = unsafe {
+                (GetAsyncKeyState(i32::from(VK_CONTROL.0)) < 0, GetAsyncKeyState(i32::from(VK_SHIFT.0)) < 0)
+            };
+            Item::Msg(Msg::Do(monitor, if ctrl || shift { Action::Clip(ClipDo::Pick { id, shift }) } else { action }))
         }
         Input::Do(Action::ShelfOpen(path)) => {
             // SAFETY: Read modifiers while processing the row click.
@@ -1504,7 +1586,7 @@ fn kind(item: &Item) -> &'static str {
 }
 
 impl Shell {
-    fn pump(&mut self) -> Option<DragImage> {
+    fn pump(&mut self) -> Option<DraggedClips> {
         let mut drag = None;
         if crate::ram::due(now(), &mut self.next_ram) {
             let pics = crate::ram::images(&self.app);
@@ -1532,6 +1614,21 @@ impl Shell {
             let mut items = self.queue.take();
             if items.is_empty() {
                 break;
+            }
+            // A frame does not invalidate the taskbars, desktop widgets or settings.
+            if let [Item::Youtube(source, at, frame)] = &mut items[..]
+                && let Some(pending) = source.upgrade()
+                && let Some(media) = &self.app.media
+                && pilune_core::lyrics::media_position(media, now()).abs_diff(*at) <= 180
+            {
+                pending.store(false, Ordering::Release);
+                self.app.youtube.track = self.youtube.as_ref().map(|y| y.key.0);
+                if let Some(frame) = frame.take() && let Some(open) = &self.app.open {
+                    self.app.youtube.frame = Some(frame);
+                    self.timer(TIMER_VIDEO, Some(1000));
+                    self.render_pill(open.monitor);
+                }
+                continue;
             }
             // Move the existing surface without rebuilding the bar or the widget on every mouse move.
             if items.iter().all(|item| matches!(item, Item::DesktopDrag(d) if !d.done)) {
@@ -1618,7 +1715,28 @@ impl Shell {
                         self.app.touchpad = touchpad::connected().then(touchpad::windows_gestures);
                         self.cancel_pad(&mut effects);
                     }
+                    Item::DrivesChanged => {
+                        let emit = self.emit.clone();
+                        worker::aside(move || emit(Event::Sticks(pilune_platform::usb::list())));
+                    }
                     Item::Msg(msg) => self.feed(msg, &mut effects),
+                    Item::Youtube(source, at, frame) => {
+                        if let Some(pending) = source.upgrade() {
+                            pending.store(false, Ordering::Release);
+                            self.app.youtube.track = self.youtube.as_ref().map(|y| y.key.0);
+                            if !self.app.seeking() && let Some(media) = self.app.media.as_mut() {
+                                let tick = now();
+                                if pilune_core::lyrics::media_position(media, tick).abs_diff(at) > 180 {
+                                    (media.position, media.at) = (at, tick);
+                                    self.feed(Msg::Event(Event::Wake), &mut effects);
+                                }
+                            }
+                            if frame.is_some() {
+                                self.app.youtube.frame = frame;
+                                self.timer(TIMER_VIDEO, Some(1000));
+                            }
+                        }
+                    }
                     Item::PreparePage(i, page) => self.prepare_page(i, page),
                     Item::Pick(Pick::Move { x, y, area }) => self.loupe(x, y, &area),
                     Item::Pick(Pick::Done(color)) => {
@@ -1637,7 +1755,7 @@ impl Shell {
                             self.prompt = None;
                         }
                     }
-                    Item::DragImage(image) => drag = Some(image),
+                    Item::DragClips(clips) => drag = Some(clips),
                     Item::Snap(out) => {
                         self.snapping = None;
                         self.on_snap_out(out);
@@ -1834,6 +1952,7 @@ impl Shell {
                     }
                 }
                 if let Some((lyrics, status)) = quiet_changes
+                    && !(lyrics && self.app.config.bar.zones().into_iter().flatten().any(|id| id == "lyrics"))
                     && self.refresh_clusters(status, machine_changed)
                 {
                     if lyrics {
@@ -1921,13 +2040,6 @@ impl Shell {
             }
         }
         let msg = match msg {
-            Msg::Do(m, Action::PillClick) if matches!(&self.app.pill, Pill::Said(s) if s == admin_hint() || s == admin_update()) =>
-                Msg::Do(m, Action::Settings(settings::Do::Open(settings::Tab::Startup))),
-            Msg::Do(m, Action::PillClick) if matches!((&self.app.pill, &self.app.update), (Pill::Said(s), Update::Ready(v)) if *s == ready_notice(v)) =>
-                Msg::Do(m, Action::Settings(settings::Do::Open(settings::Tab::About))),
-            msg => msg,
-        };
-        let msg = match msg {
             Msg::Do(MonitorId::MAX, action) => Msg::Do(self.pop_on.unwrap_or(0), action),
             msg => msg,
         };
@@ -1973,6 +2085,10 @@ impl Shell {
             msg => msg,
         };
         match &msg {
+            Msg::Event(Event::ForegroundMaximized) => {
+                if let Some(hidden) = &self.src.hidden { hidden.request_fit(); }
+                return;
+            }
             Msg::Event(Event::ReducedMotion(on)) => {
                 self.ui.reduced_motion(*on);
                 if *on {
@@ -2287,8 +2403,11 @@ impl Shell {
             self.src.repos = Repos::start(&self.worker, c.start.project_folders.clone(), self.emit.clone());
             self.src.repos.count_commits(c.github.enabled);
         }
-        self.src.apps.watch_bounds(c.bar.auto_hide.smart() || c.bar.round_window_corners);
+        self.src.apps.watch_bounds(c.bar.auto_hide.smart() || c.bar.round_window_corners || c.bar.solid_maximized);
         self.src.apps.configure(c);
+        if c.music.ignore_browser_previews != old.music.ignore_browser_previews {
+            self.src.media.ignore_previews(c.music.ignore_browser_previews);
+        }
         if external(c, self.app.workspace_rest) != self.src.glaze.is_some() {
             self.src.glaze = external(c, self.app.workspace_rest).then(|| Glaze::start(&self.worker, self.emit.clone()));
             self.app.workspaces = None;
@@ -2568,7 +2687,7 @@ impl Shell {
     // A revealed bar has gaps that belong to the app below, so leaving an island is not leaving the bar.
     // Ask for the cursor only while the bar is out, never while it is tucked.
     fn watch_bar_edge(&mut self) {
-        let want = !self.app.away && self.app.config.bar.auto_hide.enabled() && self.app.bar_up.is_some();
+        let want = !self.app.away && self.app.bar_up.is_some_and(|i| self.app.bar_visits(i));
         if want != self.watch_edge {
             self.watch_edge = want;
             self.edge_near = None;
@@ -2647,6 +2766,8 @@ impl Shell {
     // ---- Dựng hình ----
 
     fn render(&mut self) {
+        self.ui.hide_from_capture(self.app.config.screenshot.hide_pilune);
+        self.sync_corners();
         let _cost = crate::ram::cost("build");
         if self.src.hidden.as_ref().is_some_and(Hidden::stopped) {
             self.src.spaces = None;
@@ -2695,7 +2816,8 @@ impl Shell {
 
     fn refresh_clusters(&mut self, clock: bool, sample: bool) -> bool {
         if !clock && !sample { return true; }
-        if self.app.bar_focus.is_some() { return false; }
+        // A number that comes or goes moves everything next to it.
+        if self.app.bar_focus.is_some() || sample && self.app.meters.changed { return false; }
         for i in 0..self.monitors.len() {
             if !self.bar_visible(i) { continue; }
             let w = self.logical_width(i);
@@ -2707,7 +2829,31 @@ impl Shell {
         true
     }
 
+    fn sync_youtube(&mut self) {
+        let app = &self.app;
+        let video = matches!(app.open, Some(Open { place: Place::Panel(pilune_core::msg::Page::Home), .. }))
+            && app.tile_page("music") == Some(app.page_index());
+        let target = app.media.as_ref().filter(|m| app.youtube.ready && m.playing && !app.away && app.config.music.video_preview
+            && (video || app.config.music.lyrics)).and_then(pilune_core::lyrics::track_key);
+        if self.youtube.as_ref().map(|s| s.key) == target.as_ref().map(|k| (k.id(), video)) { return; }
+        self.youtube = None;
+        self.app.youtube.frame = None;
+        self.timer(TIMER_VIDEO, None);
+        if let Some(track) = target {
+            let pending = Arc::new(AtomicBool::new(false));
+            let owner = Arc::downgrade(&pending);
+            let queue = self.queue.clone();
+            let receiver = pilune_platform::youtube::listen(&track.title, u64::from(track.duration_s) * 1000, video, move |at, frame| {
+                if let Some(flag) = owner.upgrade() && !flag.swap(true, Ordering::AcqRel) {
+                    queue.push(Item::Youtube(owner.clone(), at, frame));
+                }
+            });
+            self.youtube = Some(Youtube { key: (track.id(), video), _pending: pending, _receiver: receiver });
+        }
+    }
+
     fn render_once(&mut self) {
+        self.sync_youtube();
         self.set_fs_edge();
         self.watch_bar_edge();
         if self.stage.is_some() { self.render_stage(); }
@@ -3325,6 +3471,10 @@ impl Shell {
     }
 
     fn render_switch(&mut self) {
+        let stays = self.app.config.start.alt_tab_stays && self.app.switch.is_some();
+        if stays != self.switch_open.is_some() {
+            self.switch_open = if stays { pilune_platform::keys::SwitcherOpen::hold() } else { None };
+        }
         let on = self.app.visible_switch().map(|s| s.monitor).filter(|&i| i < self.monitors.len());
         if let Some(since) = self.switch_wait {
             // SW_HIDE khi bảng còn ở trước có thể làm Windows tự kích hoạt lại game.
@@ -3645,7 +3795,7 @@ impl Shell {
         if let Some(v) = &self.pinned_todos {
             out.push(v.win.hwnd().0 as isize);
         }
-        if !self.app.config.screenshot.include_settings && let Some(s) = &self.settings {
+        if let Some(s) = &self.settings {
             out.push(s.hwnd().0 as isize);
         }
         if let Some(t) = &self.taskmgr {
@@ -3660,15 +3810,81 @@ impl Shell {
         out
     }
 
-    fn start_snap(&mut self) {
+    fn record(&mut self, ask: record::Ask) {
+        use pilune_platform::snap::record::{News, Options, reason};
+        use record::{Ask, Heard};
+        match ask {
+            Ask::Choose => self.start_snap(true, false),
+            Ask::Frame(plan) => {
+                let Some(m) = self.monitors.get(plan.monitor) else { return };
+                let info = &m.screen.info;
+                self.record_frame = RecordFrame::show(plan.area, info.rect, info.scale, pilune_core::color::BAD)
+                    .unwrap_or_else(|e| { self.files.log("record-frame", &e.to_string()); None });
+            }
+            Ask::Start(plan) => {
+                let emit = self.emit.clone();
+                let Some(m) = self.monitors.get(plan.monitor) else {
+                    return emit(Event::Record(Heard::Ended(Err(pilune_core::t!("Không quay được màn hình này", "Could not record this display").into()))));
+                };
+                let (on, c) = (m.screen.info.rect, &self.app.config.record);
+                let options = Options {
+                    display: m.screen.handle,
+                    area: Rect { x: plan.area.x - on.x, y: plan.area.y - on.y, ..plan.area },
+                    folder: c.folder.clone(),
+                    fps: c.fps,
+                    pointer: plan.extras.pointer,
+                    sound: plan.extras.sound,
+                    microphone: plan.extras.microphone,
+                };
+                let (say, log) = (self.emit.clone(), self.files.logger());
+                let started = Recording::start(options, move |news| say(Event::Record(match news {
+                    News::Started => Heard::Started,
+                    News::NoSound => Heard::Say(pilune_core::t!("Không lấy được âm thanh máy, vẫn đang quay", "No PC sound. Still recording").into()),
+                    News::NoMicrophone => Heard::Say(pilune_core::t!("Không dùng được micro, vẫn đang quay", "No microphone. Still recording").into()),
+                    News::Early => Heard::Say(pilune_core::t!("Màn hình đổi hoặc ổ đĩa sắp đầy nên đã dừng quay", "The display changed or the disk is almost full. Recording stopped").into()),
+                })), move |result| {
+                    if let Err(e) = &result { log("record", &e.to_string()); }
+                    emit(Event::Record(Heard::Ended(match result {
+                        Ok(path) => Ok(pilune_core::data::DownloadDone {
+                            name: path.file_name().unwrap_or_default().to_string_lossy().into_owned(),
+                            path: path.to_string_lossy().into_owned(),
+                        }),
+                        Err(e) => Err(reason(&e).into()),
+                    })));
+                });
+                match started {
+                    Ok(recording) => self.recording = Some(recording),
+                    Err(e) => {
+                        self.files.log("record", &e.to_string());
+                        (self.emit)(Event::Record(Heard::Ended(Err(pilune_core::t!("Không quay được màn hình này", "Could not record this display").into()))));
+                    }
+                }
+            }
+            Ask::Pause(paused) => if let Some(r) = &self.recording { r.pause(paused) },
+            Ask::Stop => {
+                self.record_frame = None;
+                if let Some(r) = &self.recording { r.stop() }
+            }
+            Ask::Clear => (self.record_frame, self.recording) = (None, None),
+        }
+    }
+
+    fn start_snap(&mut self, video: bool, panel: bool) {
         self.snapping = None;
-        // Ẩn ngay thẻ đang thu nhỏ để không lọt vào ảnh chụp.
+        let screens: Vec<Screen> = self.monitors.iter().map(|m| m.screen.clone()).collect();
+        let mut own = self.own_hwnds();
+        let show = self.app.config.screenshot.include_settings;
+        // The panel whose button was pressed is closing, so it stays out of the picture.
+        let hidden = match (show, panel) {
+            (true, true) => vec![],
+            (true, false) => vec![self.pop.hwnd().0 as isize],
+            _ => own.clone(),
+        };
+        let captured = pilune_platform::snap::capture_all(&screens, &hidden);
         self.pop.visible(false);
         self.pop_frames.clear();
         self.pop_on = None;
-        let screens: Vec<Screen> = self.monitors.iter().map(|m| m.screen.clone()).collect();
-        let own = self.own_hwnds();
-        let captured = match pilune_platform::snap::capture_all(&screens, &own) {
+        let captured = match captured {
             Ok(c) => c,
             Err(e) => {
                 self.files.log("screenshot", &e.to_string());
@@ -3677,10 +3893,15 @@ impl Shell {
             }
         };
         let shots = captured.into_iter().map(|c| c.shot).collect();
+        if show {
+            let windows = [self.settings.as_ref().map(|s| s.hwnd()), self.taskmgr.as_ref().map(|t| t.hwnd())];
+            own.retain(|id| !windows.iter().flatten().any(|w| w.0 as isize == *id));
+        }
         let windows = pilune_platform::snap::visible_windows(&own);
         let accent = self.app.themes.first().map_or(pilune_core::color::Color::rgb(0x8ab4ff), |t| t.accent);
         let queue = self.queue.clone();
-        match SnapOverlay::start(shots, windows, self.ui.ink().clone(), accent, move |out| {
+        let extras = self.app.config.record.extras();
+        match SnapOverlay::start(shots, windows, self.ui.ink().clone(), accent, extras, video, move |out| {
             queue.push(Item::Snap(out));
         }) {
             Ok(overlay) => self.snapping = Some(overlay),
@@ -3691,6 +3912,12 @@ impl Shell {
     fn on_snap_out(&mut self, out: SnapOut) {
         match out {
             SnapOut::Cancel => {}
+            SnapOut::Record(region, extras) => {
+                let displays: Vec<_> = self.monitors.iter().map(|m| m.screen.info.clone()).collect();
+                if let Some((monitor, area)) = record::area(region, &displays) {
+                    (self.emit)(Event::Record(record::Heard::Chosen(record::Plan { monitor, area, extras })));
+                }
+            }
             SnapOut::Pin { bitmap, region } => {
                 let accent = self.app.themes.first().map_or(pilune_core::color::Color::rgb(0x8ab4ff), |t| t.accent);
                 let queue = self.queue.clone();
@@ -4265,6 +4492,7 @@ impl Shell {
                     | Effect::Save(_)
                     | Effect::EditConfig(_)
                     | Effect::ExploreFolder(_)
+                    | Effect::Settings(settings::Ask::Youtube(_) | settings::Ask::PickFolder(..) | settings::Ask::OpenFolder(..))
                     | Effect::PickPhoto(_) | Effect::LoadPhoto(..)
                     | Effect::PickBarFolder
                     | Effect::ShelfAdd(_)
@@ -4316,6 +4544,10 @@ impl Shell {
                 if !self.src.spaces.as_ref().is_some_and(|s| s.reveal(w)) {
                     apps::activate(w);
                 }
+            }
+            Effect::Peek(w) => {
+                self.peek = None;
+                self.peek = w.and_then(|w| pilune_platform::peek::Peek::show(w, self.pop.hwnd()));
             }
             Effect::Minimize(w) => apps::minimize(w),
             Effect::CloseWindow(w) => self.close_windows(&[w]),
@@ -4437,7 +4669,10 @@ impl Shell {
                 }
             }
             Effect::FindFiles(seq, query) => self.src.finder.find(seq, query, self.app.start.repos.clone()),
-            Effect::AppVerb(id, verb) => self.aside("app", move || catalog::verb(&id, verb)),
+            Effect::AppVerb(id, verb) => {
+                let name = self.app.start.apps.iter().find(|a| a.id == id).map(|a| a.name.clone()).unwrap_or_default();
+                self.aside("app", move || catalog::verb(&id, verb, &name));
+            }
             Effect::OpenRepo(path, pilune_core::msg::RepoIn::Terminal) if self.app.config.pilune_terminal() => {
                 self.term_open(path);
                 self.term_refresh();
@@ -4470,6 +4705,13 @@ impl Shell {
             }
             Effect::KillPort(port, pid) => self.src.dev.kill(port, pid),
             Effect::ContainerRun(id, on) => self.src.dev.container(&id, on),
+            Effect::Eject(letter) => {
+                let emit = self.emit.clone();
+                worker::aside(move || {
+                    let done = pilune_platform::usb::eject(&letter);
+                    emit(Event::Ejected(letter, done));
+                });
+            }
             Effect::ClipCopy(id) => {
                 if let Some(clips) = &self.src.clips {
                     clips.copy(id);
@@ -4485,14 +4727,26 @@ impl Shell {
                     clips.paste(id, plain, target);
                 }
             }
+            Effect::TypeText(text) => {
+                // SAFETY: Only reads the window in front.
+                let front = unsafe { GetForegroundWindow() };
+                let back = if self.owns(front) { self.focus_back } else { front };
+                let target = (!back.is_invalid() && !self.owns(back)).then_some(back.0 as isize);
+                let emit = self.emit.clone();
+                worker::aside(move || {
+                    if !target.is_some_and(|t| pilune_platform::clips::type_text(t, &text)) {
+                        emit(Event::Say(pilune_core::t!("Không gõ được vào app này", "Could not type into this app").into()));
+                    }
+                });
+            }
             Effect::ClipPin(id) => {
                 if let Some(clips) = &self.src.clips {
                     clips.pin(id);
                 }
             }
-            Effect::ClipDrop(id) => {
+            Effect::ClipDrop(ids) => {
                 if let Some(clips) = &self.src.clips {
-                    clips.drop(id);
+                    clips.drop(ids);
                 }
             }
             Effect::ClipUndo => {
@@ -4505,10 +4759,10 @@ impl Shell {
                     clips.commit_drop();
                 }
             }
-            Effect::ClipDrag(id) => {
+            Effect::ClipDrag(ids) => {
                 if let Some(clips) = &self.src.clips {
                     let queue = self.queue.clone();
-                    clips.drag(id, move |image| queue.push(Item::DragImage(image)));
+                    clips.drag(ids, move |clips| queue.push(Item::DragClips(clips)));
                 }
             }
             Effect::ClipRead(id) => {
@@ -4689,11 +4943,37 @@ impl Shell {
                 self.drop_art_player();
                 self.src.artwork.clear_cache();
             }
+            Effect::Settings(settings::Ask::Youtube(on)) => {
+                let (emit, local) = (self.emit.clone(), self.files.local().to_path_buf());
+                worker::aside(move || {
+                    if !on {
+                        pilune_platform::youtube::remove(&local);
+                        emit(Event::YoutubeReady(false));
+                        emit(Event::Say(pilune_core::t!("Hãy xoá nốt tiện ích Pilune trong trình duyệt", "Now remove the Pilune extension in the browser").into()));
+                    } else if pilune_platform::youtube::install(&local).is_ok() {
+                        emit(Event::YoutubeReady(true));
+                        desktop::open_file(&pilune_platform::youtube::folder(&local));
+                    } else {
+                        emit(Event::Say(pilune_core::t!("Chưa cài được tiện ích YouTube", "Could not set up the YouTube extension").into()));
+                    }
+                });
+            }
             Effect::Settings(settings::Ask::SaveThemes(toml)) => {
                 let path = self.files.config_path().with_file_name("themes.toml");
                 self.aside("themes", move || {
                     pilune_platform::files::write_atomic_file(&path, toml.as_bytes())
                 });
+            }
+            Effect::Settings(settings::Ask::PickFolder(section, key)) => {
+                let emit = self.emit.clone();
+                worker::aside(move || {
+                    if let Some(path) = pilune_platform::folders::choose() {
+                        emit(Event::FolderPicked(section, key, path));
+                    }
+                });
+            }
+            Effect::Settings(settings::Ask::OpenFolder(section, folder)) => {
+                worker::aside(move || pilune_platform::folders::open(section, &folder));
             }
             Effect::Settings(settings::Ask::PickColor(slot)) => {
                 self.picking_for = Some(slot);
@@ -4789,6 +5069,15 @@ impl Shell {
                 let ui = &self.app.shelf_ui;
                 if ui.turn == id && ui.preview.is_some() { self.src.shelf.preview(id, path); }
             }
+            Effect::ReadMode(audio, ids) => {
+                let (arrange, emit) = (self.arrange.clone(), self.emit.clone());
+                let screens = self.app.monitors.iter().map(|m| (m.rect, m.scale)).collect();
+                Arrange::enqueue(&self.worker, move || {
+                    let mut snapshot = pilune_platform::control::mode_snapshot(audio);
+                    if !ids.is_empty() { snapshot.spots = arrange.read(&ids, &screens); }
+                    emit(Event::ModeSnapshot(Box::new(snapshot)));
+                });
+            }
             Effect::Layout(what) => {
                 if self.src.spaces.is_some() && self.app.config.tiling.enabled && !matches!(what, layout::Ask::Read(_)) {
                     pilune_platform::desks::manual_layout();
@@ -4829,8 +5118,9 @@ impl Shell {
                     }
                 }
             }
+            Effect::Record(ask) => self.record(ask),
             Effect::Snap(what) => match what {
-                core_snap::Ask::Start => self.start_snap(),
+                core_snap::Ask::Start(panel) => self.start_snap(false, panel),
                 core_snap::Ask::Reopen(path) => {
                     let queue = self.queue.clone();
                     let emit = self.emit.clone();
@@ -4875,8 +5165,11 @@ impl Shell {
             Effect::KeepAwake(on) => system::keep_awake(on),
             Effect::Sys(what) => {
                 let emit = self.emit.clone();
+                // Shift while choosing Restart opens the recovery options, as in the Windows Start menu.
+                // SAFETY: Reads one key state and passes no pointers.
+                let recovery = restart_in_recovery(what, unsafe { GetAsyncKeyState(i32::from(VK_SHIFT.0)) < 0 });
                 self.aside("system", move || {
-                    let result = system::run(what).inspect_err(diagnostics::record);
+                    let result = if recovery { system::restart_to_recovery() } else { system::run(what) }.inspect_err(diagnostics::record);
                     if result.is_err() && let Some(event) = system_failure(what) {
                         emit(event);
                     }
@@ -4939,6 +5232,7 @@ impl Shell {
             Effect::OpenNotice(id) => self.src.notices.open(id),
             Effect::CloseNotice(id) => self.src.notices.close(id),
             Effect::RefreshQuota(why) => self.src.quotas.refresh(why),
+            Effect::QuotaSignIn(tool) => self.src.quotas.sign_in(tool),
             Effect::WatchDetail(tab) => self.src.machine.watch(tab),
             Effect::Procs(ask) => match ask {
                 procs::Ask::Watch(on) => self.src.procs.watch(on),
@@ -5212,6 +5506,10 @@ impl Shell {
                     self.toggle_taskbar();
                 }
             }
+            TIMER_VIDEO => {
+                self.timer(TIMER_VIDEO, None);
+                if self.app.youtube.frame.take().is_some() { self.render(); }
+            }
             TIMER_GLASS => self.glass_tick(),
             TIMER_DISPLAY => {
                 self.timer(TIMER_DISPLAY, None);
@@ -5222,8 +5520,8 @@ impl Shell {
                 self.timer(TIMER_SHOT_FLY, None);
             }
             TIMER_DRAG_CLEAN => {
-                self.dragged_images.retain(|(at, _)| at.elapsed() < Duration::from_secs(60));
-                if self.dragged_images.is_empty() { self.timer(TIMER_DRAG_CLEAN, None); }
+                self.dragged_clips.retain(|(at, _)| at.elapsed() < Duration::from_secs(60));
+                if self.dragged_clips.is_empty() { self.timer(TIMER_DRAG_CLEAN, None); }
             }
             TIMER_VOICE_FLY if !self.voice_float.as_mut().is_some_and(float::VoiceFloat::step) => {
                 self.timer(TIMER_VOICE_FLY, None);
@@ -5845,6 +6143,7 @@ unsafe extern "system" fn host_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
                     && let Some(shell) = shell.as_ref()
                 {
                     shell.drawer.quit();
+                    if let Some(r) = &shell.recording { r.close_file(); }
                 }
             });
             pilune_platform::banners::restore();
@@ -5855,6 +6154,13 @@ unsafe extern "system" fn host_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
                 queue.push(Item::PadChanged);
             }
             LRESULT(0)
+        }
+        // A volume came or went: DBT_DEVICEARRIVAL and DBT_DEVICEREMOVECOMPLETE.
+        windows::Win32::UI::WindowsAndMessaging::WM_DEVICECHANGE if matches!(wp.0, 0x8000 | 0x8004) => {
+            if let Some(queue) = HOST_QUEUE.with_borrow(std::sync::Weak::upgrade) {
+                queue.push(Item::DrivesChanged);
+            }
+            LRESULT(1)
         }
         WM_OPEN_SETTINGS => {
             if let Some(queue) = HOST_QUEUE.with_borrow(std::sync::Weak::upgrade) {
@@ -5886,21 +6192,21 @@ unsafe extern "system" fn host_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
                         if msg == WM_SETTINGCHANGE && wp.0 == SPI_SETWORKAREA.0 as usize { shell.queue.push(Item::WorkArea); }
                         shell.queue.push(Item::GlassCheck);
                     } else if msg == WM_QUEUE {
-                        drag = shell.pump().map(|image| (shell.ui.clone(), image));
+                        drag = shell.pump().map(|clips| (shell.ui.clone(), clips));
                     }
                 }
             });
             // OLE runs a nested message loop. Release the shell borrow so the bar can still switch apps.
-            if let Some((ui, image)) = drag
+            if let Some((ui, clips)) = drag
                 // SAFETY: The mouse may have been released while WIC encoded a bitmap.
                 && unsafe { GetAsyncKeyState(i32::from(VK_LBUTTON.0)) < 0 && GetAsyncKeyState(i32::from(VK_ESCAPE.0)) >= 0 }
-                && ui.drag_copy(image.path().to_string_lossy().into_owned())
+                && ui.drag_copy(&clips.paths)
             {
                 SHELL.with_borrow_mut(|slot| {
                     if let Some(shell) = slot {
                         // Browsers and chat apps often read the file after the OLE drop returns.
-                        if shell.dragged_images.is_empty() { shell.timer(TIMER_DRAG_CLEAN, Some(30_000)); }
-                        shell.dragged_images.push((Instant::now(), image));
+                        if shell.dragged_clips.is_empty() { shell.timer(TIMER_DRAG_CLEAN, Some(30_000)); }
+                        shell.dragged_clips.push((Instant::now(), clips));
                     }
                 });
             }
@@ -6362,9 +6668,10 @@ fn sample_dirty(app: &App, old: pilune_core::data::Sample, visible: bool) -> boo
         return false;
     }
     let new = app.sample;
-    old.gpu.is_some() != new.gpu.is_some()
-        || app.bar_parts("machine").into_iter().any(|(part, shown)| {
-            shown && match part {
+    app.meters.changed
+        || old.gpu.is_some() != new.gpu.is_some()
+        || app.meters_on_bar().into_iter().any(|part| {
+            match part {
                 settings::Part::Machine(Tab::Gpu) => old.gpu != new.gpu,
                 settings::Part::Machine(Tab::Ram) => old.ram.percent().min(100) != new.ram.percent().min(100),
                 settings::Part::Disk => false,

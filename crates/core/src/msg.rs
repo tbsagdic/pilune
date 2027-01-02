@@ -26,6 +26,7 @@ pub type Emit = Arc<dyn Fn(Event) + Send + Sync>;
 
 #[derive(Clone, Debug)]
 pub enum Event {
+    ModeSnapshot(Box<crate::modes::Snapshot>),
     PhotoPicked(crate::photo::Source),
     PhotoLoaded(u64, Option<Pic>),
     FocusMatch(crate::focus::Probe, String),
@@ -82,6 +83,17 @@ pub enum Event {
     WheelResult(Result<String, i32>),
     ChargeTime(u64, Option<u32>),
     DesktopFront(bool),
+    /// The YouTube extension was set up, or taken away.
+    YoutubeReady(bool),
+    /// Drives plugged in over USB or a card reader.
+    Sticks(Vec<crate::data::Stick>),
+    /// A drive was let go, or the name of the app that still uses it.
+    Ejected(String, Result<(), String>),
+    /// Do not disturb of Windows went on or off, here or anywhere else.
+    Quiet(bool),
+    /// No speaker could play the background sound.
+    SoundsFailed,
+    ForegroundMaximized,
     BarWindows(Vec<(MonitorId, bool, Rect)>),
     Battery(Option<Battery>),
     Privacy(Privacy),
@@ -98,6 +110,8 @@ pub enum Event {
     Agents(Option<Vec<Agent>>),
     /// Kết quả của một công cụ. Thay mọi [`Quota`] cùng `tool`.
     Quota(Tool, Vec<Quota>),
+    /// The tool's own sign-in ended, whether it worked or not.
+    QuotaSignInDone(Tool),
     Sample(Sample),
     Detail(Detail),
     Procs(crate::procs::Data),
@@ -176,6 +190,8 @@ pub enum Event {
     FolderIcon(Pic),
     PinnedFolderIcon(String, Pic),
     PinFolders(Vec<String>),
+    /// The section and key of a setting, and the folder chosen for it.
+    FolderPicked(&'static str, &'static str, String),
     FolderRead(u64, Option<Vec<crate::folders::Entry>>),
     /// Danh sách file đang nằm trên Kệ file.
     Shelf(Vec<ShelfItem>, Vec<(String, String)>),
@@ -201,6 +217,7 @@ pub enum Event {
     Chat(crate::ask::Update),
     Mcp(u64, crate::settings::McpData),
     Snap(snap::SnapEvent),
+    Record(crate::record::Heard),
     Discord(crate::discord::Update),
     /// WinEvent MOVESIZESTART: shell should start move sampling (~30 ms).
     DrawerMoveBegin { window: crate::data::WindowId },
@@ -369,6 +386,7 @@ pub enum Sorted {
 /// Phím Pilune giành từ Windows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Hot {
+    Mode(usize),
     Terminal,
     /// Nhấn rồi thả phím Win, không kèm phím nào khác.
     Win,
@@ -401,6 +419,8 @@ pub enum Hot {
     LockKey { num: bool, on: bool },
     /// Phím Print Screen hoặc phím chụp người dùng đặt.
     Snap,
+    /// Chooses what to record, or ends the recording.
+    Record,
     Chat,
     /// Go to one of Pilune's own workspaces, counted from 0.
     Workspace(usize),
@@ -460,7 +480,7 @@ pub enum Verb {
     Admin,
     /// Mở thư mục chứa app.
     Location,
-    /// Mở trang gỡ cài đặt của Windows.
+    /// Open the registered uninstaller when the app can be identified.
     Uninstall,
 }
 
@@ -482,6 +502,8 @@ pub enum Sys {
     Restart,
     ShutDown,
     Screenshot,
+    /// Record the screen with Pilune.
+    Record,
     /// Kho tạm của Windows, như `Win+V`.
     Clipboard,
     Settings,
@@ -540,6 +562,7 @@ pub enum Set {
     Volume(u8),
     Mute(bool),
     Output(String),
+    Preset(Box<crate::presets::Preset>),
     AppVolume(u64, u8),
     MicVolume(u8),
     MicMute(bool),
@@ -558,6 +581,10 @@ pub enum BarTarget {
 /// Việc người dùng làm trên giao diện. Màn hình nằm trong [`Msg::Do`].
 #[derive(Clone, Debug, PartialEq)]
 pub enum Action {
+    ToggleMode(u32),
+    Corner(usize),
+    Blank(crate::config::BlankAction),
+    Preset(crate::presets::Do),
     QuickKey(u8),
     NameShot(String),
     UndoShot,
@@ -574,6 +601,7 @@ pub enum Action {
     /// Put the floating Discord item back on the bar.
     VoiceDock,
     PillClick,
+    EventDetails { key: u64, reminder: bool },
     RevealDownload,
     DismissDownload,
     Voice(crate::discord::Ask),
@@ -690,6 +718,8 @@ pub enum Action {
     AppVerb(String, Verb),
     RepoOpen(String, RepoIn),
     FileOpen(String),
+    /// Take out a USB drive safely, by letter.
+    Eject(String),
     FileReveal(String),
 
     /// Bấm vào thẻ cửa sổ trong Alt+Tab.
@@ -703,6 +733,7 @@ pub enum Action {
     PortKill(u16),
     ContainerRun(String, bool),
     /// Mở địa chỉ web: PR, trang GitHub, server.
+    PluginPost(crate::widget::WidgetId, String),
     Url(String),
     /// Chép một đoạn chữ, rồi báo "Đã chép" trên pill.
     Copy(String),
@@ -732,6 +763,8 @@ pub enum Action {
     ShelfSelectAll,
     PreviewFile(String),
     ClosePreview,
+    /// The pointer rests on the preview of this window, or on none.
+    Peek(Option<WindowId>),
     TogglePreview,
     ShelfReveal(String),
     ShelfRemove(String),
@@ -742,9 +775,12 @@ pub enum Action {
     Layout(crate::layout::Do),
     Chat(crate::ask::Do),
     Snap(snap::Do),
+    Record(crate::record::Do),
 
     Set(Set),
     Awake(Awake),
+    /// Do not disturb until then. `None` is until it is turned off.
+    Quiet(Option<Unix>),
     /// Khởi động lại và tắt máy phải nhận hai lần trong 3 giây.
     Sys(Sys),
     Wifi(wifi::Do),
@@ -756,7 +792,8 @@ pub enum Action {
     NextKeyboard,
     /// Số nấc cuộn, dương là lên.
     Scroll(i32),
-    BarWheel(Option<String>, i32, bool, bool),
+    /// App under the pointer, steps, Ctrl, Shift, and whether a touchpad sent it.
+    BarWheel(Option<String>, i32, bool, bool, bool),
 
     TrayClick(TrayId, TrayClick, Rect),
     /// Điều hướng bàn phím trong bảng biểu tượng khay.
@@ -773,6 +810,8 @@ pub enum Action {
     /// Kéo tới chỗ này của bài đang phát, tính theo phần nghìn.
     Seek(u16),
     Lyric(crate::lyrics::LyricDo),
+    /// Stop the music after a while or with this song.
+    MusicTimer(crate::music_timer::Do),
     /// Chuột vào hoặc rời thanh tua.
     SeekNear(bool),
     TreePage(Option<String>),
@@ -822,6 +861,8 @@ pub enum Action {
 
     ZoneToggle(Zone),
     AutoClean(bool),
+    /// Sign in to a tool whose usage cannot be read yet.
+    QuotaSignIn(Tool),
     Clean,
     Procs(crate::procs::Do),
     TaskMgr(crate::taskmgr::Do),
@@ -872,6 +913,7 @@ pub enum Why {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Effect {
+    ReadMode(bool, Vec<WindowId>),
     PickPhoto(bool),
     LoadPhoto(u64, crate::photo::Source, usize, (u32,u32)),
     FocusRead(crate::focus::Probe, Vec<String>),
@@ -882,6 +924,8 @@ pub enum Effect {
     CheckDigestQuiet(Ms),
     Activate(WindowId),
     Minimize(WindowId),
+    /// Show this window in full over the others, or stop that.
+    Peek(Option<WindowId>),
     CloseWindow(WindowId),
     FocusWorkspace(String),
     /// Move the window in use to one of Pilune's own workspaces, counted from 0.
@@ -923,19 +967,22 @@ pub enum Effect {
     /// Tắt tiến trình đang giữ cổng, chỉ khi nó vẫn đúng là tiến trình này.
     KillPort(u16, u32),
     ContainerRun(String, bool),
+    Eject(String),
+    /// Type it into the window that was in front. The clipboard stays as it is.
+    TypeText(String),
     ClipCopy(u32),
     /// Chép (hoặc chữ trơn khi `plain`) rồi trả tiêu điểm và gửi `Ctrl+V` vào cửa sổ trước đó.
     ClipPaste { id: u32, plain: bool },
     /// Bật hoặc tắt ghim cho một mục chữ.
     ClipPin(u32),
-    ClipDrop(u32),
+    ClipDrop(Vec<u32>),
     /// Khôi phục mục vừa xoá trong vòng 5 giây.
     ClipUndo,
     /// Hết hạn hoàn tác: thả hẳn mục đã xoá khỏi RAM.
     ClipCommitDrop,
     /// Đọc nội dung đầy đủ của một mục để xem trước, trả lời bằng [`Event::ClipBody`].
     ClipRead(u32),
-    ClipDrag(u32),
+    ClipDrag(Vec<u32>),
     ClipClear,
     /// Đặt hình nền cho một màn hình.
     /// `None` là mọi màn hình.
@@ -972,6 +1019,7 @@ pub enum Effect {
     Chat(Option<crate::ask::Request>),
     Prompt,
     Snap(snap::Ask),
+    Record(crate::record::Ask),
     /// Mở thư mục chứa file và chọn sẵn file đó.
     RevealFile(String),
     FetchLyrics(TrackKey),
@@ -1008,6 +1056,8 @@ pub enum Effect {
     /// Bỏ thông báo khỏi Windows, `None` là bỏ hết.
     CloseNotice(Option<u32>),
     RefreshQuota(Why),
+    /// Runs the sign-in of the tool itself, which opens the browser.
+    QuotaSignIn(Tool),
     /// Bắt đầu đọc chi tiết cho ô này, `None` là thôi.
     WatchDetail(Option<Tab>),
     Procs(crate::procs::Ask),

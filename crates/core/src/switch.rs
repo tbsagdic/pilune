@@ -115,7 +115,9 @@ impl App {
             | Hot::LastWorkspace
             | Hot::Tile(_)
             | Hot::Own { .. }
-            | Hot::Snap => {}
+            | Hot::Mode(_)
+            | Hot::Snap
+            | Hot::Record => {}
         }
     }
 
@@ -226,6 +228,18 @@ mod tests {
 
     const NEXT: Hot = Hot::Switch { back: false };
     const PREV: Hot = Hot::Switch { back: true };
+
+    #[test]
+    fn a_switcher_that_stays_open_makes_way_for_a_panel() {
+        use crate::msg::{Menu, Place};
+        for stays in [true, false] {
+            let mut app = app();
+            app.config.start.alt_tab_stays = stays;
+            key(&mut app, NEXT);
+            app.on(app.now + 1, Msg::Do(1, Action::Open(Place::Menu(Menu::Windows))));
+            assert_eq!(app.switch.is_none(), stays);
+        }
+    }
 
     #[test]
     fn workspace_change_removes_hidden_switch_targets() {

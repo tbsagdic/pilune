@@ -14,6 +14,9 @@ fn reopen_settings(args: &[String], request: impl FnOnce() -> bool) -> bool {
 }
 
 fn main() -> ExitCode {
+    if std::env::args_os().nth(1).as_deref() == Some(pilune_platform::youtube::ORIGIN.as_ref()) {
+        return if pilune_platform::youtube::host().is_ok() { ExitCode::SUCCESS } else { ExitCode::FAILURE };
+    }
     if std::env::args_os().nth(1).as_deref() == Some(pilune_platform::snap::qr::WORKER_ARG.as_ref()) {
         return if pilune_platform::snap::qr::run_worker().is_ok() {
             ExitCode::SUCCESS

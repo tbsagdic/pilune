@@ -403,6 +403,7 @@ fn digits_styled(prefix: &str, s: &str, style: TextStyle, color: Color) -> Node<
         .enumerate()
         .map(|(i, ch)| {
             let n = Node::new(Kind::Text(ch.to_string(), style)).color(color);
+            if ch == ' ' { return n.w(Len::Px(style.size * 0.25)); }
             if ch.is_ascii_digit() {
                 // Đánh chỉ số từ phải sang trái để hàng đơn vị giữ khoá khi số tăng/giảm chữ số.
                 n.key(Key::at(prefix, len - 1 - i), Motion::Roll)
@@ -440,6 +441,30 @@ pub(super) fn page_title(cx: &Cx, i: usize) -> String {
 }
 
 fn page_home(cx: &Cx, max_h: f32) -> Node<Action> {
+    let pilune_core::app::Pill::Calendar(ev) = &cx.app.pill else { return home_content(cx, max_h) };
+    let Some(key) = ev.details.filter(|_| cx.app.page_index() == 0) else { return home_content(cx, max_h) };
+    let (w, h) = (PANEL_W - 36., super::pill::pill_h(cx));
+    let title = super::pill::pill_calendar(cx, ev, false, h)
+        .size(w, h).align(Align::Center).bg(WHITE.alpha(0.08)).radius(15.)
+        .hover(WHITE.alpha(0.12)).button(&ev.title, Action::EventDetails { key, reminder: true });
+    let mut rows = vec![title];
+    let mut room = max_h - h - 6.;
+    if cx.app.widgets.time.expanded_event == Some((key, true))
+        && let Some(src) = cx.app.calendar_detail(key)
+    {
+        let details = super::widget::event_body(cx, src, w)
+            .max_h((room - home_header_h(cx) - 76.).clamp(48., 220.))
+            .scroll().key(Key::at("reminder-details", key), Motion::Slide);
+        room -= pilune_ui::layout(cx.ink, &details, w, f32::INFINITY).rect.h + 6.;
+        rows.push(details);
+    }
+    if cx.below() { rows.reverse(); }
+    let reminder = col(rows).gap(6.).pad(18., 0., 18., 0.);
+    let home = home_content(cx, room.max(0.));
+    col(if cx.below() { [home, reminder] } else { [reminder, home] }).gap(6.).w(Len::Px(PANEL_W))
+}
+
+fn home_content(cx: &Cx, max_h: f32) -> Node<Action> {
     let page = cx.app.page_index();
     let count = cx.app.config.pill.pages.len() + 1;
     if cx.app.extra_page().is_some_and(|p| p.app().is_some()) {
@@ -449,6 +474,7 @@ fn page_home(cx: &Cx, max_h: f32) -> Node<Action> {
     let hover = cx.app.config.pill.panel_menu && cx.app.config.pill.open_by == pilune_core::config::OpenBy::Hover;
     let footer = if count > 1 || hover { 38.0 } else { 0.0 };
     let lyrics = cx.app.extra_page().is_some_and(|p| p.id == "lyrics");
+    let mut pinned = Vec::new();
     let mut kids = if lyrics { vec![super::lyrics(cx, PANEL_W, max_h - footer)] } else {
         let mut grid = home_grid(cx);
         if page == 0 && cx.app.config.pill.download_notices {
@@ -462,13 +488,37 @@ fn page_home(cx: &Cx, max_h: f32) -> Node<Action> {
                 grid = col([list, grid]).gap(10.);
             }
         }
+        let key = Key::at("home-scroll", page);
+        let mut header = home_header(cx);
+        let h = super::pill::pill_h(cx);
+        let room = (max_h - home_header_h(cx) - footer).max(0.);
+        let mut hints: Vec<_> = super::pill::panel_hints(cx, PANEL_W - 36., h).into_iter()
+            .map(|hint| hint.size(PANEL_W - 36., h).align(Align::Center).bg(WHITE.alpha(0.08)).radius(15.))
+            .collect();
+        if !hints.is_empty() {
+            header.wheel = Some(pilune_ui::node::Wheel::Scroll(key));
+        }
+        // Keep the active hint under the pointer and leave room to scroll on short screens.
+        let limit = ((room - 32.) / (h + 6.)).max(0.) as usize;
+        let mut remaining = hints.split_off(limit.min(hints.len()));
+        if !remaining.is_empty() {
+            remaining.push(grid);
+            grid = col(remaining).gap(8.);
+        }
+        let viewport = room - (h + 6.) * hints.len() as f32;
+        for hint in hints {
+            let (top, bottom) = if cx.below() { (6., 0.) } else { (0., 6.) };
+            let mut strip = row([hint]).pad(18., top, 18., bottom);
+            strip.wheel = Some(pilune_ui::node::Wheel::Scroll(key));
+            pinned.push(strip);
+        }
         let mut body = grid
             .pad(18.0, 0.0, 18.0, if footer > 0.0 { 3.0 } else { 14.0 })
-            .max_h((max_h - home_header_h(cx) - footer).max(0.0))
+            .max_h(viewport)
             .scroll()
-            .key(Key::at("home-scroll", page), Motion::Slide);
+            .key(key, Motion::Slide);
         body.spring_wheel = cx.app.config.bar.slide != 0;
-        vec![home_header(cx), body]
+        vec![header, body]
     };
     let mut dots = vec![];
     if count > 1 && !(hover && cx.app.quit_asked) {
@@ -482,19 +532,21 @@ fn page_home(cx: &Cx, max_h: f32) -> Node<Action> {
                 .button(tf!("{name}, trang {n} trên {count}", "{name}, page {n} of {count}"), Action::Settings(settings::Do::PillPage(i)))
         }).collect::<Vec<_>>();
     }
-    if footer == 0.0 {
-        return col(kids).w(Len::Px(PANEL_W));
-    }
-    if !hover {
+    if hover {
+        let [left, right] = pill_actions(cx, count > 1);
+        // Both ends are as wide as the longer one, so the dots stay in the middle.
+        let side = |n: Node<Action>, at| if cx.app.quit_asked { n } else { row([n]).w(Len::Px(4.0 * 28.0)).justify(at) };
+        kids.push(row([side(left, Align::Start), space().grow(), row(dots), space().grow(), side(right, Align::End)])
+            .pad(18.0, 0.0, 18.0, 7.0).h(Len::Px(footer)).align(Align::Center));
+    } else if count > 1 {
         kids.push(row([space().grow(), row(dots), space().grow(), add_tile()])
             .pad(46.0, 0.0, 18.0, 7.0).h(Len::Px(footer)).align(Align::Center));
-        return col(kids).w(Len::Px(PANEL_W));
     }
-    let [left, right] = pill_actions(cx, count > 1);
-    // Both ends are as wide as the longer one, so the dots stay in the middle.
-    let side = |n: Node<Action>, at| if cx.app.quit_asked { n } else { row([n]).w(Len::Px(4.0 * 28.0)).justify(at) };
-    kids.push(row([side(left, Align::Start), space().grow(), row(dots), space().grow(), side(right, Align::End)])
-        .pad(18.0, 0.0, 18.0, 7.0).h(Len::Px(footer)).align(Align::Center));
+    if cx.below() {
+        kids.extend(pinned.into_iter().rev());
+    } else {
+        kids.splice(0..0, pinned);
+    }
     col(kids).w(Len::Px(PANEL_W))
 }
 
@@ -718,12 +770,16 @@ fn home_today(cx: &Cx) -> Node<Action> {
                 let time_str = if ev.all_day {
                     t!("Cả ngày", "All day").to_string()
                 } else {
-                    format!("{:02}:{:02}", ev.start_hm.0, ev.start_hm.1)
+                    cx.app.config.clock.hm(ev.start_hm.0, ev.start_hm.1)
                 };
                 let mut ev_kids = vec![
-                    ellipsis(time_str, 13.0, 500).color(MUTED).w(Len::Px(54.0)),
+                    ellipsis(time_str, 13.0, 500).color(MUTED).w(Len::Px(if cx.app.config.clock.twelve_hour { 78. } else { 54. })),
                     ellipsis(&ev.title, 14.0, 600).color(WHITE).grow(),
                 ];
+                let details = ev.remote.and_then(|e| e.detail_key());
+                if let Some(key) = details {
+                    ev_kids.push(super::widget::event_chevron(cx, key, false));
+                }
                 if let Some(url)=&ev.meeting {
                     let label=t!("Tham gia","Join");
                     ev_kids.push(text(label,13.,600).color(cx.theme().accent_light).h(Len::Px(28.)).button(label,Action::Url(url.clone())));
@@ -741,14 +797,19 @@ fn home_today(cx: &Cx) -> Node<Action> {
                             ),
                     );
                 }
-                rows_ev.push(
-                    row(ev_kids)
-                        .h(Len::Px(38.0))
-                        .pad(12.0, 0.0, 8.0, 0.0)
-                        .gap(8.0)
-                        .bg(WHITE.alpha(0.06))
-                        .radius(11.0),
-                );
+                let mut item = row(ev_kids)
+                    .h(Len::Px(38.0))
+                    .pad(12.0, 0.0, 8.0, 0.0)
+                    .gap(8.0)
+                    .bg(WHITE.alpha(0.06))
+                    .radius(11.0);
+                if let Some(key) = details {
+                    item = item.hover(WHITE.alpha(0.12)).button(&ev.title, Action::EventDetails { key, reminder: false });
+                    if cx.app.widgets.time.expanded_event == Some((key, false)) && let Some(src) = ev.remote {
+                        item = col([item, super::widget::event_body(cx, src, PANEL_W - 36. - 28.)]).gap(4.);
+                    }
+                }
+                rows_ev.push(item);
             }
             kids.push(col(rows_ev).gap(6.0));
             if list.len() > 3 {
@@ -792,7 +853,7 @@ pub(super) fn home_header(cx: &Cx) -> Node<Action> {
     if cx.app.page_index() > 0 {
         return row([
             ellipsis(page_title(cx, cx.app.page_index()), 19.0, 650).color(WHITE).grow(),
-            text(format!("{:02}:{:02}", c.hour, c.minute), 17.0, 600).color(MUTED),
+            text(cx.app.config.clock.hm(c.hour, c.minute), 17.0, 600).color(MUTED),
         ]).align(Align::Center).pad(20.0, 0.0, 20.0, 0.0).gap(12.0)
             .size(PANEL_W, home_header_h(cx));
     }
@@ -833,7 +894,7 @@ pub(super) fn home_header(cx: &Cx) -> Node<Action> {
     };
     let clock = digits_styled(
         "home-clock",
-        &format!("{:02}:{:02}", c.hour, c.minute),
+        &cx.app.config.clock.hm(c.hour, c.minute),
         clock_style,
         WHITE,
     );
@@ -923,8 +984,11 @@ pub(super) fn home_media(cx: &Cx, media: &Media, lyrics: bool) -> Node<Action> {
         .gap(0.0)
         .pad(0.0, 0.0, 0.0, 6.0);
     if lyrics { return transport; }
+    if cx.app.config.music.video_preview && media.playing && let Some(frame) = &cx.app.youtube.frame {
+        return col([pic(frame, PANEL_W - 36., (PANEL_W - 36.) * 9. / 16.).radius(14.), transport]).gap(12.);
+    }
     // Windows draws the live picture itself. It has square corners, so it sits in a rounded black frame like a screen.
-    if cx.app.config.music.video_preview && let Some((app, window)) = cx.app.video_window() {
+    if cx.app.config.music.video_preview && !cx.app.youtube_plays() && let Some((app, window)) = cx.app.video_window() {
         let live = Node::new(Kind::Window(window.id)).w(Len::Fill(1.)).h(Len::Px(210.));
         let screen = row([live]).w(Len::Fill(1.)).pad(8., 8., 8., 8.).bg(BLACK).radius(14.)
             .button(app.name.clone(), Action::WindowClick(window.id));
@@ -1079,6 +1143,20 @@ pub(super) fn tile_body(cx: &Cx, id: WidgetId, full: bool) -> Node<Action> {
         ("teleprompter", _) => tile_frame("f-document",t!("Nhắc lời","Teleprompter"),None,row([ellipsis(t!("Mở kịch bản","Open scripts"),15.,500)]),t!("Nhắc lời","Teleprompter"),Action::Prompt),
         ("timer", _) => tile_timer_idle(),
         ("focus", _) => tile_focus_idle(),
+        ("habits", _) => {
+            use pilune_core::widget::habits::{today, action, Do};
+            let day = today(app);
+            let data = &app.saved.widgets.habits;
+            let Some(h) = data.items.iter().find(|h| h.due(day) && !h.done.contains(&day)) else {
+                return tile_widget(cx, id);
+            };
+            let (n, total) = data.count(day);
+            let check = row([icon("f-checkmark", 14.), ellipsis(&h.name, 15., 600)]).gap(6.)
+                .h(Len::Px(26.)).button(&h.name, action(Do::Toggle(h.id)));
+            let name = t!("Thói quen", "Habits");
+            tile_frame("f-task-list-square-ltr", name, Some(format!("{n}/{total}")), check, name,
+                Action::Open(Place::Card(Card::Widget(id))))
+        }
         ("todos", _) => tile_todos(cx),
         ("notifications", _) => tile_notices(cx),
         ("dev_ports", _) => coding::tile_ports(cx),
@@ -1255,7 +1333,7 @@ fn tile_quota(cx: &Cx, wide: bool) -> Node<Action> {
             && let Some(at) = w.resets_at
         {
             kids.push(
-                text(tf!("làm mới lúc {}", "resets at {}", fmt::reset(&cx.app.clock, at)), 14.0, 500)
+                text(tf!("làm mới lúc {}", "resets at {}", fmt::reset_time(&cx.app.clock, &cx.app.config.clock, at)), 14.0, 500)
                     .color(MUTED),
             );
         }
@@ -1692,7 +1770,7 @@ fn page_timer(cx: &Cx, kind: TimerKind, max_h: f32) -> Node<Action> {
         };
         let center_text = col([
             digits_styled("timer-big", &fmt_mmss(left), big_style, WHITE),
-            text(tf!("xong lúc {}", "ends at {}", fmt::reset(&cx.app.clock, timer.ends_at)), 13.0, 500)
+            text(tf!("xong lúc {}", "ends at {}", fmt::reset_time(&cx.app.clock, &cx.app.config.clock, timer.ends_at)), 13.0, 500)
                 .color(MUTED),
         ])
         .gap(2.0)

@@ -1,4 +1,5 @@
 Deutsch
+Sync now	Jetzt abgleichen
 {} of {} tokens	{} von {} Tokens
 {} tokens	{} Tokens
  AM	 AM
@@ -236,7 +237,7 @@ resolved URL does not match domain	aufgelöste URL stimmt nicht mit der Domain �
 [hidden]	[ausgeblendet]
 [URL]	[URL]
 Apps	Apps
-Background	Im Hintergrund
+Background	Hintergrund
 Month	Monat
 Submit the project report	Projektbericht abgeben
 Return library books	Bücher in die Bibliothek zurückbringen
@@ -351,7 +352,6 @@ Customize style, size and display scope of the Alt+Tab window switcher	Passe Sti
 Keyboard shortcuts	Tastenkombinationen
 Toggle global shortcuts for Pilune panels and block Win key in games	Schalte globale Tastenkombinationen für Pilune-Panels um und sperre die Win-Taste in Spielen
 Screenshots	Screenshots
-Choose capture tool, Print Screen behavior, shortcut and save folder	Wähle Aufnahmetool, Funktion der Druck-Taste, Tastenkombination und Speicherordner
 Quick terminal	Schnellterminal
 Configure shortcut, shell, font and height for the drop-down Terminal	Lege Tastenkombination, Shell, Schriftart und Höhe des ausklappbaren Terminals fest
 Clock and world time	Uhr und Weltzeit
@@ -425,7 +425,7 @@ Pill / Notch shape	Kapsel oder Aussparung
 Pill position	Kapselposition
 Open panel on	Panel öffnen bei
 Pill on opposite edge	Kapsel am gegenüberliegenden Rand
-Keep visible while music plays	Während der Musikwiedergabe sichtbar lassen
+Show pill during playback	Pill bei Wiedergabe anzeigen
 Show new alerts for	Neue Hinweise anzeigen für
 Clipboard history	Zwischenablageverlauf
 Panel pages	Panelseiten
@@ -551,8 +551,6 @@ Entire standby list	Gesamte Standbyliste
 Modified list	Liste geänderter Seiten
 Exclude these apps	Diese Apps ausschließen
 Folders to sort	Zu sortierende Ordner
-Sorting rules	Sortierregeln
-Rule presets	Regelvorlagen
 Skip file patterns	Zu überspringende Dateimuster
 Pilune download folder	Pilune-Downloadordner
 Use hyperdownload	hyperdownload verwenden
@@ -616,7 +614,8 @@ Dark mode	Dunkler Modus
 Light mode	Heller Modus
 Quiet mode	Ruhemodus
 Calendar system	Kalendersystem
-Include Pilune settings in screenshots	Pilune-Einstellungen in Screenshots aufnehmen
+Show Pilune in screenshots	Pilune in Screenshots zeigen
+Keep the bar, widgets, open panels and Pilune's windows in the picture	Leiste, Widgets, geöffnete Panels und Fenster von Pilune bleiben im Bild
 Lyrics script	Schrift der Liedtexte
 Corner radius	Eckenradius
 Collect behind a bar icon	Unter einem Leistensymbol bündeln
@@ -830,7 +829,7 @@ Update failed: {why}	Update fehlgeschlagen: {why}
 Pilune {version} is ready. Click to update	Pilune {version} ist bereit. Klicke zum Aktualisieren
 Release to put it on the bar	Loslassen, um das Element auf der Leiste zu platzieren
 {date_part} · All day	{date_part} · Ganztägig
-{date_part} at {h:02}:{min:02}–{:02}:{:02}	{date_part} von {h:02}:{min:02} bis {:02}:{:02} Uhr
+{date_part} at {start}–{end}	{date_part} von {start} bis {end} Uhr
 Subscriptions	Abonnements
 Check name and note. Never enter card numbers.	Prüfe Name und Notiz. Gib niemals Kartennummern ein.
 Enter a currency like VND, USD, EUR.	Gib eine Währung wie VND, USD oder EUR ein.
@@ -977,7 +976,7 @@ on battery	Akkubetrieb
 full · plugged in	voll · Netzbetrieb
 Output	Ausgabe
 Output [sound]	Ausgabe
-Power	Leistung
+Power	Energie
 Current	Aktuelle Ladung
 Wear	Verschleiß
 Cycles	Ladezyklen
@@ -1023,8 +1022,8 @@ Windows, build {}	Windows, Build {}
 {hours}h {rem_mins}m	{hours} Std. {rem_mins} Min.
 {hours}h	{hours} Std.
 {rem_mins} min	{rem_mins} Min.
-{hh:02}:{mm:02} today	heute um {hh:02}:{mm:02} Uhr
-{hh:02}:{mm:02} yesterday	gestern um {hh:02}:{mm:02} Uhr
+{time} today	heute um {time} Uhr
+{time} yesterday	gestern um {time} Uhr
 Pilune counts unread mail and fetches the sender, subject and date of up to 8 unread messages per account without marking them read.	Pilune zählt ungelesene E-Mails und ruft für bis zu 8 ungelesene Nachrichten pro Konto Absender, Betreff und Datum ab, ohne sie als gelesen zu markieren.
 Enter only the email, IMAP host, optional port, security (STARTTLS or None) and sign-in name (user=name)	Gib nur E-Mail-Adresse, IMAP-Server, optionalen Port, Sicherheit (STARTTLS oder None) und Anmeldenamen (user=name) ein
 Enter an email address	E-Mail-Adresse eingeben
@@ -1107,7 +1106,6 @@ Color picker	Farbwähler
 Pick a screen color and copy its code	Wähle eine Bildschirmfarbe und kopiere ihren Code
 Network	Netzwerk
 Transfer speed and IP address	Übertragungsgeschwindigkeit und IP-Adresse
-ipwho.is when you check your public IP	ipwho.is beim Prüfen deiner öffentlichen IP
 Latency	Latenz
 Network response time	Antwortzeit des Netzwerks
 Scan for junk files	Suche nach unnötigen Dateien
@@ -1205,7 +1203,7 @@ No news from selected feeds	Keine Meldungen aus den ausgewählten Feeds
 Could not load news ({err})	Nachrichten konnten nicht geladen werden ({err})
 Offline · as of {at}	Offline · Stand: {at}
 As of {at}	Stand: {at}
-Clear	Klar
+Clear	Leeren
 Mostly clear	Meist klar
 Cloudy	Bewölkt
 Overcast	Bedeckt
@@ -1434,8 +1432,7 @@ Invalid JWT	Ungültiges JWT
 {line_count} lines	Zeilen: {line_count}
 Line {line}, column {col}	Zeile {line}, Spalte {col}
 \n… ({} more lines)	\n… (weitere Zeilen: {})
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}
+{y:04}-{m:02}-{d:02} {time}	{y:04}-{m:02}-{d:02} {time}
 Local ({})	Lokal ({})
 Expired · {dt}	Abgelaufen am {dt}
 Expires {dt}	Läuft am {dt} ab
@@ -1662,7 +1659,6 @@ Disk writes may cause lag	Schreibvorgänge können zu Verzögerungen führen
 Skip both areas that may cause lag	Beide Bereiche überspringen, die Verzögerungen verursachen können
 All but the first area need administrator rights	Alle Bereiche außer dem ersten benötigen Administratorrechte
 Other tools	Weitere Tools
-No AI tools found. Install Claude Code or Codex and sign in. For Antigravity desktop, install the agy CLI and sign in to see usage.	Keine KI-Tools gefunden. Installiere Claude Code oder Codex und melde dich an. Für Antigravity Desktop installiere die agy-CLI und melde dich an, um die Nutzung zu sehen.
 AI settings	KI-Einstellungen
 Used	Verwendet
 Cached	Im Cache
@@ -1748,7 +1744,7 @@ Display {}	Bildschirm {}
 No memory freed at {when}	Kein Arbeitsspeicher freigegeben um {when}
 Freed {freed} at {when}	{freed} freigegeben um {when}
 Freed {freed} at {when}, {left} after 60 s	{freed} freigegeben um {when}, {left} nach 60 s
-Claude tokens since {hh}:{mm:02}	Claude-Token seit {hh}:{mm:02}
+Claude tokens since {time}	Claude-Token seit {time}
 {}B	{} Mrd.
 {}M	{} Mio.
 {}K	{} Tsd.
@@ -2566,7 +2562,9 @@ Always show	Immer anzeigen
 3 s	3 s
 5 s	5 s
 10 s	10 s
-Hide only when music stops	Nur ausblenden, wenn die Musik stoppt
+Briefly uses the duration below	„Kurz“ nutzt die unten eingestellte Dauer
+Briefly	Kurz
+Never	Nie
 Then hide the pill	Danach die Kapsel ausblenden
 Hide after	Ausblenden nach
 Separate for more lyric space	Getrennt bleibt mehr Platz für den Liedtext
@@ -2668,7 +2666,6 @@ Use {} for the search term	{} steht für den Suchbegriff
 Pinned folders	Angeheftete Ordner
 Open in File Explorer	Im Datei-Explorer öffnen
 Add folder	Ordner hinzufügen
-Folder containing repos	Ordner mit Repos
 Leave blank to find projects from VS Code and T3 Code history.	Leer lassen, um Projekte aus dem Verlauf von VS Code und T3 Code zu finden.
 Press a shortcut	Tastenkombination drücken
 Record	Aufzeichnen
@@ -2696,11 +2693,9 @@ Not signed in	Nicht angemeldet
 Installing…	Wird installiert…
 Waiting for you to sign in…	Warten auf deine Anmeldung…
 Provider	Anbieter
-When off, query Claude Code, Codex and Antigravity directly	Wenn aus, werden Claude Code, Codex und Antigravity direkt abgefragt
 Reads Cursor's sign-in file on this PC and sends it only to Cursor	Liest die Anmeldedatei von Cursor auf diesem PC und sendet sie nur an Cursor
 Reads Command Code's sign-in file on this PC and sends it only to Command Code	Liest die Anmeldedatei von Command Code auf diesem PC und sendet sie nur an Command Code
 Antigravity app usage	Nutzung der Antigravity-App
-Without agy, Pilune asks the Antigravity app on this PC	Ohne agy fragt Pilune die Antigravity-App auf diesem PC ab
 Turn off MCP	MCP ausschalten
 Reading…	Wird gelesen…
 Retry	Erneut versuchen
@@ -2738,7 +2733,6 @@ Claude Code permissions	Berechtigungen für Claude Code
 Claude may receive file contents.	Claude kann Dateiinhalte erhalten.
 Claude can overwrite files without asking.	Claude kann Dateien ohne Rückfrage überschreiben.
 Commands have your full access, even with the switches above off.	Befehle haben deine vollen Zugriffsrechte, auch wenn die Schalter oben aus sind.
-Blank for a temporary folder	Leer für einen temporären Ordner
 The working folder does not limit access.	Der Arbeitsordner schränkt den Zugriff nicht ein.
 Sign in with gh first	Melde dich zuerst mit gh an
 Name and URL, e.g. api https://…	Name und URL, z. B. api https://…
@@ -2774,7 +2768,6 @@ City or country, e.g. Paris, Germany	Stadt oder Land, z. B. Paris, Deutschland
 Not found. Try a large city in the same zone or a country.	Nicht gefunden. Versuche eine Großstadt in derselben Zeitzone oder ein Land.
 Cache, temp files, old builds	Cache, temporäre Dateien, alte Builds
 Days without Git changes	Tage ohne Git-Änderungen
-Full path	Vollständiger Pfad
 Always skip areas that may cause lag	Bereiche, die Verzögerungen verursachen können, immer überspringen
 Auto-clean	Autom. bereinigen
 Areas	Bereiche
@@ -2878,7 +2871,6 @@ Copy selected	Auswahl kopieren
 Open link	Link öffnen
 Exit (Esc)	Beenden (Esc)
 Color {}	Farbe {}
-Rules	Regeln
 Sort	Sortieren
 No folders. Click + to add one	Keine Ordner. Klicke auf +, um einen hinzuzufügen
 Last sort was interrupted	Das letzte Sortieren wurde unterbrochen
@@ -2896,12 +2888,7 @@ Auto-sort new files	Neue Dateien automatisch sortieren
 Working…	Wird ausgeführt…
 Skip this file	Diese Datei überspringen
 Make rule from file	Regel aus Datei erstellen
-Top rules run first	Obere Regeln gelten zuerst
-Presets	Vorlagen
 By type	Nach Typ
-Sort into 6 folders by type	Nach Typ in 6 Ordner sortieren
-One folder per month, e.g. 2026-12	Ein Ordner pro Monat, z. B. 2026-12
-Clear rules for this folder	Regeln für diesen Ordner löschen
 Exclude	Ausschließen
 E.g. *.bak	Z. B. *.bak
 Rule name	Regelname
@@ -2909,15 +2896,8 @@ Match all	Alle erfüllt
 Match any	Eine erfüllt
 Remove condition	Bedingung entfernen
 Open file	Datei öffnen
-Change condition	Bedingung ändern
-Change operator	Operator ändern
 Days	Tage
-Domain	Domain
-Phrase	Wortfolge
 Add condition	Bedingung hinzufügen
-Destination	Ziel
-Name or path	Name oder Pfad
-Pick folder	Ordner wählen
 Delete rule	Regel löschen
 Choose a folder with +, then add a sorting rule.	Wähle mit + einen Ordner und füge dann eine Sortierregel hinzu.
 Folder {name}	Ordner {name}
@@ -3019,7 +2999,7 @@ Toggle startup with Windows	Start mit Windows umschalten
 Disable startup	Autostart deaktivieren
 Enable startup	Autostart aktivieren
 Remove from startup	Aus Autostart entfernen
-{wd}, {month} {day} {h:02}:{m:02}	{wd}, {day}. {month} {h:02}:{m:02}
+{wd}, {month} {day} {time}	{wd}, {day}. {month} {time}
 Peak {}	Spitze {}
 Asleep at {tip_time}	Energiesparmodus um {tip_time}
 Shutdown at {tip_time}	Heruntergefahren um {tip_time}
@@ -3898,3 +3878,216 @@ Technical	Technisch
 Pictures here are online only. Keep them on this device first.	Die Bilder hier liegen nur online. Behalte sie zuerst auf diesem Gerät.
 Change picture every	Bild wechseln alle
 Only {}	Nur {}
+Clouds drift by	Wolken ziehen vorbei
+Sun on the roof	Sonne auf dem Dach
+Habits	Gewohnheiten
+Add habit	Gewohnheit hinzufügen
+Hide on bar when done	Auf der Leiste ausblenden, wenn erledigt
+Up	Nach oben
+Down	Nach unten
+Streak {n}	Serie: {n}
+Only this icon	Nur dieses Symbol
+Solid behind maximized windows	Deckend bei maximierten Fenstern
+The bar loses its glass while a window fills that display	Die Leiste verliert ihr Glas, solange ein Fenster diesen Bildschirm füllt
+Touch keyboard	Bildschirmtastatur
+Open the on-screen keyboard of Windows	Die Bildschirmtastatur von Windows öffnen
+Recently used	Zuletzt verwendet
+Smileys	Smileys
+People	Menschen
+Animals and nature	Tiere und Natur
+Food	Essen
+Travel	Reisen
+Activities	Aktivitäten
+Objects	Gegenstände
+Symbols	Symbole
+Flags	Flaggen
+Skin tone	Hautton
+Search emoji	Emoji suchen
+No emoji used yet	Noch keine Emojis verwendet
+Back to clipboard	Zurück zur Zwischenablage
+Enter types it · Ctrl+Enter copies it	Enter zum Einfügen · Strg+Enter zum Kopieren
+Could not type into this app	Eingabe in dieser App nicht möglich
+Eject	Auswerfen
+Ejecting…	Wird ausgeworfen…
+Safe to remove {letter}	{letter} kann sicher entfernt werden
+{app} is using {letter}	{app} verwendet {letter}
+{letter} is still in use	{letter} wird noch verwendet
+Sound presets	Klangprofile
+Audio device unavailable for {}	Audiogerät für {} nicht verfügbar
+Hide Pilune when sharing your screen	Pilune bei Bildschirmfreigabe ausblenden
+This also hides Pilune in screen recordings and screenshots.	Pilune ist dann auch in Bildschirmaufnahmen und Screenshots unsichtbar.
+Screen corners	Bildschirmecken
+Top left	Oben links
+Top right	Oben rechts
+Bottom left	Unten links
+Bottom right	Unten rechts
+This corner is unavailable	Diese Ecke ist nicht verfügbar
+This evening	Heute Abend
+Delete selected items	Ausgewählte Einträge löschen
+Clear selection	Auswahl aufheben
+{count} items	{count} Einträge
+Change brightness on all displays	Helligkeit aller Bildschirme ändern
+One slider instead of one per display	Ein Regler statt einer pro Bildschirm
+Percentages on sliders	Prozentwerte an Reglern
+Volume and brightness	Lautstärke und Helligkeit
+Reverse the wheel	Mausrad umkehren
+Scroll up to lower volume or brightness	Nach oben scrollen macht leiser oder dunkler
+Reverse the touchpad	Touchpad umkehren
+Order on the bar	Reihenfolge auf der Leiste
+Show the whole window	Ganzes Fenster zeigen
+Rest on a preview to see the window in its own place	Auf einer Vorschau verweilen zeigt das Fenster an seinem Platz
+Keep open after releasing Alt	Nach Loslassen von Alt offen halten
+Enter or a click chooses, Esc closes	Enter oder Klick wählt, Esc schließt
+Search with Alt+Space	Suche mit Alt+Leertaste
+Instead of the window menu	Statt des Fenstermenüs
+Show only when high	Nur bei hohen Werten zeigen
+Appears after 10 seconds above the limit and leaves after 30 seconds well below it	Erscheint nach 10 Sekunden über der Grenze und geht nach 30 Sekunden deutlich darunter
+When to show	Wann anzeigen
+Stop {}	{} stoppen
+Background sound volume	Lautstärke der Hintergrundklänge
+{n} min left	noch {n} Min.
+Stop after (min)	Stoppen nach (Min.)
+Click to play	Zum Abspielen klicken
+Playing	Läuft
+No timer running	Kein Timer läuft
+Untitled	Ohne Titel
+{title} · since {}	{title} · seit {}
+Background sounds	Hintergrundklänge
+Rain, waves, wind and noise to focus or fall asleep	Regen, Wellen, Wind und Rauschen zum Konzentrieren oder Einschlafen
+Waves	Wellen
+Wind	Wind
+Brown noise	Braunes Rauschen
+Pink noise	Rosa Rauschen
+White noise	Weißes Rauschen
+{n} min	{n} Min.
+Could not open the speakers	Lautsprecher konnten nicht geöffnet werden
+YouTube video in the music tile	YouTube-Video in der Musikkachel
+Just the video, even behind other tabs. Needs a browser extension	Nur das Video, auch hinter anderen Tabs. Braucht eine Browsererweiterung
+Set up	Einrichten
+Waiting for a video on YouTube	Wartet auf ein Video bei YouTube
+Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	Öffne chrome://extensions oder edge://extensions, schalte den Entwicklermodus ein und zieh den Ordner „Pilune YouTube“ dorthin. Lade danach den YouTube-Tab neu.
+Now remove the Pilune extension in the browser	Entferne jetzt die Pilune-Erweiterung im Browser
+Could not set up the YouTube extension	Die YouTube-Erweiterung konnte nicht eingerichtet werden
+Videos on the pill	Videos auf der Kapsel
+When off, browser videos only show in the music tile	Wenn aus, erscheinen Browser-Videos nur in der Musik-Kachel
+Sleep timer	Einschlaf-Timer
+End of song	Ende des Titels
+Sleep timer stopped the music	Der Einschlaf-Timer hat die Musik gestoppt
+Stop music in {n} min	Musik in {n} Min. stoppen
+Scan with a phone camera to join this network	Mit der Handykamera scannen, um diesem Netzwerk beizutreten
+Scan with a phone camera	Mit der Handykamera scannen
+Show QR code	QR-Code zeigen
+Daily limit	Tageslimit
+No limit today	Heute ohne Limit
+15 more minutes	Noch 15 Min.
+{name} · Time is up	{name} · Zeit um
+{name} · 5 min left	{name} · Noch 5 Min.
+Pick an app to set a daily limit	App für ein Tageslimit auswählen
+ipwho.is when you check your public IP, speed.cloudflare.com when you test the speed	ipwho.is beim Abrufen der öffentlichen IP, speed.cloudflare.com beim Testen der Geschwindigkeit
+Remind me to unplug at	Ans Ausstecken erinnern bei
+Battery at {}%. You can unplug	Akku bei {} %. Du kannst ausstecken
+Speed test	Geschwindigkeitstest
+Tests against speed.cloudflare.com and uses up to 200 MB of data	Misst gegen speed.cloudflare.com und verbraucht bis zu 200 MB Daten
+Stop test	Test stoppen
+Test speed	Geschwindigkeit testen
+Test again	Erneut testen
+Cannot reach {host}	{host} ist nicht erreichbar
+The server refused the test for now ({status})	Der Server lehnt den Test gerade ab ({status})
+Could not record this display	Dieser Bildschirm konnte nicht aufgenommen werden
+No PC sound. Still recording	Kein PC-Ton. Aufnahme läuft weiter
+No microphone. Still recording	Kein Mikrofon. Aufnahme läuft weiter
+The display changed or the disk is almost full. Recording stopped	Bildschirm geändert oder Datenträger fast voll. Aufnahme beendet
+Recording saved 	Aufnahme gespeichert 
+Click to play, drag to another app	Klicken zum Abspielen, in eine andere App ziehen
+Recording in	Aufnahme in
+Recording paused	Aufnahme pausiert
+Recording	Aufnahme läuft
+Resume recording	Aufnahme fortsetzen
+Stop and save	Beenden und speichern
+Screen recording	Bildschirmaufnahme
+60 is smoother for games and makes larger files	60 ist bei Spielen flüssiger, die Dateien werden größer
+Default: Videos\\Pilune	Standard: Videos\\Pilune
+Drag to select the area to record	Bereich für die Aufnahme aufziehen
+Start recording	Aufnahme starten
+PC sound	PC-Ton
+Microphone	Mikrofon
+Pointer	Mauszeiger
+screen recordings	Bildschirmaufnahmen
+Recording cancelled	Aufnahme abgebrochen
+Record screen	Bildschirm aufnehmen
+Screenshots and recording	Screenshots und Aufnahme
+Choose the capture tool, shortcuts, sound in recordings and save folders	Aufnahmetool, Tastenkürzel, Ton in Aufnahmen und Speicherordner wählen
+Frames per second	Bilder pro Sekunde
+Record PC sound	PC-Ton aufnehmen
+Record microphone	Mikrofon aufnehmen
+Show the pointer in videos	Mauszeiger im Video zeigen
+Count down 3 seconds	3 Sekunden herunterzählen
+Recording shortcut	Tastenkürzel für Aufnahme
+Video folder	Videoordner
+Not enough free space to record	Nicht genug Speicherplatz für die Aufnahme
+Cannot write to the video folder	Der Videoordner ist nicht beschreibbar
+Record [screen]	Video
+Choose…	Wählen…
+Default: a temporary folder	Standard: ein temporärer Ordner
+How to sort	Sortierweise
+{n} files are waiting	{n} Dateien warten
+You can undo it afterwards	Lässt sich danach rückgängig machen
+Finished downloads go straight to the folders below	Fertige Downloads kommen direkt in die Ordner unten
+Your own rules	Eigene Regeln
+Pick types, names or websites	Typen, Namen oder Websites wählen
+Edit rule {}	Regel {} bearbeiten
+Add rule	Regel hinzufügen
+Rules at the top go first. Drag to reorder. Files that fit no rule stay where they are.	Obere Regeln gelten zuerst. Zum Umordnen ziehen. Dateien ohne passende Regel bleiben, wo sie sind.
+What goes where	Was wohin kommt
+Open rules file	Regeldatei öffnen
+Remove {} from the list	{} aus der Liste entfernen
+All but these	Alle außer diesen
+Days, e.g. 30	Tage, z. B. 30
+E.g. 10 MB	Z. B. 10 MB
+Website, e.g. github.com	Website, z. B. github.com
+E.g. invoice, report	Z. B. Rechnung, Bericht
+Edit rule	Regel bearbeiten
+1. Which files?	1. Welche Dateien?
+Folder name, e.g. Invoices	Ordnername, z. B. Invoices
++ Year	+ Jahr
++ Month	+ Monat
+2. Where to?	2. Wohin?
+3. Preview	3. Vorschau
+Leave blank for an automatic name	Leer lassen für einen automatischen Namen
+Modes	Modi
+Gaming	Spielen
+Time and shortcut	Zeit und Tastenkombination
+Invalid time	Ungültige Uhrzeit
+Start mode	Modus starten
+End mode	Modus beenden
+Unavailable: {}	Nicht verfügbar: {}
+No date	Kein Datum
+{year} BCE	{year} v. Chr.
+Free [price]	Kostenlos
+{n} posts	{n} Beiträge
+Last 7 days: {total}	Letzte 7 Tage: {total}
+{queries} queries · {blocked} blocked	{queries} Anfragen · {blocked} blockiert
+Clear [sky]	Klar
+Clear [look]	Transparent
+Background [processes]	Im Hintergrund
+Clock [speed]	Takt
+Empty [action]	Leeren
+Join [network]	Verbinden
+Open [network]	Offen
+Power [watts]	Leistung
+Wallpaper [colors]	Hintergrundbild
+Start [menu]	Start
+Input [watts]	Eingang
+Reading [disk]	Lesen
+Writing [disk]	Schreiben
+AI apps on this PC	KI-Apps auf diesem PC
+Usage is showing	Nutzung wird angezeigt
+Sign in once in your browser to see usage	Einmal im Browser anmelden, um die Nutzung zu sehen
+Install the Claude app and open Code in it once	Claude-App installieren und darin einmal Code öffnen
+Install the ChatGPT app and sign in	ChatGPT-App installieren und anmelden
+Open the Antigravity app to read usage	Antigravity-App öffnen, um die Nutzung zu lesen
+When off, asks Claude, ChatGPT and Antigravity directly	Wenn aus, werden Claude, ChatGPT und Antigravity direkt gefragt
+Asks the open Antigravity app, nothing leaves this PC	Fragt die geöffnete Antigravity-App, nichts verlässt diesen PC
+No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	Keine KI-Apps gefunden. Installiere Claude, ChatGPT oder Antigravity und melde dich an, um die Nutzung hier zu sehen. Öffne bei Claude einmal Code in der App.
+Ignore automatic browser previews	Automatische Browser-Vorschauen ignorieren
+Hide silent videos when the title does not match the active tab	Stumme Videos ausblenden, wenn der Titel nicht zum aktiven Tab passt

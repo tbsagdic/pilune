@@ -1,4 +1,5 @@
 Türkçe
+Sync now	Şimdi eşle
 Muharram	Muharrem
 Safar	Safer
 Rabi al-Awwal	Rebiülevvel
@@ -17,7 +18,6 @@ Both dates side by side, with Gregorian months	İki tarih yan yana, aylar miladi
 Icons open their own page	Simgeler kendi sayfasını açsın
 Wi-Fi, sound, battery and the clock, instead of the control center	Denetim merkezi yerine Wi-Fi, ses, pil ve saat
 Antigravity app usage	Antigravity uygulama kullanımı
-Without agy, Pilune asks the Antigravity app on this PC	agy yoksa Pilune bu bilgisayardaki Antigravity uygulamasına sorar
 Could not open the tray menu. Open the app directly.	Tepsi menüsü açılamadı. Uygulamayı doğrudan açın.
 Both	İkisi de
 Start background	Başlat arka planı
@@ -456,10 +456,8 @@ Celsius	Santigrat
 Center on bar	Çubuk ortasında
 Centimeter	Santimetre
 Change	Değiştir
-Change condition	Koşulu değiştir
 Change icon	Simgeyi değiştir
 Change location	Konumu değiştir
-Change operator	Operatörü değiştir
 Change the wallpaper	Duvar kağıdını değiştir
 Change wallpaper on each display	Her ekranda duvar kağıdını değiştir
 Changed from default	Varsayılandan değiştirildi
@@ -519,7 +517,6 @@ Choose a location for weather, air and sun data.	Hava durumu, hava kalitesi ve g
 Choose a mail service	Bir posta servisi seç
 Choose apps and websites to block in Settings → Apps.	Engellenecek uygulama ve siteleri Ayarlar → Uygulamalar'dan seç.
 Choose areas	Alanları seç
-Choose capture tool, Print Screen behavior, shortcut and save folder	Yakalama aracını, Print Screen davranışını, kısayolu ve kayıt klasörünü seç
 Choose corner status icons and restore hidden tray icons	Köşedeki durum simgelerini seç ve gizlenen tepsi simgelerini geri getir
 Choose file	Dosya seç
 Choose floating Pill or Notch, position, how the panel opens and clipboard	Yüzen kapsül veya çentik görünümünü, konumu, panel açılışını ve panoyu seç
@@ -541,7 +538,7 @@ Claude Code, Codex, Antigravity or T3 Code queries its provider	Claude Code, Cod
 Claude and GPT	Claude ve GPT
 Claude and GPT · 5h	Claude ve GPT · 5 sa
 Claude and GPT · week	Claude ve GPT · hafta
-Claude tokens since {hh}:{mm:02}	{hh}:{mm:02} itibarıyla Claude jetonları
+Claude tokens since {time}	{time} itibarıyla Claude jetonları
 Claude tokens today	Bugünkü Claude jetonları
 Clean now	Şimdi temizle
 Clean up PC	PC'yi temizle
@@ -554,7 +551,6 @@ Clear	Temizle
 Clear all	Tümünü temizle
 Clear cache	Önbelleği temizle
 Clear history	Geçmişi temizle
-Clear rules for this folder	Bu klasörün kurallarını temizle
 Clear search	Aramayı temizle
 Clear task history	Görev geçmişini temizle
 Click	Tıklama
@@ -835,7 +831,6 @@ Remove from desktop	Masaüstünden kaldır
 Widget settings	Bileşen ayarları
 Widgets right on your wallpaper, in three sizes	Bileşenler doğrudan duvar kağıdında, üç boyutta
 Desktop	Masaüstü
-Destination	Hedef
 Destination cannot be empty	Hedef boş olamaz
 Destination cannot contain '..'	Hedef '..' içeremez
 Destination cannot end with a dot or space	Hedef nokta veya boşlukla bitemez
@@ -881,7 +876,6 @@ Do nothing	Hiçbir şey yapma
 Docker: 2 containers running	Docker: 2 konteyner çalışıyor
 Docs	Belgeler
 Documents	Belgeler
-Domain	Alan adı
 Domain blocked	alan adı engellendi
 Domain, e.g. facebook.com	Alan adı, örn. facebook.com
 Done	Bitti
@@ -1110,7 +1104,6 @@ Focus timer	Odak zamanlayıcısı
 Fog	Sisli
 Folder	Klasör
 File	Dosya
-Folder containing repos	Depoları içeren klasör
 Folder missing	Klasör eksik
 Folder must be on a local drive	Klasör yerel bir sürücüde olmalıdır
 Folder {name}	Klasör: {name}
@@ -1148,7 +1141,6 @@ Frosted glass resumes when you return to this PC	Bu bilgisayara döndüğünde b
 Full	Dolu
 Full HTTPS URL including path	Yol dahil tam HTTPS URL
 Full moon	Dolunay
-Full path	Tam yol
 Fullscreen	Tam ekran
 FxSound: on	FxSound: açık
 Game Bar	Game Bar
@@ -1230,7 +1222,9 @@ Hide from bar	Çubuktan gizle
 Hide from tray	Tepsiden gizle
 Hide it	Gizle
 Hide labels if space is tight	Yer darsa etiketleri gizle
-Hide only when music stops	Yalnızca müzik durduğunda gizle
+Briefly uses the duration below	Kısa modda aşağıdaki süre kullanılır
+Briefly	Kısa
+Never	Asla
 Hide password	Parolayı gizle
 Hide pill temporarily	Kapsülü geçici olarak gizle
 Hide projects and recent files on Start home	Başlat ana sayfasında proje ve son dosyaları gizle
@@ -1284,7 +1278,8 @@ In use: {} ({})	Kullanımda: {} ({})
 In {left} days	{left} gün içinde
 Inactive	Etkin değil
 Inactive projects	Etkin olmayan projeler
-Include Pilune settings in screenshots	Ekran görüntülerine Pilune ayarlarını dahil et
+Show Pilune in screenshots	Pilune’u ekran görüntülerinde göster
+Keep the bar, widgets, open panels and Pilune's windows in the picture	Çubuk, araçlar, açık paneller ve Pilune pencereleri görüntüde kalır
 Includes API keys and calendar URLs. This cannot be undone.	API anahtarlarını ve takvim URL'lerini içerir. Bu işlem geri alınamaz.
 Includes local private repos and other branches.	Yerel özel depoları ve diğer dalları içerir.
 Incomplete PNG data	eksik PNG verisi
@@ -1404,7 +1399,7 @@ Keep 30 copies in RAM. Encrypt pinned items on this PC	RAM'de 30 öğe tut. Sabi
 Keep session when hidden	Gizliyken oturumu koru
 Keep the bar on at least one display	Çubuğu en az bir ekranda açık tut
 Keep these colors for later	Bu renkleri daha sonrası için sakla
-Keep visible while music plays	Müzik çalarken görünür tut
+Show pill during playback	Oynatma sırasında kapsülü göster
 Keep {} Hz? Revert in {left}s	{} Hz korunsun mu? {left} sn içinde geri dönülür
 Kept for 90 days, only on this PC	90 gün boyunca yalnızca bu bilgisayarda saklanır
 Kept {} in use or changed	Kullanımda veya değişmiş {} korundu
@@ -1665,7 +1660,6 @@ Name does not match	Ad eşleşmiyor
 Name ends with {joined}	Ad şununla biter: {joined}
 Name from content	İçerikten adlandır
 Name is {joined}	Ad şudur: {joined}
-Name or path	Ad veya yol
 Name screenshots automatically	Ekran görüntülerini otomatik adlandır
 Name starts with {joined}	Ad şununla başlar: {joined}
 Name this layout to save window positions	Pencere konumlarını kaydetmek için bu düzene ad ver
@@ -1852,7 +1846,6 @@ On black	Siyah üzerinde
 On white	Beyaz üzerinde
 On-Screen Keyboard	Ekran Klavyesi
 On-screen keyboard	Ekran klavyesi
-One folder per month, e.g. 2026-12	Her ay için bir klasör, örn. 2026-12
 One icon per window	Her pencereye bir simge
 One large, two small	Bir büyük, iki küçük
 Online	Çevrimiçi
@@ -1997,12 +1990,10 @@ Permanent · Crash logs	Kalıcı · Çökme günlükleri
 Personalization	Kişiselleştirme
 Phone	Telefon
 Photos	Fotoğraflar
-Phrase	İfade
 Pick a screen color and copy its code	Ekrandan renk seç ve kodunu kopyala
 Pick a theme, accent color, match active apps and save custom themes	Tema ve vurgu rengi seç, etkin uygulamaya uyarla ve özel temalar kaydet
 Pick color	Renk seç
 Pick date	Tarih seç
-Pick folder	Klasör seç
 Pick folders and set rules to automatically organize files	Klasörleri seç ve dosyaları otomatik düzenlemek için kurallar belirle
 Pick screen accent	Ekrandan vurgu rengi seç
 Pick screen color	Ekrandan renk seç
@@ -2073,7 +2064,6 @@ Power plans	Güç planları
 Power saver	Güç tasarrufu
 PowerShell not found	PowerShell bulunamadı
 Preset themes	Hazır temalar
-Presets	Hazır kurallar
 Press Delete again or confirm to end this process?	Bu işlem sonlandırılsın mı? Tekrar Delete'e bas veya onayla.
 Press a shortcut	Bir kısayola basın
 Press again	Tekrar bas
@@ -2147,7 +2137,7 @@ Read speed	Okuma hızı
 Read timed out	okuma zaman aşımına uğradı
 Read usage when the card opens	Kart açıldığında kullanımı oku
 Read {} · Write {}	Okuma {} · Yazma {}
-Reading	Okuyor
+Reading	Okuma
 Reading batteries…	Piller okunuyor…
 Reading battery…	Pil okunuyor…
 Reading command…	Komut okunuyor…
@@ -2283,8 +2273,6 @@ Row {} · {}	Satır {} · {}
 Rule \"{}\"	\"{}\" kuralı
 Rule disabled	Kural devre dışı
 Rule name	Kural adı
-Rule presets	Hazır kurallar
-Rules	Kurallar
 Run	Çalıştır
 Run as administrator	Yönetici olarak çalıştır
 Run {}	Çalıştır: {}
@@ -2522,12 +2510,10 @@ Sort already undone	Sıralama zaten geri alındı
 Sort by rule	Kurala göre sırala
 Sort by {label}	Sırala: {label}
 Sort files	Dosya sırala
-Sort into 6 folders by type	Türe göre 6 klasöre ayır
 Sort lines	Satırları sırala
 Sort {run_id} missing	{run_id} sıralaması bulunamadı
 Sorted {count} files to {dest} · Undo	{count} dosya {dest} konumuna sıralandı · Geri al
 Sorted {count} files · Undo	{count} dosya sıralandı · Geri al
-Sorting rules	Sıralama kuralları
 Sound	Ses
 Sound (Control Panel)	Ses (Denetim Masası)
 Source	Kaynak
@@ -2712,7 +2698,6 @@ Tools	Araçlar
 Top	Üst
 Top 5 {} at {time_s}{span_note}	{time_s} saatinde ilk 5 {}{span_note}
 Top color	Üst renk
-Top rules run first	Üstteki kurallar önce çalışır
 Top users	En çok kullananlar
 Torrent too large	torrent dosyası çok büyük
 Total read {} · write {}	Toplam okuma {} · yazma {}
@@ -2935,7 +2920,6 @@ Weekday	Haftanın günü
 Weight	Ağırlık
 What would you like to ask?	Ne sormak istersin?
 When an app is fullscreen	Bir uygulama tam ekranken
-When off, query Claude Code, Codex and Antigravity directly	Kapalıyken Claude Code, Codex ve Antigravity doğrudan sorgulanır
 Pill	Kapsül
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi kapalı
@@ -2991,7 +2975,7 @@ World clock	Dünya saati
 Write speed	Yazma hızı
 Write tests for the cart	Sepet için testleri yaz
 Write to disk now	Şimdi diske yaz
-Writing	Yazıyor
+Writing	Yazma
 Wrong Content-Range offset	Yanlış Content-Range konumu
 Wrong amount of theme data	Tema verisi eksik veya fazla
 Wrong file type	Yanlış dosya türü
@@ -3132,7 +3116,6 @@ invalid server greeting	geçersiz sunucu karşılaması
 invalid setting name	geçersiz ayar adı
 invalid stored field name	geçersiz kayıtlı alan adı
 ipwho.is returned {}	ipwho.is {} döndürdü
-ipwho.is when you check your public IP	genel IP'ni denetlediğinde ipwho.is
 is	eşittir
 is not	eşit değildir
 items · {}	öğe · {}
@@ -3285,7 +3268,7 @@ yields to the active timer	etkin zamanlayıcıya yer verir
 {count} selected	{count} seçildi
 {count} tests failed	{count} test başarısız
 {cycles} cycles	{cycles} döngü
-{date_part} at {h:02}:{min:02}–{:02}:{:02}	{date_part} {h:02}:{min:02}–{:02}:{:02}
+{date_part} at {start}–{end}	{date_part} {start}–{end}
 {date_part} · All day	{date_part} · Tüm gün
 {day_prefix}, {month_name}, year {} · day {}	{day_prefix}, {month_name}, {} yılı · {} günü
 {days}d	{days} gün
@@ -3299,8 +3282,8 @@ yields to the active timer	etkin zamanlayıcıya yer verir
 {fname} · {moved} files moved	{fname} · {moved} dosya taşındı
 {from_text} · base 16 px	{from_text} · taban 16 px
 {held} widgets already in the pill are hidden here.	Kapsülde zaten bulunan {held} bileşen burada gizlendi.
-{hh:02}:{mm:02} today	bugün {hh:02}:{mm:02}
-{hh:02}:{mm:02} yesterday	dün {hh:02}:{mm:02}
+{time} today	bugün {time}
+{time} yesterday	dün {time}
 {hidden} hidden windows	{hidden} gizli pencere
 {hours}h	{hours} sa
 {hours}h {rem_mins}m	{hours} sa {rem_mins} dk
@@ -3361,13 +3344,12 @@ yields to the active timer	etkin zamanlayıcıya yer verir
 {sm}/{sd}/{sy} · lunar {1}/{0}	{sd}/{sm}/{sy} · ay takvimi {0}/{1}
 {today} local commits today	bugün {today} yerel commit
 {waiting} pending	{waiting} bekliyor
-{wd}, {month} {day} {h:02}:{m:02}	{wd}, {day} {month} {h:02}:{m:02}
+{wd}, {month} {day} {time}	{wd}, {day} {month} {time}
 {weekday}, {month} {d}, {y} · {count}	{weekday}, {d} {month} {y} · {count}
 {who} reported at {at}	{who}, {at} saatinde bildirdi
 {w}, {m}/{d} · in {n}d	{w}, {d}/{m} · {n} gün sonra
 {w}, {m}/{d} · tomorrow	{w}, {d}/{m} · yarın
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}	{d:02}.{m:02}.{y:04} {hh:02}:{mm:02}:{ss:02}
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}	{d:02}.{m:02}.{y:04} {hh:02}:{mm:02}:{ss:02}.{sub:03}
+{y:04}-{m:02}-{d:02} {time}	{d:02}.{m:02}.{y:04} {time}
 {} (copy)	{} (kopya)
 {} (lookup…)	{} (sorgulanıyor…)
 {} (theme)	{} (tema)
@@ -3485,7 +3467,6 @@ Claude can overwrite files without asking.	Claude sormadan dosyaların üzerine 
 Run commands	Komut çalıştır
 Commands have your full access, even with the switches above off.	Üstteki seçenekler kapalı olsa bile komutlar tüm yetkilerinize sahiptir.
 Working folder	Çalışma klasörü
-Blank for a temporary folder	Geçici klasör için boş bırakın
 Claude Code permissions	Claude Code izinleri
 The working folder does not limit access.	Çalışma klasörü erişimi sınırlamaz.
 Choose an existing local folder without links.	Bağlantı içermeyen mevcut bir yerel klasör seçin.
@@ -3699,7 +3680,6 @@ Choose where to install Pilune	Pilune kurulum konumunu seçin
 Pilune runs at sign-in. Continue only if other users cannot change files in this folder.	Pilune oturum açıldığında çalışır. Yalnızca diğer kullanıcılar bu klasördeki dosyaları değiştiremiyorsa devam edin.
 Choose folder	Klasör seç
 Change…	Değiştir…
-No AI tools found. Install Claude Code or Codex and sign in. For Antigravity desktop, install the agy CLI and sign in to see usage.	Yapay zekâ aracı bulunamadı. Claude Code veya Codex kurup oturum açın. Antigravity desktop kullanımını görmek için agy CLI kurup oturum açın.
 keys that start local files ([tiling].keys)	Yerel dosyaları başlatan tuşlar ([tiling].keys)
 Pilune workspaces (experimental)	Pilune çalışma alanları (deneysel)
 Pilune hides windows on other workspaces. Use the button below to show them all.	Pilune diğer çalışma alanlarındaki pencereleri gizler. Hepsini göstermek için aşağıdaki düğmeyi kullanın.
@@ -3898,3 +3878,216 @@ Technical	Teknik
 Pictures here are online only. Keep them on this device first.	Buradaki resimler yalnızca çevrimiçi. Önce bu cihazda tutun.
 Change picture every	Resmi değiştirme aralığı
 Only {}	Yalnızca {}
+Clouds drift by	Bulutlar geçer
+Sun on the roof	Çatıda güneş
+Habits	Alışkanlıklar
+Add habit	Alışkanlık ekle
+Hide on bar when done	Bitince çubukta gizle
+Up	Yukarı
+Down	Aşağı
+Streak {n}	Seri: {n}
+Only this icon	Yalnızca bu simge
+Solid behind maximized windows	Ekranı kaplayan pencerede opak
+The bar loses its glass while a window fills that display	Bir pencere o ekranı kaplarken çubuk cam etkisini bırakır
+Touch keyboard	Dokunmatik klavye
+Open the on-screen keyboard of Windows	Windows ekran klavyesini açar
+Recently used	Son kullanılanlar
+Smileys	Yüz ifadeleri
+People	İnsanlar
+Animals and nature	Hayvanlar ve doğa
+Food	Yiyecekler
+Travel	Seyahat
+Activities	Etkinlikler
+Objects	Nesneler
+Symbols	Simgeler
+Flags	Bayraklar
+Skin tone	Ten rengi
+Search emoji	Emoji ara
+No emoji used yet	Henüz emoji kullanılmadı
+Back to clipboard	Panoya dön
+Enter types it · Ctrl+Enter copies it	Enter ile ekle · Ctrl+Enter ile kopyala
+Could not type into this app	Bu uygulamaya yazılamadı
+Eject	Çıkar
+Ejecting…	Çıkarılıyor…
+Safe to remove {letter}	{letter} güvenle çıkarılabilir
+{app} is using {letter}	{app}, {letter} sürücüsünü kullanıyor
+{letter} is still in use	{letter} hâlâ kullanımda
+Sound presets	Ses profilleri
+Audio device unavailable for {}	{} için ses aygıtı kullanılamıyor
+Hide Pilune when sharing your screen	Ekran paylaşırken Pilune’u gizle
+This also hides Pilune in screen recordings and screenshots.	Pilune ekran kayıtlarında ve ekran görüntülerinde de gizlenir.
+Screen corners	Ekran köşeleri
+Top left	Sol üst
+Top right	Sağ üst
+Bottom left	Sol alt
+Bottom right	Sağ alt
+This corner is unavailable	Bu köşe kullanılamıyor
+This evening	Bu akşam
+Delete selected items	Seçilen öğeleri sil
+Clear selection	Seçimi temizle
+{count} items	{count} öğe
+Change brightness on all displays	Tüm ekranların parlaklığını değiştir
+One slider instead of one per display	Ekran başına değil, tek kaydırıcı
+Percentages on sliders	Kaydırıcılarda yüzde
+Volume and brightness	Ses ve parlaklık
+Reverse the wheel	Tekerleği ters çevir
+Scroll up to lower volume or brightness	Yukarı kaydırınca ses veya parlaklık azalır
+Reverse the touchpad	Dokunmatik yüzeyi ters çevir
+Order on the bar	Çubuktaki sıra
+Show the whole window	Tüm pencereyi göster
+Rest on a preview to see the window in its own place	Pencereyi yerinde görmek için önizlemenin üzerinde bekleyin
+Keep open after releasing Alt	Alt bırakılınca açık kalsın
+Enter or a click chooses, Esc closes	Enter veya tıklama seçer, Esc kapatır
+Search with Alt+Space	Alt+Boşluk ile ara
+Instead of the window menu	Pencere menüsünün yerine
+Show only when high	Yalnızca yüksekken göster
+Appears after 10 seconds above the limit and leaves after 30 seconds well below it	Sınırın üstünde 10 saniye sonra görünür, belirgin altında 30 saniye sonra gider
+When to show	Ne zaman gösterilsin
+Stop {}	{} durdur
+Background sound volume	Arka plan sesi düzeyi
+{n} min left	{n} dk kaldı
+Stop after (min)	Şu süre sonra dur (dk)
+Click to play	Çalmak için tıklayın
+Playing	Çalıyor
+No timer running	Çalışan sayaç yok
+Untitled	Başlıksız
+{title} · since {}	{title} · {} itibarıyla
+Background sounds	Arka plan sesleri
+Rain, waves, wind and noise to focus or fall asleep	Odaklanmak veya uyumak için yağmur, dalga, rüzgâr ve gürültü
+Waves	Dalgalar
+Wind	Rüzgâr
+Brown noise	Kahverengi gürültü
+Pink noise	Pembe gürültü
+White noise	Beyaz gürültü
+{n} min	{n} dk
+Could not open the speakers	Hoparlörler açılamadı
+YouTube video in the music tile	Müzik kutucuğunda YouTube videosu
+Just the video, even behind other tabs. Needs a browser extension	Başka sekmelerin arkasında bile yalnızca video. Tarayıcı uzantısı gerekir
+Set up	Kur
+Waiting for a video on YouTube	YouTube’da bir video bekleniyor
+Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	chrome://extensions veya edge://extensions sayfasını açın, Geliştirici modunu açın ve Pilune YouTube klasörünü oraya bırakın. Ardından YouTube sekmesini yenileyin.
+Now remove the Pilune extension in the browser	Şimdi tarayıcıdaki Pilune uzantısını kaldırın
+Could not set up the YouTube extension	YouTube uzantısı kurulamadı
+Videos on the pill	Videolar kapsülde
+When off, browser videos only show in the music tile	Kapalıyken tarayıcı videoları yalnızca müzik kutusunda görünür
+Sleep timer	Uyku zamanlayıcısı
+End of song	Şarkı bitince
+Sleep timer stopped the music	Uyku zamanlayıcısı müziği durdurdu
+Stop music in {n} min	Müziği {n} dk sonra durdur
+Scan with a phone camera to join this network	Bu ağa katılmak için telefon kamerasıyla tarayın
+Scan with a phone camera	Telefon kamerasıyla tarayın
+Show QR code	QR kodunu göster
+Daily limit	Günlük sınır
+No limit today	Bugün sınırsız
+15 more minutes	15 dk daha
+{name} · Time is up	{name} · Süre doldu
+{name} · 5 min left	{name} · 5 dk kaldı
+Pick an app to set a daily limit	Günlük sınır için uygulama seçin
+ipwho.is when you check your public IP, speed.cloudflare.com when you test the speed	genel IP'nize baktığınızda ipwho.is, hızı ölçtüğünüzde speed.cloudflare.com
+Remind me to unplug at	Fişten çekmeyi şu seviyede hatırlat
+Battery at {}%. You can unplug	Pil %{}. Fişten çekebilirsiniz
+Speed test	Hız testi
+Tests against speed.cloudflare.com and uses up to 200 MB of data	speed.cloudflare.com ile ölçer ve en fazla 200 MB veri kullanır
+Stop test	Testi durdur
+Test speed	Hızı ölç
+Test again	Yeniden ölç
+Cannot reach {host}	{host} adresine ulaşılamıyor
+The server refused the test for now ({status})	Sunucu testi şimdilik reddetti ({status})
+Could not record this display	Bu ekran kaydedilemedi
+No PC sound. Still recording	PC sesi yok. Kayıt sürüyor
+No microphone. Still recording	Mikrofon yok. Kayıt sürüyor
+The display changed or the disk is almost full. Recording stopped	Ekran değişti veya disk neredeyse dolu. Kayıt durdu
+Recording saved 	Kayıt kaydedildi 
+Click to play, drag to another app	Oynatmak için tıklayın, başka uygulamaya sürükleyin
+Recording in	Kayda kalan
+Recording paused	Kayıt duraklatıldı
+Recording	Kaydediliyor
+Resume recording	Kayda devam et
+Stop and save	Durdur ve kaydet
+Screen recording	Ekran kaydı
+60 is smoother for games and makes larger files	60 oyunlarda daha akıcıdır, dosyalar büyür
+Default: Videos\\Pilune	Varsayılan: Videolar\\Pilune
+Drag to select the area to record	Kaydedilecek alanı sürükleyerek seçin
+Start recording	Kaydı başlat
+PC sound	PC sesi
+Microphone	Mikrofon
+Pointer	İmleç
+screen recordings	ekran kayıtları
+Recording cancelled	Kayıt iptal edildi
+Record screen	Ekranı kaydet
+Screenshots and recording	Ekran görüntüsü ve kayıt
+Choose the capture tool, shortcuts, sound in recordings and save folders	Yakalama aracını, kısayolları, kayıt sesini ve klasörleri seçin
+Frames per second	Saniyedeki kare sayısı
+Record PC sound	PC sesini kaydet
+Record microphone	Mikrofonu kaydet
+Show the pointer in videos	Videolarda imleci göster
+Count down 3 seconds	3 saniye geri say
+Recording shortcut	Kayıt kısayolu
+Video folder	Video klasörü
+Not enough free space to record	Kayıt için yeterli boş alan yok
+Cannot write to the video folder	Video klasörüne yazılamıyor
+Record [screen]	Kaydet
+Choose…	Seç…
+Default: a temporary folder	Varsayılan: geçici bir klasör
+How to sort	Düzenleme şekli
+{n} files are waiting	{n} dosya bekliyor
+You can undo it afterwards	Sonradan geri alınabilir
+Finished downloads go straight to the folders below	Biten indirmeler doğrudan aşağıdaki klasörlere gider
+Your own rules	Kendi kurallarınız
+Pick types, names or websites	Tür, ad veya site seçin
+Edit rule {}	{} kuralını düzenle
+Add rule	Kural ekle
+Rules at the top go first. Drag to reorder. Files that fit no rule stay where they are.	Üstteki kurallar önce uygulanır. Sıralamak için sürükleyin. Kurala uymayan dosyalar yerinde kalır.
+What goes where	Ne nereye gider
+Open rules file	Kural dosyasını aç
+Remove {} from the list	{} öğesini listeden çıkar
+All but these	Bunlar hariç hepsi
+Days, e.g. 30	Gün, ör. 30
+E.g. 10 MB	Ör. 10 MB
+Website, e.g. github.com	Site, ör. github.com
+E.g. invoice, report	Ör. fatura, rapor
+Edit rule	Kuralı düzenle
+1. Which files?	1. Hangi dosyalar?
+Folder name, e.g. Invoices	Klasör adı, ör. Invoices
++ Year	+ Yıl
++ Month	+ Ay
+2. Where to?	2. Nereye?
+3. Preview	3. Önizleme
+Leave blank for an automatic name	Otomatik ad için boş bırakın
+Modes	Modlar
+Gaming	Oyun
+Time and shortcut	Saat ve kısayol
+Invalid time	Geçersiz saat
+Start mode	Modu başlat
+End mode	Modu bitir
+Unavailable: {}	Kullanılamıyor: {}
+No date	Tarih yok
+{year} BCE	MÖ {year}
+Free [price]	Ücretsiz
+{n} posts	{n} gönderi
+Last 7 days: {total}	Son 7 gün: {total}
+{queries} queries · {blocked} blocked	{queries} sorgu · {blocked} engellendi
+Clear [sky]	Açık
+Clear [look]	Saydam
+Background [processes]	Arka planda
+Clock [speed]	Saat hızı
+Empty [action]	Boşalt
+Join [network]	Bağlan
+Open [network]	Açık
+Power [watts]	Güç
+Wallpaper [colors]	Duvar kağıdı
+Start [menu]	Başlat
+Input [watts]	Giriş
+Reading [disk]	Okuyor
+Writing [disk]	Yazıyor
+AI apps on this PC	Bu bilgisayardaki yapay zekâ uygulamaları
+Usage is showing	Kullanım gösteriliyor
+Sign in once in your browser to see usage	Kullanımı görmek için tarayıcıda bir kez oturum aç
+Install the Claude app and open Code in it once	Claude uygulamasını kur ve içinde Code’u bir kez aç
+Install the ChatGPT app and sign in	ChatGPT uygulamasını kur ve oturum aç
+Open the Antigravity app to read usage	Kullanımı okumak için Antigravity uygulamasını aç
+When off, asks Claude, ChatGPT and Antigravity directly	Kapalıyken Claude, ChatGPT ve Antigravity’ye doğrudan sorar
+Asks the open Antigravity app, nothing leaves this PC	Açık Antigravity uygulamasına sorar, hiçbir şey bu bilgisayardan çıkmaz
+No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	Yapay zekâ uygulaması bulunamadı. Kullanımı burada görmek için Claude, ChatGPT veya Antigravity kur ve oturum aç. Claude’da Code’u bir kez aç.
+Ignore automatic browser previews	Tarayıcıdaki otomatik önizlemeleri yok say
+Hide silent videos when the title does not match the active tab	Başlığı etkin sekmeyle eşleşmeyen sessiz videoları gizle

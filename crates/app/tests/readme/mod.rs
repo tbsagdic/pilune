@@ -162,6 +162,7 @@ fn rich(pic: &dyn Fn(&str) -> Pic) -> App {
         let hm = |u: i64| (((u + 7 * 3_600).rem_euclid(86_400) / 3_600) as u8, (u.rem_euclid(3_600) / 60) as u8);
         let start = sample::NOW + from * 60;
         CalendarEvent {
+            description: Default::default(),
             title: title.into(), source: "Work".into(), meeting: (place == "Google Meet").then(|| "https://meet.google.com/demo".into()), location: place.into(), all_day: false,
             start_day: today, end_day: today, start_unix: start, end_unix: start + mins * 60, start_hm: hm(start), end_hm: hm(start + mins * 60),
         }

@@ -1006,7 +1006,7 @@ fn snap(s: &Scene, mut a: App) {
         sel.pointer_move(at(from.0, to.0), at(from.1, to.1));
         save(
             &format!("snap-drag-{i:02}"),
-            &compose_selection(&shots, &sel, s.ink, accent, full, K as f32),
+            &compose_selection(&shots, &sel, s.ink, accent, full, K as f32, false),
         );
     }
     assert!(sel.pointer_up(to.0, to.1));

@@ -2259,7 +2259,7 @@ fn subkey_is_in_use(parent: HKEY, subkey: &str) -> bool {
     privacy_entry_active(stop, start)
 }
 
-fn enum_subkeys(hkey: HKEY) -> Vec<String> {
+pub(crate) fn enum_subkeys(hkey: HKEY) -> Vec<String> {
     let mut names = Vec::new();
     let mut buf = [0u16; 512];
     let mut index = 0u32;

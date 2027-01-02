@@ -49,6 +49,16 @@ pub fn open_url(url: &str) -> Result<()> {
     launch(url, false)
 }
 
+/// Restart into the recovery options of Windows.
+pub fn restart_to_recovery() -> Result<()> {
+    use std::os::windows::process::CommandExt;
+    use windows::Win32::System::Threading::CREATE_NO_WINDOW;
+    let root = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
+    let tool = std::path::Path::new(&root).join(r"System32\shutdown.exe");
+    let done = std::process::Command::new(tool).args(["/r", "/o", "/t", "0"]).creation_flags(CREATE_NO_WINDOW.0).status();
+    if done.is_ok_and(|s| s.success()) { Ok(()) } else { Err(windows::Win32::Foundation::E_FAIL.into()) }
+}
+
 pub fn run(what: Sys) -> Result<()> {
     let target = match what {
         // SAFETY: Chỉ thực hiện khi nhận lệnh trực tiếp, không truyền con trỏ.
@@ -56,6 +66,8 @@ pub fn run(what: Sys) -> Result<()> {
         Sys::Sleep => return sleep(),
         Sys::Hibernate | Sys::SignOut | Sys::Restart | Sys::ShutDown => return power_action(what),
         Sys::Screenshot => "ms-screenclip:",
+        // Pilune does this itself.
+        Sys::Record => return Ok(()),
         Sys::Clipboard => return clipboard(),
         Sys::Settings => "ms-settings:",
         Sys::Discord => "discord://",

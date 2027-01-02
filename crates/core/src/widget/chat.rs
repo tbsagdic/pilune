@@ -308,7 +308,7 @@ fn chat_face(app: &App) -> Face {
                 let title = n.title.trim();
                 let title = if title.is_empty() { chat.name() } else { title };
                 let body = n.body.trim();
-                let time = if n.at > 0 { fmt::reset(&app.clock, n.at) } else { String::new() };
+                let time = if n.at > 0 { fmt::reset_time(&app.clock, &app.config.clock, n.at) } else { String::new() };
                 let mut l = Line::new(title, time)
                     .tone(if app.is_unread(n) { Tone::Plain } else { Tone::Muted })
                     .action(Action::NoticeClick(n.id));

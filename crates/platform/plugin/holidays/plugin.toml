@@ -1,0 +1,45 @@
+name = "Ngày nghỉ lễ"
+description = "Ngày nghỉ toàn quốc sắp tới"
+group = "Kế hoạch"
+icon = "k-calendar"
+interval = 86400
+guide = "https://nagerholidays.com/api"
+
+[[step]]
+text = "Kiểm tra mã quốc gia. Chỉ dùng cá nhân hoặc phi lợi nhuận."
+link = "https://nagerholidays.com/api"
+
+[[field]]
+key = "country"
+label = "Mã quốc gia"
+placeholder = "VN"
+help = "Dùng hai chữ cái như VN, DE hoặc US."
+
+[[request]]
+name = "yearly"
+url = "https://nagerholidays.com/api/v4/Holidays/{field.country}/{year}"
+
+[[request]]
+name = "next"
+url = "https://nagerholidays.com/api/v4/Holidays/{field.country}/{next_year}"
+allow_error = true
+
+[bar]
+pieces = [{ text = "{days[0].left}", when = "{days[0].left}" }]
+
+[[card]]
+kind = "big_number"
+icon = "k-calendar"
+value = "{days[0].left}"
+note = "{days[0].name} · {days[0].date}"
+
+[[card]]
+kind = "rows"
+repeat = "days[1:]"
+title = "{name}"
+value = "{date}"
+
+[[card]]
+kind = "note"
+text = "Chưa có ngày nghỉ lễ"
+when = "{days|count|map:0=1,*=}"

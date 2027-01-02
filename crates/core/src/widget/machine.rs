@@ -196,6 +196,10 @@ pub struct AboutInfo {
 
 #[derive(Default)]
 pub struct State {
+    editing_limit: Option<String>,
+    limit_prompt: Option<(String, String, i64)>,
+    charge_told: bool,
+    pub speed: speed::State,
     pub net: Option<NetSample>,
     pub down_history: VecDeque<u64>,
     pub up_history: VecDeque<u64>,
@@ -243,6 +247,11 @@ pub struct UsageDay {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Kept {
+    pub limits: std::collections::BTreeMap<String, limits::Limit>,
+    /// Remind to unplug at this battery level. 0 is off.
+    pub charge_at: u8,
+    /// Newest first.
+    pub speeds: Vec<speed::Reading>,
     /// Tám ngày gần nhất, cũ nhất trước.
     pub usage: Vec<UsageDay>,
 }
@@ -252,6 +261,7 @@ pub struct Kept {
 pub enum Data {
     Net(NetSample),
     PublicIp(Result<PublicIp, String>),
+    Speed(speed::News),
     Ping(Option<u32>),
     Drives(Vec<Drive>),
     DiskActivity(Option<DiskActivity>),
@@ -278,6 +288,12 @@ pub enum Do {
     Run(usize),
     /// Trỏ hoặc bấm vào cột của một ngày (theo `day_number`) trong thẻ `thoi_gian_may`.
     PickUsageDay(i64),
+    EditLimit(String),
+    SetLimit(String, u32),
+    Extend(String, i64, bool),
+    ChargeAt(u8),
+    /// Start the speed test, or stop it.
+    Speed,
 }
 
 /// Việc `platform` phải làm.
@@ -285,6 +301,7 @@ pub enum Do {
 pub enum Ask {
     DeviceInfo,
     PublicIp,
+    Speed(bool),
     OpenBin,
     EmptyBin(std::sync::Arc<Vec<Vec<u8>>>),
     ShowDesktop,
@@ -315,6 +332,9 @@ pub fn face(app: &App, id: &str) -> Option<Face> {
         "uptime" => Some(uptime_face(app)),
         "screen_time" => Some(screen_time_face(app)),
         "quick_commands" => Some(quick_actions_face(app)),
+        "touch_keyboard" => Some(Face { chip: vec![], card: vec![Block::Buttons(vec![
+            Button::new(crate::t!("Bàn phím ảo", "On-screen keyboard"), Action::Widget(super::Do::Machine(Do::TouchKeyboard))),
+        ])] }),
         _ => None,
     }
 }
@@ -336,6 +356,7 @@ pub(crate) fn event(app: &mut App, _now: Ms, data: Data, fx: &mut Vec<Effect>) {
                 Err(why) => PublicIpState::Failed(why),
             };
         }
+        Data::Speed(news) => speed::news(app, news),
         Data::Ping(ms) => {
             push_capped(&mut st.ping_history, ms, PING_HISTORY);
         }
@@ -424,7 +445,16 @@ pub(crate) fn act(app: &mut App, now: Ms, what: Do, fx: &mut Vec<Effect>) {
             app.set_open(None, fx);
             fx.push(Effect::Widget(super::Ask::Machine(Ask::OpenDownloads)));
         }
+        Do::EditLimit(name) => app.widgets.machine.editing_limit = Some(name),
+        Do::SetLimit(name, minutes) => limits::set(app, name, minutes),
+        Do::Extend(name, day, skip) => limits::extend(app, name, day, skip),
+        Do::ChargeAt(level) => {
+            app.saved.widgets.machine.charge_at = level.min(100);
+            fx.push(Effect::Save(Box::new(app.saved.clone())));
+        }
+        Do::Speed => speed::toggle(app, fx),
         Do::PickUsageDay(day) => {
+            app.widgets.machine.editing_limit = None;
             let today = usage_today_num(app);
             app.widgets.machine.usage_picked = (day != today && day >= today - 6 && day <= today).then_some(day);
         }
@@ -461,14 +491,25 @@ pub(crate) fn count(app: &mut App, now: Ms) {
     let Some(today) = days.iter_mut().find(|d| d.day == day) else {
         return;
     };
-    match today.apps.iter_mut().find(|a| a.0 == name) {
-        Some(a) => a.1 = a.1.saturating_add(secs),
-        None => today.apps.push((name, secs)),
-    }
+    let used = match today.apps.iter_mut().find(|a| a.0 == name) {
+        Some(a) => {
+            a.1 = a.1.saturating_add(secs);
+            a.1
+        }
+        None => {
+            today.apps.push((name.clone(), secs));
+            secs
+        }
+    };
     today.apps.sort_by_key(|a| std::cmp::Reverse(a.1));
     today.hours[hour] = today.hours[hour].saturating_add(secs);
     app.unsaved = true;
+    limits::check(app, &name, day, used, now);
 }
+
+pub mod charge;
+pub mod limits;
+pub mod speed;
 
 /// Nhận icon đã nạp từ `catalog` cho các app đang hiện trong thẻ `thoi_gian_may`.
 pub(crate) fn on_icons(app: &mut App, list: &[(String, Pic)]) {
@@ -501,6 +542,7 @@ pub(crate) fn after(app: &mut App, fx: &mut Vec<Effect>) {
         app.widgets.machine.disk_busy = None;
     }
     if !is_open(app, "screen_time") {
+        app.widgets.machine.editing_limit = None;
         app.widgets.machine.usage_picked = None;
         app.widgets.machine.usage_icons.clear();
         app.widgets.machine.usage_asked.clear();
@@ -652,6 +694,7 @@ fn traffic_face(app: &App) -> Face {
     };
     btns.push(Button::new(lookup_label, Action::Widget(super::Do::Machine(Do::LookupPublicIp))));
     card.push(Block::Buttons(btns));
+    speed::section(app, &mut card);
 
     Face { chip, card }
 }
@@ -778,8 +821,8 @@ fn disks_face(app: &App) -> Face {
 
     if let Some(a) = st.disk_activity {
         card.push(Block::Tiles(vec![
-            Tile::new(fmt_rate(a.read_bps), crate::t!("Đang đọc", "Reading")),
-            Tile::new(fmt_rate(a.write_bps), crate::t!("Đang ghi", "Writing")),
+            Tile::new(fmt_rate(a.read_bps), crate::t!("Đang đọc", "Reading", "disk")),
+            Tile::new(fmt_rate(a.write_bps), crate::t!("Đang ghi", "Writing", "disk")),
             Tile::new(format!("{}%", fmt_decimal1(f64::from(a.busy.clamp(0.0, 100.0)))), crate::t!("Đang bận", "Busy")),
         ]));
     }
@@ -822,7 +865,7 @@ fn bin_face(app: &App) -> Face {
         } else if confirming {
             crate::t!("Bấm lại để dọn", "Press again to empty")
         } else {
-            crate::t!("Dọn", "Empty")
+            crate::t!("Dọn", "Empty", "action")
         };
         let mut btn = Button::new(label, Action::Widget(super::Do::Machine(Do::EmptyBin)));
         if confirming {
@@ -885,11 +928,11 @@ fn battery_face(app: &App) -> Face {
     let mut tiles = Vec::new();
     if let Some(mw) = b.rate_mw {
         let label = if mw > 0 {
-            crate::t!("Đang vào", "Input")
+            crate::t!("Đang vào", "Input", "watts")
         } else if mw < 0 {
             crate::t!("Đang ra", "Output")
         } else {
-            crate::t!("Công suất", "Power")
+            crate::t!("Công suất", "Power", "watts")
         };
         tiles.push(Tile::new(format!("{} W", fmt_decimal1(f64::from(mw.unsigned_abs()) / 1_000.0)), label));
     }
@@ -921,6 +964,7 @@ fn battery_face(app: &App) -> Face {
     if !lines.is_empty() {
         card.push(Block::Lines(lines));
     }
+    card.extend(charge::choices(app));
 
     Face { chip, card }
 }
@@ -1076,7 +1120,7 @@ fn uptime_face(app: &App) -> Face {
     let mut lines = Vec::new();
     if app.clock.year > 0 {
         let boot = app.unix().saturating_sub(info.uptime_secs as Unix);
-        lines.push(Line::new(crate::t!("Bật lúc", "Started at"), fmt_started_at(&app.clock, boot)));
+        lines.push(Line::new(crate::t!("Bật lúc", "Started at"), fmt_started_at(&app.clock, boot, &app.config.clock)));
     }
     if !info.windows_name.is_empty() || !info.windows_build.is_empty() {
         let win = match (info.windows_name.is_empty(), info.windows_build.is_empty()) {
@@ -1208,6 +1252,18 @@ fn screen_time_face(app: &App) -> Face {
         .take(5)
         .map(|(name, secs)| {
             let mut line = Line::new(name, fmt_hm_secs(*secs)).track(Track::Side((*secs as f32 / top_max).clamp(0.0, 1.0)));
+            if app.config.screen_time.enabled {
+                line = line.action(limits::action(Do::EditLimit(name.clone())));
+                if let Some(limit) = app.saved.widgets.machine.limits.get(name) {
+                    let mins = limit.minutes_on(picked_day);
+                    if mins > 0 {
+                        line.value = format!("{} / {}", line.value, fmt_hm_mins(mins));
+                        line.track = Track::Under((*secs as f32 / (mins * 60) as f32).min(1.));
+                    } else {
+                        line.sub = limits::skip_label().into();
+                    }
+                }
+            }
             if let Some(icon) = usage_app_icon(app, name) {
                 line = line.mark(Glyph::Pic(icon));
             }
@@ -1225,6 +1281,9 @@ fn screen_time_face(app: &App) -> Face {
     lines.resize_with(rows, || Line::new("", ""));
     card.push(Block::Lines(lines));
 
+    if !apps.is_empty() && app.config.screen_time.enabled {
+        limits::editor(app, &mut card);
+    }
     let hours = selected.map_or([0; 24], |d| d.hours);
     let hour_max = hours.iter().copied().max().unwrap_or(0).max(60) as f32;
     card.push(Block::Section(crate::t!("Theo từng giờ", "By hour").into()));
@@ -1319,7 +1378,7 @@ fn fmt_uptime(secs: u64) -> String {
     }
 }
 
-fn fmt_started_at(now: &Clock, boot: Unix) -> String {
+fn fmt_started_at(now: &Clock, boot: Unix, cfg: &crate::config::ClockConfig) -> String {
     const MINUTE: i64 = 60;
     const HOUR: i64 = 3_600;
     const DAY: i64 = 86_400;
@@ -1328,17 +1387,16 @@ fn fmt_started_at(now: &Clock, boot: Unix) -> String {
     let rel = boot.saturating_sub(midnight);
     let day_diff = rel.div_euclid(DAY);
     let sec = rel.rem_euclid(DAY);
-    let hh = sec / HOUR;
-    let mm = (sec % HOUR) / MINUTE;
+    let time = cfg.hm((sec / HOUR) as u8, (sec % HOUR / MINUTE) as u8);
     if day_diff == 0 {
-        crate::tf!("{hh:02}:{mm:02} hôm nay", "{hh:02}:{mm:02} today")
+        crate::tf!("{time} hôm nay", "{time} today")
     } else if day_diff == -1 {
-        crate::tf!("{hh:02}:{mm:02} hôm qua", "{hh:02}:{mm:02} yesterday")
+        crate::tf!("{time} hôm qua", "{time} yesterday")
     } else {
         let day = day_number(now.year, now.month, now.day) + day_diff;
         let (_, m, d) = date_of(day);
         let weekday = fmt::weekday(weekday_of(day));
-        crate::t!(format!("{hh:02}:{mm:02} {weekday}, {d}/{m}"), format!("{hh:02}:{mm:02} {}", fmt::with_weekday(weekday, &fmt::month_day(m, d))))
+        crate::t!(format!("{time} {weekday}, {d}/{m}"), format!("{time} {}", fmt::with_weekday(weekday, &fmt::month_day(m, d))))
     }
 }
 
@@ -1782,6 +1840,87 @@ mod tests {
         let dump = format!("{:?}", f.card);
         assert!(dump.contains("Windows 11 Pro"));
         assert!(dump.contains("26100"));
+    }
+
+    #[test]
+    fn the_charge_reminder_comes_once_per_charge_and_only_when_chosen() {
+        use crate::app::Pill;
+        use crate::data::Battery;
+        let mut app = app_with_bar(&[]);
+        let mut now = 0;
+        let mut told = |app: &mut App, percent, charging| {
+            now += 20_000;
+            app.on(now, Msg::Event(Event::Battery(Some(Battery { percent, charging }))));
+            matches!(&app.pill, Pill::Said(s) if s.contains("rút sạc"))
+        };
+        told(&mut app, 78, true);
+        assert!(!told(&mut app, 81, true), "off at first");
+        let fx = app.on(1, Msg::Do(0, charge::action(80)));
+        assert!(fx.iter().any(|e| matches!(e, Effect::Save(_))));
+        assert!(!told(&mut app, 82, true), "already above the level");
+        assert!(!told(&mut app, 75, false));
+        assert!(!told(&mut app, 79, true));
+        assert!(told(&mut app, 80, true));
+        assert!(!told(&mut app, 79, true));
+        assert!(!told(&mut app, 80, true), "once per charge");
+        told(&mut app, 70, false);
+        told(&mut app, 70, true);
+        assert!(told(&mut app, 85, true));
+    }
+
+    #[test]
+    fn the_speed_test_runs_only_on_request_and_keeps_its_last_results() {
+        use speed::{News, Stage, State as Speed};
+        let mut app = app_with_bar(&["network"]);
+        let press = |app: &mut App| {
+            let fx = app.on(0, Msg::Do(0, Action::Widget(crate::widget::Do::Machine(Do::Speed))));
+            fx.iter().find_map(|e| if let Effect::Widget(crate::widget::Ask::Machine(Ask::Speed(on))) = e { Some(*on) } else { None })
+        };
+        let hear = |app: &mut App, news| { app.on(0, Msg::Event(Event::Widget(crate::widget::Data::Machine(Data::Speed(news))))); };
+        let done = |down| News::Done { ping: 9, down, up: 40_000 };
+        hear(&mut app, done(1));
+        assert!(app.saved.widgets.machine.speeds.is_empty(), "nobody asked");
+        assert_eq!(press(&mut app), Some(true));
+        hear(&mut app, News::Live(Stage::Down, 93_000));
+        assert_eq!(app.widgets.machine.speed, Speed::Running { stage: Some(Stage::Down), down: 93_000, up: 0 });
+        assert_eq!(press(&mut app), Some(false));
+        hear(&mut app, done(2));
+        assert!(app.saved.widgets.machine.speeds.is_empty(), "stopped");
+        for down in 1..=7 {
+            press(&mut app);
+            hear(&mut app, done(down * 1_000));
+        }
+        assert_eq!(app.saved.widgets.machine.speeds.iter().map(|r| r.down).collect::<Vec<_>>(), [7_000, 6_000, 5_000, 4_000, 3_000]);
+        press(&mut app);
+        hear(&mut app, News::Failed("no".into()));
+        assert_eq!(app.widgets.machine.speed, Speed::Failed("no".into()));
+        assert_eq!(press(&mut app), Some(true));
+    }
+
+    #[test]
+    fn daily_limits_warn_extend_skip_and_reset() {
+        use crate::app::Pill;
+        let mut app = app_with_bar(&[]);
+        let day = usage_today_num(&app);
+        let name = "Editor".to_owned();
+        app.on(0, Msg::Do(0, limits::action(Do::SetLimit(name.clone(), 10))));
+        app.on(0, Msg::Event(using("editor.exe", &name, "")));
+        for minute in 1..=25 {
+            app.on(minute * 60_000, Msg::Event(Event::Clock(clock(24, 10, minute as u8))));
+            match minute {
+                5 | 20 => assert!(matches!(&app.pill, Pill::Said(s) if s.contains("Editor") && s.contains('5'))),
+                10 | 25 => {
+                    let Pill::Said(msg) = &app.pill else { panic!("missing prompt") };
+                    assert_eq!(limits::prompt(&app, msg), Some(("Editor", day)));
+                    app.on(minute * 60_000, Msg::Do(0, limits::action(Do::Extend(name.clone(), day, minute == 25))));
+                    assert_eq!(app.saved.widgets.machine.limits[&name].minutes_on(day), if minute == 10 { 25 } else { 0 });
+                }
+                _ => assert!(!matches!(&app.pill, Pill::Said(s) if s.contains("Editor"))),
+            }
+        }
+        assert_eq!(app.saved.widgets.machine.limits[&name].minutes_on(day + 1), 10);
+        app.on(1_501_000, Msg::Do(0, limits::action(Do::SetLimit(name, 0))));
+        assert!(app.saved.widgets.machine.limits.is_empty());
     }
 
     #[test]

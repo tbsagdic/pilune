@@ -10,12 +10,13 @@ use std::time::Duration;
 static SERIAL: Mutex<()> = Mutex::new(());
 
 use pilune::snap::SnapOverlay;
-use pilune::view::snap::{Scan, ToolbarCmd, ToolbarHit, compose_editing, compose_frame, compose_selection, render_export, toolbar};
+use pilune::view::snap::{Bar, Scan, ToolbarCmd, ToolbarHit, compose_editing, compose_frame, compose_selection, render_export, toolbar};
 use pilune::view::{self, Cx};
 use pilune_core::app::Pill;
 use pilune_core::color::Color;
 use pilune_core::data::{Bitmap, MonitorInfo, Rect};
 use pilune_core::msg::{Action, Card};
+use pilune_core::record::Extras;
 use pilune_core::sample;
 use pilune_core::snap::{
     Annotation, Editor, HistoryItem, MonitorShot, OcrLayout, OcrLineBox, OcrWordBox, PALETTE, SelectionState,
@@ -138,7 +139,7 @@ fn hidden_overlay_scans_on_request_then_esc_returns_to_editing() {
     let hit = hit.unwrap();
     let closed = Rc::new(Cell::new(false));
     let done = closed.clone();
-    let overlay = SnapOverlay::start_hidden(shots, vec![], ink, accent, move |_| done.set(true)).unwrap();
+    let overlay = SnapOverlay::start_hidden(shots, vec![], ink, accent, Extras::default(), false, move |_| done.set(true)).unwrap();
     let hwnd = overlay.hwnd();
     // SAFETY: Chỉ gửi sự kiện tới cửa sổ ẩn của test trên chính luồng này, không giả lập chuột/phím toàn hệ thống.
     let send = |msg, key, pos| unsafe { SendMessageW(hwnd, msg, Some(WPARAM(key)), Some(LPARAM(pos))) };
@@ -166,6 +167,71 @@ fn hidden_overlay_scans_on_request_then_esc_returns_to_editing() {
     }
     send(WM_KEYDOWN, 0x1B, 0);
     assert!(closed.get());
+}
+
+#[test]
+fn a_video_keeps_its_choices_and_another_drag_moves_the_area() {
+    use pilune::snap::SnapOut;
+    use std::{cell::RefCell, rc::Rc};
+    use windows::Win32::Foundation::{LPARAM, WPARAM};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        SendMessageW, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_PAINT,
+    };
+
+    let _guard = SERIAL.lock().unwrap();
+    let ink = Ink::new().unwrap();
+    let accent = Color::rgb(0x8ab4ff);
+    let screen = Rect { x: 0, y: 0, w: 1280, h: 720 };
+    let screens = || vec![MonitorShot { info: MonitorInfo { rect: screen, scale: 1.0, hz: 60 }, bitmap: synthetic_desktop(1280, 720) }];
+    let shots = screens();
+    let extras = Extras { sound: true, microphone: false, pointer: true };
+    let region = Rect { x: 220, y: 120, w: 680, h: 380 };
+    let frame = |region, bar| compose_frame(
+        &shots, region, &crop_virtual(&shots, region), &Editor::default(), None, &ink, accent, screen, 1.0, true, bar,
+    );
+    let (picture, hit) = frame(region, Bar::Video(extras));
+    let hit = hit.unwrap();
+    for cmd in [ToolbarCmd::Record, ToolbarCmd::Sound, ToolbarCmd::Microphone, ToolbarCmd::Pointer, ToolbarCmd::Video, ToolbarCmd::Cancel] {
+        assert!(has_command(&hit, cmd), "{cmd:?}");
+    }
+    maybe_save("record-toolbar", &picture);
+    let mut sel = SelectionState::new(vec![shots[0].info.clone()], vec![]);
+    sel.pointer_down(220, 120);
+    sel.pointer_move(860, 355);
+    maybe_save("record-pick-region", &compose_selection(&shots, &sel, &ink, accent, screen, 1.0, true));
+    let (history, hit_history) = frame(region, Bar::Draw { record: false });
+    assert!(!has_command(&hit_history.unwrap(), ToolbarCmd::Video));
+    drop((picture, history));
+
+    let out = Rc::new(RefCell::new(None));
+    let heard = out.clone();
+    let point = |region, bar, cmd| command_point(&frame(region, bar).1.unwrap(), cmd).unwrap();
+    let to_video = point(region, Bar::Draw { record: true }, ToolbarCmd::Video);
+    let microphone = point(region, Bar::Video(extras), ToolbarCmd::Microphone);
+    let overlay = SnapOverlay::start_hidden(screens(), vec![], Ink::new().unwrap(), accent, extras, false, move |o| *heard.borrow_mut() = Some(o)).unwrap();
+    // SAFETY: Messages only go to the hidden window of this test on this thread.
+    let send = |msg, key: usize, (x, y): (i32, i32)| unsafe {
+        SendMessageW(overlay.hwnd(), msg, Some(WPARAM(key)), Some(LPARAM(((y << 16) | x) as isize)))
+    };
+    let drag = |from, to| {
+        send(WM_LBUTTONDOWN, 0, from);
+        send(WM_MOUSEMOVE, 0, to);
+        send(WM_LBUTTONUP, 0, to);
+        send(WM_PAINT, 0, (0, 0));
+    };
+    drag((220, 120), (900, 500));
+    for at in [to_video, microphone] {
+        send(WM_LBUTTONDOWN, 0, at);
+        send(WM_LBUTTONUP, 0, at);
+        send(WM_PAINT, 0, (0, 0));
+    }
+    send(WM_KEYDOWN, b'S' as usize, (0, 0));
+    assert!(out.borrow().is_none());
+    drag((300, 200), (700, 420));
+    send(WM_KEYDOWN, 0x0D, (0, 0));
+    let Some(SnapOut::Record(area, chosen)) = out.take() else { panic!("nothing was recorded") };
+    assert_eq!(area, Rect { x: 300, y: 200, w: 400, h: 220 });
+    assert_eq!(chosen, Extras { microphone: true, ..extras });
 }
 
 #[test]
@@ -209,7 +275,7 @@ fn scan_highlights_and_actions_use_crop_pixels_and_only_offer_web_links() {
     let render = |scan: &Scan| {
         let (frame, hit) = compose_frame(
             &shots, region, &base, &Editor::default(), None, &ink, Color::rgb(0x8ab4ff),
-            view, 1.5, true, Some((scan, None)),
+            view, 1.5, true, Bar::Scan(scan, None),
         );
         let hit = hit.unwrap();
         assert!(has_command(&hit, ToolbarCmd::ExitScan));
@@ -255,7 +321,7 @@ fn renders_selection_toolbar_and_all_seven_annotations_on_synthetic_scene() {
     let mut sel = SelectionState::new(vec![mon.clone()], vec![]);
     sel.pointer_down(220, 120);
     sel.pointer_move(860, 355);
-    let selecting_bmp = compose_selection(&shots, &sel, &ink, accent, view, 1.0);
+    let selecting_bmp = compose_selection(&shots, &sel, &ink, accent, view, 1.0, false);
     assert_eq!((selecting_bmp.w, selecting_bmp.h), (1280, 720));
     maybe_save("screenshot-pick-region", &selecting_bmp);
 
@@ -335,7 +401,7 @@ fn renders_selection_toolbar_and_all_seven_annotations_on_synthetic_scene() {
     assert!(has_command(&hit, ToolbarCmd::Ocr));
     assert!(has_command(&hit, ToolbarCmd::Qr));
     // Kiểm tra cây nút của thanh công cụ đạt kích thước vùng bấm chuẩn.
-    let tb_node = toolbar(&editor, accent, None);
+    let tb_node = toolbar(&editor, accent, None, true);
     let tb_laid = layout(&ink, &tb_node, 1200.0, 200.0);
     assert!(tb_laid.rect.w > 400.0 && tb_laid.rect.h >= 60.0);
     maybe_save("screenshot-toolbar", &editing_bmp);
@@ -377,7 +443,7 @@ fn renders_selection_toolbar_and_all_seven_annotations_on_synthetic_scene() {
     maybe_save("screenshot-pill-copied", &paint(&ink, &pill_node, &pill_laid, 1.0));
 
     // 5. Trang Cài đặt Start và phím chứa nhóm Chụp màn hình.
-    let s = pilune_core::settings::Settings { tab: pilune_core::settings::Tab::Start, advanced: true, ..Default::default() };
+    let s = pilune_core::settings::Settings { tab: pilune_core::settings::Tab::Capture, advanced: true, ..Default::default() };
     let sf = pilune::frames::settings(&cx, &s);
     let sn = sf.content.fill(sf.fill);
     let sl = layout(&ink, &sn, 1200.0, 1200.0);
@@ -401,7 +467,7 @@ fn releases_screen_memory_immediately_and_stays_low_after_five_seconds() {
     };
     let shots = vec![make_shot(m1, 0x33), make_shot(m2, 0x55)];
 
-    let overlay = SnapOverlay::start_hidden(shots, vec![], ink, accent, |_| {})
+    let overlay = SnapOverlay::start_hidden(shots, vec![], ink, accent, Extras::default(), false, |_| {})
         .expect("tạo lớp phủ chụp giả phải đạt");
     let (priv_during, ws_during) = pilune_platform::snap::process_memory_bytes();
 
@@ -461,7 +527,7 @@ fn scan_across_two_dpis_keeps_word_pixels_and_wraps_narrow_controls() {
         let view = shot.info.rect;
         let (frame, hit) = compose_frame(
             &shots, region, &base, &Editor::default(), None, &ink, Color::rgb(0x1647ae),
-            view, shot.info.scale, view.x == 0, Some((&scan, None)),
+            view, shot.info.scale, view.x == 0, Bar::Scan(&scan, None),
         );
         let x = if view.x == 0 { 10 } else { view.w - 10 };
         let i = ((50 * view.w + x) * 4) as usize;

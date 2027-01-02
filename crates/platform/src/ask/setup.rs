@@ -11,7 +11,7 @@ use std::{
     env,
     os::windows::process::CommandExt,
     path::{Path, PathBuf},
-    process::{Command, Stdio},
+    process::{Child, Command, Stdio},
     sync::atomic::{AtomicBool, Ordering},
     thread,
     time::{Duration, Instant},
@@ -153,7 +153,10 @@ fn wait(exe: &Path, args: &[&str], window: bool, limit: Duration) -> Option<i32>
     } else {
         cmd.creation_flags(CREATE_NO_WINDOW.0).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
     }
-    let mut child = cmd.spawn().ok()?;
+    wait_for(cmd.spawn().ok()?, limit)
+}
+
+pub(crate) fn wait_for(mut child: Child, limit: Duration) -> Option<i32> {
     let start = Instant::now();
     loop {
         if let Some(status) = child.try_wait().ok()? {

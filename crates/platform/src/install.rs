@@ -468,6 +468,7 @@ pub fn uninstall(target: &Target, opts: UninstallOptions) -> Result<Vec<String>,
     stop_running(target, opts.stop_timeout)?;
     if target.restore_taskbar {
         crate::banners::restore();
+        crate::youtube::remove(&target.local_dir);
     }
 
     // Gỡ hook của các công cụ AI đã nối (lỗi ở file công cụ ngoài không chặn việc gỡ).

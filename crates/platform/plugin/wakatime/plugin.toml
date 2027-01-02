@@ -1,0 +1,65 @@
+name = "WakaTime"
+description = "Giờ lập trình hôm nay, 7 ngày qua, ngôn ngữ và dự án"
+group = "Viết code"
+icon = "m-plugin-wakatime"
+interval = 900
+key_page = "https://wakatime.com/oauth"
+guide = "https://wakatime.com/developers"
+
+[[step]]
+text = "Mở trang OAuth của WakaTime rồi tạo mã đọc cá nhân (read_summaries, read_stats)."
+link = "https://wakatime.com/oauth"
+
+[[step]]
+text = "Dán mã vào ô bên dưới. API key thường của WakaTime chỉ dùng để gửi dữ liệu."
+
+[[field]]
+key = "key"
+label = "Mã đọc WakaTime"
+placeholder = "waka_tok_…"
+help = "Lấy mã truy cập cá nhân tại wakatime.com/oauth."
+secret = true
+
+[[request]]
+name = "today"
+url = "https://api.wakatime.com/api/v1/users/current/status_bar/today"
+headers = { Authorization = "Bearer {field.key}" }
+
+[[request]]
+name = "week"
+url = "https://api.wakatime.com/api/v1/users/current/stats/last_7_days"
+headers = { Authorization = "Bearer {field.key}" }
+
+[bar]
+pieces = [{ number = "{waka.today}", when = "{waka.today}" }]
+
+[[card]]
+kind = "big_number"
+icon = "m-plugin-wakatime"
+value = "{waka.today}"
+unit = "hôm nay"
+note = "{waka.week_note}"
+
+[[card]]
+kind = "heading"
+name = "Ngôn ngữ"
+when = "{waka.languages|count|map:0=,*=1}"
+
+[[card]]
+kind = "rows"
+repeat = "waka.languages"
+title = "{name}"
+subtitle = "{pct}"
+value = "{spent}"
+
+[[card]]
+kind = "heading"
+name = "Các dự án"
+when = "{waka.projects|count|map:0=,*=1}"
+
+[[card]]
+kind = "rows"
+repeat = "waka.projects"
+title = "{name}"
+subtitle = "{pct}"
+value = "{spent}"

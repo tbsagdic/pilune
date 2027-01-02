@@ -5,7 +5,7 @@ fn caption(s: &str) -> N {
     ellipsis(s, 14., 500).color(MUTED)
 }
 
-fn ring(value: f32, side: f32, color: Color, label: &str) -> N {
+pub(super) fn ring(value: f32, side: f32, color: Color, label: &str) -> N {
     let width = (side * 0.0625).min(12.);
     let arc =
         Shape::Ring { radius: (side - width) / 2. - 1., width, value: value.clamp(0., 1.), color, track: WHITE.alpha(0.16) };
@@ -118,7 +118,7 @@ pub(super) fn body(cx: &Cx, id: WidgetId, size: Size, variant: u8) -> N {
                 for city in &app.config.world_clock.places {
                     let Some(((h, m), note)) = time::city_now(app, city) else { continue };
                     let city = col([ellipsis(time::zones::display_name(city), 17., 600), caption(&note)]).grow();
-                    cities.push(row([city, text(format!("{h:02}:{m:02}"), 32., 600)]).gap(8.).h(Len::Px(45.)));
+                    cities.push(row([city, text(app.config.clock.hm(h, m), if app.config.clock.twelve_hour { 26. } else { 32. }, 600)]).gap(8.).h(Len::Px(45.)));
                     if cities.len() == 6 {
                         break;
                     }
@@ -154,7 +154,7 @@ pub(super) fn body(cx: &Cx, id: WidgetId, size: Size, variant: u8) -> N {
                     let face = if variant == 1 {
                         super::super::widget::clock(cx, hour, minute, true).shrink(side / 150.)
                     } else {
-                        text(format!("{hour:02}:{minute:02}"), if large || small { 40. } else { 32. }, 600)
+                        text(app.config.clock.hm(hour, minute), if app.config.clock.twelve_hour { 26. } else if large || small { 40. } else { 32. }, 600)
                     };
                     items.push(item(face, time::zones::display_name(city)));
                     if items.len() == limit {
@@ -360,8 +360,12 @@ pub(super) fn body(cx: &Cx, id: WidgetId, size: Size, variant: u8) -> N {
                     }
                     let (_, m, d) = time::date_of(dn + offset);
                     let date = if offset == 0 { t!("Hôm nay", "Today").into() } else { pilune_core::fmt::month_day(m, d) };
-                    let at = if e.all_day { date } else { format!("{date}  {:02}:{:02}", e.start_hm.0, e.start_hm.1) };
-                    next.push(col([ellipsis(at, 13., 600).color(accent), ellipsis(&e.title, 15., 600)]));
+                    let at = if e.all_day { date } else { format!("{date}  {}", app.config.clock.hm(e.start_hm.0, e.start_hm.1)) };
+                    let mut item = col([ellipsis(at, 13., 600).color(accent), ellipsis(&e.title, 15., 600)]);
+                    if let Some(key) = e.remote.and_then(|ev| ev.detail_key()) {
+                        item = item.hover(WHITE.alpha(0.08)).button(&e.title, Action::EventDetails { key, reminder: false });
+                    }
+                    next.push(item);
                     if next.len() == limit {
                         break;
                     }
@@ -504,7 +508,7 @@ fn large_weather(cx: &Cx, city: N, data: &online::HomeWeather, variant: u8) -> N
                     .iter()
                     .map(|h| {
                         let hour = (h.time + i64::from(report.utc_offset)).rem_euclid(86400) / 3600;
-                        col([caption(&format!("{hour:02}:00")), icon(wmo_icon(h.code, h.is_day), 30.)])
+                        col([caption(&online::weather::hour_label(cx.app, hour as u8)), icon(wmo_icon(h.code, h.is_day), 30.)])
                             .align(Align::Center)
                             .gap(12.)
                             .grow()

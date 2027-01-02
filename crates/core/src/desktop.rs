@@ -83,7 +83,7 @@ impl Backing {
             Self::Acrylic => "Acrylic",
             Self::Theme => crate::t!("Theo chủ đề", "Theme"),
             Self::Solid => crate::t!("Màu đơn", "Solid"),
-            Self::Clear => crate::t!("Trong suốt", "Clear"),
+            Self::Clear => crate::t!("Trong suốt", "Clear", "look"),
         }
     }
 
@@ -256,6 +256,8 @@ pub fn faces(id: &str) -> Vec<&'static str> {
         "progress" => vec![crate::t!("Vòng", "Rings"), crate::t!("Chấm", "Dots")],
         "countdown" => vec![crate::t!("Ngày", "Days"), crate::t!("Danh sách", "List")],
         "machine" => vec![crate::t!("Vòng", "Rings"), crate::t!("Thanh", "Bars")],
+        "habits" => vec![crate::t!("Hôm nay", "Today"), crate::t!("Lưới", "Grid"), crate::t!("Năm", "Year")],
+        "lyrics" => vec![crate::t!("Bây giờ", "Now"), crate::t!("Danh sách", "List"), crate::t!("Bìa", "Cover")],
         "music" => vec![crate::t!("Bìa", "Cover"), crate::t!("Bìa tràn khung", "Full cover")],
         _ => vec![],
     }

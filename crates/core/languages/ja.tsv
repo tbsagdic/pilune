@@ -1,4 +1,5 @@
 日本語
+Sync now	今に合わせる
 {} of {} tokens	{} / {} トークン
 {} tokens	{} トークン
  AM	 AM
@@ -260,7 +261,7 @@ Settings	設定
 Settings [button]	設定
 Photos	フォト
 Windows Security	Windows セキュリティ
-Clock	クロック
+Clock	時計
 Calendars to sync	同期するカレンダー
 Calendar	カレンダー
 Mail	メール
@@ -351,7 +352,6 @@ Customize style, size and display scope of the Alt+Tab window switcher	Alt+Tab �
 Keyboard shortcuts	キーボード ショートカット
 Toggle global shortcuts for Pilune panels and block Win key in games	Pilune のパネルを開く共通ショートカットやゲーム中の Win キーの無効化を設定します
 Screenshots	スクリーンショット
-Choose capture tool, Print Screen behavior, shortcut and save folder	キャプチャ ツール、Print Screen の動作、ショートカット、保存先を設定します
 Quick terminal	クイック ターミナル
 Configure shortcut, shell, font and height for the drop-down Terminal	ドロップダウン ターミナルのショートカット、シェル、フォント、高さを設定します
 Clock and world time	時計と世界の時刻
@@ -425,7 +425,7 @@ Pill / Notch shape	ピル / ノッチの形状
 Pill position	ピルの位置
 Open panel on	パネルを開く操作
 Pill on opposite edge	反対側の端にピルを表示
-Keep visible while music plays	音楽の再生中は常に表示
+Show pill during playback	再生中にピルを表示
 Show new alerts for	新着通知の表示時間
 Clipboard history	クリップボードの履歴
 Panel pages	パネルのページ
@@ -551,8 +551,6 @@ Entire standby list	スタンバイ リスト全体
 Modified list	変更済みリスト
 Exclude these apps	除外するアプリ
 Folders to sort	整理するフォルダー
-Sorting rules	整理ルール
-Rule presets	標準ルール
 Skip file patterns	除外するファイル パターン
 Pilune download folder	Pilune のダウンロード先
 Use hyperdownload	hyperdownload を使う
@@ -616,7 +614,8 @@ Dark mode	ダークモード
 Light mode	ライトモード
 Quiet mode	サイレントモード
 Calendar system	暦の種類
-Include Pilune settings in screenshots	スクリーンショットに Pilune の設定を含める
+Show Pilune in screenshots	スクリーンショットに Pilune を表示
+Keep the bar, widgets, open panels and Pilune's windows in the picture	バー、ウィジェット、開いているパネル、Pilune のウィンドウも写します
 Lyrics script	歌詞の表記
 Corner radius	角の半径
 Collect behind a bar icon	バーのアイコンにまとめる
@@ -830,7 +829,7 @@ Update failed: {why}	更新できませんでした：{why}
 Pilune {version} is ready. Click to update	Pilune {version} の準備ができました。クリックして更新
 Release to put it on the bar	離すとバーに追加します
 {date_part} · All day	{date_part} · 終日
-{date_part} at {h:02}:{min:02}–{:02}:{:02}	{date_part} {h:02}:{min:02}～{:02}:{:02}
+{date_part} at {start}–{end}	{date_part} {start}～{end}
 Subscriptions	サブスクリプション
 Check name and note. Never enter card numbers.	名前とメモを確認してください。カード番号は絶対に入力しないでください。
 Enter a currency like VND, USD, EUR.	VND、USD、EUR などの通貨コードを入力してください。
@@ -958,8 +957,8 @@ Slowest	最遅
 Jitter	ジッター
 Reading drives…	ドライブ情報を取得しています…
 free	空き
-Reading	読み取り
-Writing	書き込み
+Reading	読書
+Writing	書く
 Busy	使用中
 Clean up PC	PC をクリーンアップ
 Checking recycle bin…	ごみ箱を確認しています…
@@ -977,7 +976,7 @@ on battery	バッテリー駆動中
 full · plugged in	満充電 · 電源接続中
 Output	出力
 Output [sound]	出力
-Power	電力
+Power	電源
 Current	現在の容量
 Wear	劣化度
 Cycles	充電回数
@@ -1023,8 +1022,8 @@ Windows, build {}	Windows、ビルド {}
 {hours}h {rem_mins}m	{hours} 時間 {rem_mins} 分
 {hours}h	{hours} 時間
 {rem_mins} min	{rem_mins} 分
-{hh:02}:{mm:02} today	今日 {hh:02}:{mm:02}
-{hh:02}:{mm:02} yesterday	昨日 {hh:02}:{mm:02}
+{time} today	今日 {time}
+{time} yesterday	昨日 {time}
 Pilune counts unread mail and fetches the sender, subject and date of up to 8 unread messages per account without marking them read.	Pilune は未読数を確認し、アカウントごとに最大 8 件の未読メールの差出人、件名、日付を取得します。メールは未読のままです。
 Enter only the email, IMAP host, optional port, security (STARTTLS or None) and sign-in name (user=name)	メール アドレス、IMAP ホスト、ポート（任意）、セキュリティ（STARTTLS または None）、サインイン名（user=name）のみ入力してください
 Enter an email address	メール アドレスを入力してください
@@ -1107,7 +1106,6 @@ Color picker	カラー ピッカー
 Pick a screen color and copy its code	画面上の色を選んでカラー コードをコピー
 Network	ネットワーク
 Transfer speed and IP address	転送速度と IP アドレス
-ipwho.is when you check your public IP	パブリック IP の確認時に ipwho.is に接続
 Latency	遅延
 Network response time	ネットワークの応答時間
 Scan for junk files	不要ファイルを検索
@@ -1205,7 +1203,7 @@ No news from selected feeds	選択したフィードにニュースはありま�
 Could not load news ({err})	ニュースを読み込めませんでした（{err}）
 Offline · as of {at}	オフライン · {at} 時点
 As of {at}	{at} 時点
-Clear	快晴
+Clear	クリア
 Mostly clear	晴れ
 Cloudy	曇り
 Overcast	本曇り
@@ -1434,8 +1432,7 @@ Invalid JWT	JWT が無効です
 {line_count} lines	{line_count} 行
 Line {line}, column {col}	{line} 行 {col} 列目
 \n… ({} more lines)	\n…（ほか {} 行）
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}
+{y:04}-{m:02}-{d:02} {time}	{y:04}-{m:02}-{d:02} {time}
 Local ({})	現地時刻（{}）
 Expired · {dt}	期限切れ · {dt}
 Expires {dt}	有効期限 {dt}
@@ -1662,7 +1659,6 @@ Disk writes may cause lag	ディスクへの書き込みで動作が遅くなる
 Skip both areas that may cause lag	動作が遅くなる可能性のある 2 項目を除外
 All but the first area need administrator rights	最初の項目以外は管理者権限が必要です
 Other tools	その他のツール
-No AI tools found. Install Claude Code or Codex and sign in. For Antigravity desktop, install the agy CLI and sign in to see usage.	AI ツールが見つかりません。Claude Code または Codex をインストールしてサインインしてください。デスクトップ版 Antigravity の使用量を確認するには、agy CLI をインストールしてサインインしてください。
 AI settings	AI 設定
 Used	使用済み
 Cached	キャッシュ済み
@@ -1748,7 +1744,7 @@ Display {}	ディスプレイ {}
 No memory freed at {when}	{when} に解放できたメモリはありません
 Freed {freed} at {when}	{when} に {freed} を解放しました
 Freed {freed} at {when}, {left} after 60 s	{when} に {freed} を解放、60 秒後の空き {left}
-Claude tokens since {hh}:{mm:02}	{hh}:{mm:02} 以降の Claude トークン数
+Claude tokens since {time}	{time} 以降の Claude トークン数
 {}B	{}B
 {}M	{}M
 {}K	{}K
@@ -2566,7 +2562,9 @@ Always show	常に表示
 3 s	3 秒
 5 s	5 秒
 10 s	10 秒
-Hide only when music stops	音楽が止まったときだけ隠す
+Briefly uses the duration below	「一時的」では下の表示時間を使います
+Briefly	一時的
+Never	表示しない
 Then hide the pill	その後ピルを隠す
 Hide after	非表示にするまでの時間
 Separate for more lyric space	ピルを分離して歌詞の表示領域を広げます
@@ -2668,7 +2666,6 @@ Use {} for the search term	検索語の位置に {} を使います
 Pinned folders	ピン留めしたフォルダー
 Open in File Explorer	エクスプローラーで開く
 Add folder	フォルダーを追加
-Folder containing repos	リポジトリを含むフォルダー
 Leave blank to find projects from VS Code and T3 Code history.	空欄の場合は VS Code と T3 Code の履歴からプロジェクトを探します。
 Press a shortcut	ショートカットを押してください
 Record	記録
@@ -2696,11 +2693,9 @@ Not signed in	未サインイン
 Installing…	インストール中…
 Waiting for you to sign in…	サインインを待っています…
 Provider	プロバイダー
-When off, query Claude Code, Codex and Antigravity directly	オフの場合は Claude Code、Codex、Antigravity に直接問い合わせます
 Reads Cursor's sign-in file on this PC and sends it only to Cursor	この PC の Cursor のサインイン ファイルを読み取り、Cursor にのみ送信します
 Reads Command Code's sign-in file on this PC and sends it only to Command Code	この PC の Command Code のサインイン ファイルを読み取り、Command Code にのみ送信します
 Antigravity app usage	Antigravity アプリの使用量
-Without agy, Pilune asks the Antigravity app on this PC	agy がない場合はこの PC の Antigravity アプリに問い合わせます
 Turn off MCP	MCP をオフにする
 Reading…	読み取り中…
 Retry	再試行
@@ -2738,7 +2733,6 @@ Claude Code permissions	Claude Code の権限
 Claude may receive file contents.	ファイルの内容が Claude に送信される場合があります。
 Claude can overwrite files without asking.	Claude は確認なしでファイルを上書きできます。
 Commands have your full access, even with the switches above off.	上のスイッチがオフでも、コマンドはユーザーと同じ権限ですべての操作を実行できます。
-Blank for a temporary folder	空欄で一時フォルダーを使用
 The working folder does not limit access.	作業フォルダーの指定ではアクセス範囲を制限できません。
 Sign in with gh first	先に gh でサインインしてください
 Name and URL, e.g. api https://…	名前と URL（例：api https://…）
@@ -2774,7 +2768,6 @@ City or country, e.g. Paris, Germany	都市名または国名（例：パリ、�
 Not found. Try a large city in the same zone or a country.	見つかりません。同じ時間帯の大都市名か国名でお試しください。
 Cache, temp files, old builds	キャッシュ、一時ファイル、古いビルド
 Days without Git changes	Git で変更がない日数
-Full path	フル パス
 Always skip areas that may cause lag	動作が遅くなる可能性のある項目を常に除外
 Auto-clean	自動クリーンアップ
 Areas	対象項目
@@ -2878,7 +2871,6 @@ Copy selected	選択範囲をコピー
 Open link	リンクを開く
 Exit (Esc)	終了（Esc）
 Color {}	色 {}
-Rules	ルール
 Sort	整理
 No folders. Click + to add one	フォルダーがありません。+ で追加してください
 Last sort was interrupted	前回の整理は中断されました
@@ -2896,12 +2888,7 @@ Auto-sort new files	新しいファイルを自動整理
 Working…	処理中…
 Skip this file	このファイルをスキップ
 Make rule from file	ファイルからルールを作成
-Top rules run first	上のルールから順に実行します
-Presets	プリセット
 By type	種類別
-Sort into 6 folders by type	種類別に 6 つのフォルダーに整理します
-One folder per month, e.g. 2026-12	月ごとにフォルダーを作成します（例：2026-12）
-Clear rules for this folder	このフォルダーのルールを消去
 Exclude	除外
 E.g. *.bak	例：*.bak
 Rule name	ルール名
@@ -2909,15 +2896,8 @@ Match all	すべてに一致
 Match any	いずれかに一致
 Remove condition	条件を削除
 Open file	ファイルを開く
-Change condition	条件を変更
-Change operator	演算子を変更
 Days	日数
-Domain	ドメイン
-Phrase	語句
 Add condition	条件を追加
-Destination	移動先
-Name or path	名前またはパス
-Pick folder	フォルダーを選択
 Delete rule	ルールを削除
 Choose a folder with +, then add a sorting rule.	+ でフォルダーを選び、整理ルールを追加してください。
 Folder {name}	フォルダー {name}
@@ -3019,7 +2999,7 @@ Toggle startup with Windows	Windows 起動時の自動実行を切り替え
 Disable startup	自動起動を無効化
 Enable startup	自動起動を有効化
 Remove from startup	スタートアップから削除
-{wd}, {month} {day} {h:02}:{m:02}	{month}{day}日（{wd}）{h:02}:{m:02}
+{wd}, {month} {day} {time}	{month}{day}日（{wd}）{time}
 Peak {}	ピーク {}
 Asleep at {tip_time}	{tip_time} にスリープ
 Shutdown at {tip_time}	{tip_time} にシャットダウン
@@ -3898,3 +3878,216 @@ Technical	テクニカル
 Pictures here are online only. Keep them on this device first.	ここの画像はオンラインのみです。先にこのデバイスに保存してください。
 Change picture every	画像の切り替え間隔
 Only {}	{} のみ
+Clouds drift by	雲が流れる
+Sun on the roof	屋根に日が差す
+Habits	習慣
+Add habit	習慣を追加
+Hide on bar when done	完了したらバーに表示しない
+Up	上へ
+Down	下へ
+Streak {n}	連続{n}日
+Only this icon	このアイコンだけ
+Solid behind maximized windows	最大化ウィンドウがあるときは不透明
+The bar loses its glass while a window fills that display	ウィンドウがその画面いっぱいの間、バーのガラス効果を止めます
+Touch keyboard	タッチ キーボード
+Open the on-screen keyboard of Windows	Windowsのスクリーン キーボードを開く
+Recently used	最近使った項目
+Smileys	顔文字
+People	人
+Animals and nature	動物と自然
+Food	食べ物
+Travel	旅行
+Activities	アクティビティ
+Objects	物
+Symbols	記号
+Flags	旗
+Skin tone	肌の色
+Search emoji	絵文字を検索
+No emoji used yet	まだ絵文字を使っていません
+Back to clipboard	クリップボードに戻る
+Enter types it · Ctrl+Enter copies it	Enter で入力 · Ctrl+Enter でコピー
+Could not type into this app	このアプリに入力できませんでした
+Eject	取り出し
+Ejecting…	取り出し中…
+Safe to remove {letter}	{letter} を安全に取り外せます
+{app} is using {letter}	{app} が {letter} を使用しています
+{letter} is still in use	{letter} はまだ使用中です
+Sound presets	サウンド設定
+Audio device unavailable for {}	{} のオーディオ機器を使えません
+Hide Pilune when sharing your screen	画面共有中に Pilune を隠す
+This also hides Pilune in screen recordings and screenshots.	画面録画やスクリーンショットにも Pilune が映りません。
+Screen corners	画面の隅
+Top left	左上
+Top right	右上
+Bottom left	左下
+Bottom right	右下
+This corner is unavailable	この隅は使えません
+This evening	今夜まで
+Delete selected items	選択した項目を削除
+Clear selection	選択を解除
+{count} items	{count} 件
+Change brightness on all displays	すべてのディスプレイの明るさを変更
+One slider instead of one per display	ディスプレイごとではなく 1 つのスライダー
+Percentages on sliders	スライダーにパーセントを表示
+Volume and brightness	音量と明るさ
+Reverse the wheel	ホイールの向きを反転
+Scroll up to lower volume or brightness	上にスクロールで音量や明るさを下げる
+Reverse the touchpad	タッチパッドの向きを反転
+Order on the bar	バーでの並び順
+Show the whole window	ウィンドウ全体を表示
+Rest on a preview to see the window in its own place	プレビューにポインターを置くと、元の位置にウィンドウを表示
+Keep open after releasing Alt	Alt を離しても開いたままにする
+Enter or a click chooses, Esc closes	Enter かクリックで選択、Esc で閉じる
+Search with Alt+Space	Alt+Space で検索
+Instead of the window menu	ウィンドウメニューの代わり
+Show only when high	高いときだけ表示
+Appears after 10 seconds above the limit and leaves after 30 seconds well below it	上限を 10 秒超えると表示し、十分下がって 30 秒で消えます
+When to show	表示する条件
+Stop {}	{}を停止
+Background sound volume	環境音の音量
+{n} min left	残り {n} 分
+Stop after (min)	自動で停止（分）
+Click to play	クリックで再生
+Playing	再生中
+No timer running	動作中のタイマーなし
+Untitled	無題
+{title} · since {}	{title} · {} から
+Background sounds	環境音
+Rain, waves, wind and noise to focus or fall asleep	集中や入眠のための雨、波、風、ノイズ
+Waves	波
+Wind	風
+Brown noise	ブラウンノイズ
+Pink noise	ピンクノイズ
+White noise	ホワイトノイズ
+{n} min	{n} 分
+Could not open the speakers	スピーカーを開けませんでした
+YouTube video in the music tile	音楽タイルの YouTube 動画
+Just the video, even behind other tabs. Needs a browser extension	動画だけを表示。ほかのタブの裏でも可。拡張機能が必要
+Set up	設定する
+Waiting for a video on YouTube	YouTube の動画を待っています
+Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	chrome://extensions または edge://extensions を開き、デベロッパー モードをオンにして「Pilune YouTube」フォルダーをドロップします。その後 YouTube のタブを再読み込みしてください。
+Now remove the Pilune extension in the browser	続けてブラウザーの Pilune 拡張機能を削除してください
+Could not set up the YouTube extension	YouTube 拡張機能を設定できませんでした
+Videos on the pill	ピルに動画を表示
+When off, browser videos only show in the music tile	オフなら、ブラウザーの動画は音楽タイルにだけ出ます
+Sleep timer	スリープタイマー
+End of song	曲の終わり
+Sleep timer stopped the music	スリープタイマーで音楽を停止しました
+Stop music in {n} min	{n}分後に音楽を停止
+Scan with a phone camera to join this network	スマホのカメラで読み取るとこのネットワークに接続できます
+Scan with a phone camera	スマホのカメラで読み取ってください
+Show QR code	QRコードを表示
+Daily limit	1日の上限
+No limit today	今日は制限なし
+15 more minutes	15分延長
+{name} · Time is up	{name} · 時間です
+{name} · 5 min left	{name} · あと5分
+Pick an app to set a daily limit	アプリを選んで1日の上限を設定
+ipwho.is when you check your public IP, speed.cloudflare.com when you test the speed	グローバルIPの確認時は ipwho.is、速度の測定時は speed.cloudflare.com
+Remind me to unplug at	電源を外すよう知らせる残量
+Battery at {}%. You can unplug	バッテリー残量 {}%。電源を外せます
+Speed test	速度テスト
+Tests against speed.cloudflare.com and uses up to 200 MB of data	speed.cloudflare.com と通信して測定し、最大 200 MB のデータを使います
+Stop test	測定を停止
+Test speed	速度を測定
+Test again	もう一度測定
+Cannot reach {host}	{host} に接続できません
+The server refused the test for now ({status})	サーバーが測定を受け付けていません（{status}）
+Could not record this display	この画面を録画できませんでした
+No PC sound. Still recording	PC の音声なしで録画を続けています
+No microphone. Still recording	マイクなしで録画を続けています
+The display changed or the disk is almost full. Recording stopped	画面が変わったか空き容量が少ないため、録画を終了しました
+Recording saved 	録画を保存しました 
+Click to play, drag to another app	クリックで再生、ほかのアプリへドラッグ
+Recording in	録画開始まで
+Recording paused	録画を一時停止中
+Recording	録画中
+Resume recording	録画を再開
+Stop and save	停止して保存
+Screen recording	画面録画
+60 is smoother for games and makes larger files	60 はゲームで滑らかになり、ファイルは大きくなります
+Default: Videos\\Pilune	既定: ビデオ\\Pilune
+Drag to select the area to record	ドラッグして録画する範囲を選択
+Start recording	録画を開始
+PC sound	PC の音声
+Microphone	マイク
+Pointer	ポインター
+screen recordings	画面録画
+Recording cancelled	録画をキャンセルしました
+Record screen	画面を録画
+Screenshots and recording	スクリーンショットと録画
+Choose the capture tool, shortcuts, sound in recordings and save folders	キャプチャツール、ショートカット、録画の音声、保存先を選択
+Frames per second	1 秒あたりのフレーム数
+Record PC sound	PC の音声を録音
+Record microphone	マイクを録音
+Show the pointer in videos	動画にポインターを表示
+Count down 3 seconds	3 秒カウントダウン
+Recording shortcut	録画のショートカット
+Video folder	動画の保存先
+Not enough free space to record	録画するための空き容量が足りません
+Cannot write to the video folder	動画の保存先に書き込めません
+Record [screen]	録画
+Choose…	選択…
+Default: a temporary folder	既定: 一時フォルダー
+How to sort	整理の方法
+{n} files are waiting	{n} 件のファイルが待っています
+You can undo it afterwards	あとで元に戻せます
+Finished downloads go straight to the folders below	ダウンロードが終わると下のフォルダーへ直接入ります
+Your own rules	自分のルール
+Pick types, names or websites	種類、名前、サイトを選ぶ
+Edit rule {}	ルール {} を編集
+Add rule	ルールを追加
+Rules at the top go first. Drag to reorder. Files that fit no rule stay where they are.	上のルールが優先です。ドラッグで並べ替えられます。どのルールにも合わないファイルはそのままです。
+What goes where	どのファイルをどこへ
+Open rules file	ルールファイルを開く
+Remove {} from the list	{} を一覧から外す
+All but these	これら以外
+Days, e.g. 30	日数 (例: 30)
+E.g. 10 MB	例: 10 MB
+Website, e.g. github.com	サイト (例: github.com)
+E.g. invoice, report	例: 請求書, 報告書
+Edit rule	ルールを編集
+1. Which files?	1. どのファイル?
+Folder name, e.g. Invoices	フォルダー名 (例: Invoices)
++ Year	+ 年
++ Month	+ 月
+2. Where to?	2. どこへ?
+3. Preview	3. プレビュー
+Leave blank for an automatic name	空欄なら自動で名前を付けます
+Modes	モード
+Gaming	ゲーム
+Time and shortcut	時間とショートカット
+Invalid time	時刻が無効です
+Start mode	モードを開始
+End mode	モードを終了
+Unavailable: {}	利用できません: {}
+No date	日付未定
+{year} BCE	紀元前{year}年
+Free [price]	無料
+{n} posts	{n}件の投稿
+Last 7 days: {total}	過去7日間: {total}
+{queries} queries · {blocked} blocked	{queries}件 · {blocked}件ブロック
+Clear [sky]	快晴
+Clear [look]	透明
+Background [processes]	バックグラウンド
+Clock [speed]	クロック
+Empty [action]	空にする
+Join [network]	接続
+Open [network]	オープン
+Power [watts]	電力
+Wallpaper [colors]	壁紙
+Start [menu]	スタート
+Input [watts]	入力
+Reading [disk]	読み取り
+Writing [disk]	書き込み
+AI apps on this PC	このPCのAIアプリ
+Usage is showing	使用量を表示中
+Sign in once in your browser to see usage	ブラウザーで一度サインインすると使用量を表示
+Install the Claude app and open Code in it once	Claudeアプリを入れて、Codeを一度開いてください
+Install the ChatGPT app and sign in	ChatGPTアプリを入れてサインインしてください
+Open the Antigravity app to read usage	Antigravityアプリを開くと使用量を読み取れます
+When off, asks Claude, ChatGPT and Antigravity directly	オフのときはClaude、ChatGPT、Antigravityに直接確認します
+Asks the open Antigravity app, nothing leaves this PC	開いているAntigravityアプリに確認し、PCの外には何も送りません
+No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	AIアプリが見つかりません。Claude、ChatGPT、Antigravityのいずれかを入れてサインインすると、ここに使用量が表示されます。Claudeではアプリ内のCodeを一度開いてください。
+Ignore automatic browser previews	ブラウザーの自動プレビューを無視
+Hide silent videos when the title does not match the active tab	タイトルがアクティブなタブと一致しない無音の動画を非表示にする

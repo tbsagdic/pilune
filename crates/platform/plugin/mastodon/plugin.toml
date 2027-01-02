@@ -1,0 +1,55 @@
+name = "Mastodon"
+description = "Người theo dõi, số bài và bài đăng mới"
+group = "Giải trí"
+icon = "m-plugin-mastodon"
+interval = 900
+guide = "https://docs.joinmastodon.org/methods/accounts/"
+
+[[step]]
+text = "Nhập tên máy chủ và tên tài khoản công khai trên Mastodon."
+link = "https://joinmastodon.org/"
+
+[[field]]
+key = "host"
+label = "Máy chủ Mastodon"
+placeholder = "mastodon.social"
+help = "Tên miền máy chủ chứa tài khoản."
+default = "mastodon.social"
+is_host = true
+
+[[field]]
+key = "username"
+label = "Tên trên Mastodon"
+placeholder = "Gargron"
+help = "Tên tài khoản không cần ký tự @."
+
+[[request]]
+name = "profile"
+url = "https://{field.host}/api/v1/accounts/lookup?acct={field.username}"
+
+[[request]]
+name = "statuses"
+url = "https://{field.host}/api/v1/accounts/{profile.id}/statuses?exclude_replies=true&exclude_reblogs=true&limit=8"
+
+[bar]
+pieces = [{ number = "{profile.followers_count|short}", when = "{profile.followers_count}" }]
+
+[[card]]
+kind = "big_number"
+icon = "m-plugin-mastodon"
+value = "{profile.followers_count|short}"
+unit = "người theo dõi"
+note = "{masto.note}"
+
+[[card]]
+kind = "rows"
+repeat = "masto.posts"
+title = "{text}"
+subtitle = "{date|ago}"
+value = "{likes}"
+link = "{link}"
+
+[[card]]
+kind = "note"
+text = "Chưa có bài đăng công khai"
+when = "{masto.posts|count|map:0=1,*=}"

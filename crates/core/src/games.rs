@@ -23,12 +23,6 @@ pub enum Alert {
 }
 
 impl Game {
-    pub fn name(self) -> &'static str {
-        match self {
-            Self::Cs2 => "CS2",
-            Self::League => "LoL",
-        }
-    }
     pub fn enabled(self, pill: &crate::config::PillConfig) -> bool {
         match self {
             Self::Cs2 => pill.cs2,

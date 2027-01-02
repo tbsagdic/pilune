@@ -63,7 +63,7 @@ impl PageReset {
 #[test]
 fn reset_and_undo_preserve_other_pages_and_newer_edits() {
     use super::{Edit, edit, parse};
-    let src = "[music]\nlyrics = false # test\nmotion_cover = false\n[pill]\nnotice_seconds = 12\n";
+    let src = "[music]\nlyrics = false # test\nmotion_cover = false\nignore_browser_previews = true\n[pill]\nnotice_seconds = 12\n";
     let backup = PageReset::default();
     let reset = edit(src, &Edit::Page(Tab::Music, backup.clone(), false)).unwrap();
     assert_eq!(parse(&reset).unwrap().music, Config::default().music);
@@ -73,6 +73,7 @@ fn reset_and_undo_preserve_other_pages_and_newer_edits() {
     assert!(restored.contains("# test"));
     assert!(!parse(&restored).unwrap().music.lyrics);
     assert!(parse(&restored).unwrap().music.motion_cover);
+    assert!(parse(&restored).unwrap().music.ignore_browser_previews);
 }
 
 /// A single preference written by Settings. Capture the original TOML under
@@ -111,7 +112,7 @@ impl Change {
                             "appearance",
                             "size" | "language" | "font_weight" | "motion" | "motion_speed"
                         )
-                        | ("pill", "shape" | "edge" | "alignment" | "open_by")
+                        | ("pill", "shape" | "edge" | "alignment" | "open_by" | "stay_for_music")
                         | ("music", "cover_quality" | "lyrics_script")
                         | ("dock", "magnify")
                         | ("start", "alt_tab_style")

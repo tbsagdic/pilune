@@ -1,6 +1,7 @@
 //! Lịch tháng có âm lịch, sự kiện từ các lịch đã nối, và mặt trăng.
 
 use super::lunar;
+use super::ics::CalendarEvent;
 use super::time::{self, date_of, day_number, weekday_of};
 use super::{Bit, Block, Button, Cell, Day, Do, End, Face, Glyph, Hero, Line, Mark, Month, Tone};
 use crate::app::App;
@@ -10,7 +11,8 @@ use crate::settings;
 
 /// Một sự kiện đã gộp từ lịch ICS và sự kiện tự thêm trong Pilune.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct DayEvent {
+pub struct DayEvent<'a> {
+    pub remote: Option<&'a CalendarEvent>,
     pub title: String,
     pub source: String,
     pub meeting: Option<String>,
@@ -36,15 +38,16 @@ pub fn face(app: &App, id: &str) -> Option<Face> {
     }
 }
 
-pub fn event_on_day(ev: &DayEvent, dn: i64) -> bool {
+pub fn event_on_day(ev: &DayEvent<'_>, dn: i64) -> bool {
     ev.start_day <= dn && (dn < ev.end_day || (!ev.all_day && dn == ev.end_day && ev.end_hm != (0, 0)))
 }
 
 /// Gộp sự kiện từ các lịch ICS đã nối với sự kiện của chính Pilune.
-pub fn merged_events(app: &App) -> Vec<DayEvent> {
+pub fn merged_events(app: &App) -> Vec<DayEvent<'_>> {
     let mut out = Vec::with_capacity(app.widgets.time.events.len() + app.saved.widgets.time.events.len());
     for e in app.calendar_events() {
         out.push(DayEvent {
+            remote: Some(e),
             title: e.title.clone(),
             source: e.source.clone(),
             meeting: e.meeting.clone(),
@@ -66,6 +69,7 @@ pub fn merged_events(app: &App) -> Vec<DayEvent> {
         if e.all_day {
             out.push(DayEvent {
                 title: e.title.clone(),
+                remote: None,
                 source: String::new(),
                 meeting: None,
                 location: String::new(),
@@ -86,6 +90,7 @@ pub fn merged_events(app: &App) -> Vec<DayEvent> {
             let e_rem = local_e.rem_euclid(86_400);
             out.push(DayEvent {
                 title: e.title.clone(),
+                remote: None,
                 source: String::new(),
                 meeting: None,
                 location: String::new(),
@@ -110,7 +115,7 @@ pub fn merged_events(app: &App) -> Vec<DayEvent> {
 }
 
 /// Sự kiện của một ngày cụ thể (đã gộp lịch ICS và sự kiện Pilune), cả ngày đứng trước rồi theo giờ.
-pub fn events_on_day(events: &[DayEvent], dn: i64) -> Vec<&DayEvent> {
+pub fn events_on_day<'a, 'e>(events: &'a [DayEvent<'e>], dn: i64) -> Vec<&'a DayEvent<'e>> {
     let mut list: Vec<_> = events.iter().filter(|e| event_on_day(e, dn)).collect();
     list.sort_by_key(|e| (!e.all_day, e.start_unix));
     list
@@ -136,9 +141,27 @@ pub fn home_week_picked(app: &App) -> (i64, (i32, u8, u8)) {
     (week_start_dn, picked)
 }
 
-/// Tra lại liên kết từ sự kiện hiện tại khi dựng pill.
-pub fn join_url<'a>(app:&'a App,ev:&crate::pill::CalendarPill)->Option<&'a str>{
-    app.calendar_events().find(|e| e.start_unix==ev.starts_at && e.title==ev.title)?.meeting.as_deref()
+impl CalendarEvent {
+    pub fn detail_key(&self) -> Option<u64> {
+        use std::hash::{DefaultHasher, Hash, Hasher};
+        if self.description.is_empty() && self.location.is_empty() && self.meeting.is_none() {
+            return None;
+        }
+        let mut hash = DefaultHasher::new();
+        self.hash(&mut hash);
+        Some(hash.finish())
+    }
+}
+
+impl App {
+    pub fn calendar_detail(&self, key: u64) -> Option<&CalendarEvent> {
+        self.calendar_events().find(|e| e.detail_key() == Some(key))
+    }
+}
+
+pub fn join_url<'a>(app: &'a App, ev: &crate::pill::CalendarPill) -> Option<&'a str> {
+    let key = ev.details?;
+    app.calendar_events().find(|e| e.start_unix == ev.starts_at && e.detail_key() == Some(key))?.meeting.as_deref()
 }
 
 pub(crate) fn reminder(app:&mut App,now:crate::data::Ms,fx:&mut Vec<crate::msg::Effect>){
@@ -149,7 +172,7 @@ pub(crate) fn reminder(app:&mut App,now:crate::data::Ms,fx:&mut Vec<crate::msg::
         let left=e.start_unix.saturating_sub(unix);
         !e.all_day && e.meeting.is_some() && left>0 && [cfg.early_reminder,cfg.final_reminder].into_iter().any(|m|m>0&&(left-1)/60==i64::from(m)-1)
     }) else{return};
-    let ev=crate::pill::CalendarPill{title:event.title.clone(),starts_at:event.start_unix};
+    let ev=crate::pill::CalendarPill { title: event.title.clone(), starts_at: event.start_unix, details: event.detail_key() };
     app.widgets.time.meeting_minute=Some(unix/60);
     app.state.pill.push(now,crate::pill::News::Meeting(ev),false);
     if cfg.chime{fx.push(crate::msg::Effect::Chime);}
@@ -165,11 +188,11 @@ pub(crate) fn pill_event(app: &App) -> Option<crate::pill::CalendarPill> {
         .into_iter()
         .filter(|e| !e.all_day && e.start_unix > now_u && e.start_unix <= limit)
         .min_by_key(|e| e.start_unix)
-        .map(|e| crate::pill::CalendarPill { title: e.title, starts_at: e.start_unix })
+        .map(|e| crate::pill::CalendarPill { title: e.title, starts_at: e.start_unix, details: e.remote.and_then(CalendarEvent::detail_key) })
 }
 
 /// Sự kiện có giờ sắp tới trong hôm nay hoặc 12 giờ tới (đang diễn ra hoặc chưa bắt đầu).
-fn upcoming_for_chip(app: &App, events: &[DayEvent]) -> Option<DayEvent> {
+fn upcoming_for_chip<'a>(app: &App, events: &[DayEvent<'a>]) -> Option<DayEvent<'a>> {
     let c = &app.clock;
     let now_u = app.unix();
     let today_dn = day_number(c.year, c.month, c.day);
@@ -210,7 +233,7 @@ fn calendar(app: &App) -> Face {
         } else {
             vec![
                 Bit::Text(ev.title, Tone::Plain),
-                Bit::Text(format!("{:02}:{:02}", ev.start_hm.0, ev.start_hm.1), Tone::Muted),
+                Bit::Text(app.config.clock.hm(ev.start_hm.0, ev.start_hm.1), Tone::Muted),
             ]
         }
     } else if show_lunar {
@@ -288,11 +311,14 @@ fn calendar(app: &App) -> Face {
         let time_val = if ev.all_day {
             crate::t!("Cả ngày", "All day").to_string()
         } else if ev.end_unix > ev.start_unix {
-            format!("{:02}:{:02}–{:02}:{:02}", ev.start_hm.0, ev.start_hm.1, ev.end_hm.0, ev.end_hm.1)
+            format!("{}–{}", app.config.clock.hm(ev.start_hm.0, ev.start_hm.1), app.config.clock.hm(ev.end_hm.0, ev.end_hm.1))
         } else {
-            format!("{:02}:{:02}", ev.start_hm.0, ev.start_hm.1)
+            app.config.clock.hm(ev.start_hm.0, ev.start_hm.1)
         };
         let mut line = Line::new(&ev.title, time_val);
+        if let Some(key) = ev.remote.and_then(CalendarEvent::detail_key) {
+            line = line.action(Action::EventDetails { key, reminder: false });
+        }
         let show_source = multi_source && !ev.source.is_empty();
         let sub = match (ev.location.is_empty(), show_source) {
             (false, true) => format!("{} · {}", ev.location, ev.source),
@@ -589,6 +615,7 @@ mod tests {
         let mut app = test_app();
         app.config.calendar.sources = vec!["Công việc".into()];
         let ev = crate::widget::ics::CalendarEvent {
+            description: Default::default(),
             title: "Họp nhóm".into(),
             source: "Công việc".into(),
             meeting: None,
@@ -634,6 +661,7 @@ mod tests {
         let calendar = |name: &str| time::DavCalendar {
             id: name.into(), name: name.into(), error: None,
             events: vec![crate::widget::ics::CalendarEvent {
+                description: Default::default(),
                 title: name.into(), source: name.into(), location: String::new(), meeting: Some("https://meet.jit.si/test".into()),
                 all_day: false, start_day: d, end_day: d, start_unix: u, end_unix: u + 600, start_hm: (14, 10), end_hm: (14, 20),
             }],
@@ -658,6 +686,7 @@ mod tests {
         let u=app.clock.unix;
         let d=day_number(2026,12,25);
         app.widgets.time.events.push(crate::widget::ics::CalendarEvent{
+            description: Default::default(),
             title:"Demo".into(),source:String::new(),location:String::new(),meeting:Some("https://meet.jit.si/test".into()),
             all_day:false,start_day:d,end_day:d,start_unix:u+300,end_unix:u+600,start_hm:(14,10),end_hm:(14,15),
         });
@@ -697,6 +726,7 @@ mod tests {
         app.on(0, Msg::Event(Event::Media(Some(media.clone()))));
 
         let ev = crate::widget::ics::CalendarEvent {
+            description: Default::default(),
             title: "Họp nhóm".into(),
             source: "Công việc".into(),
             meeting: None,
@@ -715,7 +745,7 @@ mod tests {
         }))));
 
         // Chưa đặt `calendar` trên thanh và chưa nối lịch -> sự kiện sắp tới trong 30 phút vẫn hiện trên pill, đứng trước nhạc.
-        assert_eq!(app.pill, Pill::Calendar(CalendarPill { title: "Họp nhóm".into(), starts_at: now_u + 12 * 60 }));
+        assert_eq!(app.pill, Pill::Calendar(CalendarPill { details: None, title: "Họp nhóm".into(), starts_at: now_u + 12 * 60 }));
         assert!(!app.pill.is_news(), "nhắc lịch là nội dung nền ngang mục 6");
 
         // Bấm vào pill mở thẻ Lịch.
@@ -757,6 +787,7 @@ mod tests {
             all_day: false,
         });
         let ics_ev = crate::widget::ics::CalendarEvent {
+            description: Default::default(),
             title: "Họp nhóm".into(),
             source: "Công việc".into(),
             meeting: None,
@@ -775,7 +806,7 @@ mod tests {
         }))));
 
         // 1. Nhắc trên pill chạy ngay dù chưa nối lịch và cụm Lịch không ở trên thanh.
-        assert_eq!(app.pill, Pill::Calendar(CalendarPill { title: "Khám răng".into(), starts_at: now_u + 20 * 60 }));
+        assert_eq!(app.pill, Pill::Calendar(CalendarPill { details: None, title: "Khám răng".into(), starts_at: now_u + 20 * 60 }));
 
         // 2. Chip hiện sự kiện sớm nhất (Khám răng 14:25).
         let f = face(&app, "calendar").unwrap();
@@ -808,7 +839,7 @@ mod tests {
         let End::Remove(act) = own.end.clone() else { unreachable!() };
         app.on(20, Msg::Do(0, act));
         assert!(app.saved.widgets.time.events.is_empty());
-        assert_ne!(app.pill, Pill::Calendar(CalendarPill { title: "Khám răng".into(), starts_at: now_u + 20 * 60 }));
+        assert_ne!(app.pill, Pill::Calendar(CalendarPill { details: None, title: "Khám răng".into(), starts_at: now_u + 20 * 60 }));
     }
 
     #[test]

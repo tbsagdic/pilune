@@ -31,7 +31,7 @@ use windows::Win32::System::DataExchange::{
 use windows::Win32::System::Memory::{GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalUnlock};
 use windows::Win32::System::Ole::CF_DIB;
 use windows::Win32::System::SystemInformation::GetLocalTime;
-use windows::Win32::UI::Shell::{FOLDERID_Pictures, KF_FLAG_DEFAULT, SHCreateMemStream, SHGetKnownFolderPath};
+use windows::Win32::UI::Shell::{FOLDERID_Pictures, FOLDERID_Videos, KF_FLAG_DEFAULT, SHCreateMemStream, SHGetKnownFolderPath};
 use windows::core::w;
 
 use crate::icons::ComGuard;
@@ -212,13 +212,23 @@ fn put_clipboard(format: u32, bytes: &[u8]) -> io::Result<()> {
 
 /// Thư mục lưu mặc định `Ảnh\Pilune`, hoặc thư mục người dùng đã đặt trong Cài đặt.
 pub fn resolve_save_dir(custom: &str) -> PathBuf {
+    save_dir(custom, &FOLDERID_Pictures, "Pictures")
+}
+
+/// The same for recordings.
+pub fn video_dir(custom: &str) -> PathBuf {
+    save_dir(custom, &FOLDERID_Videos, "Videos")
+}
+
+/// The chosen folder, or `Pilune` in this folder of the user.
+fn save_dir(custom: &str, known: &windows::core::GUID, usual: &str) -> PathBuf {
     let trimmed = custom.trim();
     if !trimmed.is_empty() {
         return PathBuf::from(trimmed);
     }
     // SAFETY: `SHGetKnownFolderPath` cấp chuỗi UTF-16 kết thúc NUL, sao chép xong mới `CoTaskMemFree`.
     unsafe {
-        if let Ok(ptr) = SHGetKnownFolderPath(&FOLDERID_Pictures, KF_FLAG_DEFAULT, None) {
+        if let Ok(ptr) = SHGetKnownFolderPath(known, KF_FLAG_DEFAULT, None) {
             let path = OsString::from_wide(ptr.as_wide());
             CoTaskMemFree(Some(ptr.0.cast()));
             return PathBuf::from(path).join("Pilune");
@@ -227,7 +237,7 @@ pub fn resolve_save_dir(custom: &str) -> PathBuf {
     std::env::var_os("USERPROFILE")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("Pictures")
+        .join(usual)
         .join("Pilune")
 }
 

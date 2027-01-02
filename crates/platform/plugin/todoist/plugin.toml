@@ -1,0 +1,43 @@
+name = "Todoist"
+description = "Việc hôm nay, bấm để hoàn thành"
+group = "Kế hoạch"
+icon = "m-plugin-todoist"
+interval = 300
+guide = "https://app.todoist.com/app/settings/integrations/developer"
+
+[[step]]
+text = "Vào Cài đặt → Tích hợp → Nhà phát triển rồi chép khoá API."
+link = "https://app.todoist.com/app/settings/integrations/developer"
+
+[[step]]
+text = "Bấm vào việc để hoàn thành cả các việc con."
+
+[[field]]
+key = "key"
+label = "Khoá Todoist"
+placeholder = "abc123…"
+help = "Khoá này cũng cho phép sửa việc."
+secret = true
+
+[[request]]
+name = "tasks"
+url = "https://api.todoist.com/api/v1/tasks/filter?query=today&limit=200"
+headers = { Authorization = "Bearer {field.key}" }
+
+[bar]
+pieces = [{ number = "{tasks.results|count}", when = "{tasks.results[0].id}" }]
+
+[[card]]
+kind = "big_number"
+icon = "m-plugin-todoist"
+value = "{tasks.results|count}"
+unit = "việc hôm nay"
+note = "Bấm để hoàn thành"
+
+[[card]]
+kind = "rows"
+repeat = "tasks.results"
+limit = 7
+title = "{content}"
+value = "{due.string}"
+icon = "f-checkmark-circle"

@@ -697,7 +697,7 @@ fn collect_folder(
 
 // ---- Nguồn 4: App Store (StartupTask trong SystemAppData) ----
 
-fn package_install_dir(pfn: &str) -> Option<PathBuf> {
+pub(crate) fn package_install_dir(pfn: &str) -> Option<PathBuf> {
     let wpfn = encode_wide_nul(pfn);
     let mut count = 0u32;
     let mut buf_len = 0u32;

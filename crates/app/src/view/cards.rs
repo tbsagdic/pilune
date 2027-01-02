@@ -474,7 +474,7 @@ fn last_clean(cx: &Cx) -> String {
     let Some(Cleaned { at, freed, freed_after }) = cx.app.saved.cleaned else {
         return t!("Chưa dọn lần nào", "No cleanups yet").into();
     };
-    let when = fmt::reset(&cx.app.clock, at);
+    let when = fmt::reset_time(&cx.app.clock, &cx.app.config.clock, at);
     let Ok(freed @ 1..) = u64::try_from(freed) else {
         return tf!("Lần dọn lúc {when} không lấy lại được gì", "No memory freed at {when}");
     };
@@ -628,8 +628,8 @@ pub fn quotas(cx: &Cx) -> Vec<Node<Action>> {
     if visible.is_empty() {
         let style = TextStyle { lines: 4, line: 1.4, ..TextStyle::new(13.0, 500) };
         let help = t!(
-            "Chưa thấy công cụ AI nào. Cài Claude Code hoặc Codex rồi đăng nhập. Nếu chỉ có Antigravity desktop, hãy cài và đăng nhập CLI agy để xem hạn mức.",
-            "No AI tools found. Install Claude Code or Codex and sign in. For Antigravity desktop, install the agy CLI and sign in to see usage."
+            "Chưa thấy ứng dụng AI nào. Cài Claude, ChatGPT hoặc Antigravity rồi đăng nhập là hạn mức hiện ở đây. Với Claude, hãy mở mục Code một lần.",
+            "No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once."
         );
         let open = Action::Settings(settings::Do::Open(settings::Tab::Ai));
         let mut out = vec![
@@ -670,13 +670,13 @@ fn token_block(cx: &Cx, t: Tokens) -> [Node<Action>; 3] {
             .gap(10.0)
     };
     [
-        heading(token_heading(&cx.app.clock, t.from)),
+        heading(token_heading(&cx.app.clock, t.from, &cx.app.config.clock)),
         kv(t!("Đã dùng", "Used"), token_count(t.used)),
         kv(t!("Đọc từ bộ đệm", "Cached"), token_count(t.cached)),
     ]
 }
 
-fn token_heading(c: &Clock, from: Unix) -> String {
+fn token_heading(c: &Clock, from: Unix, cfg: &pilune_core::config::ClockConfig) -> String {
     if from <= 0 || c.year == 0 {
         return t!("Token Claude hôm nay", "Claude tokens today").into();
     }
@@ -687,7 +687,8 @@ fn token_heading(c: &Clock, from: Unix) -> String {
     if hh == 0 && mm == 0 {
         t!("Token Claude hôm nay", "Claude tokens today").into()
     } else {
-        tf!("Token Claude từ {hh}:{mm:02}", "Claude tokens since {hh}:{mm:02}")
+        let time = if cfg.twelve_hour { cfg.hm(hh as u8, mm as u8) } else { format!("{hh}:{mm:02}") };
+        tf!("Token Claude từ {time}", "Claude tokens since {time}")
     }
 }
 
@@ -710,8 +711,8 @@ fn quota_source(cx: &Cx) -> String {
     let Some(last) = fresh().map(|q| q.read_at).max() else {
         return t!("Chưa hỏi được công cụ nào", "No tools responding").into();
     };
-    let at = fmt::reset(&cx.app.clock, last);
-    if fresh().any(|q| fmt::reset(&cx.app.clock, q.read_at) != at) {
+    let at = fmt::reset_time(&cx.app.clock, &cx.app.config.clock, last);
+    if fresh().any(|q| fmt::reset_time(&cx.app.clock, &cx.app.config.clock, q.read_at) != at) {
         return tf!("Số mới nhất lúc {at}", "Last update at {at}");
     }
     let mut names: Vec<&str> = Vec::new();
@@ -753,7 +754,7 @@ fn claude_gpt(q: &Quota) -> Option<Node<Action>> {
 
 /// Vì sao số này không phải số mới, hoặc không có số.
 fn trouble(cx: &Cx, q: &Quota) -> Option<String> {
-    let old = || tf!("số lúc {}", "as of {}", fmt::reset(&cx.app.clock, q.read_at));
+    let old = || tf!("số lúc {}", "as of {}", fmt::reset_time(&cx.app.clock, &cx.app.config.clock, q.read_at));
     match (q.state, q.windows.is_empty()) {
         (QuotaState::NotSignedIn, _) => Some(t!("chưa đăng nhập", "signed out").into()),
         (QuotaState::Unreadable, true) => Some(t!("không đọc được", "unavailable").into()),
@@ -786,6 +787,19 @@ fn who(tool: Tool, plan: Option<&str>, right: Option<String>) -> Node<Action> {
     row(kids).h(Len::Px(27.0)).gap(9.0)
 }
 
+/// The way out for a signed-out tool that needs nothing but the browser.
+fn sign_in(cx: &Cx, q: &Quota) -> Option<Node<Action>> {
+    if q.state != QuotaState::NotSignedIn || !q.tool.signs_in() {
+        return None;
+    }
+    let tail = if cx.app.quota_sign_in == Some(q.tool) {
+        text(t!("Tiếp tục đăng nhập trong trình duyệt…", "Continue in your browser…"), 13.0, 500).color(MUTED)
+    } else {
+        super::small_button(t!("Đăng nhập", "Sign in"), Action::QuotaSignIn(q.tool))
+    };
+    Some(row([tail, space()]).pad(0.0, 8.0, 0.0, 0.0))
+}
+
 fn single(cx: &Cx, q: &Quota) -> Node<Action> {
     let plan = q.plan.as_deref();
     let trouble = trouble(cx, q);
@@ -804,10 +818,11 @@ fn single(cx: &Cx, q: &Quota) -> Node<Action> {
             );
         }
         kids.extend(claude_gpt(q));
+        kids.extend(sign_in(cx, q));
         return col(kids);
     };
     if q.state == QuotaState::NotSignedIn {
-        return col([who(q.tool, plan, trouble)]);
+        return col([Some(who(q.tool, plan, trouble)), sign_in(cx, q)].into_iter().flatten().collect::<Vec<_>>());
     }
     let theme = cx.theme();
     let (used, used5) = (week.used.min(100), five.used.min(100));
@@ -866,7 +881,7 @@ fn single(cx: &Cx, q: &Quota) -> Node<Action> {
 }
 
 fn week_reset(cx: &Cx, w: &QuotaWindow) -> String {
-    w.resets_at.map_or_else(String::new, |at| tf!("làm mới {}", "resets {}", fmt::reset(&cx.app.clock, at)))
+    w.resets_at.map_or_else(String::new, |at| tf!("làm mới {}", "resets {}", fmt::reset_time(&cx.app.clock, &cx.app.config.clock, at)))
 }
 
 /// Mức dùng khi hết khoảng, nếu giữ nguyên tốc độ từ đầu khoảng tới giờ. `None` khi khoảng vừa bắt đầu.
@@ -897,7 +912,7 @@ fn week_pace(cx: &Cx, w: &QuotaWindow) -> (String, bool) {
     let Some(at) = w.resets_at else {
         return (String::new(), false);
     };
-    let reset = fmt::reset(&cx.app.clock, at);
+    let reset = fmt::reset_time(&cx.app.clock, &cx.app.config.clock, at);
     // Chỉ cần thứ: giờ làm mới đã ghi ở dòng đầu.
     let day = reset.split_once(' ').map_or(t!("hôm nay", "today"), |(_, day)| day);
     if w.used >= 100 {
@@ -1207,7 +1222,7 @@ fn preview_cells(cx: &Cx, app: &AppEntry) -> Vec<Node<Action>> {
             .h(Len::Px(28.0))
             .gap(8.0)
             .pad(3.0, 0.0, 0.0, 0.0);
-            col([head, super::switch::shot(cx, app, w, SHOT_W, SHOT_H, 1.0)])
+            let cell = col([head, super::switch::shot(cx, app, w, SHOT_W, SHOT_H, 1.0)])
                 .gap(5.0)
                 .w(Len::Px(SHOT_W + 2.0 * SHOT_PAD))
                 .pad(SHOT_PAD, 5.0, SHOT_PAD, SHOT_PAD)
@@ -1215,7 +1230,9 @@ fn preview_cells(cx: &Cx, app: &AppEntry) -> Vec<Node<Action>> {
                 .hover(HOVER)
                 .key(Key::at("window", w.id), Motion::Slide)
                 .button(name, Action::WindowClick(w.id))
-                .on(Gesture::Middle, Action::WindowClose(w.id))
+                .on(Gesture::Middle, Action::WindowClose(w.id));
+            if !cx.app.config.dock.peek { return cell; }
+            cell.on(Gesture::Enter, Action::Peek(Some(w.id))).on(Gesture::Leave, Action::Peek(None))
         })
         .collect()
 }
@@ -1267,9 +1284,12 @@ fn folder_card(cx: &Cx, i: usize) -> Node<Action> {
                 None if entry.directory => super::bar::folder_icon(cx, &entry.path, 20.),
                 None => icon("f-document", 18.).color(MUTED),
             };
-            let line = row([image, ellipsis(label, 14., 600).grow(), text(&entry.modified, 12., 500).color(MUTED)])
+            let modified = entry.modified.as_ref().map_or_else(String::new, |(date, h, m)| {
+                format!("{date} {}", cx.app.config.clock.hm(*h, *m))
+            });
+            let line = row([image, ellipsis(label, 14., 600).grow(), text(&modified, 12., 500).color(MUTED)])
                 .h(Len::Px(40.)).gap(10.).pad(10., 0., 10., 0.).radius(12.).hover(HOVER)
-                .button(format!("{label}, {}", entry.modified), Action::FolderEntry(j));
+                .button(format!("{label}, {modified}"), Action::FolderEntry(j));
             rows.push(if entry.directory { line } else {
                 line.drag_files(pilune_core::shelf::DragFiles {
                     paths_only: true, path: entry.path.clone(), group: None,
@@ -1678,10 +1698,16 @@ pub fn menu(cx: &Cx, m: &Menu) -> Node<Action> {
                 let ask = cx.app.control.confirm == Some(what);
                 entry(if ask { question } else { name }, image, Action::Sys(what), hint, ask)
             };
-            if !waiting { kids.insert(4, gallery()); }
+            if !waiting {
+                kids.insert(4, gallery());
+                let hides = cx.app.config.bar.auto_hide.enabled();
+                let choice = pilune_core::config::Value::Text(if hides { "never" } else { "always" }.into());
+                kids.insert(5, toggle(t!("Tự ẩn thanh", "Auto-hide bar"), hides,
+                    Action::Settings(settings::Do::Put("bar".into(), "auto_hide".into(), choice))));
+            }
             kids.push(power(t!("Ngủ", "Sleep"), "", "f-sleep", Sys::Sleep));
             if cx.app.config.dock.workspaces {
-                kids.insert(5, item(t!("Hiện tất cả cửa sổ đã ẩn", "Show all hidden windows"), Some("f-desktop"), Action::ShowAllWindows));
+                kids.insert(6, item(t!("Hiện tất cả cửa sổ đã ẩn", "Show all hidden windows"), Some("f-desktop"), Action::ShowAllWindows));
             }
             if cx.app.can_hibernate {
                 kids.push(power(t!("Ngủ đông", "Hibernate"), "", "f-hibernate", Sys::Hibernate));

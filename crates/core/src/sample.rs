@@ -100,7 +100,12 @@ pub fn app(pic: &dyn Fn(&str) -> Pic) -> App {
     let mut app = App::new(
         config,
         Saved {
+            active_mode: None,
+            mode_occurrence: None,
+            sound_presets: vec![],
+            quiet_until: None,
             photo: None,
+            lyric_delays: Vec::new(),
             desktop_look: Default::default(),
             desktop: Default::default(),
             disable_widget_drag: false,
@@ -124,6 +129,7 @@ pub fn app(pic: &dyn Fn(&str) -> Pic) -> App {
             uses: vec![],
             code: vec![],
             layouts: vec![],
+            emoji: Default::default(),
             widgets: Default::default(),
             notices_read: 0,
             notices_read_ids: vec![],

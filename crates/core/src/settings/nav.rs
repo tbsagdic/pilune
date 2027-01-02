@@ -137,7 +137,7 @@ impl Tab {
             about: || crate::t!("Chọn cạnh màn hình, chỉnh cỡ, tự ẩn và thao tác chuột", "Choose a screen edge, size, auto-hide and mouse actions"),
             parent: None, related: &[181, 177, 58],
             @fields
-            bar { app_alignment, auto_hide, background_opacity, desktop_corner, direct_status, double_click, fullscreen, gap, height, locked, middle_click, position, radius, reveal_delay, round_window_corners, shadow, side_gap, slide, wheel, width }
+            bar { app_alignment, auto_hide, background_opacity, desktop_corner, direct_status, double_click, fullscreen, gap, height, locked, middle_click, one_brightness, position, radius, reveal_delay, round_window_corners, shadow, side_gap, solid_maximized, slide, slider_numbers, touchpad_reverse, wheel, wheel_reverse, width }
         },
         Apps {
             category: Category::Bar, area: Area::Bar, icon: "k-apps-list",
@@ -146,7 +146,7 @@ impl Tab {
             parent: None, related: &[184, 105, 89],
             @fields
             bar { icon_size, icon_spacing }
-            dock { browser_profiles, click_minimizes, labels, magnify, middle_click_closes, previews, split_windows,
+            dock { browser_profiles, click_minimizes, labels, magnify, middle_click_closes, peek, previews, split_windows,
                 workspaces, workspace_source, workspace_keys, workspace_primary_only, workspace_other_screens, workspace_toggle, stage, stage_right, stage_desktop,
                 workspace_names, workspace_keep, workspace_displays }
             tiling { enabled, gap, edge, edge_top, smart_edges, new_windows, center_floating, full_screen, border,
@@ -161,7 +161,7 @@ impl Tab {
             parent: None, related: &[44, 172, 183],
             @fields
             bar { left, left_edge, right, right_edge }
-            machine { show }
+            machine { show, only_high, cpu_high, gpu_high, ram_high, disk_high }
             quota { show }
         },
         Status {
@@ -170,7 +170,7 @@ impl Tab {
             about: || crate::t!("Chọn biểu tượng hiện ở góc phải và khôi phục biểu tượng khay đã ẩn", "Choose corner status icons and restore hidden tray icons"),
             parent: None, related: &[120, 102],
             @fields
-            bar { hidden_status }
+            bar { hidden_status, status_order }
             tray { hidden }
         },
         Pill {
@@ -203,7 +203,7 @@ impl Tab {
             about: || crate::t!("Bật lời bài hát chạy theo nhạc, bìa album động và nền theo nhạc", "Turn on synced lyrics, animated cover art and album background"),
             parent: None, related: &[40, 43, 189],
             @fields
-            music { album_background, cover_quality, lyrics, lyrics_script, motion_cover, video_preview }
+            music { album_background, cover_quality, ignore_browser_previews, lyrics, lyrics_script, motion_cover, video_preview, videos_on_pill }
         },
         Look {
             category: Category::Appearance, area: Area::Screen, icon: "k-paint-brush",
@@ -269,7 +269,7 @@ impl Tab {
             about: || crate::t!("Đổi kiểu hiển thị, kích cỡ và màn hình của bảng chuyển cửa sổ Alt+Tab", "Customize style, size and display scope of the Alt+Tab window switcher"),
             parent: None, related: &[19, 18],
             @fields
-            start { alt_tab, alt_tab_delay, alt_tab_dim, alt_tab_hints, alt_tab_size, alt_tab_style, alt_tab_this_screen, alt_tab_titles }
+            start { alt_tab, alt_tab_delay, alt_tab_dim, alt_tab_hints, alt_tab_size, alt_tab_stays, alt_tab_style, alt_tab_this_screen, alt_tab_titles }
         },
         Keys {
             category: Category::Windows, area: Area::None, icon: "i-windows11",
@@ -278,15 +278,16 @@ impl Tab {
             parent: None, related: &[83, 109, 113],
             @fields
             touchpad { enabled, three_horizontal, three_up, three_down, three_tap, four_horizontal, four_up, four_down, four_tap }
-            keys { block_win_in_games, ctrl_shift_esc, volume, win_a, win_b, win_n, win_s, win_v, win_x }
+            keys { alt_space, block_win_in_games, ctrl_shift_esc, volume, win_a, win_b, win_n, win_s, win_v, win_x }
         },
         Capture {
             category: Category::Windows, area: Area::Screen, icon: "i-windows11",
-            name: || crate::t!("Chụp màn hình", "Screenshots"),
-            about: || crate::t!("Chọn công cụ chụp, phím Print Screen, phím tắt riêng và thư mục lưu ảnh", "Choose capture tool, Print Screen behavior, shortcut and save folder"),
+            name: || crate::t!("Chụp và quay màn hình", "Screenshots and recording"),
+            about: || crate::t!("Chọn công cụ chụp, phím tắt, âm thanh khi quay và thư mục lưu", "Choose the capture tool, shortcuts, sound in recordings and save folders"),
             parent: None, related: &[42],
             @fields
             screenshot { auto_name, folder, include_settings, print_screen, shortcut, tool }
+            record { countdown, folder, fps, microphone, pointer, shortcut, sound }
         },
         Terminal {
             category: Category::Windows, area: Area::Windows, icon: "i-windows11",
@@ -412,7 +413,7 @@ impl Tab {
             about: || crate::t!("Chọn màn hình hiện thanh Pilune, tiện ích, ứng dụng và thông báo", "Choose which displays show the bar, widgets, open apps and notifications"),
             parent: None, related: &[1, 92, 70],
             @fields
-            bar { apps_per_screen, hidden_clusters, hidden_screens, notices_on, other_screens, screen_edges }
+            bar { apps_per_screen, follow_display, hidden_clusters, hidden_screens, notices_on, other_screens, screen_edges, screen_corners }
         },
         Privacy {
             category: Category::System, area: Area::None, icon: "k-settings",
@@ -421,6 +422,7 @@ impl Tab {
             parent: None, related: &[193, 80],
             @fields
             task_manager { history }
+            screenshot { hide_pilune }
         },
         Backup {
             category: Category::System, area: Area::None, icon: "k-settings",

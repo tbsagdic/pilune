@@ -22,7 +22,7 @@ use pilune_ui::layout;
 use super::{Cx, digits, ellipsis, single_line, speaker_icon, tool_logo};
 
 /// Chiều cao viên pill ở trạng thái thu gọn: luôn khớp với chiều cao thanh đang đặt (Nổi và Notch).
-fn pill_h(cx: &Cx) -> f32 {
+pub(super) fn pill_h(cx: &Cx) -> f32 {
     let h = f32::from(cx.app.bar_size(true));
     if cx.app.terminal_alert.is_none() && cx.app.pill_visible_on(cx.monitor) && matches!(cx.app.pill, Pill::Notice(_)) {
         h.max(60.)
@@ -110,6 +110,57 @@ pub fn pill_body(cx: &Cx) -> Node<Action> {
     body
 }
 
+pub(crate) fn admin_update() -> &'static str {
+    pilune_core::t!("Bấm để cập nhật trợ thủ quản trị", "Click to update the administrator helper")
+}
+
+pub(crate) fn admin_hint() -> &'static str {
+    pilune_core::t!("Game này chạy quyền quản trị nên Windows giữ Alt+Tab", "This game runs as administrator, so Windows keeps Alt+Tab")
+}
+
+fn hint_action(cx: &Cx) -> Option<Action> {
+    use pilune_core::settings::{Do, Tab};
+    match &cx.app.pill {
+        Pill::Date if cx.app.release_hint_on(cx.monitor) => Some(Action::Settings(Do::ReleaseNotes(true))),
+        Pill::Said(s) if s == admin_hint() || s == admin_update() => Some(Action::Settings(Do::Open(Tab::Startup))),
+        Pill::Said(_) if cx.app.update_hint() => Some(Action::Settings(Do::Open(Tab::About))),
+        _ => None,
+    }
+}
+
+pub(super) fn panel_hints(cx: &Cx, w: f32, h: f32) -> Vec<Node<Action>> {
+    use pilune_core::{settings::{Do, Tab}, update::Update};
+    let mut hints = vec![];
+    if cx.app.pill_visible_on(cx.monitor) {
+        match &cx.app.pill {
+            Pill::Notice(n) => hints.push(pill_notice(cx, n, w, h).button(&n.title, Action::NoticeClick(n.id))),
+            Pill::Said(s) if s == admin_hint() || s == admin_update() =>
+                hints.push(pill_said(s, h).button(s, Action::Settings(Do::Open(Tab::Startup)))),
+            _ => {}
+        }
+    }
+    if cx.app.release_hint_on(cx.monitor) {
+        let title = t!("Có gì mới", "What's new");
+        let close = t!("Đóng", "Dismiss");
+        hints.push(row([
+            row([icon("f-star", 17.), text(title, 15., 600)]).gap(10.).pad(14.,0.,0.,0.).grow().h(Len::Px(h))
+                .button(title, Action::Settings(Do::ReleaseNotes(true))),
+            row([icon("f-dismiss", 15.)]).size(40., h).center().button(close, Action::Settings(Do::ReleaseNotes(false))),
+        ]));
+    }
+    if let Update::Ready(_) = cx.app.update {
+        let title = cx.app.update.text();
+        let install = t!("Cập nhật ngay", "Update now");
+        let index = if cx.app.update_hint() { 0 } else { hints.len() };
+        hints.insert(index, row([
+            row([ellipsis(&title, 14., 600).grow()]).pad(14.,0.,6.,0.).grow().h(Len::Px(h))
+                .button(title, Action::Settings(Do::Open(Tab::About))),
+            action_chip(cx, install).button(install, Action::InstallUpdate),
+        ]).pad(0.,0.,10.,0.));
+    }
+    hints
+}
+
 fn pill_content(cx: &Cx) -> Node<Action> {
     let base_h = pill_h(cx);
     if let Some(id) = cx.app.terminal_alert {
@@ -130,7 +181,7 @@ fn pill_content(cx: &Cx) -> Node<Action> {
 
     let pill = if cx.app.pill_visible_on(cx.monitor) { &cx.app.pill } else { &Pill::Date };
     let (name, content, fixed_w, edge) = match pill {
-        Pill::Date if cx.app.release_hint && cx.monitor == 0 && !cx.app.fullscreen.iter().any(|&v| v) => {
+        Pill::Date if cx.app.release_hint_on(cx.monitor) => {
             let title = t!("Có gì mới", "What's new");
             let action = |show| Action::Settings(pilune_core::settings::Do::ReleaseNotes(show));
             let body = row([
@@ -153,6 +204,17 @@ fn pill_content(cx: &Cx) -> Node<Action> {
             ("volume", pill_meter(speaker_icon(*vol), level, h, show_wait), Some(226.0), None)
         }
         Pill::Brightness(level) => ("brightness", pill_meter("f-weather-sunny", *level, h, show_wait), Some(226.0), None),
+        Pill::Said(msg) if let Some((name, day)) = pilune_core::widget::machine::limits::prompt(cx.app, msg) => {
+            use pilune_core::widget::machine::{Do, limits};
+            let chip = |label, skip| action_chip(cx, label)
+                .button(label, limits::action(Do::Extend(name.into(), day, skip)));
+            let content = row([
+                ellipsis(msg, 13., 600).grow().color(WHITE),
+                chip(t!("Thêm 15 phút", "15 more minutes"), false),
+                chip(limits::skip_label(), true),
+            ]).gap(5.).size(max_w, h).pad(12., 0., if show_wait { 20. } else { 5. }, 0.).align(Align::Center);
+            ("daily-limit", content, Some(max_w), None)
+        }
         Pill::Said(msg)
             if cx
                 .app
@@ -190,7 +252,7 @@ fn pill_content(cx: &Cx) -> Node<Action> {
                 .find_map(|a| cx.app_pic(a, size))
                 .or_else(|| cx.named_pic(match game { Game::League => "League of Legends", Game::Cs2 => "Counter-Strike 2" }, size));
             let mut items = vec![
-                logo.unwrap_or_else(|| text(game.name(), 12., 700).color(MUTED)),
+                logo.unwrap_or_else(|| icon(match game { Game::League => "i-league", Game::Cs2 => "i-cs2" }, size)),
                 icon(glyph, 15.).color(color).key(Key::of("match-icon"), Motion::Slide),
                 text(alert.text(), 14., 700).color(color),
             ];
@@ -230,7 +292,9 @@ fn pill_content(cx: &Cx) -> Node<Action> {
         Pill::Calendar(ev) => ("calendar", pill_calendar(cx, ev, show_wait, h), None, None),
         Pill::Headset(headset) => ("headset", pill_headset(cx, headset, h), None, None),
         Pill::Download(list) => ("download", pill_download(cx, list, show_wait, max_w, h), None, None),
-        Pill::DownloadDone(done) => ("download-done", pill_download_done(cx, done, show_wait, max_w, h), None, None),
+        Pill::DownloadDone(done) => ("download-done", pill_download_done(cx, done, t!("Đã tải xong ", "Downloaded "), show_wait, max_w, h), None, None),
+        Pill::Recorded(file) => ("recorded", pill_download_done(cx, file, t!("Đã lưu video ", "Recording saved "), show_wait, max_w, h), None, None),
+        Pill::Recording => ("recording", pill_recording(cx, show_wait, h), None, None),
         Pill::Converted(label) => ("converted",row([text(label.clone(),14.,600),icon("f-folder-open",16.),text(t!("Mở thư mục","Open folder"),13.,500)]).gap(8.).h(Len::Px(h)).pad(14.,0.,20.,0.),None,None),
         Pill::SnapCopied(shot) => ("snap-copied", pill_snap_copied(shot.thumb(), show_wait, h), None, None),
         Pill::DropFile => ("drop-file", pill_drop(cx, h), Some(DROP_PILL_W), None),
@@ -295,10 +359,11 @@ fn pill_content(cx: &Cx) -> Node<Action> {
         let (top, bottom, end) = album_colors(cx).map_or((theme.top, theme.surface.bottom, 210.), |(a, b)| (a, b, h));
         body = body.fill(Fill::Down(vec![(0.0, top), (end, bottom)])).radius(round(cx, h));
     }
-    let body = body.button("Pill", Action::PillClick).on(Gesture::Right, Action::Open(Place::Menu(Menu::Pill)));
+    let body = body.button("Pill", hint_action(cx).unwrap_or(Action::PillClick)).on(Gesture::Right, Action::Open(Place::Menu(Menu::Pill)));
     match pill {
+        Pill::Recorded(file) => body.drag_file(&file.path).tip(t!("Bấm để xem, kéo để đưa vào app khác", "Click to play, drag to another app")),
         Pill::SnapCopied(CopiedShot::History(path, _)) => body.drag_file(path).tip(t!("Bấm để vẽ lại", "Click to redraw")),
-        Pill::SnapCopied(CopiedShot::Clip(id, _)) => super::coding::drag_image(body, *id).tip(t!("Kho tạm", "Clipboard")),
+        Pill::SnapCopied(CopiedShot::Clip(id, _)) => super::coding::drag_clip(body, *id).tip(t!("Kho tạm", "Clipboard")),
         _ => body,
     }
 }
@@ -725,17 +790,20 @@ fn pill_timer(cx: &Cx, timer: &Timer, h: f32) -> (Node<Action>, f32) {
     (content, frac)
 }
 
-fn pill_calendar(cx: &Cx, ev: &CalendarPill, show_wait: bool, h: f32) -> Node<Action> {
+pub(super) fn pill_calendar(cx: &Cx, ev: &CalendarPill, show_wait: bool, h: f32) -> Node<Action> {
     let link=pilune_core::widget::days::join_url(cx.app,ev);
     let diff = ev.starts_at.saturating_sub(cx.app.unix());
     let mins = ((diff + 59) / 60).clamp(1, 30);
     let right_pad = if show_wait { 22.0 } else { 14.0 };
     let label = row([
-        ellipsis(format!("{},", ev.title), 14.5, 600).color(WHITE).max_w(if link.is_some(){160.}else{250.}),
+        ellipsis(format!("{},", ev.title), 14.5, 600).color(WHITE).max_w(if link.is_some() { 137. } else if ev.details.is_some() { 227. } else { 250. }),
         text(tf!("{mins} phút nữa", "in {mins} min"), 14.5, 500).color(MUTED),
     ])
     .gap(4.0);
     let mut kids=vec![icon("f-calendar-ltr", 16.0).color(cx.theme().accent_light), label];
+    if let Some(key) = ev.details {
+        kids.push(super::widget::event_chevron(cx, key, true));
+    }
     if let Some(url)=link{
         let join=t!("Tham gia","Join");
         kids.push(action_chip(cx,join).h(Len::Px(28.)).button(join,Action::Url(url.into())));
@@ -954,8 +1022,8 @@ pub(super) fn pill_download(cx: &Cx, list: &[ActiveDownload], show_wait: bool, m
     let shown = fit_middle_name(cx, &dl.name, 14.5, 600, name_room, h);
 
     let logo = match dl.name.split_once(" · ") {
-        Some(("Steam", _)) => cx.named_pic("Steam", 16.),
-        Some(("Epic Games", _)) => cx.named_pic("Epic Games Launcher", 16.).or_else(|| cx.named_pic("Epic Games", 16.)),
+        Some(("Steam", _)) => Some(icon("i-steam", 16.)),
+        Some(("Epic Games", _)) => Some(icon("m-plugin-epicgames", 16.).color(WHITE)),
         _ => None,
     };
     row([
@@ -968,9 +1036,8 @@ pub(super) fn pill_download(cx: &Cx, list: &[ActiveDownload], show_wait: bool, m
     .gap(9.0)
 }
 
-fn pill_download_done(cx: &Cx, done: &DownloadDone, show_wait: bool, max_w: f32, h: f32) -> Node<Action> {
+fn pill_download_done(cx: &Cx, done: &DownloadDone, prefix: &str, show_wait: bool, max_w: f32, h: f32) -> Node<Action> {
     let right_pad = if show_wait { 24.0 } else { 14.0 };
-    let prefix = t!("Đã tải xong ", "Downloaded ");
     let prefix_w = layout(cx.ink, &text::<Action>(prefix, 14.5, 600), f32::INFINITY, h).rect.w;
     let name_room = (max_w - 14.0 - right_pad - 16.0 - 18.0 - 56.0 - prefix_w).max(0.0);
     let shown = fit_middle_name(cx, &done.name, 14.5, 600, name_room, h);
@@ -988,6 +1055,37 @@ fn pill_download_done(cx: &Cx, done: &DownloadDone, show_wait: bool, max_w: f32,
     .h(Len::Px(h))
     .pad(14.0, 0.0, right_pad, 0.0)
     .gap(9.0)
+}
+
+fn pill_recording(cx: &Cx, show_wait: bool, h: f32) -> Node<Action> {
+    use pilune_core::record::{Do, State};
+    let side = h.min(28.);
+    let press = |image: &'static str, label: &'static str, what| {
+        row([icon(image, 14.).color(WHITE)]).size(side, side).center().radius(8.).hover(WHITE.alpha(0.14))
+            .button(label, Action::Record(what)).tip(label)
+    };
+    let dot = |color| Node::new(Kind::Space).size(9., 9.).bg(color).radius(4.5);
+    let mut items = match cx.app.record {
+        State::Soon { at, .. } => {
+            let left = at.saturating_sub(cx.app.now).div_ceil(1_000).max(1);
+            vec![dot(BAD), text(t!("Sắp quay", "Recording in"), 14.5, 600).color(WHITE), digits("record-in", &left.to_string(), 14.5, 650, BAD)]
+        }
+        state => {
+            let paused = matches!(state, State::On { paused: Some(_), .. });
+            let seconds = state.elapsed(cx.app.now) / 1_000;
+            let clock = if seconds < 3_600 { format!("{}:{:02}", seconds / 60, seconds % 60) }
+                else { format!("{}:{:02}:{:02}", seconds / 3_600, seconds / 60 % 60, seconds % 60) };
+            vec![
+                dot(if paused { MUTED } else { BAD }),
+                text(if paused { t!("Tạm dừng quay", "Recording paused") } else { t!("Đang quay", "Recording") }, 14.5, 600).color(WHITE),
+                digits("record-d", &clock, 14.5, 600, if paused { MUTED } else { WHITE }),
+                if paused { press("f-play", t!("Quay tiếp", "Resume recording"), Do::Pause) } else { press("f-pause", t!("Tạm dừng", "Pause"), Do::Pause) },
+            ]
+        }
+    };
+    let counting = matches!(cx.app.record, State::Soon { .. });
+    items.push(if counting { press("f-dismiss", t!("Thôi", "Cancel"), Do::Stop) } else { press("f-stop", t!("Dừng và lưu", "Stop and save"), Do::Stop) });
+    row(items).gap(8.).h(Len::Px(h)).pad(14., 0., if show_wait { 22. } else { 7. }, 0.).align(Align::Center)
 }
 
 fn pill_snap_copied(thumb: &Pic, show_wait: bool, h: f32) -> Node<Action> {

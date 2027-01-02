@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Pilune • YouTube",
+  "version": "1.0.0",
+  "description": "Send the playing YouTube video's time and panel frames to Pilune on this computer.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArDx9g7rwCqvO7m8ULJ6IMhkmf58ZaeURTMSE9LK126FuI8Pb541yQLBJbsq2qeAjWjpZe3z+SWCR5Xvc1mG+tVKxbpP5up2Wujv7f5IP9kMzEWyAHmWRxUlwwVosfpkXfFIk7Pwt8ZwkBjzmjzigMn/aUgZ2q5Jq3j0vdYRrWkEKg/Ny1M+ZdEFu5mvnBub2RQmi8CpKs7wknZozIQJqIfTXfIh32YY7pNVw6ZYzuuqXv2RRid/D6kHwX1CzPvG4/ik/XrjhYj+ejP81alPZHKHNyBOY1ziX3oH1KzcfGylWElJsu/8TvxuCXYj/A2Nzg7YDRZAmAzcpj/J8qKbulQIDAQAB",
+  "permissions": [
+    "nativeMessaging"
+  ],
+  "incognito": "not_allowed",
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "player.js"
+      ]
+    }
+  ]
+}

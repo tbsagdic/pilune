@@ -210,6 +210,7 @@ struct Inner {
     exclusive_probe: Option<(WindowId, Frame, bool)>,
     fullscreen_checks: usize,
     fg_hwnd: WindowId,
+    last_maximized: Option<WindowId>,
     fg_hook: Option<HWINEVENTHOOK>,
     fg_hook_target: (u32, u32),
     frame_watch: Option<FrameWatch>,
@@ -262,6 +263,20 @@ fn sparse_locations_never_arm_a_timer() {
     assert_eq!((0..100).filter(|i| burst.noisy(i * 50)).count(), 0);
     assert_eq!((0..8).filter(|i| burst.noisy((u32::MAX - 4).wrapping_add(*i))).count(), 1);
     assert!(!burst.noisy(500));
+}
+
+fn newly_maximized(previous: &mut Option<WindowId>, current: Option<WindowId>) -> bool {
+    let old = std::mem::replace(previous, current);
+    current.is_some() && current != old
+}
+
+#[test]
+fn maximizing_the_active_window_requests_one_fit_until_restored() {
+    let mut previous = None;
+    for (window, request) in [(None, false), (Some(7), true), (Some(7), false), (None, false),
+        (Some(7), true), (Some(8), true), (Some(8), false)] {
+        assert_eq!(newly_maximized(&mut previous, window), request);
+    }
 }
 
 fn frame_of(id: WindowId) -> Frame {
@@ -342,6 +357,7 @@ impl Apps {
             exclusive_probe: None,
             fullscreen_checks: 0,
             fg_hwnd: 0,
+            last_maximized: None,
             fg_hook: None,
             fg_hook_target: (0, 0),
             frame_watch: None,
@@ -950,6 +966,11 @@ impl Inner {
         // SAFETY: GetForegroundWindow luôn an toàn trên luồng giao diện.
         let fg = unsafe { GetForegroundWindow() };
         let fg_wid = fg.0 as isize;
+        // The foreground location hook also schedules a scan when an already active window maximizes.
+        let maximized = (fg_wid != 0 && !self.is_own(fg_wid) && crate::arrange::zoomed(fg)).then_some(fg_wid);
+        if newly_maximized(&mut self.last_maximized, maximized) {
+            (self.emit)(Event::ForegroundMaximized);
+        }
         if fg_wid != 0 {
             self.attention.remove(&fg_wid);
         }
@@ -3058,7 +3079,7 @@ fn probe_window(hwnd: HWND, own: &[WindowId], desktop: HWND, shell: HWND, foregr
     })
 }
 
-fn visible_bounds(hwnd: HWND) -> Option<Rect> {
+pub(crate) fn visible_bounds(hwnd: HWND) -> Option<Rect> {
     let mut rc = RECT::default();
     // SAFETY: Đọc DWMWA_EXTENDED_FRAME_BOUNDS, dự phòng GetWindowRect.
     let dwm_rect_ok = unsafe {

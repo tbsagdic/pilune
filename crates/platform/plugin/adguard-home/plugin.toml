@@ -1,0 +1,70 @@
+name = "AdGuard Home"
+description = "Lượt truy vấn DNS, tỷ lệ chặn hôm nay và trạng thái bảo vệ"
+group = "Nhà ở"
+icon = "m-plugin-adguard"
+interval = 300
+guide = "https://github.com/AdguardTeam/AdGuardHome/blob/master/openapi/openapi.yaml"
+
+[[step]]
+text = "Nhập địa chỉ trang quản trị AdGuard Home trên mạng nhà hoặc HTTPS."
+link = "https://github.com/AdguardTeam/AdGuardHome/blob/master/openapi/openapi.yaml"
+
+[[step]]
+text = "Điền tên đăng nhập và mật khẩu quản trị. Pilune chỉ đọc số liệu."
+
+[[field]]
+key = "host"
+label = "Địa chỉ máy chủ"
+placeholder = "http://192.168.1.2:3000"
+help = "Dùng HTTPS hoặc địa chỉ IP riêng trong mạng nhà. HTTP không mã hoá mật khẩu."
+is_host = true
+
+[[field]]
+key = "user"
+label = "Tên đăng nhập"
+placeholder = "admin"
+help = "Tài khoản quản trị của AdGuard Home."
+
+[[field]]
+key = "password"
+label = "Mật khẩu"
+placeholder = "••••••"
+help = "Chỉ gửi tới máy chủ ở trên."
+secret = true
+
+[[request]]
+name = "status"
+url = "https://{field.host}/control/status"
+headers = { Authorization = "Basic {field.user|basic:=field.password}" }
+
+[[request]]
+name = "stats"
+url = "https://{field.host}/control/stats"
+headers = { Authorization = "Basic {field.user|basic:=field.password}" }
+
+[bar]
+pieces = [{ text = "{ag.bar}", color = "{ag.bar_tone}", when = "{ag.bar}" }]
+
+[[card]]
+kind = "big_number"
+icon = "m-plugin-adguard"
+value = "{ag.share}"
+unit = "bị chặn"
+note = "{ag.note}"
+
+[[card]]
+kind = "tiles"
+items = [
+  { value = "{ag.queries}", label = "Truy vấn hôm nay" },
+  { value = "{ag.blocked}", label = "Đã chặn" },
+]
+
+[[card]]
+kind = "rows"
+items = [{ title = "Bảo vệ DNS", value = "{ag.state}", color = "{ag.tone}" }]
+
+[[card]]
+kind = "rows"
+repeat = "ag.top"
+title = "{domain}"
+value = "{hits}"

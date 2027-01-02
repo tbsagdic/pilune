@@ -23,7 +23,7 @@ pub const POWER_KEYS: &[(u8, Sys)] = &[
 ];
 
 /// Giữ máy thức.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Awake {
     #[default]
     Off,
@@ -78,7 +78,12 @@ pub struct Control {
     /// Thiết bị đã ghép đôi.
     pub devices: Vec<BtDevice>,
     pub sound: Option<Sound>,
+    pub preset_name: String,
+    pub preset_turn: u32,
     pub displays: Option<Displays>,
+    pub sticks: Vec<crate::data::Stick>,
+    /// The drive Windows is letting go of.
+    pub ejecting: Option<String>,
     pub power: Power,
     pub plans: Vec<PowerPlan>,
     pub awake: Awake,
@@ -140,7 +145,19 @@ impl App {
                 self.control.awake = awake;
                 self.awake_check(fx);
             }
+            Action::Quiet(until) => {
+                self.control_set(Set::Quiet(true), fx);
+                if self.control.power.quiet == Some(true) {
+                    self.saved.quiet_until = until;
+                    fx.push(Effect::Save(Box::new(self.saved.clone())));
+                }
+            }
             Action::Sys(what) => self.system(mon, what, fx),
+            Action::Eject(letter) if self.control.ejecting.is_none()
+                && self.control.sticks.iter().any(|s| s.letter == letter) => {
+                self.control.ejecting = Some(letter.clone());
+                fx.push(Effect::Eject(letter));
+            }
             _ => {}
         }
     }
@@ -173,9 +190,16 @@ impl App {
             Set::Airplane(false) | Set::WifiJoin(..) | Set::WifiLeave | Set::BtConnect(..) | Set::Pairing(_) => {}
             Set::Brightness(monitor, v) => {
                 let (monitor, v) = (*monitor, (*v).min(100));
-                self.put(Slider::Brightness(monitor), v);
-                self.hold(Slider::Brightness(monitor));
-                return self.send_brightness(monitor, v, fx);
+                let all: Vec<_> = match &c.displays {
+                    Some(d) if self.config.bar.one_brightness => d.list.iter().filter(|d| d.brightness.is_some()).map(|d| d.monitor).collect(),
+                    _ => vec![monitor],
+                };
+                for monitor in all {
+                    self.put(Slider::Brightness(monitor), v);
+                    self.hold(Slider::Brightness(monitor));
+                    self.send_brightness(monitor, v, fx);
+                }
+                return;
             }
             Set::Layout(layout) => {
                 if let Some(d) = &mut c.displays {
@@ -215,6 +239,7 @@ impl App {
                 }
                 return;
             }
+            Set::Preset(_) => {}
             Set::Mute(on) => self.volume.muted = *on,
             Set::Output(id) => {
                 let list = c.sound.iter_mut().flat_map(|s| &mut s.outputs);
@@ -243,7 +268,11 @@ impl App {
             }
             Set::Quiet(_) if c.power.quiet.is_none() => return self.system(0, Sys::SettingsQuiet, fx),
             Set::Night(_) if c.power.night.is_none() => return self.system(0, Sys::SettingsNight, fx),
-            Set::Quiet(on) => c.power.quiet = Some(*on),
+            Set::Quiet(on) => {
+                c.power.quiet = Some(*on);
+                // The plain switch has no end.
+                if self.saved.quiet_until.take().is_some() { fx.push(Effect::Save(Box::new(self.saved.clone()))); }
+            }
             Set::Night(on) => c.power.night = Some(*on),
         }
         fx.push(Effect::Set(set));
@@ -297,7 +326,9 @@ impl App {
         if what == Sys::TaskManager {
             self.taskmgr_open(mon, None, fx);
         } else if what == Sys::Screenshot && self.config.screenshot.tool == crate::config::SnapTool::Pilune {
-            fx.push(Effect::Snap(crate::snap::Ask::Start));
+            fx.push(Effect::Snap(crate::snap::Ask::Start(false)));
+        } else if what == Sys::Record {
+            self.record_do(self.now, crate::record::Do::Toggle, fx);
         } else {
             fx.push(Effect::Sys(what));
         }
@@ -326,6 +357,33 @@ impl App {
         if std::mem::replace(&mut self.control.private.awake_sent, on) != on {
             fx.push(Effect::KeepAwake(on));
         }
+    }
+
+    // ---- Do not disturb ----
+
+    pub(crate) fn quiet_changed(&mut self, on: bool, fx: &mut Vec<Effect>) {
+        self.control.power.quiet = Some(on);
+        if !on && self.saved.quiet_until.take().is_some() {
+            fx.push(Effect::Save(Box::new(self.saved.clone())));
+        }
+    }
+
+    fn quiet_check(&mut self, fx: &mut Vec<Effect>) {
+        if self.clock.unix > 0 && self.saved.quiet_until.is_some_and(|at| self.unix() >= at) {
+            self.quiet_changed(false, fx);
+            fx.push(Effect::Set(Set::Quiet(false)));
+        }
+    }
+
+    /// How long Do not disturb can last: an hour, this evening while that is some way off, the next morning, or without an end.
+    pub fn quiet_choices(&self) -> Vec<(&'static str, Option<Unix>)> {
+        let now = self.unix();
+        let today = now - (i64::from(self.clock.hour) * 3_600 + i64::from(self.clock.minute) * 60 + now.rem_euclid(60));
+        let mut list = vec![(crate::t!("1 giờ", "1 hour"), Some(now + 3_600))];
+        if self.clock.hour < 17 { list.push((crate::t!("Tới tối", "This evening"), Some(today + 18 * 3_600))); }
+        list.push((crate::t!("Sáng mai", "Tomorrow"), Some(today + 31 * 3_600)));
+        list.push((crate::t!("Tới khi tắt", "Until disabled"), None));
+        list
     }
 
     // ---- Thanh kéo ----
@@ -493,6 +551,7 @@ impl App {
         }
         self.control.bt.tick(now, fx);
         self.awake_check(fx);
+        self.quiet_check(fx);
         for i in 0..self.control.private.brightness.len() {
             let (monitor, at, waiting) = self.control.private.brightness[i];
             if now >= at + BRIGHTNESS_GAP_MS
@@ -526,20 +585,21 @@ impl App {
             Awake::Until(at) => Some(self.clock_at + (at - self.clock.unix).max(0) as Ms * 1_000),
             _ => None,
         };
+        let quiet = self.saved.quiet_until.map(|at| self.clock_at + (at - self.clock.unix).max(0) as Ms * 1_000);
         let brightness = p.brightness.iter().filter(|b| b.2.is_some()).map(|b| b.1 + BRIGHTNESS_GAP_MS);
         let held = p.held.iter().filter(|h| h.late.is_some()).map(|h| h.until);
         // Đếm lùi từng giây trên nút "Giữ", chỉ khi có người nhìn.
         let seen = page(self.open.as_ref()) == Some(ControlPage::Display) && !self.away;
         let step = |until: Ms| if seen { until - until.saturating_sub(self.now + 1) / 1_000 * 1_000 } else { until };
         let rate = self.control.rate_checks.iter().map(|r| step(r.until));
-        [p.confirm_until, awake, self.control.bt.pending.as_ref().map(|p| p.until)].into_iter().flatten().chain(brightness).chain(held).chain(rate).min()
+        [p.confirm_until, awake, quiet, self.control.bt.pending.as_ref().map(|p| p.until)].into_iter().flatten().chain(brightness).chain(held).chain(rate).min()
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::data::{Agent, AgentState, Bitmap, Clock, Pic, Tool};
+    use crate::data::{Agent, AgentState, Bitmap, Clock, Display, Pic, Tool};
     use crate::msg::Msg;
     use crate::sample;
 
@@ -686,6 +746,20 @@ mod tests {
         app.on(2_000, Msg::Event(Event::Volume(Volume { level: 40, muted: true })));
         assert_eq!(set(&mut app, 2_010, Set::Volume(0)).iter().filter(|f| matches!(f, Effect::Set(_))).count(), 0);
         assert!(app.volume.muted);
+    }
+
+    #[test]
+    fn one_slider_can_change_every_display_that_takes_it() {
+        for one in [false, true] {
+            let mut app = app();
+            app.config.bar.one_brightness = one;
+            let d = app.control.displays.as_mut().unwrap();
+            let more = [(1, Some(20)), (2, None)].map(|(monitor, brightness)| Display { monitor, brightness, ..d.list[0].clone() });
+            d.list.extend(more);
+            let fx = set(&mut app, 1_000, Set::Brightness(0, 64));
+            assert_eq!(fx.contains(&Effect::Set(Set::Brightness(1, 64))), one);
+            assert!(fx.contains(&Effect::Set(Set::Brightness(0, 64))) && !fx.contains(&Effect::Set(Set::Brightness(2, 64))));
+        }
     }
 
     #[test]
@@ -917,6 +991,28 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn do_not_disturb_ends_at_its_time_and_never_without_one() {
+        let mut app = app();
+        app.control.power.quiet = Some(false);
+        // 1970-01-12 13:46:40 is the clock of these tests, shown as 09:15.
+        app.on(0, Msg::Event(Event::Clock(Clock { unix: 1_000_000, hour: 9, minute: 15, ..Clock::default() })));
+        let list = app.quiet_choices();
+        assert_eq!(list.iter().map(|c| c.1).collect::<Vec<_>>(), [Some(1_003_600), Some(1_031_460), Some(1_078_260), None]);
+        let fx = act(&mut app, 1_000, Action::Quiet(list[0].1));
+        assert!(fx.contains(&Effect::Set(Set::Quiet(true))) && app.saved.quiet_until == Some(1_003_600));
+        assert!(!app.on(3_599_000, Msg::Event(Event::Wake)).contains(&Effect::Set(Set::Quiet(false))));
+        assert!(app.on(3_600_000, Msg::Event(Event::Wake)).contains(&Effect::Set(Set::Quiet(false))));
+        assert!(app.control.power.quiet == Some(false) && app.saved.quiet_until.is_none());
+        // Turned off in Windows: the time goes too. Turned on by the plain switch: it has none.
+        act(&mut app, 3_601_000, Action::Quiet(Some(2_000_000)));
+        app.on(3_602_000, Msg::Event(Event::Quiet(false)));
+        assert!(app.saved.quiet_until.is_none());
+        act(&mut app, 3_603_000, Action::Quiet(Some(2_000_000)));
+        act(&mut app, 3_604_000, Action::Set(Set::Quiet(true)));
+        assert!(app.saved.quiet_until.is_none() && app.control.power.quiet == Some(true));
     }
 
     #[test]

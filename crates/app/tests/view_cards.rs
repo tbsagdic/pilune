@@ -168,14 +168,14 @@ fn card_keeps_its_height_while_numbers_are_loading() {
 }
 
 #[test]
-fn quota_017_empty_card_names_the_cli_and_opens_ai_settings() {
+fn quota_017_empty_card_names_the_apps_and_opens_ai_settings() {
     use pilune_core::settings::{Do, Tab};
     let ink = Ink::new().unwrap();
     let mut app = app(&ink);
     app.quotas.clear();
     let card = view::card(&Cx::new(&app, 0, &ink), &Card::Quota);
     let message = all(&card);
-    assert!(message.contains("Claude") && message.contains("agy") && message.contains("desktop"), "{message}");
+    assert!(["Claude", "ChatGPT", "Antigravity"].iter().all(|app| message.contains(app)) && !message.contains("CLI"), "{message}");
     assert!(has_action(&card, &|a| matches!(a, Action::Settings(Do::Open(Tab::Ai)))));
     if let Some(dir) = std::env::var_os("QUOTA_IMAGES") {
         save_png(&draw(&ink, &card).1, &std::path::Path::new(&dir).join("quota-empty.png")).unwrap();
@@ -215,7 +215,7 @@ fn quota_states_and_many_accounts_fit_a_small_screen() {
     assert!(text.contains("Số mới nhất lúc 14:02"), "{text}");
 
     app.quotas.clear();
-    assert!(all(&view::card(&Cx::new(&app, 0, &ink), &Card::Quota)).contains("Chưa thấy công cụ AI"));
+    assert!(all(&view::card(&Cx::new(&app, 0, &ink), &Card::Quota)).contains("Chưa thấy ứng dụng AI"));
 }
 
 #[test]
@@ -243,6 +243,38 @@ fn quota_card_hides_signed_out_when_others_have_numbers() {
     assert!(text.contains("Cursor"));
     assert!(!text.contains("Command Code"));
     assert!(!text.contains("chưa đăng nhập"));
+}
+
+#[test]
+fn signed_out_tools_offer_their_own_sign_in() {
+    use pilune_core::{msg::{Effect, Event, Msg}, settings::{Do, Tab}};
+    let ink = Ink::new().unwrap();
+    let mut app = app(&ink);
+    let out = |tool| Quota { tool, windows: vec![], state: QuotaState::NotSignedIn, read_at: 0, ..app.quotas[0].clone() };
+    app.quotas = vec![out(Tool::Claude), out(Tool::Antigravity)];
+    let card = |app: &App| all(&view::card(&Cx::new(app, 0, &ink), &Card::Quota));
+    assert_eq!(card(&app).matches("Đăng nhập").count(), 1, "only Claude signs in with a browser alone: {}", card(&app));
+    let fx = app.on(1_000, Msg::Do(0, Action::QuotaSignIn(Tool::Claude)));
+    assert!(fx.contains(&Effect::QuotaSignIn(Tool::Claude)));
+    assert!(card(&app).contains("Tiếp tục đăng nhập trong trình duyệt"));
+    let again = app.on(1_100, Msg::Do(0, Action::QuotaSignIn(Tool::Claude)));
+    assert!(!again.contains(&Effect::QuotaSignIn(Tool::Claude)), "one sign-in at a time");
+    app.on(2_000, Msg::Event(Event::QuotaSignInDone(Tool::Claude)));
+    assert!(card(&app).contains("Đăng nhập"));
+
+    app.on(2_100, Msg::Do(0, Action::Settings(Do::Open(Tab::Ai))));
+    let cx = Cx::new(&app, 0, &ink);
+    let page = view::settings::settings(&cx, app.settings.as_ref().unwrap());
+    let text = all(&page);
+    for want in ["Ứng dụng AI trên máy này", "Claude|Đăng nhập một lần bằng trình duyệt để xem hạn mức|Đăng nhập", "Antigravity|Chưa đăng nhập", "Cài ứng dụng ChatGPT rồi đăng nhập"] {
+        assert!(text.contains(want), "missing '{want}': {text}");
+    }
+    if let Some(dir) = std::env::var_os("QUOTA_IMAGES") {
+        let dir = std::path::Path::new(&dir);
+        let (w, h) = view::settings::window_size(&cx);
+        save_png(&paint(&ink, &page, &layout(&ink, &page, w, h), 1.0), &dir.join("ai-settings.png")).unwrap();
+        save_png(&draw(&ink, &view::card(&cx, &Card::Quota)).1, &dir.join("quota-sign-in.png")).unwrap();
+    }
 }
 
 #[test]

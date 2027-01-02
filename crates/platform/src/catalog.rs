@@ -282,7 +282,9 @@ pub fn start_pins() -> Vec<String> {
     })
 }
 
-pub fn verb(id: &str, verb: Verb) -> Result<()> {
+mod uninstall;
+
+pub fn verb(id: &str, verb: Verb, name: &str) -> Result<()> {
     let id = id.trim();
     if id.is_empty() {
         return Err(E_INVALIDARG.into());
@@ -295,7 +297,7 @@ pub fn verb(id: &str, verb: Verb) -> Result<()> {
                 Some(path) => open_and_select(&path),
                 None => shell_exec_file(w!("open"), "explorer.exe", None, Some("shell:AppsFolder")),
             },
-            Verb::Uninstall => shell_exec_file(w!("open"), "ms-settings:appsfeatures", None, None),
+            Verb::Uninstall => shell_exec_file(w!("open"), &format!("steam://uninstall/{appid}"), None, None),
         };
     }
     match verb {
@@ -304,7 +306,7 @@ pub fn verb(id: &str, verb: Verb) -> Result<()> {
             Some(path) => open_and_select(&path),
             None => shell_exec_file(w!("open"), "explorer.exe", None, Some("shell:AppsFolder")),
         },
-        Verb::Uninstall => shell_exec_file(w!("open"), "ms-settings:appsfeatures", None, None),
+        Verb::Uninstall => uninstall::open(id, name),
     }
 }
 
@@ -2254,8 +2256,8 @@ mod tests {
 
     #[test]
     fn verb_rejects_empty_id() {
-        assert!(verb("", Verb::Admin).is_err());
-        assert!(verb("   ", Verb::Location).is_err());
+        assert!(verb("", Verb::Admin, "").is_err());
+        assert!(verb("   ", Verb::Location, "").is_err());
         assert!(open_windows_page(usize::MAX).is_err());
     }
 

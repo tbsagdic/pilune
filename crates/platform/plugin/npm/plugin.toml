@@ -1,7 +1,7 @@
 name = "npm"
 description = "Lượt tải và bản mới của một gói npm"
 group = "Viết code"
-icon = "i-node"
+icon = "i-npm"
 interval = 3600
 
 [[step]]

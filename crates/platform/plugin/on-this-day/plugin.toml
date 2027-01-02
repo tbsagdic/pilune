@@ -1,0 +1,43 @@
+name = "Ngày này năm xưa"
+description = "Sự kiện nổi bật trong lịch sử hôm nay"
+group = "Học tập"
+icon = "m-plugin-wikipedia"
+interval = 21600
+guide = "https://www.mediawiki.org/wiki/Wikifeeds_API"
+
+[[step]]
+text = "Bật để xem sự kiện trong ngày từ Wikipedia. Bấm một dòng để đọc bài."
+link = "https://www.mediawiki.org/wiki/Wikifeeds_API"
+
+[[request]]
+name = "day"
+url = "https://api.wikimedia.org/feed/v1/wikipedia/{wiki_lang}/onthisday/selected/{month}/{day}"
+headers = { User-Agent = "Pilune (https://github.com/JunnDung/pilune)" }
+
+[bar]
+pieces = [{ number = "{otd.first_year}", when = "{otd.first_year}" }]
+
+[[card]]
+kind = "big_number"
+icon = "m-plugin-wikipedia"
+value = "{otd.first_year}"
+unit = "{otd.date}"
+note = "{otd.first_text}"
+when = "{otd.first_year}"
+
+[[card]]
+kind = "rows"
+repeat = "otd.events"
+title = "{text}"
+subtitle = "{page}"
+value = "{year}"
+link = "{link}"
+
+[[card]]
+kind = "note"
+text = "Chưa có sự kiện hôm nay"
+when = "{otd.events|count|map:0=1,*=}"
+
+[[card]]
+kind = "note"
+text = "Wikipedia · CC BY-SA 4.0"

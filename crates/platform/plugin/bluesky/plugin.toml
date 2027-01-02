@@ -1,0 +1,42 @@
+name = "Bluesky"
+description = "Người theo dõi và bài đăng mới"
+group = "Giải trí"
+icon = "m-plugin-bluesky"
+interval = 900
+guide = "https://bsky.app/"
+
+[[step]]
+text = "Chép tên đầy đủ bên dưới tên hiển thị."
+link = "https://bsky.app/"
+
+[[field]]
+key = "username"
+label = "Tên trên Bluesky"
+placeholder = "mintfox.bsky.social"
+help = "Nhập cả phần sau dấu chấm."
+
+[[request]]
+name = "profile"
+url = "https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor={field.username}"
+
+[[request]]
+name = "feed"
+url = "https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor={profile.did}&filter=posts_no_replies&limit=12"
+
+[bar]
+pieces = [{ number = "{profile.followersCount|short}", when = "{profile.followersCount}" }]
+
+[[card]]
+kind = "big_number"
+icon = "m-plugin-bluesky"
+value = "{profile.followersCount|short}"
+unit = "người theo dõi"
+note = "@{profile.handle}"
+
+[[card]]
+kind = "rows"
+repeat = "posts"
+title = "{text}"
+subtitle = "{date|ago}"
+value = "{likes}"
+link = "{link}"

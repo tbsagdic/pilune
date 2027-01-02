@@ -1026,6 +1026,18 @@ fn video_preview_requires_an_unambiguous_playing_window() {
     assert!(!shown(&app));
     app.config.music.video_preview = true;
     assert!(shown(&app));
+    // The extension sends this recording: no whole browser window in its place.
+    app.youtube.track = pilune_core::lyrics::track_key(app.media.as_ref().unwrap()).map(|k| k.id());
+    assert!(!shown(&app));
+    let frame = Pic(Arc::new(Bitmap { w: 16, h: 9, px: vec![255; 16 * 9 * 4] }));
+    app.youtube.frame = Some(frame.clone());
+    let mut seen = false;
+    walk_nodes(&view::panel(&Cx::new(&app, 0, &ink), Page::Home), &mut |n| {
+        if let Kind::Pic(p) = &n.kind { seen |= Arc::ptr_eq(&p.0, &frame.0); }
+    });
+    assert!(seen);
+    app.youtube = Default::default();
+    assert!(shown(&app));
     app.media.as_mut().unwrap().video = false;
     assert!(!shown(&app));
     app.media.as_mut().unwrap().video = true;

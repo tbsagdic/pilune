@@ -1,0 +1,103 @@
+name = "Phim bộ"
+description = "Tập sắp chiếu của tối đa năm bộ phim"
+group = "Giải trí"
+icon = "f-projection-screen"
+interval = 3600
+guide = "https://www.tvmaze.com/api"
+
+[[step]]
+text = "Nhập tối đa năm tên phim hoặc mã TVmaze, cách nhau bằng dấu phẩy."
+link = "https://www.tvmaze.com/"
+
+[[field]]
+key = "shows"
+label = "Tên hoặc mã phim"
+placeholder = "The Simpsons, 44933"
+help = "Dùng tên phim hoặc số trong địa chỉ tvmaze.com/shows/…"
+
+[[request]]
+name = "show0"
+url = "https://api.tvmaze.com/shows/{s0_id}?embed=nextepisode"
+when = "{s0_id}"
+allow_error = true
+
+[[request]]
+name = "show0"
+url = "https://api.tvmaze.com/singlesearch/shows?q={s0_q|url}&embed=nextepisode"
+when = "{s0_q}"
+allow_error = true
+
+[[request]]
+name = "show1"
+url = "https://api.tvmaze.com/shows/{s1_id}?embed=nextepisode"
+when = "{s1_id}"
+allow_error = true
+
+[[request]]
+name = "show1"
+url = "https://api.tvmaze.com/singlesearch/shows?q={s1_q|url}&embed=nextepisode"
+when = "{s1_q}"
+allow_error = true
+
+[[request]]
+name = "show2"
+url = "https://api.tvmaze.com/shows/{s2_id}?embed=nextepisode"
+when = "{s2_id}"
+allow_error = true
+
+[[request]]
+name = "show2"
+url = "https://api.tvmaze.com/singlesearch/shows?q={s2_q|url}&embed=nextepisode"
+when = "{s2_q}"
+allow_error = true
+
+[[request]]
+name = "show3"
+url = "https://api.tvmaze.com/shows/{s3_id}?embed=nextepisode"
+when = "{s3_id}"
+allow_error = true
+
+[[request]]
+name = "show3"
+url = "https://api.tvmaze.com/singlesearch/shows?q={s3_q|url}&embed=nextepisode"
+when = "{s3_q}"
+allow_error = true
+
+[[request]]
+name = "show4"
+url = "https://api.tvmaze.com/shows/{s4_id}?embed=nextepisode"
+when = "{s4_id}"
+allow_error = true
+
+[[request]]
+name = "show4"
+url = "https://api.tvmaze.com/singlesearch/shows?q={s4_q|url}&embed=nextepisode"
+when = "{s4_q}"
+allow_error = true
+
+[bar]
+pieces = [{ text = "{tv.next.left}", when = "{tv.next.left}" }]
+
+[[card]]
+kind = "big_number"
+icon = "f-projection-screen"
+value = "{tv.next.left}"
+note = "{tv.next.name} · {tv.next.detail}"
+when = "{tv.next.left}"
+
+[[card]]
+kind = "rows"
+repeat = "tv.rows"
+title = "{name}"
+subtitle = "{detail}"
+value = "{right}"
+link = "{link}"
+
+[[card]]
+kind = "note"
+text = "Chưa có lịch chiếu"
+when = "{tv.next.left|map:=1,*=}"
+
+[[card]]
+kind = "note"
+text = "TVmaze · CC BY-SA 4.0"

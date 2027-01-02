@@ -15,6 +15,7 @@ use pilune_ui::node::{
 };
 
 mod everyday;
+mod habits;
 
 type N = Node<Action>;
 
@@ -207,8 +208,8 @@ pub(crate) fn surface(cx: &Cx, id: WidgetId, style: &Style, at: [f32; 4], plate:
 /// Whether the song cover takes the whole widget, with its own shade under white words.
 fn full_cover(cx: &Cx, id: WidgetId, size: Size, variant: u8) -> bool {
     let app = cx.app;
-    id == "music" && size != Size::Small && app.media.is_some() && app.current_cover().is_some()
-        && variant == 1
+    app.media.is_some() && app.current_cover().is_some()
+        && ((id == "music" && size != Size::Small && variant == 1) || (id == "lyrics" && variant == 2))
 }
 
 fn font(face: pilune_core::desktop::Typeface) -> pilune_ui::node::Font {
@@ -320,6 +321,61 @@ pub(super) fn preview(cx: &Cx, place: &str, id: WidgetId, size: Size, at: [f32; 
     let mut picture = stack([plate, node]).size(w, h).inert().key(Key::at(place, id), Motion::Slide);
     picture.own_ink = true;
     picture
+}
+
+fn lyric_face(cx: &Cx, size: Size, radius: f32, variant: u8) -> N {
+    use pilune_core::lyrics::{track_key, media_position};
+    let app = cx.app;
+    let [w, h] = size.dimensions().map(|n| n as f32);
+    let small = size == Size::Small;
+    let large = size == Size::Large;
+    let media = app.media.as_ref().filter(|m| !m.video);
+    let song = media.and_then(track_key).and_then(|key| app.lyrics.get(&key)).and_then(Option::as_ref)
+        .filter(|s| app.config.music.lyrics && !s.lines.is_empty());
+    let mut rows = vec![];
+    if !app.saved.desktop.contains_key("lyrics") && song.is_none() {
+        rows.push(wrapped(t!("Mây qua bên thềm", "Clouds drift by"), 18., 2).color(WHITE));
+        rows.push(wrapped(t!("Nắng lên trên mái", "Sun on the roof"), 15., 2).color(MUTED));
+    } else if let (Some(m), Some(song)) = (media, song) {
+        let active = song.active_rows(media_position(m, app.now));
+        let focus = active.start;
+        let count = if variant == 1 { if large { 7 } else { 3 } } else { 2 };
+        let start = focus.saturating_sub(if variant == 1 { count / 2 } else { 0 });
+        for (i, line) in song.lines.iter().enumerate().skip(start).take(count) {
+            let words = line.display(app.config.music.lyrics_script).0;
+            let lit = active.contains(&i) || (song.plain && i == 0);
+            let font = match (large, small, variant) {
+                (true, _, 1) => 21.,
+                (true, _, _) => 30.,
+                (_, true, _) => 17.,
+                _ => 21.,
+            };
+            let node = if words.is_empty() {
+                icon("f-mic", 18.).color(MUTED)
+            } else if lit {
+                wrapped(words, font, if variant == 1 { 1 } else if large { 4 } else { 2 }).color(WHITE)
+            } else {
+                wrapped(words, font * 0.82, if variant == 1 { 1 } else { 2 }).color(WHITE.alpha(0.68))
+            };
+            let motion = if app.reduced_motion || app.config.bar.slide == 0 { Motion::Jump } else { Motion::Lyric(0) };
+            rows.push(node.key(Key::at("desktop-verse", i), motion));
+        }
+    } else {
+        let status = if !app.config.music.lyrics { t!("Đã tắt lời bài hát", "Lyrics are off") }
+            else if media.is_none() { t!("Chưa phát nhạc", "No music playing") }
+            else if media.and_then(track_key).is_some_and(|k| app.lyrics.get(&k).is_none() && !app.lyrics.failed(&k)) { t!("Đang tìm lời…", "Looking for lyrics…") }
+            else { t!("Không có lời bài hát", "No lyrics found") };
+        rows.push(icon("f-mic", 22.).color(MUTED));
+        rows.push(wrapped(status, 16., 3).color(MUTED));
+    }
+    let body = col(rows).size(w, h).pad(18., 16., 18., 16.).gap(if large { 14. } else { 8. })
+        .justify(if variant == 2 { Align::End } else { Align::Center });
+    if variant == 2 && let Some(cover) = app.current_cover() {
+        let art = Node::new(Kind::Space).size(w, h).radius(radius).fill(Fill::Pic(cover.clone()));
+        let shade = Node::new(Kind::Space).size(w, h).radius(radius)
+            .fill(Fill::Fade(vec![(0., Color::rgb(0).alpha(0.4)), (1., Color::rgb(0).alpha(0.88))]));
+        stack([art, shade, body]).size(w, h)
+    } else { body }
 }
 
 fn wrapped(s: &str, size: f32, lines: u32) -> N {
@@ -472,7 +528,7 @@ fn variant_face(cx: &Cx, id: WidgetId, size: Size, radius: f32, variant: u8) -> 
                     beside(if large { dial.shrink(1.2) } else { dial.shrink(0.9) })
                 }
                 2 => {
-                    let font = if large { 150. } else { 74. };
+                    let font = if small && app.config.clock.twelve_hour { 58. } else if large { 150. } else { 74. };
                     let line = |key: &str, s: &str, c| {
                         let mut n = super::digits(key, s, font, 700, c);
                         // Two rows of big digits sit close together.
@@ -485,7 +541,10 @@ fn variant_face(cx: &Cx, id: WidgetId, size: Size, radius: f32, variant: u8) -> 
                     };
                     let pair = [line("desktop-hour", &hour_text, WHITE), line("desktop-minute", &minute_text, accent)];
                     let pair = if small || large { col(pair).align(Align::Center) } else { row(pair).gap(18.) };
-                    inset(if small { pair } else { col([pair, caption(&app.bar_date())]).gap(8.).align(Align::Center) })
+                    let date = if let Some((_, period)) = now.split_once(' ') {
+                        if small { period.into() } else { format!("{period} · {}", app.bar_date()) }
+                    } else { app.bar_date() };
+                    inset(if small && !app.config.clock.twelve_hour { pair } else { col([pair, caption(&date)]).gap(8.).align(Align::Center) })
                 }
                 3 => {
                     let side = if large { 236. } else { 128. };
@@ -498,7 +557,7 @@ fn variant_face(cx: &Cx, id: WidgetId, size: Size, radius: f32, variant: u8) -> 
                     ).key(Key::of("desktop-minutes"), Motion::Value);
                     let inner = if small || large { side * 0.21 } else { side * 0.25 };
                     let inner = col([
-                        text(format!("{hour_text}:{minute_text}"), inner, 600).color(WHITE),
+                        text(app.config.clock.hm(hour, minute), if app.config.clock.twelve_hour { side * 0.16 } else { inner }, 600).color(WHITE),
                     ]).size(side, side).center();
                     let ring = stack([ring, inner]).size(side, side);
                     if small {
@@ -519,6 +578,9 @@ fn variant_face(cx: &Cx, id: WidgetId, size: Size, radius: f32, variant: u8) -> 
                 _ => inset(time(w - 36., if small { 48. } else { 68. })),
             }
         }
+        "lyrics" => lyric_face(cx, size, radius, variant),
+        "habits" => habits::body(cx, header(), size, variant),
+        "background_sounds" => super::sounds::desktop(cx, header(), size),
         "music" => match &app.media {
             None => summary(caption(t!("Chưa phát nhạc", "No music playing"))),
             Some(m) => {

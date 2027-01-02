@@ -99,7 +99,8 @@ impl Cluster {
             Cluster::Walls => cx.theme().thumb.is_some(),
             Cluster::Widget("workspaces") => cx.app.workspaces.as_ref().is_some_and(|list| list.iter().any(|w| w.shown || !w.windows.is_empty())),
             Cluster::Widget(id) => widget::has(cx, id),
-            Cluster::Machine | Cluster::Apps | Cluster::Status => true,
+            Cluster::Machine => !cx.app.meters_on_bar().is_empty(),
+            Cluster::Apps | Cluster::Status => true,
         }
     }
 }
@@ -133,7 +134,7 @@ fn wheel(id: Option<String>, steps: i32) -> Action {
     use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyState, VK_CONTROL, VK_SHIFT};
     // SAFETY: Đọc trạng thái phím trong luồng xử lý sự kiện chuột.
     unsafe {
-        Action::BarWheel(id, steps, GetKeyState(i32::from(VK_CONTROL.0)) < 0, GetKeyState(i32::from(VK_SHIFT.0)) < 0)
+        Action::BarWheel(id, steps, GetKeyState(i32::from(VK_CONTROL.0)) < 0, GetKeyState(i32::from(VK_SHIFT.0)) < 0, pilune_ui::from_touchpad())
     }
 }
 
@@ -675,6 +676,7 @@ pub fn dock_pointer(cx: &Cx, screen_w: f32, pill_w: f32) -> Option<(f32, f32)> {
     }
     let places = bar(&Cx { pointer: None, ..*cx }, screen_w, pill_w);
     let apps = places.iter().find(|p| p.0 == Cluster::Apps)?.1;
+    if cx.app.config.dock.magnify == Magnify::Single { return Some((x - apps.x - apps_pad(cx), ZOOM)); }
     // Ngược lại của `push`: mỗi phía nở nhiều nhất `most * REACH / 2`.
     let most = dock_room(cx, screen_w, pill_w, &places, apps) / (reach(cx) * 0.5);
     Some((x - apps.x - apps_pad(cx), 1.0 + (SQUEEZE + most * slot_width(cx)) / cx.app.bar_icon()))
@@ -682,12 +684,22 @@ pub fn dock_pointer(cx: &Cx, screen_w: f32, pill_w: f32) -> Option<(f32, f32)> {
 
 /// Icon ngay dưới chuột to gấp bấy nhiêu lần.
 fn zoom_most(cx: &Cx) -> f32 {
-    let want = if cx.app.config.dock.magnify == Magnify::Medium { 1.0 + (ZOOM - 1.0) * 0.55 } else { ZOOM };
+    let want = match cx.app.config.dock.magnify {
+        Magnify::Medium => 1.0 + (ZOOM - 1.0) * 0.55,
+        // The icon grows over its own gap only.
+        Magnify::Single => ((dock_step(cx) + 2.) / cx.app.bar_icon()).min(ZOOM),
+        _ => ZOOM,
+    };
     want.min(cx.zoom)
 }
 
 /// Độ phóng của icon có tâm cách chuột `away`, như Dock của macOS.
 fn icon_zoom(cx: &Cx, away: f32, most: f32) -> f32 {
+    if cx.app.config.dock.magnify == Magnify::Single {
+        // Two neighbors trade places around their shared edge, so crossing it never jumps.
+        let t = ((away.abs() / dock_step(cx) - 0.3) / 0.4).clamp(0., 1.);
+        return 1.0 + cx.app.dock_progress() * (most - 1.0) * (1. - t * t * (3. - 2. * t));
+    }
     let t = (away / reach(cx)).clamp(-1., 1.);
     1.0 + cx.app.dock_progress() * (most - 1.0) * (0.5 + 0.5 * (std::f32::consts::PI * t).cos())
 }
@@ -695,6 +707,7 @@ fn icon_zoom(cx: &Cx, away: f32, most: f32) -> f32 {
 /// Điểm cách chuột `away` thì dạt thêm ra xa bấy nhiêu. Đây là tổng phần nở thêm từ chuột tới đó, nên các ô luôn khít nhau.
 fn push(cx: &Cx, away: f32, zoom: f32) -> f32 {
     use std::f32::consts::{PI, TAU};
+    if cx.app.config.dock.magnify == Magnify::Single { return 0.; }
     let reach = reach(cx);
     let t = away.clamp(-reach, reach);
     let most = (cx.app.bar_icon() * (zoom - 1.0) - SQUEEZE) / dock_step(cx);
@@ -750,8 +763,7 @@ fn bar_h(cx: &Cx) -> f32 {
 
 fn cluster_machine(cx: &Cx) -> Node<Action> {
     let s = cx.app.sample;
-    let shown = cx.app.bar_parts("machine").into_iter().filter(|p| p.1);
-    let items = shown.map(|(part, _)| {
+    let items = cx.app.meters_on_bar().into_iter().map(|part| {
         let (card, name, image, value) = match part {
             Part::Machine(Tab::Gpu) => (Card::Machine(Tab::Gpu), "GPU", "k-gpu", s.gpu.unwrap_or(0)),
             Part::Machine(Tab::Ram) => (Card::Machine(Tab::Ram), "RAM", "k-ram", s.ram.percent().min(100)),
@@ -1569,20 +1581,23 @@ fn cluster_status(cx: &Cx) -> Node<Action> {
         info_kids.push(row([icon("k-camera", 16.0)]).size(if compact { 28. } else { 24. }, 24.).center().tip(tip));
     }
 
-    if cx.app.config.pill.notice_icon { info_kids.push(row([bell(cx)]).pad(-5.5, 0., -5.5, 0.)); }
+    let mut parts = Vec::new();
+    if cx.app.config.pill.notice_icon { parts.push(("bell", row([bell(cx)]).pad(-5.5, 0., -5.5, 0.))); }
     if bar.shows("input") && let Some(kb) = &cx.app.keyboard {
         let badge = row([typing_badge(cx, kb)]).size(28., 28.).center()
             .button(t!("Đổi bàn phím", "Switch keyboard"), Action::NextKeyboard).tip(t!("Đổi bàn phím Windows (Win + Space)", "Switch Windows keyboard (Win + Space)"));
-        info_kids.push(part(badge, "input"));
+        parts.push(("input", part(badge, "input")));
     }
-    if bar.shows("wifi") { info_kids.push(part(icon(wifi_icon(cx.app.net), 17.).color(WHITE), "wifi")); }
-    if bar.shows("sound") { info_kids.push(part(icon(speaker_icon(cx.app.volume), 17.).color(WHITE), "sound")); }
+    if bar.shows("wifi") { parts.push(("wifi", part(icon(wifi_icon(cx.app.net), 17.).color(WHITE), "wifi"))); }
+    if bar.shows("sound") { parts.push(("sound", part(icon(speaker_icon(cx.app.volume), 17.).color(WHITE), "sound"))); }
     if let Some(bat) = cx.app.battery {
         if bar.shows("battery_percent") {
-            info_kids.push(part(digits("bar-bat", &bat.percent.min(100).to_string(), 14.5, 600, WHITE), "battery_percent"));
+            parts.push(("battery", part(digits("bar-bat", &bat.percent.min(100).to_string(), 14.5, 600, WHITE), "battery_percent")));
         }
-        if bar.shows("battery") { info_kids.push(part(battery_widget(bat), "battery")); }
+        if bar.shows("battery") { parts.push(("battery", part(battery_widget(bat), "battery"))); }
     }
+    let order = bar.status_parts();
+    let place = |id: &str| order.iter().position(|o| *o == id);
 
     // The date stays put whatever the pill shows, so the corner does not change its width with every notification.
     let cfg = &cx.app.config.clock;
@@ -1599,6 +1614,9 @@ fn cluster_status(cx: &Cx) -> Node<Action> {
         }
     };
     if cx.edge.vertical() {
+        // The clock keeps the end of a vertical bar, where its rows have the full width.
+        parts.sort_by_key(|p| place(p.0));
+        info_kids.extend(parts.into_iter().map(|p| p.1));
         outer_kids.extend(info_kids);
         let columns = if cx.thickness() >= 58. { 2 } else { 1 };
         let mut cells = outer_kids.into_iter();
@@ -1636,12 +1654,15 @@ fn cluster_status(cx: &Cx) -> Node<Action> {
             .accept(0, |id, _| Action::TrayDrop { id, pinned: true, before: None });
     }
     if cfg.two_lines && show_date && bar.shows("time") {
-        info_kids.push(col([part(time(12.5), "time"), part(date(11.), "date")]).center());
+        parts.push(("clock", col([part(time(12.5), "time"), part(date(11.), "date")]).center()));
     } else {
         let clock = show_date.then(|| part(date(14.5), "date")).into_iter().chain(bar.shows("time").then(|| part(time(14.5), "time")));
         let clock = clock.collect::<Vec<_>>();
-        if !clock.is_empty() { info_kids.push(row(clock).pad(if compact { 4. } else { 1. }, 0., 0., 0.)); }
+        if !clock.is_empty() { parts.push(("clock", row(clock).pad(if compact { 4. } else { 1. }, 0., 0., 0.))); }
     }
+    parts.sort_by_key(|p| place(p.0));
+    let clock_last = parts.last().is_some_and(|p| p.0 == "clock");
+    info_kids.extend(parts.into_iter().map(|p| p.1));
     if info_kids.is_empty() { info_kids.push(row([icon("f-settings", 17.)]).size(28., 28.).center()); }
 
     // Compact tray and status cells already include the full 28 px hit width.
@@ -1650,7 +1671,7 @@ fn cluster_status(cx: &Cx) -> Node<Action> {
         (true, false) => 1.0,
         (false, false) => 0.0,
     };
-    let last_plate = !cfg.two_lines && (show_date || bar.shows("time"));
+    let last_plate = !cfg.two_lines && clock_last;
     let info_pad_r = if notch { 7.0 } else { 13.0 } - if last_plate { edge } else { 0.0 };
     let status_btn = row(info_kids)
         .h(Len::Px(h))
@@ -1700,8 +1721,9 @@ fn tray_arrow(cx: &Cx, h: f32) -> Node<Action> {
 /// Ngôn ngữ đang gõ, như ô bộ gõ trên thanh menu của macOS. Nền trắng là đang gõ tiếng Việt.
 fn bell(cx: &Cx) -> Node<Action> {
     let unread = cx.app.unread();
-    let label = if unread > 0 { tf!("{unread} thông báo mới", "{unread} new notifications") } else { t!("Thông báo", "Notifications").into() };
-    let mut layers = vec![row([icon("f-alert", 17.0).color(if unread > 0 { WHITE } else { MUTED })]).size(28.0, 28.0).center()];
+    let quiet = cx.app.control.power.quiet == Some(true);
+    let label = if quiet && unread == 0 { t!("Chế độ yên lặng", "Quiet mode").into() } else if unread > 0 { tf!("{unread} thông báo mới", "{unread} new notifications") } else { t!("Thông báo", "Notifications").into() };
+    let mut layers = vec![row([icon(if quiet { "f-alert-off" } else { "f-alert" }, 17.0).color(if unread > 0 && !quiet { WHITE } else { MUTED })]).size(28.0, 28.0).center()];
     if unread > 0 {
         let count = if unread > 9 { "9+".into() } else { unread.to_string() };
         let badge = row([text(count, 9.0, 700).color(BLACK)]).center().size(if unread > 9 { 18.0 } else { 13.0 }, 13.0)
@@ -1848,6 +1870,7 @@ pub(crate) fn side_dock(cx: &Cx, places: &mut [(Cluster, RectF)]) -> Option<(f32
     let p = (y - apps.y - 8.).clamp(0., apps.h - 16.);
     // A short list may need only a fraction of the full rise on its tighter side.
     let want = zoom_most(cx);
+    if cx.app.config.dock.magnify == Magnify::Single { return Some((p, want)); }
     let limit = |away, room: f32| {
         let growth = push(cx, away, want);
         if growth <= room || growth <= 0. { return want; }
@@ -1905,7 +1928,7 @@ pub(crate) fn side_layout(cx: &Cx) -> (usize, Vec<(Cluster, RectF)>) {
     // Reserve only the growth that cannot fit in the outer margins. Keep the
     // same overflow cutoff during a sweep and leave the desktop corner free.
     let extra = (room - used(&entries)).max(0.);
-    let growth = if cx.app.reduced_motion || cx.app.config.dock.magnify == Magnify::Off { 0. } else {
+    let growth = if cx.app.reduced_motion || matches!(cx.app.config.dock.magnify, Magnify::Single | Magnify::Off) { 0. } else {
         ((zoom_most(cx) - 1.) * cx.app.bar_icon() - SQUEEZE).max(0.) * 1.5
     };
     let before = (growth - 14.).max(0.).min(extra);
@@ -2018,6 +2041,35 @@ fn league_score_reserves_space_even_with_labels_off() {
     let dock = cluster(&cx, Cluster::Apps);
     assert_eq!(measure_still(&cx, Cluster::Apps, cx.screen_w(), bar_h(&cx)), layout(&ink, &dock, cx.screen_w(), bar_h(&cx)).rect.w);
     assert!(matches!(score_text(&cx, score, 32., 10.).kind, Kind::Text(s, _) if s == "21–16"));
+}
+
+#[test]
+fn single_zoom_keeps_centres_fixed_and_crosses_edges_smoothly() {
+    let ink = pilune_ui::Ink::new().unwrap();
+    let mut app = pilune_core::sample::app(&|name| pilune_ui::sample_pic(&ink, name));
+    app.config.dock.magnify = Magnify::Single;
+    app.config.bar.height = 48;
+    for edge in [Edge::Top, Edge::Bottom, Edge::Left, Edge::Right] {
+        app.config.bar.position = edge;
+        for size in 16..=32 {
+            app.config.bar.icon_size = size;
+            for gap in 6..=18 {
+                app.config.bar.icon_spacing = gap;
+                let cx = Cx::new(&app, 0, &ink);
+                let step = dock_step(&cx);
+                let peak = zoom_most(&cx);
+                assert!(peak > 1.);
+                let zoom = |x| icon_zoom(&cx, x, peak);
+                assert_eq!(zoom(step), 1.);
+                assert!((zoom(step * 0.5 - 0.001) - zoom(step * 0.5 + 0.001)).abs() < 0.001);
+                for offset in 0..=step as i32 {
+                    let x = offset as f32;
+                    assert_eq!(push(&cx, x, peak), 0.);
+                    assert!((zoom(x) + zoom(step - x)) * app.bar_icon() * 0.5 <= step);
+                }
+            }
+        }
+    }
 }
 
 #[test]

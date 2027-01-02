@@ -153,6 +153,7 @@ pub(crate) fn league_data() -> io::Result<Reply> {
 /// Một phiên cho một chuỗi yêu cầu đồng bộ. Đóng kết nối trước khi trả phiên.
 pub(crate) struct Session {
     league: bool,
+    discard: bool,
     connection: Option<(ParsedUrl, HInternet)>,
     session: HInternet,
 }
@@ -177,7 +178,13 @@ impl Session {
         if session.0.is_null() {
             return Err(io::Error::last_os_error());
         }
-        Ok(Self { connection: None, session, league })
+        Ok(Self { connection: None, session, league, discard: false })
+    }
+
+    /// Answers go to `receive` only, without a copy in memory or a limit on their size.
+    pub(crate) fn discarding(mut self) -> Self {
+        self.discard = true;
+        self
     }
 
     fn connect(&mut self, cur: &ParsedUrl) -> io::Result<&HInternet> {
@@ -217,7 +224,7 @@ impl Session {
 }
 
 #[allow(clippy::too_many_arguments)]
-fn stream_checked(
+pub(crate) fn stream_checked(
     session: &mut Session,
     method: &str,
     url: &str,
@@ -395,7 +402,7 @@ fn stream_checked(
                 return Err(io::Error::new(io::ErrorKind::InvalidData, t!("nội dung vượt quá giới hạn", "Content too large")));
             }
             receive(status, &buf[..got as usize])?;
-            resp_body.extend_from_slice(&buf[..got as usize]);
+            if !session.discard { resp_body.extend_from_slice(&buf[..got as usize]); }
             if Instant::now() >= deadline {
                 return Err(io::Error::new(io::ErrorKind::TimedOut, t!("hết hạn kết nối", "Connection timed out")));
             }

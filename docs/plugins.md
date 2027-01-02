@@ -43,6 +43,25 @@ The table covers the data this plugin reads. An account login to a dashboard alo
 
 | Plugin | What to enter | Connection and official reference |
 |---|---|---|
+| Home Assistant | Server URL, long-lived token and up to eight entity IDs | [States and services](https://developers.home-assistant.io/docs/api/rest/). Click a light or switch to toggle it. Use HTTPS when possible. HTTP sends credentials in plain text and only accepts private IPv4 or loopback addresses. Changing the address requires a new token entry. |
+| Football | Dedicated key and league code or team number | [Fixtures](https://docs.football-data.org/general/v4/team.html) for the next two weeks. [Free scores can be delayed](https://www.football-data.org/pricing). |
+| Formula 1 | Nothing | [Jolpica-F1](https://github.com/jolpica/jolpica-f1/blob/main/docs/README.md) next session and driver standings. Data under [CC BY-NC-SA 4.0](https://github.com/jolpica/jolpica-f1/blob/main/TERMS.md), non-commercial use only. |
+| Airing for AniList | Public username | [AniList](https://docs.anilist.co/guide/terms-of-use) airing companion. Reads current shows without storing a list. |
+| Chess | Site and public username | [Lichess](https://lichess.org/api) or [Chess.com](https://www.chess.com/news/view/published-data-api). Scores show your side first. Refreshes every 12 hours. |
+| Todoist | Personal API token | [Filtered tasks and close](https://developer.todoist.com/api/v1/). A click completes a task and its subtasks or schedules its next occurrence. |
+| Toggl Track | Personal API token | [Time entries](https://engineering.toggl.com/docs/api/time_entries) of today and yesterday, every three minutes. Read only. |
+| Hacker News | Nothing | [Algolia front page](https://hn.algolia.com/api). Click a story to open it, or its discussion for a text post. |
+| Public holidays | Two-letter country code from Windows | [Nager.Date v4](https://nagerholidays.com/api), national public holidays this year and next. [Private or non-profit use](https://nagerholidays.com/legal/termsofservice). |
+| Last.fm | Own username and API key | [Personal, non-commercial Pro use only](https://www.last.fm/api/tos). [Today](https://www.last.fm/api/show/user.getRecentTracks) from local midnight and [seven-day artists](https://www.last.fm/api/show/user.getTopArtists). |
+| Bluesky | Full handle | [Public profile](https://docs.bsky.app/docs/api/app-bsky-actor-get-profile) and [author feed](https://docs.bsky.app/docs/api/app-bsky-feed-get-author-feed), excluding reposts and replies. |
+| Codeforces | Handle | [User and contest methods](https://codeforces.com/apiHelp/methods), with requests spaced over two seconds apart. |
+| TV shows | Up to five show names or TVmaze IDs | [TVmaze API](https://www.tvmaze.com/api) next episodes (`embed=nextepisode`). Data under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); at least 20 calls per 10 seconds, cached 60 minutes, refreshes every hour. |
+| On this day | Nothing | [Wikimedia Wikifeeds](https://www.mediawiki.org/wiki/Wikifeeds_API) `onthisday/selected` in Pilune's language when supported (`de`, `en`, `es`, `fr`, `it`, `pt`, `ru`, `tr`, `zh`), otherwise English. Sends a descriptive `User-Agent` per [Wikimedia policy](https://www.mediawiki.org/wiki/Wikimedia_APIs/Access_policy); data under CC BY-SA 4.0, refreshes every 6 hours. Wikimedia schedules Wikifeeds for gradual deprecation. |
+| Earthquakes | Minimum magnitude, initially 4.5 | [USGS Earthquake Catalog](https://earthquake.usgs.gov/fdsnws/event/1/) ([GeoJSON format](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php)), public domain, newest first (up to 8 events), refreshes every 10 minutes. |
+| Game deals | Nothing | [CheapShark API](https://apidocs.cheapshark.com/) current deals and store names. Uses CheapShark's required `redirect?dealID=` links and a descriptive `User-Agent`; rate-limited, refreshes every hour. |
+| Mastodon | Server domain and public handle | [Account lookup and statuses](https://docs.joinmastodon.org/methods/accounts/), excluding replies and boosts. Some servers restrict unauthenticated API reads. [300 requests per 5 minutes](https://docs.joinmastodon.org/api/rate-limits/); refreshes every 15 minutes. |
+| WakaTime | Personal OAuth read token | [Status bar today](https://wakatime.com/developers#status_bar) and [7-day stats](https://wakatime.com/developers#stats) (`read_summaries`, `read_stats`). Standard WakaTime API keys are write-only; get a personal read token at [wakatime.com/oauth](https://wakatime.com/oauth). Under 10 requests/s over 5 minutes; refreshes every 15 minutes. |
+| AdGuard Home | Server URL, username and password | [Status and statistics](https://github.com/AdguardTeam/AdGuardHome/blob/master/openapi/openapi.yaml) over HTTP Basic Auth. Read only. Use HTTPS when possible; HTTP sends credentials in plain text and only accepts private IPv4 or loopback addresses. Never follows redirects; changing the address requires re-entering the password. |
 | CoinGecko | Coin IDs, currency, initially VND | Public [markets](https://docs.coingecko.com/reference/coins-markets) and [currencies](https://docs.coingecko.com/docs/fiat-currencies-support). |
 | crates.io | Crate name, initially serde | Public [crate record](https://crates.io/api/v1/crates/serde). |
 | npm | Package name, initially react | Public [registry](https://docs.npmjs.com/using-npm/registry/) and [downloads](https://api.npmjs.org/downloads/range/last-month/react). |
@@ -146,8 +165,8 @@ Open Settings → Plugins → **Open plugins folder**, add the folder, press **R
 
 Values use `{path|filter|filter}`. Common filters are `sum`, `count`, `short` (short number), `money:USD`, `percent` and `ago` (relative time).
 
-Requests may only use HTTPS or localhost, and only domains written in the file. Secrets never appear on the bar, in cards or in logs.
+Except for the bundled Home Assistant private IP option, requests may only use HTTPS or localhost, and only domains written in the file. Secrets never appear on the bar, in cards or in logs.
 
 Bundled plugins are written in Vietnamese and translated by [`plugin-en.tsv`](../crates/core/src/plugin-en.tsv). Your own plugin can use any language.
 
-The [full reference](plugin-reference.md) covers every key and filter. The [29 bundled plugins](../crates/platform/plugin) are working examples.
+The [full reference](plugin-reference.md) covers every key and filter. The [54 included plugins](../crates/platform/plugin) are working examples.

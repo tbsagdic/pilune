@@ -2,9 +2,10 @@
 use super::panel::{HOME_HEADER_H, home_media};
 use super::{Cx, ellipsis, icon_button, small_button};
 use pilune_core::color::{MUTED, WHITE};
-use pilune_core::lyrics::{LyricDo as Do, Lyrics, Provider, guess_words, media_position, track_key};
+use pilune_core::lyrics::{LyricDo as Do, Lyrics, Provider, guess_words, track_key};
 use pilune_core::msg::Action;
-use pilune_core::t;
+use pilune_core::music_timer::{Do as Timer, Ends};
+use pilune_core::{t, tf};
 use pilune_ui::layout;
 use pilune_ui::node::{
     Align, Gesture, Key, Kind, Len, Motion, Node, Sweep, TextStyle, col, icon, row, space, text,
@@ -36,13 +37,45 @@ fn header(cx: &Cx, w: f32) -> Node<Action> {
             Provider::BetterLyrics => ("Better Lyrics", "https://docs.betterlyrics.org/"),
             Provider::Lrclib => ("LRCLIB", "https://lrclib.net/"),
         };
+        let delay = cx.app.lyric_delay(key.id());
+        if delay != 0 && !song.plain {
+            let label = format!("{:+.2} s ↺", delay as f64 / 1000.);
+            heading.push(text(label.clone(), 13., 600).button(label, Action::Lyric(Do::Sync(key.id(), None))));
+        }
         heading.push(text(label, 12., 600).color(MUTED).button(label, Action::Url(url.into())));
     }
+    if cx.app.media.is_some() || cx.app.music_timer.ends.is_some() { heading.push(timer_button(cx)); }
     let title = row(heading).gap(10.).size(w, HOME_HEADER_H).pad(20., 0., 20., 0.);
+    let mut parts = vec![title];
+    if cx.app.music_timer.open { parts.push(timer_choices(cx, w)); }
     if let Some(m) = &cx.app.media {
-        let tile = row([home_media(cx, m, true).grow()]).w(Len::Px(w)).pad(18., 0., 18., 0.);
-        col([title, tile])
-    } else { title }
+        parts.push(row([home_media(cx, m, true).grow()]).w(Len::Px(w)).pad(18., 0., 18., 0.));
+    }
+    col(parts)
+}
+
+/// A clock while nothing is set, otherwise when the music stops.
+fn timer_button(cx: &Cx) -> Node<Action> {
+    let name = t!("Hẹn giờ tắt nhạc", "Sleep timer");
+    let Some(ends) = cx.app.music_timer.ends else {
+        return icon_button("f-timer", 15., name, Action::MusicTimer(Timer::Open)).radius(14.);
+    };
+    let left = match ends {
+        Ends::Song => t!("Hết bài", "End of song").into(),
+        Ends::At(_) => { let n = cx.app.music_minutes_left().unwrap_or(0); tf!("{n} phút", "{n} min") },
+    };
+    let accent = cx.theme().accent_light;
+    row([icon("f-timer", 15.).color(accent), text(left, 13., 600).color(accent)]).gap(6.).center()
+        .h(Len::Px(28.)).pad(10., 0., 11., 0.).radius(14.).bg(accent.alpha(0.20)).hover(WHITE.alpha(0.10))
+        .button(name, Action::MusicTimer(Timer::Open))
+}
+
+fn timer_choices(cx: &Cx, w: f32) -> Node<Action> {
+    let chip = |label: String, what| small_button(label, Action::MusicTimer(what)).radius(14.);
+    let mut chips: Vec<_> = [15, 30, 60].map(|n| chip(tf!("{n} phút", "{n} min"), Timer::Minutes(n))).into();
+    if cx.app.song_can_end_music() { chips.push(chip(t!("Hết bài", "End of song").into(), Timer::Song)); }
+    if cx.app.music_timer.ends.is_some() { chips.push(chip(t!("Tắt", "Off").into(), Timer::Off)); }
+    row(chips).gap(6.).w(Len::Px(w)).pad(20., 0., 20., 10.)
 }
 
 fn status(message: &'static str, action: Option<(&'static str, Do)>) -> Node<Action> {
@@ -72,7 +105,7 @@ pub fn lyrics(cx: &Cx, w: f32, max_h: f32) -> Node<Action> {
             Some(Some(lyr)) if !lyr.lines.is_empty() => {
                 let footer = footer(cx, lyr.plain);
                 let footer_h = if footer.is_some() { 44_f32.min(room * 0.45) } else { 0. };
-                let view = verses(cx, lyr, media_position(m, app.now), key.id(), w, room - footer_h);
+                let view = verses(cx, lyr, app.lyric_position(m, key.id(), app.now), key.id(), w, room - footer_h);
                 if let Some(footer) = footer { col([view, footer.size(w, footer_h)]) } else { view }
             }
             _ => {
@@ -100,6 +133,11 @@ fn footer(cx: &Cx, plain: bool) -> Option<Node<Action>> {
                 .bg(WHITE.alpha(0.12)).hover(WHITE.alpha(0.18))
                 .button(label, Action::Lyric(Do::Copy(all)))
         };
+        if !plain && let Some(key) = cx.app.media.as_ref().and_then(track_key) {
+            let label = t!("Khớp lúc này", "Sync now");
+            kids.push(text(label, 13., 600).pad(6., 6., 6., 6.).radius(9.)
+                .bg(WHITE.alpha(0.16)).button(label, Action::Lyric(Do::Sync(key.id(), Some(i)))));
+        }
         kids.push(copy("f-copy", t!("Chép câu", "Copy line"), false));
         kids.push(copy("f-document-multiple", t!("Chép cả bài", "Copy all"), true));
         kids.push(icon_button("f-dismiss", 14., t!("Đóng", "Close"), Action::Lyric(Do::Menu(i))));
@@ -110,7 +148,7 @@ fn footer(cx: &Cx, plain: bool) -> Option<Node<Action>> {
     } else {
         return None;
     }
-    Some(row(kids).gap(8.).center().pad(24., 0., 24., 8.))
+    Some(row(kids).gap(5.).center().pad(8., 0., 8., 8.))
 }
 
 fn verses(cx: &Cx, lyr: &Lyrics, pos: u64, id: u64, w: f32, h: f32) -> Node<Action> {

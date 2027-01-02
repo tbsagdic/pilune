@@ -1,5 +1,76 @@
 # Changelog
 
+## 0.2.6 (2027-01-02)
+
+- Track habits on selected weekdays, check them off and see streaks on the desktop.
+- Open the Windows touch keyboard with one click on the bar.
+- Enlarge just the icon under the pointer without moving its neighbors.
+- Make the bar solid on displays with a maximized window.
+- Follow the active window across displays and reveal other bars at the edge without resizing windows.
+- Press Win+V and type `:` or click the emoji button to search and type emoji without changing the clipboard. Ctrl+Enter copies an emoji or clipboard item without pasting.
+- Open and safely eject USB drives from Control Center.
+- Hold Shift when confirming Restart to open Windows recovery options.
+- Drop files on an app icon to open them, or hold over a window preview to drag into that window.
+- Under Displays, choose an action for each corner. Hold the pointer there briefly to run it. Corners stay off in fullscreen and where displays meet.
+- In Privacy and data, hide Pilune from screen shares, recordings and screenshots that respect Windows capture settings.
+- In Sound, save the current output, volume and microphone settings under a name. Apply them from Sound or search for the name in Start. A missing device shows an error.
+- See Home Assistant devices and switch lights on or off from the card.
+- Follow football fixtures and see a live score when supplied by football-data.org.
+- See the next Formula 1 session and driver standings.
+- Count down to the next episodes on a public AniList watching list.
+- Check chess ratings and recent games on Lichess or Chess.com.
+- Complete today’s Todoist tasks directly from the card.
+- Open Hacker News front-page stories from the taskbar.
+- See upcoming national holidays for your Windows region or another country.
+- See personal Last.fm plays today and top artists this week with a Pro account.
+- See Bluesky follower counts and open recent posts.
+- Check your Codeforces rating and next contest.
+- Follow lyrics on the desktop with two lines, a scrolling list or words over the cover. Click to open the lyrics page.
+- If lyrics run early or late, right-click the line being sung and choose **Sync now**. The timing is remembered for that recording. Thanks to tbsagdic (#158).
+- Watch the YouTube video you are playing in the music tile, even when its tab is hidden. Needs an optional extension for Chrome or Edge, set up in Settings → Pill and panel → Music and lyrics. Thanks to tbsagdic (#158).
+- Play rain, waves, wind or noise while you work or fall asleep, with its own volume and a time to stop.
+- See what you are tracking in Toggl Track and today's total.
+- Rest on a window preview to see the whole window in its own place.
+- Turn on quiet mode for an hour, until this evening, until tomorrow morning or until you turn it off. The bell on the bar is crossed out meanwhile.
+- Put the status icons in the order you like.
+- CPU, GPU, memory and disk numbers can appear only while they are high.
+- Alt+Tab can stay open after you release Alt, and Alt+Space can open search.
+- Reverse the wheel or the touchpad for volume and brightness on the bar.
+- Show percentages on the volume and brightness sliders, and change the brightness of all displays with one slider.
+- Turn auto-hide on or off from the right-click menu of the bar.
+- Ctrl+click or Shift+click clipboard items to pick several, then delete them or drag them out together. Copied files can be dragged out too.
+- A notification that arrives under a resting pointer waits until you move away.
+- Yearly calendar events written without a month no longer appear every month.
+- The 12 or 24 hour clock setting now applies to events, reminders, forecasts, world clocks and other times throughout Pilune.
+- Steam, Epic Games, League of Legends, Counter-Strike 2, Dub, Polar and npm show their own logos in Settings, on the bar and on the pill. RustCord shows the icon of the installed app.
+- Choose whether music and videos keep an auto-hidden pill out, show it briefly when they change or never bring it out. Browser videos can stay off the pill. Thanks to damian5602 (#164) and swiftiecoder (#159).
+- Ignore the silent previews that browsers play when you hover over a video. Off by default, in Settings → Pill and panel → Music and lyrics. Thanks to damian5602 (#163).
+- Click an event in Calendar, Today or a reminder on the pill to read its description, place and meeting link. Thanks to damian5602 (#165).
+- File Explorer windows join their pinned icon when Windows gives the pin no shortcut target. Thanks to tbsagdic (#167).
+- A window that is maximized later, or right after the bar takes its space, no longer stays under the bar. Thanks to damian5602 (#166) and Zcfolas (#148).
+- AI usage works with just the ChatGPT or Antigravity app, without a command-line tool. With the Claude app, open Code in it once, then sign in once from Settings → AI usage and agents.
+- Ask AI works with the current Antigravity CLI again. Thanks to swiftiecoder (#160).
+- Stop the music after 15, 30 or 60 minutes or at the end of the song, from the clock button on the lyrics page or by typing “stop music in 30 minutes” in Start.
+- Show a QR code for your Wi-Fi or hotspot password, so a phone can join without typing. Copied text and links have one in their preview too.
+- A reminder to unplug once the battery reaches 80, 90 or 100%. Off until you choose a level in the battery card.
+- Test the speed of your internet connection from the Network card. It uses speed.cloudflare.com and runs only when you press the button.
+- Record a display, a window or any area as an MP4 video, with the sound of the PC, your microphone and the pointer if you like. The pill shows the time and has pause and stop. Start it from the capture toolbar, by typing “record screen” in Start or with Win+Shift+R. Videos stay on your PC, in Videos\Pilune.
+- Screenshots now show Pilune as you see it: the bar, widgets, an open panel and its windows. To leave them out, turn off “Show Pilune in screenshots” in Settings → Start, windows and keys → Screenshots.
+- Win+Shift+S and Print Screen now open Pilune's capture tool. Print Screen stays as it is if you had switched it off for the Windows tool. To give the keys back, choose Windows in Settings → Start, windows and keys → Screenshots.
+- Choose folders for screenshots, videos, downloads, wallpapers, projects and cleanup in the Windows folder dialog instead of typing a path, and open them from Settings.
+- Sort files has a simpler page that shows what waits, how to sort and which files go where. Rules read from top to bottom in three steps. Folders made by the presets have English names in every language, unless the old folder is already there.
+- Set daily app limits in Screen time or its settings. The pill warns five minutes before time runs out, then offers 15 more minutes or the rest of the day. Apps stay open.
+- Create modes for work, gaming or night. Switch from Control Center, Start, a shortcut or a weekday schedule. Ending a mode keeps changes you made yourself.
+- Uninstall in Start opens the uninstaller of that app, or Steam for its games. Store apps ask first, and the Windows list opens when the match is unclear. Thanks to damian5602 (#162).
+- What's new and a ready update stay clickable, at the height of the pill, when hovering opens the panel. Thanks to damian5602 (#161).
+- Follow up to five TV shows on TVmaze and see each next episode in local time with its network.
+- Read historical events for today from Wikipedia On this day in Pilune's language when available.
+- Track recent USGS earthquakes above a chosen magnitude, newest first.
+- Browse top PC game deals from CheapShark with old and new prices and store names.
+- Follow public Mastodon profiles with follower counts, post totals and latest posts.
+- See today's and seven-day WakaTime coding totals with top languages and projects.
+- Monitor AdGuard Home DNS queries, share blocked today and protection status on HTTPS or private networks.
+
 ## 0.2.5 (2027-01-02)
 
 - Headphones and other Bluetooth devices leave the battery list and the Control Center as soon as they disconnect. Windows could keep calling them connected, with their last battery level.

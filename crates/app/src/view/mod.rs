@@ -21,6 +21,7 @@ mod procs;
 pub mod term;
 pub mod settings;
 pub mod snap;
+mod sounds;
 pub mod sort;
 pub mod start;
 pub mod switch;
@@ -226,6 +227,12 @@ pub fn small_button(label: impl Into<String>, action: Action) -> Node<Action> {
         .button(label, action)
 }
 
+/// `None` when the text is empty or too long for a phone to read from the screen.
+pub(crate) fn qr_code(text: &str, side: f32) -> Option<Node<Action>> {
+    let code = pilune_core::qr::encode(text)?;
+    Some(Node::new(Kind::Shape(pilune_ui::node::Shape::Qr(code))).size(side, side).radius(12.0))
+}
+
 /// Nút icon vuông nhỏ 28×28 px (kiểu `.sm.sq1`).
 pub fn icon_button(
     name: &'static str,
@@ -362,6 +369,7 @@ pub(crate) fn digits(prefix: &str, s: &str, size: f32, weight: u32, color: Color
         .enumerate()
         .map(|(i, ch)| {
             let n = text(ch.to_string(), size, weight).color(color);
+            if ch == ' ' { return n.w(Len::Px(size * 0.25)); }
             if ch.is_ascii_digit() {
                 // Đánh chỉ số từ phải sang trái để hàng đơn vị giữ khoá khi số tăng/giảm chữ số.
                 n.key(Key::at(prefix, len - 1 - i), Motion::Roll)

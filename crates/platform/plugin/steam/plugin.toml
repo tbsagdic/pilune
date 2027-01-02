@@ -1,6 +1,6 @@
 name = "Steam"
 description = "Download progress in the pill"
 group = "Apps"
-icon = "f-arrow-download"
+icon = "i-steam"
 # Local event provider in Pilune. Uses the existing pill or app icon.
 command = ["pilune:steam"]

@@ -584,8 +584,11 @@ impl GlassBrush {
     }
 }
 
+mod privacy;
+
 /// Compositor, thiết bị vẽ D3D11 WARP và `Ink`; một cái dùng chung cho cả tiến trình.
 pub struct Ui {
+    capture: privacy::Capture,
     compositor: Compositor,
     painter: Rc<WarpPainter>,
     ink: Rc<Ink>,
@@ -621,8 +624,8 @@ struct TrimState {
 
 impl Ui {
     /// Temporary files can only be copied, never moved or linked.
-    pub fn drag_copy(&self, path: String) -> bool {
-        self.drag_file_out(&[path], true, DROPEFFECT_COPY)
+    pub fn drag_copy(&self, paths: &[String]) -> bool {
+        self.drag_file_out(paths, true, DROPEFFECT_COPY)
     }
 
     fn drag_file_out(&self, paths: &[String], paths_only: bool, effects: DROPEFFECT) -> bool {
@@ -722,6 +725,7 @@ impl Ui {
             reduced_motion: Cell::new(false),
             ui_scale: Cell::new(1.0),
             glass: RefCell::new(None),
+            capture: Default::default(),
             light: Cell::new(false),
             liquid: Cell::new(false),
             acrylic: Cell::new(false),
@@ -3774,6 +3778,7 @@ pub struct Win<A: Clone + PartialEq + 'static> {
 
 impl<A: Clone + PartialEq + 'static> Drop for Win<A> {
     fn drop(&mut self) {
+        self.inner.ui.capture.remove(self.inner.hwnd, self.inner.widget_art);
         HOSTS.with_borrow_mut(|h| h.retain(|w| *w != self.inner.hwnd));
         APP_DRAGS.with_borrow_mut(|m| m.remove(&(self.inner.hwnd.0 as isize)));
         DRAG_HOOKS.with_borrow_mut(|m| m.remove(&(self.inner.hwnd.0 as isize)));
@@ -4038,6 +4043,7 @@ impl<A: Clone + PartialEq + 'static> Win<A> {
         unsafe {
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, raw as isize);
         }
+        inner.ui.capture.add(hwnd, inner.widget_art);
         HOSTS.with_borrow_mut(|h| h.push(hwnd));
         if framed {
             let (round, dark, frame) = (DWMWCP_ROUND, BOOL(1), MARGINS { cyTopHeight: 1, ..Default::default() });
@@ -6597,6 +6603,7 @@ impl<A: Clone + PartialEq + 'static> WinInner<A> {
                 out.push(Input::Do(match wf {
                     crate::node::Wheel::Plain(make) | crate::node::Wheel::Pan(make) => make(steps),
                     crate::node::Wheel::Named(id, make) => make(id, steps),
+                    crate::node::Wheel::Scroll(_) => return out, // Resolved by at_wheel.
                 }));
             }
         } else if let Some(sk) = scroll_key
@@ -7700,6 +7707,14 @@ fn loop_cpu_counts_each_interval_once() {
     let counts: Vec<_> = take_loop_cpu().map(|(_, (n, _))| n).collect();
     assert_eq!(counts, [1, 2, 1, 0, 0, 1, 0, 0]);
     assert!(take_loop_cpu().all(|(_, pair)| pair == (0, 0)));
+}
+
+/// The message being handled came from a touchpad. Windows never says so for some older drivers.
+pub fn from_touchpad() -> bool {
+    use windows::Win32::UI::Input::{GetCurrentInputMessageSource, IMDT_TOUCHPAD, INPUT_MESSAGE_SOURCE};
+    let mut source = INPUT_MESSAGE_SOURCE::default();
+    // SAFETY: `source` is a local value that Windows only fills in.
+    unsafe { GetCurrentInputMessageSource(&mut source) }.is_ok() && source.deviceType == IMDT_TOUCHPAD
 }
 
 pub fn run(mut on_display_change: impl FnMut()) -> windows::core::Result<()> {

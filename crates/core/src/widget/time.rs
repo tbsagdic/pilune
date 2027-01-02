@@ -230,6 +230,7 @@ pub struct State {
     /// Sự kiện lịch đã trải từ các nguồn ICS. Chỉ giữ trong RAM, không ghi file hay log.
     pub(crate) events: Vec<super::ics::CalendarEvent>,
     pub caldav: Vec<DavCalendar>,
+    pub expanded_event: Option<(u64, bool)>,
     /// Có nguồn lịch bị lỗi tải gần nhất.
     pub(crate) cal_failed: bool,
 }
@@ -384,6 +385,7 @@ pub(crate) fn act(app: &mut App, now: Ms, what: Do, fx: &mut Vec<Effect>) {
     match what {
         Do::Billing(a) => super::billing::act(app, a, fx),
         Do::MonthMove(delta) => {
+            app.widgets.time.expanded_event = None;
             let mode = app.config.calendar.mode;
             if let Some(era) = mode.era().filter(|_| !mode.both())
                 && let Some(today) = era.civil(app.clock.year, app.clock.month, app.clock.day)
@@ -406,6 +408,7 @@ pub(crate) fn act(app: &mut App, now: Ms, what: Do, fx: &mut Vec<Effect>) {
             app.widgets.time.cal_view = Some(next);
         }
         Do::PickDay(y, m, d) => {
+            app.widgets.time.expanded_event = None;
             if let Some(date) = app.config.calendar.mode.era().and_then(|e| e.civil(y, m, d)) {
                 app.widgets.time.cal_era_view = Some(date);
             }
@@ -417,6 +420,7 @@ pub(crate) fn act(app: &mut App, now: Ms, what: Do, fx: &mut Vec<Effect>) {
             app.widgets.time.cal_picked = Some((y, m, d));
         }
         Do::HomePickDay(y, m, d) => {
+            app.widgets.time.expanded_event = None;
             app.widgets.time.home_picked = Some((y, m, d));
         }
         Do::HomeAdd(raw) => {
@@ -1075,7 +1079,7 @@ fn world_clocks(app: &App) -> Face {
         })
         .collect();
 
-    let time_text = |t: Option<(u8, u8)>| t.map_or("—".into(), |(h, m)| format!("{h:02}:{m:02}"));
+    let time_text = |t: Option<(u8, u8)>| t.map_or("—".into(), |(h, m)| app.config.clock.hm(h, m));
     let chip = vec![Bit::Text(entries[0].0.into(), Tone::Plain), Bit::Number(time_text(entries[0].1))];
     let sel = entries[picked].1;
 

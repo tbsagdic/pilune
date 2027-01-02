@@ -221,7 +221,7 @@ fn dark_template(pic: &mut pilune_core::data::Pic) {
 
 /// Resolve semantic colors once, before the tree is shared by the painter and compositor.
 /// Keep picture pixels, terminal cells, and opaque swatches in their original color space.
-pub(crate) fn light_content<A>(node: &mut Node<A>) {
+pub fn light_content<A>(node: &mut Node<A>) {
     dark_ink(node, true, BLACK);
 }
 
@@ -411,7 +411,7 @@ fn decorate_frame(cx: &Cx, mut f: Frame<Action>, allow_border: bool, light: bool
 /// Điểm trượt ra từ mép màn hình khi thanh tự ẩn, hoặc khi nó hiện đè lên app toàn màn hình (`cham_mep`).
 fn off_edge(cx: &Cx, r: RectF) -> Option<RectF> {
     let peeking = cx.app.fullscreen.get(cx.monitor).copied().unwrap_or(false);
-    (peeking || cx.app.config.bar.auto_hide.enabled()).then(|| beyond(cx, r))
+    (peeking || cx.app.bar_slides()).then(|| beyond(cx, r))
 }
 
 /// Dải nhận chuột của thanh tự ẩn. Thanh đang ẩn thì chỉ là một vạch trong suốt sát mép; đang hiện thì phủ hết
@@ -598,7 +598,7 @@ pub fn bar(cx: &Cx, screen_w: f32) -> (Vec<Frame<Action>>, Vec<(Cluster, RectF)>
     }
     let mut frames = Vec::with_capacity(places.len() + 2);
     let tucked = cx.app.bar_tucked(cx.monitor);
-    let hides = cx.app.config.bar.auto_hide.enabled() || tucked;
+    let hides = cx.app.bar_visits(cx.monitor) || tucked;
     if hides {
         frames.push(edge_strip(cx, screen_w, tucked));
     }
@@ -626,7 +626,7 @@ pub fn bar(cx: &Cx, screen_w: f32) -> (Vec<Frame<Action>>, Vec<(Cluster, RectF)>
         let pointer_x = spread.as_ref().filter(|(_, moves)| moves(&(c, rect))).map(|(x, _)| *x);
         let mut content = view::cluster(cx, c);
         let (fill, radius) = lift(&mut content);
-        if cx.app.background_opacity() < 100 { bar_contrast(&mut content); }
+        if cx.app.background_opacity() < 100 && !cx.app.bar_solid(cx.monitor) { bar_contrast(&mut content); }
         // Icon phóng to thò ra ngoài cụm, nên hàng icon có khung riêng nằm trên nền của cụm.
         let dock = (c == Cluster::Apps).then(|| {
             let mut icons = std::mem::replace(&mut content, view::movable(cx, row([]), c.id()));
@@ -728,7 +728,7 @@ fn side_bar(cx: &Cx) -> (Vec<Frame<Action>>, Vec<(Cluster, RectF)>) {
     let cx = &Cx { apps_cap: Some(cap), pointer, zoom: dock.map_or(cx.zoom, |d| d.1), ..*cx };
     let tracking = pointer.and_then(|_| Some((cx.app.dock?.x?, cx.app.dock_progress().to_bits())));
     let tucked = cx.app.bar_tucked(cx.monitor);
-    let hides = tucked || cx.app.config.bar.auto_hide.enabled();
+    let hides = tucked || cx.app.bar_visits(cx.monitor);
     let mut out = Vec::new();
     if hides { out.push(edge_strip(cx, cx.screen_w(), tucked)); }
     let band = side_band(cx, cx.thickness() + cx.bar_gap());
@@ -755,7 +755,7 @@ fn side_bar(cx: &Cx) -> (Vec<Frame<Action>>, Vec<(Cluster, RectF)>) {
     for &(c, rect) in places.iter().filter(|p| !tucked && p.0.id() != settings::PILL_ID) {
         let mut content = view::cluster(cx, c);
         let (fill, radius) = lift(&mut content);
-        if cx.app.background_opacity() < 100 { bar_contrast(&mut content); }
+        if cx.app.background_opacity() < 100 && !cx.app.bar_solid(cx.monitor) { bar_contrast(&mut content); }
         let icons = (c == Cluster::Apps).then(|| {
             let base = view::movable(cx, row([]).size(rect.w, rect.h), c.id());
             let mut icons = std::mem::replace(&mut content, base);
@@ -881,7 +881,9 @@ fn apply_mica(cx: &Cx, frame: &mut Frame<Action>) {
 
 fn bar_background(cx: &Cx, mut frame: Frame<Action>) -> Frame<Action> {
     let opacity = cx.app.background_opacity();
-    if opacity == 0 {
+    if cx.app.bar_solid(cx.monitor) {
+        frame.background_opacity = 1.;
+    } else if opacity == 0 {
         frame.fill = CLEAR;
         frame.shadow = Shadow::None;
     } else {
@@ -893,6 +895,37 @@ fn bar_background(cx: &Cx, mut frame: Frame<Action>) -> Frame<Action> {
 }
 
 /// Sample the cached wallpaper thumbnail at the cluster, never the desktop.
+#[test]
+fn solid_bar_uses_theme_ink_only_on_the_maximized_display() {
+    use pilune_core::msg::{Event, Msg};
+    let ink = pilune_ui::Ink::new().unwrap();
+    let mut app = pilune_core::sample::app(&|name| pilune_ui::sample_pic(&ink, name));
+    app.config.bar.solid_maximized = true;
+    app.config.bar.background_opacity = 0;
+    let area = app.monitors[0].rect;
+    let rect = RectF { x: 0., y: 0., w: 200., h: 40. };
+    let check = |app: &pilune_core::app::App, solid| {
+        let cx = Cx::new(app, 0, &ink);
+        let fill = Fill::Color(cx.theme().deep);
+        let f = bar_background(&cx, Frame { fill: fill.clone(), ..frame(Key::of("test"), rect, row([])) });
+        assert_eq!(app.bar_solid(0), solid);
+        assert!(!app.bar_solid(1));
+        if solid {
+            assert_eq!(f.fill, fill);
+            assert_eq!(bar_dark_ink(&cx, rect), cx.theme().surface.light);
+        } else {
+            assert!(is_clear(&f.fill));
+        }
+    };
+    check(&app, false);
+    app.on(1, Msg::Event(Event::BarWindows(vec![(0, true, area)])));
+    app.on(201, Msg::Event(Event::Wake));
+    check(&app, true);
+    app.on(202, Msg::Event(Event::BarWindows(vec![])));
+    app.on(402, Msg::Event(Event::Wake));
+    check(&app, false);
+}
+
 fn bar_dark_ink(cx: &Cx, rect: RectF) -> bool {
     let Some(here) = bar_ground(cx, rect) else { return cx.theme().surface.light };
     // Both inks read at about 3:1 on a middle tone. The whole bar picks one there, so neighbors never differ.
@@ -905,7 +938,7 @@ fn bar_dark_ink(cx: &Cx, rect: RectF) -> bool {
 fn bar_ground(cx: &Cx, rect: RectF) -> Option<f32> {
     let t = cx.theme();
     let opacity = f32::from(cx.app.background_opacity()) / 100.;
-    if opacity >= 1. { return None; }
+    if opacity >= 1. || cx.app.bar_solid(cx.monitor) { return None; }
     let pic = t.thumb.as_ref()?;
     let (w, h) = (pic.0.w as usize, pic.0.h as usize);
     if w == 0 || h == 0 || pic.0.px.len() / 4 < w * h { return None; }
@@ -970,7 +1003,7 @@ fn update_cluster(cx: &Cx, screen_w: f32, bar: &pilune_ui::Win<Action>, cache: &
         return false;
     }
     let (fill, radius) = lift(&mut content);
-    if cx.app.background_opacity() < 100 { bar_contrast(&mut content); }
+    if cx.app.background_opacity() < 100 && !cx.app.bar_solid(cx.monitor) { bar_contrast(&mut content); }
     let mut next = cluster_frame(cx, c, old.rect, content, fill, radius);
     next.enter.clone_from(&old.enter);
     next.leave.clone_from(&old.leave);

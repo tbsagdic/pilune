@@ -22,3 +22,4 @@ serde_json.workspace = true
 
 [dev-dependencies]
 pilune-ui = { workspace = true, features = ["sample"] }
+rqrr = { version = "0.11.0", default-features = false }

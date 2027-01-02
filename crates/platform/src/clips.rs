@@ -47,7 +47,7 @@ use windows::{
         },
         UI::{
             Input::KeyboardAndMouse::{
-                GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP,
+                GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE,
                 SendInput, VIRTUAL_KEY, VK_CONTROL, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT, VK_V,
             },
             Shell::{DROPFILES, DragQueryFileW, HDROP, SHCreateMemStream},
@@ -80,11 +80,11 @@ enum Cmd {
     Copy(u32),
     Paste { id: u32, plain: bool, target: Option<isize> },
     Pin(u32),
-    Drop(u32),
+    Drop(Vec<u32>),
     Undo,
     CommitDrop,
     Read(u32),
-    Drag(u32, Box<dyn FnOnce(DragImage) + Send>),
+    Drag(Vec<u32>, Box<dyn FnOnce(DraggedClips) + Send>),
     Clear,
     Quit,
 }
@@ -130,8 +130,8 @@ impl Clips {
         self.send(Cmd::Pin(id));
     }
 
-    pub fn drop(&self, id: u32) {
-        self.send(Cmd::Drop(id));
+    pub fn drop(&self, ids: Vec<u32>) {
+        self.send(Cmd::Drop(ids));
     }
 
     pub fn undo(&self) {
@@ -142,8 +142,8 @@ impl Clips {
         self.send(Cmd::CommitDrop);
     }
 
-    pub fn drag(&self, id: u32, ready: impl FnOnce(DragImage) + Send + 'static) {
-        self.send(Cmd::Drag(id, Box::new(ready)));
+    pub fn drag(&self, ids: Vec<u32>, ready: impl FnOnce(DraggedClips) + Send + 'static) {
+        self.send(Cmd::Drag(ids, Box::new(ready)));
     }
 
     pub fn read(&self, id: u32) {
@@ -241,7 +241,8 @@ struct Store {
     /// Mục chưa ghim (chỉ trong RAM, tối đa 30), mới nhất đứng trước.
     recent: VecDeque<Entry>,
     /// Mục vừa xoá, chờ hoàn tác tối đa 5 giây.
-    undo: Option<Deleted>,
+    /// The items of the last deletion, in the order they were taken out.
+    undo: Vec<Deleted>,
 }
 
 impl Store {
@@ -372,13 +373,14 @@ impl Store {
     fn edit_pin(&mut self, cmd: Cmd, save: impl FnOnce(&Store) -> std::io::Result<()>) -> Result<bool, &'static str> {
         match cmd {
             Cmd::Pin(id) => self.toggle_saved(id, save).map(|_| true),
-            Cmd::Drop(id) => {
-                let previous = self.undo.take();
-                let Some(pinned) = self.remove(id) else {
+            Cmd::Drop(ids) => {
+                let previous = std::mem::take(&mut self.undo);
+                let removed: Vec<bool> = ids.iter().filter_map(|&id| self.remove(id)).collect();
+                if removed.is_empty() {
                     self.undo = previous;
                     return Ok(false);
-                };
-                if pinned && save(self).is_err() {
+                }
+                if removed.contains(&true) && save(self).is_err() {
                     self.undo_remove();
                     self.undo = previous;
                     return Err(pin_error());
@@ -386,20 +388,20 @@ impl Store {
                 Ok(true)
             }
             Cmd::Undo => {
-                let Some(deleted) = &self.undo else { return Ok(false) };
-                let id = deleted.entry.clip.id;
-                let Some(pinned) = self.undo_remove() else { return Ok(false) };
-                if pinned {
+                let restored = self.undo_remove();
+                if restored.iter().any(|&(_, pinned)| pinned) {
                     if save(self).is_err() {
-                        self.remove(id);
+                        for (id, _) in restored { self.remove(id); }
                         return Err(pin_error());
                     }
                     // Keep a newer copy until the restored pin is safely on disk.
-                    if let Some(pin) = self.pinned.iter().find(|e| e.clip.id == id) {
-                        self.recent.retain(|e| !e.matches(&pin.payload, None));
+                    for &(id, _) in &restored {
+                        if let Some(pin) = self.pinned.iter().find(|e| e.clip.id == id) {
+                            self.recent.retain(|e| !e.matches(&pin.payload, None));
+                        }
                     }
                 }
-                Ok(true)
+                Ok(!restored.is_empty())
             }
             _ => unreachable!(),
         }
@@ -453,20 +455,29 @@ impl Store {
     fn remove(&mut self, id: u32) -> Option<bool> {
         if let Some(pos) = self.pinned.iter().position(|e| e.clip.id == id) {
             let entry = self.pinned.remove(pos);
-            self.undo = Some(Deleted { entry, index: pos });
+            self.undo.push(Deleted { entry, index: pos });
             return Some(true);
         }
         if let Some(pos) = self.recent.iter().position(|e| e.clip.id == id) {
             let entry = self.recent.remove(pos)?;
-            self.undo = Some(Deleted { entry, index: pos });
+            self.undo.push(Deleted { entry, index: pos });
             return Some(false);
         }
         None
     }
 
-    /// Khôi phục mục vừa xoá; trả về `Some(was_pinned)` nếu khôi phục được.
-    fn undo_remove(&mut self) -> Option<bool> {
-        let Deleted { entry, index } = self.undo.take()?;
+    /// Put back what the last deletion took out. Returns the restored items in the order they were deleted,
+    /// each with whether it is pinned.
+    fn undo_remove(&mut self) -> Vec<(u32, bool)> {
+        let deleted = std::mem::take(&mut self.undo);
+        // Backwards: each index counts the list as it was when that item left.
+        let mut restored: Vec<_> = deleted.into_iter().rev()
+            .filter_map(|d| { let id = d.entry.clip.id; self.restore(d).map(|pinned| (id, pinned)) }).collect();
+        restored.reverse();
+        restored
+    }
+
+    fn restore(&mut self, Deleted { entry, index }: Deleted) -> Option<bool> {
         if self.pinned.iter().any(|e| e.matches(&entry.payload, entry.pixels))
             || (!entry.clip.pinned && self.recent.iter().any(|e| e.matches(&entry.payload, entry.pixels)))
         {
@@ -507,14 +518,14 @@ impl Store {
     }
 
     fn commit_drop(&mut self) {
-        self.undo = None;
+        self.undo.clear();
     }
 
     /// Xoá hết các mục chưa ghim; giữ nguyên mọi mục đã ghim.
     fn clear(&mut self) -> bool {
         let had = !self.recent.is_empty();
         self.recent.clear();
-        self.undo = None;
+        self.undo.clear();
         had
     }
 
@@ -855,10 +866,24 @@ fn same_clip(written: u32, current: u32) -> bool {
     written != 0 && written == current
 }
 
-fn send_ctrl_v(target: HWND, written: u32) -> bool {
+/// Type into a window that was in front before Pilune, without the clipboard. An app run as administrator refuses it.
+pub fn type_text(target: isize, text: &str) -> bool {
+    let target = HWND(target as *mut c_void);
+    if (is_window_elevated(target) && !is_self_elevated()) || !back_to(target) { return false; }
+    let keys: Vec<INPUT> = text.encode_utf16().flat_map(|unit| {
+        [KEYEVENTF_UNICODE, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP].map(|flags| INPUT {
+            r#type: INPUT_KEYBOARD,
+            Anonymous: INPUT_0 { ki: KEYBDINPUT { wScan: unit, dwFlags: flags, ..Default::default() } },
+        })
+    }).collect();
+    // SAFETY: The whole slice is valid for the call.
+    unsafe { SendInput(&keys, size_of::<INPUT>() as i32) == keys.len() as u32 }
+}
+
+fn back_to(target: HWND) -> bool {
     // Tay còn giữ Shift của `Shift+Enter` hay Win của `Win+V` thì `Ctrl+V` thành tổ hợp khác, nên đợi nhả hết mới gửi.
     // SAFETY: Trả tiêu điểm về cửa sổ đích nếu cần, còn lại chỉ đọc trạng thái phím.
-    let ready = unsafe {
+    unsafe {
         if GetForegroundWindow() != target {
             let _ = SetForegroundWindow(target);
         }
@@ -871,8 +896,11 @@ fn send_ctrl_v(target: HWND, written: u32) -> bool {
                     .iter()
                     .all(|k| GetAsyncKeyState(i32::from(k.0)) >= 0)
         })
-    };
-    if !ready {
+    }
+}
+
+fn send_ctrl_v(target: HWND, written: u32) -> bool {
+    if !back_to(target) {
         return false;
     }
     let key = |vk: VIRTUAL_KEY, flags| INPUT {
@@ -1166,14 +1194,15 @@ unsafe extern "system" fn clip_wnd_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LP
                             }
                         }
                         Cmd::CommitDrop => r.store.commit_drop(),
-                        Cmd::Drag(id, ready) => {
+                        Cmd::Drag(ids, ready) => {
                             if r.export.as_ref().is_some_and(|job| !job.is_finished()) { continue; }
-                            let payload = r.store.payload(id);
+                            let payloads: Vec<_> = ids.into_iter().filter_map(|id| r.store.payload(id)).collect();
                             let emit = r.emit.clone();
                             r.export = thread::Builder::new().name("clipboard-drag".into()).spawn(move || {
                                 let _com = ComGuard::init();
-                                if let Some(file) = payload.and_then(DragImage::export) {
-                                    ready(file);
+                                let clips = DraggedClips::export(payloads);
+                                if !clips.paths.is_empty() {
+                                    ready(clips);
                                 } else {
                                     emit(Event::Say(t!("Không xuất được ảnh", "Could not export the image").into()));
                                 }
@@ -1200,7 +1229,8 @@ unsafe extern "system" fn clip_wnd_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LP
                     }
                 }
                 if restore_undo {
-                    let line = r.store.undo.as_ref().map(|d| d.entry.clip.line.clone());
+                    let undo = &r.store.undo;
+                    let line = undo.first().map(|d| pilune_core::coding::deleted_line(&d.entry.clip.line, undo.len()));
                     events.push((r.emit.clone(), Event::ClipUndoRestored(line)));
                 }
                 if clips_dirty || restore_undo {
@@ -1378,6 +1408,28 @@ fn read_hdrop() -> Option<Vec<String>> {
 
 /// Created only after a deliberate drag. Keep the original clipboard payload unchanged.
 pub struct DragImage { path: PathBuf, _directory: fs::File }
+
+/// Everything one drag takes out of the clipboard list: copied files where they are, pictures as files of their own.
+pub struct DraggedClips {
+    pub paths: Vec<String>,
+    /// The picture files live as long as this does.
+    _images: Vec<DragImage>,
+}
+
+impl DraggedClips {
+    fn export(payloads: Vec<Payload>) -> Self {
+        let mut all = Self { paths: Vec::new(), _images: Vec::new() };
+        for payload in payloads {
+            if let Payload::Files(files) = payload {
+                all.paths.extend(files.iter().filter(|f| !all.paths.contains(f)).cloned().collect::<Vec<_>>());
+            } else if let Some(image) = DragImage::export(payload) {
+                all.paths.push(image.path().to_string_lossy().into_owned());
+                all._images.push(image);
+            }
+        }
+        all
+    }
+}
 
 // Hold the directory without FILE_SHARE_DELETE until the last removal. Do not
 // let a junction substitute another directory between inspection and use.
@@ -1928,15 +1980,42 @@ mod tests {
         store.push(Payload::Text("b".into()), None, 2);
         let other = store.clips()[1].id;
         store.remove(other);
-        for cmd in [Cmd::Pin(id), Cmd::Drop(id)] {
+        for cmd in [Cmd::Pin(id), Cmd::Drop(vec![id])] {
             assert!(store.edit_pin(cmd, fail).is_err());
             assert!(store.clips()[0].pinned);
-            assert_eq!(store.undo.as_ref().unwrap().entry.clip.id, other);
+            assert_eq!(store.undo[0].entry.clip.id, other);
         }
         store.remove(id);
         assert!(store.edit_pin(Cmd::Undo, fail).is_err());
         assert!(store.clips().is_empty());
-        assert_eq!(store.undo_remove(), Some(true));
+        assert_eq!(store.undo_remove(), [(other, false), (id, true)]);
+    }
+
+    #[test]
+    fn items_deleted_together_come_back_together_in_their_places() {
+        let mut store = Store::default();
+        for n in 1..=5 { store.push(Payload::Text(format!("{n}")), None, n); }
+        let id = |store: &Store, line: &str| store.clips().iter().find(|c| c.line == line).unwrap().id;
+        store.toggle_pin(id(&store, "3")).unwrap();
+        let before = store.clips();
+        let picked = ["2", "3", "4"].map(|l| id(&store, l)).to_vec();
+        let mut saved = 0;
+        assert_eq!(store.edit_pin(Cmd::Drop(picked.clone()), |_| { saved += 1; Ok(()) }), Ok(true));
+        assert_eq!((store.clips().iter().map(|c| c.line.as_str()).collect::<Vec<_>>(), saved), (vec!["5", "1"], 1));
+        assert!(store.edit_pin(Cmd::Undo, |_| Err(std::io::Error::other("failed"))).is_err());
+        assert_eq!((store.clips().len(), store.undo.len()), (2, 3));
+        assert_eq!(store.edit_pin(Cmd::Undo, |_| Ok(())), Ok(true));
+        assert!(store.clips() == before && store.undo.is_empty());
+        // A failed save puts every one of them back.
+        assert!(store.edit_pin(Cmd::Drop(picked), |_| Err(std::io::Error::other("failed"))).is_err());
+        assert!(store.clips() == before);
+    }
+
+    #[test]
+    fn a_drag_takes_copied_files_once_and_leaves_text_behind() {
+        let files = |list: &[&str]| Payload::Files(list.iter().map(|s| (*s).to_string()).collect());
+        let all = DraggedClips::export(vec![files(&[r"C:\a.txt", r"C:\b.txt"]), Payload::Text("note".into()), files(&[r"C:\b.txt", r"C:\c.txt"])]);
+        assert_eq!(all.paths, [r"C:\a.txt", r"C:\b.txt", r"C:\c.txt"]);
     }
 
     #[test]
@@ -2125,7 +2204,7 @@ mod tests {
         let id_two = store.clips()[0].id;
         assert_eq!(store.remove(id_two), Some(false));
         assert_eq!(store.clips().len(), 1);
-        assert_eq!(store.undo_remove(), Some(false));
+        assert_eq!(store.undo_remove(), [(id_two, false)]);
         assert_eq!(store.clips()[0].id, id_two);
 
         // Chữ tiếng Việt dài quá 200 KB: cắt đúng biên UTF-8 và đặt `cut = true`.
@@ -2375,7 +2454,7 @@ mod tests {
         let mut store = Store::default();
         store.push(Payload::Text("a".into()), None, 1);
         let id = store.clips()[0].id;
-        store.edit_pin(Cmd::Drop(id), |_| panic!("Ghi nhầm kho ghim")).unwrap();
+        store.edit_pin(Cmd::Drop(vec![id]), |_| panic!("Ghi nhầm kho ghim")).unwrap();
         store.edit_pin(Cmd::Undo, |_| panic!("Ghi nhầm kho ghim")).unwrap();
         store.edit_pin(Cmd::Pin(id), |s| save_pins(&alt, s, true, &mut None)).unwrap();
         for _ in 0..2 {

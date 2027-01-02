@@ -46,21 +46,55 @@ pub fn ago(from: Unix, now: Unix) -> String {
     }
 }
 
+impl crate::config::ClockConfig {
+    pub fn hm(&self, hour: u8, minute: u8) -> String {
+        self.time(hour, minute, None)
+    }
+
+    pub fn time(&self, hour: u8, minute: u8, second: Option<u8>) -> String {
+        use std::fmt::Write;
+        let h = if self.twelve_hour { (hour + 11) % 12 + 1 } else { hour };
+        let mut out = format!("{h:02}:{minute:02}");
+        if let Some(s) = second {
+            let _ = write!(out, ":{s:02}");
+        }
+        if self.twelve_hour {
+            out.push_str(if hour < 12 { crate::t!(" SA", " AM") } else { crate::t!(" CH", " PM") });
+        }
+        out
+    }
+}
+
+#[test]
+fn clock_periods_and_rollover() {
+    let mut cfg = crate::config::ClockConfig::default();
+    assert_eq!(cfg.hm(0, 5), "00:05");
+    cfg.twelve_hour = true;
+    assert_eq!(cfg.hm(0, 5), "12:05 SA");
+    assert_eq!(cfg.hm(12, 45), "12:45 CH");
+    assert_eq!(cfg.time(23, 59, Some(3)), "11:59:03 CH");
+    let now = Clock { hour: 23, minute: 59, ..Default::default() };
+    assert_eq!(reset_time(&now, &cfg, 60), format!("12:00 SA {}", weekday(1)));
+}
+
 /// Mốc làm mới theo giờ địa phương: `"15:15"` nếu trong ngày, `"09:00 thứ 2"` nếu khác ngày.
 pub fn reset(now: &Clock, at: Unix) -> String {
+    reset_time(now, &Default::default(), at)
+}
+
+pub fn reset_time(now: &Clock, cfg: &crate::config::ClockConfig, at: Unix) -> String {
     // shortcut: giả định múi giờ không đổi giờ mùa hè giữa `now` và `at` (tối đa 7 ngày); cần xử lý DST nếu hỗ trợ vùng đổi giờ.
     let now_sec_in_day = i64::from(now.hour) * HOUR + i64::from(now.minute) * MINUTE + now.unix.rem_euclid(MINUTE);
     let midnight = now.unix.saturating_sub(now_sec_in_day);
     let rel = at.saturating_sub(midnight);
     let day_diff = rel.div_euclid(DAY);
     let sec = rel.rem_euclid(DAY);
-    let hh = sec / HOUR;
-    let mm = (sec % HOUR) / MINUTE;
+    let time = cfg.hm((sec / HOUR) as u8, (sec % HOUR / MINUTE) as u8);
     if day_diff == 0 {
-        format!("{hh:02}:{mm:02}")
+        time
     } else {
         let w = (i64::from(now.weekday) + day_diff).rem_euclid(7) as u8;
-        format!("{hh:02}:{mm:02} {}", weekday(w))
+        format!("{time} {}", weekday(w))
     }
 }
 

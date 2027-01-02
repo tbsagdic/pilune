@@ -93,6 +93,10 @@ pub enum Pill {
     /// 5. Đã chép ảnh chụp màn hình. Bấm để mở lại phần vẽ từ bản lịch sử.
     Converted(String),
     SnapCopied(crate::snap::CopiedShot),
+    /// A screen recording counts down, runs or is paused.
+    Recording,
+    /// Its file is ready. Click to play it, or drag it out.
+    Recorded(DownloadDone),
     /// Đang tải file từ trình duyệt. Đứng sau tin quan trọng hơn, trước nhạc trong 5 giây đầu rồi nhường nhạc.
     Download(Vec<ActiveDownload>),
     /// Đang kéo file từ Explorer tới pill.
@@ -117,6 +121,8 @@ impl Pill {
                 | Pill::DownloadDone(_)
                 | Pill::Converted(_)
                 | Pill::SnapCopied(_)
+                | Pill::Recording
+                | Pill::Recorded(_)
         )
     }
 
@@ -277,6 +283,16 @@ impl<'a> BarItem<'a> {
     }
 }
 
+/// What the optional browser extension sends about the YouTube video being played.
+#[derive(Clone, Debug, Default)]
+pub struct Youtube {
+    /// Set up in Settings. Nothing listens before that.
+    pub ready: bool,
+    /// The recording it last spoke about.
+    pub track: Option<u64>,
+    pub frame: Option<Pic>,
+}
+
 pub struct App {
     /// Windows swipe and tap preferences for three and four fingers, if connected.
     pub touchpad: Option<[bool; 4]>,
@@ -359,11 +375,14 @@ pub struct App {
     pub tray_kill_confirm: Option<TrayId>,
     media_apps: Vec<(String, bool)>,
     pub media: Option<Media>,
+    pub youtube: Youtube,
     pub contexts: Contexts,
     pub trees: Trees,
     /// Đã lọc và xếp theo mục 4.3. `None` là không có nguồn.
     pub agents: Option<Vec<Agent>>,
     pub quotas: Vec<Quota>,
+    /// The tool whose sign-in is open in the browser.
+    pub quota_sign_in: Option<Tool>,
     pub notices: Vec<Notice>,
     /// Chế độ chọn trên trang Thông báo; `None` là bình thường.
     pub notices_picked: Option<std::collections::HashSet<u32>>,
@@ -371,6 +390,8 @@ pub struct App {
     pub sending: Option<u32>,
 
     pub sample: Sample,
+    pub meters: crate::meters::Meters,
+    pub(crate) peek: crate::peek::State,
     pub cpu_history: VecDeque<u8>,
     pub gpu_history: VecDeque<u8>,
     pub ram_history: VecDeque<u8>,
@@ -406,9 +427,12 @@ pub struct App {
     pub new_todo: Option<u32>,
     pub todo_pin: Option<TodoPin>,
     todo_pin_screen: Option<String>,
+    pub modes: crate::modes::State,
     pub layout: crate::layout::State,
     /// Lời bài hát đang đệm trong RAM.
     pub lyrics: LyricsState,
+    pub music_timer: crate::music_timer::MusicTimer,
+    pub record: crate::record::State,
     pub drawer: crate::drawer::State,
     /// Trạng thái bìa album động đang đệm trong RAM.
     pub artwork: ArtworkState,
@@ -523,6 +547,8 @@ pub(crate) struct State {
     lowest_battery: u8,
     /// Lúc thanh tự ẩn hiện ra, và lúc nó trượt đi.
     bar_windows: Vec<(MonitorId, bool, Rect)>,
+    /// The display of the last window in use, for a bar that follows it.
+    in_use: MonitorId,
     bar_pending: Vec<(MonitorId, bool, Rect)>,
     bar_settle: Option<Ms>,
     bar_show: Option<Ms>,
@@ -629,6 +655,7 @@ impl App {
             tray_kill_confirm: None,
             media_apps: vec![],
             media: None,
+            youtube: Youtube::default(),
             contexts: Contexts::new(),
             trees: Trees::default(),
             agents: None,
@@ -636,11 +663,14 @@ impl App {
             terminal_shells: None,
             terminal_alert: None,
             quotas,
+            quota_sign_in: None,
             notices: Vec::new(),
             notices_picked: None,
             reply_values: Vec::new(),
             sending: None,
             sample: Sample::default(),
+            meters: crate::meters::Meters::default(),
+            peek: Default::default(),
             cpu_history: VecDeque::with_capacity(HISTORY),
             gpu_history: VecDeque::with_capacity(HISTORY),
             ram_history: VecDeque::with_capacity(HISTORY),
@@ -668,8 +698,11 @@ impl App {
             new_todo: None,
             todo_pin: None,
             todo_pin_screen: None,
+            modes: Default::default(),
             layout: Default::default(),
             lyrics: LyricsState::default(),
+            music_timer: Default::default(),
+            record: Default::default(),
             drawer: crate::drawer::State::default(),
             artwork: ArtworkState::default(),
             discord: Default::default(),
@@ -726,6 +759,7 @@ impl App {
                 charge_id: 0,
                 lowest_battery: 100,
                 bar_windows: vec![],
+                in_use: 0,
                 bar_pending: vec![],
                 bar_settle: None,
                 bar_show: None,
@@ -791,11 +825,14 @@ impl App {
             }
             Msg::Event(Event::Clock(c)) => {
                 self.on_clock(now, c, &mut fx);
+                self.resume_mode(&mut fx);
+                self.schedule_modes(&mut fx);
                 self.advance_timers(now, &mut fx);
             }
             Msg::Event(Event::Suspended(on)) => {
                 self.state.suspended = true;
                 self.advance_timers(now, &mut fx);
+                if on { self.record_sleep(now, &mut fx); }
                 self.state.suspended = on;
             }
             Msg::Event(Event::Away(true)) => {
@@ -872,7 +909,9 @@ impl App {
             }
             Msg::Event(Event::Media(media)) => {
                 // Hủy lệnh tua của bài cũ trước khi xét hạn gửi.
+                let before = self.media.clone();
                 self.on_media(now, media);
+                self.music_timer_song(now, before.as_ref(), &mut fx);
                 self.advance_timers(now, &mut fx);
             }
             Msg::Event(ev) => {
@@ -911,6 +950,7 @@ impl App {
             self.detail = None;
             fx.push(Effect::WatchDetail(self.desktop_cpu().then_some(Tab::Cpu)));
         }
+        self.sync_peek(now, &mut fx);
         self.sync_tuck(now);
         self.sync_lyrics(&mut fx);
 
@@ -1038,15 +1078,19 @@ impl App {
                 .map(|at| (active_dl.as_slice(), at));
             self.state.pill.resolve(
                 now,
-                self.state.power_timer.map(|(plan, total)| Pill::PowerTimer {
+                self.record.is_on().then_some(Pill::Recording).or_else(|| self.state.power_timer.map(|(plan, total)| Pill::PowerTimer {
                     plan, total, warning: plan.at - self.unix() <= 60,
-                }),
+                })),
                 self.saved.timer.as_ref(),
                 crate::widget::days::pill_event(self),
                 dl,
-                self.media.as_ref(),
+                self.media.as_ref().filter(|m| self.config.music.videos_on_pill || !m.video),
             )
         };
+        // News that arrives under a resting pointer waits too, like news the pointer comes to.
+        if self.state.pill_hovered.is_some() && !self.panel_open() && self.pill.is_news() {
+            self.state.pill.pause_active(now);
+        }
         if self.shelf_drag || (!self.state.hover_voice && self.pill.is_news() && !matches!(&self.pill, Pill::Notice(n) if !n.toast.buttons.is_empty())) {
             self.state.hover_open = None;
         }
@@ -1062,19 +1106,24 @@ impl App {
             if self.state.hidden_pill == self.bar_up { self.reveal_hidden_pill(); }
             self.state.hidden_once = None;
         }
-        if !self.config.bar.auto_hide.enabled() && self.state.hidden_once.is_none() {
+        if !self.bar_slides() && self.state.hidden_once.is_none() {
             (self.bar_up, self.state.bar_near) = (None, None);
             (self.state.bar_show, self.state.bar_hide) = (None, None);
             return;
         }
         let of_bar = |o: &&Open| !self.apart_on(o.monitor) || !matches!(o.place, Place::Chat | Place::Panel(_) | Place::Menu(Menu::Pill));
-        let near = self.state.bar_near.or(self.state.pill_hovered.filter(|&i| !self.apart_on(i)));
-        let held = (self.open.as_ref().filter(of_bar).map(|o| o.monitor))
+        let can_visit = |&i: &MonitorId| self.config.bar.auto_hide.enabled()
+            || self.state.hidden_once == Some(i) || self.bar_elsewhere(i);
+        let near = self.state.bar_near.or(self.state.pill_hovered.filter(|&i| !self.apart_on(i))).filter(can_visit);
+        let held = (self.open.as_ref().filter(|o| of_bar(o) || self.bar_elsewhere(o.monitor)).map(|o| o.monitor))
             .or(self.sorting.as_ref().and_then(|s| s.bar))
             .or(self.app_sorting.as_ref().map(|s| s.monitor))
             .or(self.group_sorting.as_ref().map(|s| s.monitor))
-            .or(near.filter(|&mon| self.bar_up == Some(mon)));
+            .or(near.filter(|&mon| self.bar_up == Some(mon)))
+            .filter(can_visit);
+        self.bar_up = self.bar_up.filter(can_visit);
         let State { bar_show, bar_hide, .. } = &mut self.state;
+        if self.bar_up.is_none() { *bar_hide = None; }
         if near.is_none() {
             *bar_show = None;
         }
@@ -1108,6 +1157,32 @@ impl App {
             && !self.state.bar_windows.iter().any(|&(i, max, _)| i == mon && max)))
     }
 
+    /// The bar slides at the edge: it hides by itself, or it follows the display in use.
+    pub fn bar_slides(&self) -> bool {
+        self.config.bar.auto_hide.enabled() || (self.config.bar.follow_display
+            && (0..self.monitors.len()).filter(|&i| self.has_bar(i)).nth(1).is_some())
+    }
+
+    /// This bar waits at the edge because another display is in use.
+    fn bar_elsewhere(&self, mon: MonitorId) -> bool {
+        self.config.bar.follow_display && self.has_bar(mon) && mon != self.followed_display()
+    }
+
+    fn followed_display(&self) -> MonitorId {
+        let active = self.state.in_use;
+        if active < self.monitors.len() && self.has_bar(active) { active } else { self.first_bar() }
+    }
+
+    /// The pointer pulled out a bar that will slide back.
+    pub fn bar_visits(&self, mon: MonitorId) -> bool {
+        self.config.bar.auto_hide.enabled() || (self.bar_elsewhere(mon) && self.bar_up == Some(mon))
+    }
+
+    /// The bar drops its glass while a maximized window fills this display.
+    pub fn bar_solid(&self, mon: MonitorId) -> bool {
+        self.config.bar.solid_maximized && self.state.bar_windows.iter().any(|&(id, max, _)| id == mon && max)
+    }
+
     /// Only mask a maximized frame that actually meets the reserved work area.
     pub fn corner_frame(&self, mon: MonitorId) -> Option<Rect> {
         use crate::config::{Edge, Shape};
@@ -1137,7 +1212,9 @@ impl App {
         // Trên app toàn màn hình thì chế độ chạm mép đã lo việc ẩn hiện.
         let covered = self.fullscreen.get(mon).copied().unwrap_or(false);
         use crate::config::AutoHide;
-        if self.bar_focus == Some(mon) || self.bar_up == Some(mon) || covered { return false; }
+        if self.bar_focus == Some(mon) || self.bar_up == Some(mon) { return false; }
+        if self.bar_elsewhere(mon) { return true; }
+        if covered { return false; }
         if self.state.hidden_once == Some(mon) { return true; }
         match self.config.bar.auto_hide {
             AutoHide::Never => false,
@@ -1164,6 +1241,7 @@ impl App {
 
     /// Pill đang thu lại còn một vạch trên màn hình này. Nằm giữa thanh thì thanh hiện là nó hiện theo.
     pub fn pill_tucked(&self, mon: MonitorId) -> bool {
+        if self.bar_elsewhere(mon) && self.bar_tucked(mon) { return true; }
         if self.apart_on(mon) {
             self.state.hidden_pill == Some(mon) || (!self.config.pill.reserve_space && self.tucked)
         } else {
@@ -1173,6 +1251,7 @@ impl App {
 
     /// Pill tự ẩn thì hiện khi có thứ mới, khi đang được dùng, rồi tự thu vào mép cho khỏi che app.
     fn sync_tuck(&mut self, now: Ms) {
+        use crate::config::MediaReveal;
         let pill = &self.config.pill;
         let separate = (0..self.monitors.len()).any(|i| self.apart_on(i));
         let attached = (0..self.monitors.len()).any(|i| !self.apart_on(i));
@@ -1191,9 +1270,14 @@ impl App {
                     ..
                 })
             )
-            || (pill.stay_for_music && self.media.as_ref().is_some_and(|m| m.playing));
+            || (pill.stay_for_music == MediaReveal::Always && self.media.as_ref().is_some_and(|m| m.playing && (self.config.music.videos_on_pill || !m.video)));
         // Đổi dáng cũng hiện ra, để người dùng thấy dáng vừa chọn.
-        let topic = Some((self.pill.topic(), self.waiting, pill.shape));
+        // Ignore track changes and both playback transitions without hiding the player on manual reveal.
+        let topic = match (&self.pill, pill.stay_for_music) {
+            (Pill::Media(_), MediaReveal::Never) => Pill::Date.topic(),
+            _ => self.pill.topic(),
+        };
+        let topic = Some((topic, self.waiting, pill.shape));
         let fresh = std::mem::replace(&mut self.state.topic, topic) != topic;
         if used {
             (self.tucked, self.state.tuck_at) = (false, None);
@@ -1206,6 +1290,15 @@ impl App {
         }
     }
 
+    pub fn lyric_delay(&self, id: u64) -> i64 {
+        self.saved.lyric_delays.iter().find(|(key, _)| *key == id)
+            .map_or(0, |(_, delay)| (*delay).clamp(-120_000, 120_000))
+    }
+
+    pub fn lyric_position(&self, m: &Media, id: u64, now: Ms) -> Ms {
+        lyrics::media_position(m, now).saturating_add_signed(-self.lyric_delay(id))
+    }
+
     /// Câu lời đang hát ở thời điểm hiện tại. `None` khi tắt lời, không có lời, trước câu đầu hoặc đoạn không lời.
     pub fn current_lyric(&self) -> Option<&str> {
         if !self.config.music.lyrics {
@@ -1213,7 +1306,8 @@ impl App {
         }
         let m = self.media.as_ref()?;
         let key = lyrics::track_key(m)?;
-        let pos = lyrics::media_position(m, self.now);
+        if lyrics::media_position(m, self.now) < self.lyric_delay(key.id()).max(0) as Ms { return None; }
+        let pos = self.lyric_position(m, key.id(), self.now);
         self.lyrics.get(&key)?.as_ref()?.line_at_script(pos, self.config.music.lyrics_script)
     }
 
@@ -1229,7 +1323,7 @@ impl App {
     pub fn lyric_for_width(&self) -> Option<&str> {
         let m = self.media.as_ref().filter(|_| self.config.music.lyrics)?;
         let song = self.lyrics.get(&lyrics::track_key(m)?)?.as_ref()?;
-        if song.rests_at(lyrics::media_position(m, self.now)) {
+        if song.rests_at(self.lyric_position(m, lyrics::track_key(m)?.id(), self.now)) {
             return None;
         }
         song.typical_text(self.config.music.lyrics_script)
@@ -1315,8 +1409,12 @@ impl App {
         if !self.config.music.lyrics || self.away || self.pill_hidden() {
             return (false, false);
         }
-        let (mut pill, mut page) = (false, false);
+        let mut pill = self.tile_visible("lyrics");
+        let mut page = false;
+        let chip = self.config.bar.zones().into_iter().flatten().any(|id| id == "lyrics");
         for mon in 0..self.monitors.len().max(1) {
+            pill |= chip && self.has_bar(mon) && !self.bar_tucked(mon)
+                && self.fullscreen.get(mon) != Some(&true) && self.cluster_enabled(mon, "lyrics");
             if !self.lyric_screen(mon) {
                 continue;
             }
@@ -1342,11 +1440,9 @@ impl App {
         // Nạp trước cả khi bảng chính đang che pill. Chỉ hẹn câu kế cho nơi thực sự hiện lời.
         if self.config.music.lyrics && !self.away && !self.pill_hidden()
             && let Some(m) = self.media.as_ref().filter(|m| m.playing)
-            && (if self.config.pill.pages.iter().any(|p| p.id == "lyrics") {
-                (0..self.monitors.len().max(1)).any(|i| self.lyric_screen(i))
-            } else {
-                self.lyric_views() != (false, false)
-            })
+            && (self.lyric_views() != (false, false)
+                || self.config.pill.pages.iter().any(|p| p.id == "lyrics")
+                    && (0..self.monitors.len().max(1)).any(|i| self.lyric_screen(i)))
             && let Some(key) = lyrics::track_key(m)
             && let Some(ask) = self.lyrics.request_if_needed(key)
         {
@@ -1365,8 +1461,9 @@ impl App {
         let lyr = self.lyrics.get(&key)?.as_ref()?;
         if lyr.plain { return None; }
         let pos = lyrics::media_position(m, now);
-        let idx = lyr.lines.partition_point(|l| l.at <= pos);
-        let at = lyr.lines.get(idx)?.at;
+        let delay = self.lyric_delay(key.id());
+        let idx = lyr.lines.partition_point(|l| l.at.saturating_add_signed(delay) <= pos);
+        let at = lyr.lines.get(idx)?.at.saturating_add_signed(delay);
         (m.length == 0 || at <= m.length).then(|| now.max(m.at).saturating_add((at - pos).saturating_mul(1000).div_ceil(u64::from(m.rate_milli.max(1)))))
     }
 
@@ -1387,7 +1484,7 @@ impl App {
         let Some(Some(lyr)) = self.lyrics.get(&key) else { return };
         match action {
             Scroll(step) => {
-                let pos = lyrics::media_position(m, self.now);
+                let pos = self.lyric_position(m, key.id(), self.now);
                 let from = self.lyrics.preview.unwrap_or_else(|| lyr.active_rows(pos).start);
                 let to = from.saturating_add_signed(-(step as isize)).min(lyr.lines.len().saturating_sub(1));
                 self.lyrics.resume = (!lyr.plain).then(|| self.now.saturating_add(4500));
@@ -1407,9 +1504,22 @@ impl App {
                 fx.push(Effect::Copy(text));
                 self.lyrics.menu = None;
             }
+            Sync(id, line) if id == key.id() && !lyr.plain => {
+                let delay = if let Some(i) = line {
+                    let Some(line) = lyr.lines.get(i) else { return };
+                    let now = lyrics::media_position(m, self.now);
+                    if line.text.trim().is_empty() || now.abs_diff(line.at) > 120_000 { return; }
+                    now as i64 - line.at as i64
+                } else { 0 };
+                self.saved.lyric_delays.retain(|(track, _)| *track != id);
+                self.saved.lyric_delays.truncate(99);
+                if delay != 0 { self.saved.lyric_delays.insert(0, (id, delay)); }
+                self.lyrics.follow();
+                fx.push(Effect::Save(Box::new(self.saved.clone())));
+            }
             Seek(id, i) if id == key.id() && !lyr.plain && m.can_seek && m.length > 0 => {
                 let Some(line) = lyr.lines.get(i) else { return };
-                let at = line.at.min(m.length);
+                let at = line.at.saturating_add_signed(self.lyric_delay(id)).min(m.length);
                 self.lyrics.follow();
                 if let Some(m) = &mut self.media {
                     (m.position, m.at) = (at, self.now);
@@ -1483,6 +1593,9 @@ impl App {
             } else if self.open.is_none() && let Pill::Notice(n) = &self.pill && !n.toast.buttons.is_empty() {
                 self.set_open(Some(Open { monitor: mon, place: Place::Panel(Page::Reply(n.id)), held: false }), fx);
             } else if self.config.pill.open_by == OpenBy::Hover && !self.pill.is_news() {
+                if (self.release_hint_on(mon) && matches!(self.pill, Pill::Date)) || self.update_hint() {
+                    self.select_page(0);
+                }
                 self.set_open(Some(Open { monitor: mon, place: Place::Panel(Page::Home), held: false }), fx);
             }
         }
@@ -1512,6 +1625,8 @@ impl App {
         self.control_tick(now, fx);
         self.coding_tick(now, fx);
         self.widgets_tick(now, fx);
+        self.music_timer_tick(now, fx);
+        self.record_tick(now, fx);
         self.procs.tick(now);
         if let Some(tm) = &mut self.taskmgr {
             tm.tick(now);
@@ -1604,11 +1719,7 @@ impl App {
     pub fn bar_time(&self) -> String {
         let c = self.clock;
         let cfg = &self.config.clock;
-        let hour = if cfg.twelve_hour { (c.hour + 11) % 12 + 1 } else { c.hour };
-        let mut time = format!("{hour:02}:{:02}", c.minute);
-        if cfg.seconds { time.push_str(&format!(":{:02}", self.unix().rem_euclid(60))); }
-        if cfg.twelve_hour { time.push_str(if c.hour < 12 { crate::t!(" SA", " AM") } else { crate::t!(" CH", " PM") }); }
-        time
+        cfg.time(c.hour, c.minute, cfg.seconds.then(|| self.unix().rem_euclid(60) as u8))
     }
 
     /// Today in the calendar shown instead of the Gregorian one, or beside it when `both`.
@@ -1695,6 +1806,7 @@ impl App {
         }
         if let Some((_, _, Some(at))) = self.start.pin_drag && at > now { consider(at); }
         if let Some(s) = &self.switch && s.show_at > now { consider(s.show_at); }
+        if let Some(at) = self.peek_deadline(now) { consider(at); }
         let bar_clock = || (self.config.bar.shows("time") || self.side_of("clock").is_some())
             && !self.away && self.monitors.iter().enumerate().any(|(i, _)| {
                 self.has_bar(i) && !self.bar_tucked(i) && !self.fullscreen.get(i).copied().unwrap_or(false)
@@ -1721,6 +1833,8 @@ impl App {
             self.sweep.until,
             self.sweep.expires,
             self.widgets_wake(now),
+            self.music_timer_wake(now),
+            self.record_wake(now),
             self.procs.next_wake(),
             self.taskmgr.as_ref().and_then(|tm| tm.next_wake()),
         ]
@@ -1984,6 +2098,7 @@ impl App {
         }
         self.folder.pinned_icons.retain(|path, _| cfg.apps.folders.contains(path));
         self.config = cfg;
+        self.schedule_modes(fx);
         if self.state.has_clock {
             self.follow_daylight(fx);
         }
@@ -2063,6 +2178,8 @@ impl App {
             self.shelf_drag = false;
         }
         self.monitors = list;
+        if self.state.in_use >= count { self.state.in_use = self.first_bar(); }
+        if self.bar_up.is_some_and(|i| i >= count) { self.bar_up = None; }
         self.fullscreen.resize(count, false);
         if self.themes.len() > count {
             self.themes.truncate(count);
@@ -2327,6 +2444,7 @@ impl App {
                 }
             }
             Event::PinFolders(paths) => self.pin_folders(paths, fx),
+            Event::FolderPicked(section, key, path) => self.folder_picked(section, key, path, fx),
             Event::FolderRead(seq, entries) => self.folder.finish(seq, entries),
             Event::Shelf(list, changes) => self.update_shelf(list, changes, fx),
             Event::FilePreview(id, body) => {
@@ -2334,6 +2452,7 @@ impl App {
                     *preview = body;
                 }
             }
+            Event::ModeSnapshot(snapshot) => self.apply_mode(*snapshot, fx),
             Event::Spots(spots) => self.layout_read(now, spots, fx),
             Event::LyricsFailed(key) => {
                 if self.lyrics.pending.as_ref() == Some(&key) { self.lyrics.fail(key); }
@@ -2424,6 +2543,7 @@ impl App {
             | Event::DrawerDockedFullscreen { .. } => self.drawer_on_event(ev, fx),
             Event::Settings(data) => fx.extend(crate::settings::event(self, data)),
             Event::Snap(ev) => self.on_snap_event(now, ev, fx),
+            Event::Record(heard) => self.record_heard(now, heard, fx),
             Event::Copied(code, true) => {
                 let shown = self.state.pill.code() == Some(code.as_str());
                 if shown {
@@ -2519,6 +2639,9 @@ impl App {
                 let before: Vec<_> = self.apps.iter().flat_map(|a| &a.windows).map(|w| w.id).collect();
                 let changed = self.focus.is_some() && front_key(&list) != front_key(&self.state.raw_apps);
                 self.on_apps(list, fx);
+                if let Some(w) = self.apps.iter().flat_map(|a| &a.windows).find(|w| w.active) {
+                    self.state.in_use = w.monitor;
+                }
                 self.drawer_after_apps(fx);
                 if changed {
                     self.focus_front(fx);
@@ -2610,6 +2733,7 @@ impl App {
                 self.net = net;
             }
             Event::DesktopFront(front) => self.desktop_front = front,
+            Event::ForegroundMaximized => {}
             Event::BarWindows(list) => {
                 self.state.bar_pending = list;
                 self.state.bar_settle = Some(now.saturating_add(BAR_SETTLE_MS));
@@ -2652,6 +2776,7 @@ impl App {
                 }
             }
             Event::Battery(b) => {
+                crate::widget::machine::charge::check(self, now, self.battery, b);
                 match (self.battery, b) {
                     (Some(old), Some(new)) if old.charging != new.charging => {
                         self.state.lowest_battery = new.percent;
@@ -2723,6 +2848,11 @@ impl App {
             Event::Quota(tool, list) => {
                 self.on_quota(tool, list, fx);
             }
+            Event::QuotaSignInDone(tool) => {
+                if self.quota_sign_in == Some(tool) {
+                    self.quota_sign_in = None;
+                }
+            }
             Event::Sample(sample) => {
                 self.on_sample(now, sample, fx);
             }
@@ -2740,6 +2870,30 @@ impl App {
                 if let Some(tm) = &mut self.taskmgr {
                     tm.on_data(now, data, fx);
                 }
+            }
+            Event::YoutubeReady(ready) => {
+                self.youtube = Youtube { ready, ..Default::default() };
+            }
+            Event::Sticks(list) => {
+                if self.control.ejecting.as_ref().is_some_and(|l| !list.iter().any(|s| s.letter == *l)) {
+                    self.control.ejecting = None;
+                }
+                self.control.sticks = list;
+            }
+            Event::SoundsFailed => self.sounds_failed(now),
+            Event::Quiet(on) => self.quiet_changed(on, fx),
+            Event::Ejected(letter, result) => {
+                if self.control.ejecting.as_ref().is_some_and(|pending| *pending != letter) { return; }
+                self.control.ejecting = None;
+                let said = match result {
+                    Ok(()) => {
+                        self.control.sticks.retain(|s| s.letter != letter);
+                        crate::tf!("Rút được ổ {letter}", "Safe to remove {letter}")
+                    }
+                    Err(app) if !app.is_empty() => crate::tf!("{app} đang dùng ổ {letter}", "{app} is using {letter}"),
+                    Err(_) => crate::tf!("Ổ {letter} còn đang dùng", "{letter} is still in use"),
+                };
+                self.state.pill.show_said(now, said, ERROR_MS);
             }
             Event::SleepFailed => {
                 self.state.pill.show_said(now, crate::t!("Không thể đưa máy vào chế độ ngủ", "Could not put this PC to sleep").into(), ERROR_MS);
@@ -2832,6 +2986,12 @@ impl App {
     }
 
     /// Only show a uniquely identified, visible video window. Never guess a browser tab.
+    /// The browser extension sends this very recording, so its window does not stand in for the video.
+    pub fn youtube_plays(&self) -> bool {
+        let Some(media) = &self.media else { return false };
+        self.youtube.track.is_some() && self.youtube.track == crate::lyrics::track_key(media).map(|k| k.id())
+    }
+
     pub fn video_window(&self) -> Option<(&AppEntry, &crate::data::AppWindow)> {
         let media = self.media.as_ref()?;
         let title = media.title.trim();
@@ -2992,9 +3152,17 @@ impl App {
             | Action::DrawerRestack => self.drawer_on_action(mon, action, fx),
             Action::AppPageSort(carried, step) => self.sort_app_page(carried, step, fx),
             Action::BlankBar(middle) => {
-                use crate::config::BlankAction;
                 let bar = &self.config.bar;
                 let action = if middle { bar.middle_click } else { bar.double_click };
+                self.on_action(now, mon, Action::Blank(action), fx);
+            }
+            Action::Corner(index) => {
+                if self.corner_rect(mon, index).is_some() {
+                    self.on_action(now, mon, Action::Blank(self.corner_action(mon, index)), fx);
+                }
+            }
+            Action::Blank(action) => {
+                use crate::config::BlankAction;
                 let next = match action {
                     BlankAction::None => return,
                     BlankAction::Desktop => Action::Widget(crate::widget::Do::Machine(crate::widget::machine::Do::ShowDesktop)),
@@ -3018,8 +3186,8 @@ impl App {
             }
             Action::BarShow => (self.state.bar_near, self.bar_up) = (Some(mon), Some(mon)),
             Action::RevealDownload | Action::DismissDownload => {
-                if !matches!(self.pill, Pill::DownloadDone(_)) || !self.pill_visible_on(mon) { return; }
-                let Some(News::DownloadDone(done)) = self.state.pill.take_active() else { return };
+                if !matches!(self.pill, Pill::DownloadDone(_) | Pill::Recorded(_)) || !self.pill_visible_on(mon) { return; }
+                let Some(News::DownloadDone(done) | News::Recorded(done)) = self.state.pill.take_active() else { return };
                 if matches!(action, Action::RevealDownload) { fx.push(Effect::RevealFile(done.path)); }
             }
             Action::CancelPowerTimer => {
@@ -3027,9 +3195,31 @@ impl App {
                     self.state.pill.show_said(now, crate::t!("Đã huỷ", "Cancelled").into(), FEEDBACK_MS);
                 }
             }
+            Action::EventDetails { key, reminder } => {
+                let Some(event) = self.calendar_detail(key) else { return };
+                if reminder {
+                    if !matches!(&self.pill, Pill::Calendar(ev) if ev.details == Some(key)) { return; }
+                    if !self.panel_open() {
+                        self.select_page(0);
+                        self.on_action(now, mon, Action::Open(Place::Panel(Page::Home)), fx);
+                    }
+                } else if !self.panel_open() && !matches!(self.open, Some(Open { place: Place::Card(Card::Widget("calendar")), .. })) {
+                    let (y, m, d) = crate::widget::time::date_of(event.start_day);
+                    self.on_action(now, mon, Action::Open(Place::Card(Card::Widget("calendar"))), fx);
+                    self.widget_do(now, crate::widget::Do::Time(crate::widget::time::Do::PickDay(y, m, d)), fx);
+                }
+                let expanded = &mut self.widgets.time.expanded_event;
+                *expanded = (*expanded != Some((key, reminder))).then_some((key, reminder));
+            }
             Action::PillClick => {
                 self.state.hover_open = None;
                 self.state.hover_close = None;
+                if !self.panel_open() && let Pill::Calendar(ev) = &self.pill && let Some(key) = ev.details
+                    && self.calendar_detail(key).is_some()
+                {
+                    self.on_action(now, mon, Action::EventDetails { key, reminder: true }, fx);
+                    return;
+                }
                 if let Some(id) = self.reply_id() {
                     self.set_open(Some(Open { monitor: mon, place: Place::Panel(Page::Reply(id)), held: true }), fx);
                     return;
@@ -3046,7 +3236,7 @@ impl App {
                 let retry = matches!(&self.pill, Pill::Said(s)
                     if copy_failed(|vi, en| s == vi || s == en || s == crate::lang::label(vi, en)))
                     && self.state.pill.code().is_some();
-                if !self.panel_open() && (self.pill.is_news() || retry) && !matches!(self.pill, Pill::PowerTimer { .. }) && self.pill_visible_on(mon) {
+                if !self.panel_open() && (self.pill.is_news() || retry) && !matches!(self.pill, Pill::PowerTimer { .. } | Pill::Recording) && self.pill_visible_on(mon) {
                     // Mã còn trên pill tới khi chép xong, để bấm lại được nếu app khác đang giữ clipboard.
                     if let Some(code) = self.state.pill.code() {
                         fx.push(Effect::CopyText(code.into()));
@@ -3091,6 +3281,7 @@ impl App {
                                 self.set_open(Some(Open{monitor:mon,place:Place::Card(Card::Widget("calendar")),held:true}),fx);
                             }
                             News::Converted(_,path) => fx.push(Effect::RevealFile(path)),
+                            News::Recorded(file) => fx.push(Effect::OpenFile(file.path)),
                             News::SnapCopied(crate::snap::CopiedShot::Clip(..)) => {
                                 self.set_open(Some(Open { monitor: mon, place: Place::Panel(Page::Clips), held: true }), fx);
                             }
@@ -3194,11 +3385,10 @@ impl App {
                 if machine_tab(&self.open) == Some(Tab::Procs) && self.procs.back() {
                     return;
                 }
-                if matches!(self.open, Some(Open { place: Place::Panel(Page::Clips), .. }))
-                    && self.coding.clip_ui.preview.is_some()
-                {
-                    self.coding.clip_ui.preview = None;
-                    return;
+                if matches!(self.open, Some(Open { place: Place::Panel(Page::Clips), .. })) {
+                    let ui = &mut self.coding.clip_ui;
+                    if ui.preview.take().is_some() { return; }
+                    if !ui.picked.is_empty() { return ui.picked.clear(); }
                 }
                 let next = match &self.open {
                     Some(Open { monitor, place: Place::Card(Card::Control(page)), held }) if *page != ControlPage::Main => {
@@ -3669,10 +3859,14 @@ impl App {
                     self.chat.act(a, fx)
                 }
             }
+            Action::Hot(Hot::Mode(index)) => {
+                if let Some(m) = self.config.modes.get(index) { self.toggle_mode(m.id, fx); }
+            }
             Action::Hot(Hot::Snap) => {
                 self.set_open(None, fx);
-                fx.push(Effect::Snap(crate::snap::Ask::Start));
+                fx.push(Effect::Snap(crate::snap::Ask::Start(true)));
             }
+            Action::Hot(Hot::Record) => self.record_do(now, crate::record::Do::Toggle, fx),
             Action::Hot(Hot::TaskManager) => {
                 self.taskmgr_open(mon, None, fx);
             }
@@ -3704,12 +3898,14 @@ impl App {
                     s.hover = id;
                 }
             }
+            Action::Peek(id) => self.peek_over(now, id),
             Action::SwitchDesktop => self.switch_desktop(fx),
             Action::SwitchClick(id) => self.switch_click(id, fx),
             Action::PortOpen(_)
             | Action::PortKill(_)
             | Action::ContainerRun(..)
             | Action::Url(_)
+            | Action::PluginPost(..)
             | Action::Copy(_)
             | Action::ClipCopy(_)
             | Action::ClipDrop(_)
@@ -3743,7 +3939,9 @@ impl App {
                 self.set_open(None, fx);
                 fx.push(Effect::Snap(crate::snap::Ask::Reopen(path)));
             }
-            Action::Set(_) | Action::Awake(_) | Action::Sys(_) => self.control_do(mon, action, fx),
+            Action::Set(_) | Action::Awake(_) | Action::Quiet(_) | Action::Sys(_) | Action::Eject(_) => self.control_do(mon, action, fx),
+            Action::ToggleMode(id) => self.toggle_mode(id, fx),
+            Action::Preset(what) => self.preset(what, fx),
             Action::Bt(what) => self.bt_do(now, what, fx),
             Action::Wifi(what) => self.wifi_do(what, fx),
             Action::StatusClick => {
@@ -3751,8 +3949,10 @@ impl App {
             }
             Action::NextKeyboard => fx.push(Effect::NextKeyboard),
             Action::Scroll(steps) => self.scroll_volume(now, steps.saturating_mul(2), fx),
-            Action::BarWheel(id, steps, ctrl, shift) => {
+            Action::BarWheel(id, steps, ctrl, shift, touchpad) => {
                 if !self.config.bar.wheel || steps == 0 { return; }
+                let turned = if touchpad { self.config.bar.touchpad_reverse } else { self.config.bar.wheel_reverse };
+                let steps = if turned { steps.saturating_neg() } else { steps };
                 let delta = steps.saturating_mul(if shift { 1 } else { 2 });
                 if ctrl {
                     fx.push(Effect::WheelLight(mon, delta));
@@ -3809,6 +4009,8 @@ impl App {
                     fx.push(Effect::AppMedia(id.clone(), key));
                 }
             }
+            Action::Record(what) => self.record_do(now, what, fx),
+            Action::MusicTimer(what) => self.set_music_timer(now, what),
             Action::Media(key) => {
                 fx.push(Effect::Media(key));
             }
@@ -3896,6 +4098,13 @@ impl App {
                 }
                 self.sending = Some(id);
                 fx.push(Effect::InvokeNotice(Box::new(n.clone()),index,values));
+            }
+            Action::NoticeClick(POPUP_NOTICE) => {
+                // App popups and digests have no Windows toast ID. Use the same action as the collapsed pill.
+                if matches!(&self.pill, Pill::Notice(n) if n.id == POPUP_NOTICE) && self.pill_visible_on(mon) {
+                    self.set_open(None, fx);
+                    self.on_action(now, mon, Action::PillClick, fx);
+                }
             }
             Action::NoticeClick(id) => {
                 self.state.pill.retain_notices(|n| n.id != id);
@@ -4156,6 +4365,12 @@ impl App {
                 }
                 fx.push(Effect::EditConfig(Edit::CleanZones(self.config.ram.zones.clone())));
             }
+            Action::QuotaSignIn(tool) => {
+                if self.quota_sign_in.is_none() && tool.signs_in() {
+                    self.quota_sign_in = Some(tool);
+                    fx.push(Effect::QuotaSignIn(tool));
+                }
+            }
             Action::AutoClean(on) => {
                 self.config.ram.auto = on;
                 fx.push(Effect::EditConfig(Edit::AutoClean(on)));
@@ -4246,6 +4461,14 @@ impl App {
     }
 
     pub(crate) fn set_open(&mut self, next: Option<Open>, fx: &mut Vec<Effect>) {
+        if self.open.as_ref().map(|o| &o.place) != next.as_ref().map(|o| &o.place) {
+            self.widgets.time.expanded_event = None;
+            if matches!(next, Some(Open { place: Place::Panel(Page::Home), held: false, .. }))
+                && matches!(&self.pill, Pill::Calendar(ev) if ev.details.is_some())
+            {
+                self.select_page(0);
+            }
+        }
         self.bar_focus = None;
         self.start.sizing = None;
         self.folder.close();
@@ -4259,6 +4482,9 @@ impl App {
         {
             self.reveal_hidden_pill();
         }
+        if !matches!(next, Some(Open { place: Place::Panel(Page::Clips), .. })) { self.coding.clip_ui.emoji = None; }
+        // A switcher that stays open would keep the keys from what opens now.
+        if self.config.start.alt_tab_stays && next.as_ref().is_some_and(|o| o.held) { self.switch = None; }
         self.shelf_ui.preview = None;
         if matches!(next, Some(Open { place: Place::Panel(Page::Notices), .. })) {
             self.state.pill_unseen.clear();
@@ -4584,12 +4810,23 @@ impl App {
         !self.away && self.state.pill.feedback() && matches!(self.pill, Pill::Volume(_) | Pill::Brightness(_) | Pill::Said(_) | Pill::Game(..))
     }
 
+    pub fn release_hint_on(&self, monitor: MonitorId) -> bool {
+        self.release_hint && monitor == 0 && !self.any_fullscreen()
+    }
+
+    pub fn update_hint(&self) -> bool {
+        matches!((&self.pill, &self.update), (Pill::Said(s), crate::update::Update::Ready(v)) if *s == crate::update::ready_notice(v))
+    }
+
     pub fn pill_visible_on(&self, monitor: MonitorId) -> bool {
         !matches!(self.pill, Pill::Notice(_) | Pill::Code { .. }) || self.notice_on(monitor)
     }
 
     pub fn notice_on(&self, monitor: MonitorId) -> bool {
         use crate::config::NoticeScreen;
+        if self.config.bar.follow_display && self.config.bar.notices_on != NoticeScreen::All {
+            return monitor == self.followed_display();
+        }
         match self.config.bar.notices_on {
             NoticeScreen::All => true,
             NoticeScreen::Main => monitor == self.first_bar(),
@@ -5626,6 +5863,7 @@ impl App {
         }
         let ram_pct = sample.ram.percent();
         push_history(&mut self.ram_history, ram_pct);
+        self.watch_meters(now, self.open.is_some());
 
         if self.config.ram.auto
             && ram_pct > 90
@@ -6554,6 +6792,19 @@ mod tests {
     }
 
     #[test]
+    fn expanded_popup_opens_the_chat_without_a_windows_toast() {
+        let mut app = mk_app();
+        let id = r"C:\Programs\Zalo\Zalo.exe";
+        app.on(0, Msg::Do(0, Action::Open(Place::Panel(Page::Home))));
+        app.on(1, Msg::Event(Event::AppPopup(id.into())));
+        let effects = app.on(2, Msg::Do(0, Action::NoticeClick(POPUP_NOTICE)));
+        assert!(effects.contains(&Effect::Launch(id.into())));
+        assert!(app.open.is_none());
+        assert!(!app.on(3, Msg::Do(0, Action::NoticeClick(POPUP_NOTICE))).iter()
+            .any(|e| matches!(e, Effect::Launch(_) | Effect::OpenNotice(_))));
+    }
+
+    #[test]
     fn a_popup_drawn_by_a_chat_app_reaches_the_pill() {
         let mut app = mk_app();
         let zalo = r"C:\Programs\Zalo\Zalo.exe";
@@ -6676,6 +6927,24 @@ mod tests {
             assert!(app.open.is_none());
             app.on(start + delay, Msg::Event(Event::Wake));
             assert!(app.panel_open());
+        }
+    }
+
+    #[test]
+    fn hovering_release_or_update_returns_to_the_actionable_home_page() {
+        for update in [false, true] {
+            let mut app = mk_app();
+            app.config.pill.pages.push(Default::default());
+            app.select_page(1);
+            if update {
+                app.on(0, Msg::Event(Event::Update(crate::update::Update::Ready("1.2.3".into()))));
+            } else {
+                app.release_hint = true;
+            }
+            app.on(1, Msg::Do(0, Action::PillEnter));
+            app.on(251, Msg::Event(Event::Wake));
+            assert!(app.panel_open());
+            assert_eq!(app.page_index(), 0);
         }
     }
 
@@ -6892,6 +7161,38 @@ mod tests {
     }
 
     #[test]
+    fn music_and_videos_bring_out_the_pill_only_when_allowed() {
+        use crate::config::{Edge, PillEdge};
+        let mut app = mk_app();
+        app.config.bar.position = Edge::Bottom;
+        app.config.pill.edge = PillEdge::Top;
+        app.config.pill.stay_for_music = crate::config::MediaReveal::Never;
+        let media = |title: &str, video| Msg::Event(Event::Media(Some(Media { title: title.into(), video, ..mk_media(true) })));
+        app.on(0, media("One", false));
+        app.on(5_000, Msg::Event(Event::Wake));
+        assert!(app.tucked && matches!(app.pill, Pill::Media(_)));
+        // Neither the next song, nor a pause, nor the song after it.
+        for (at, msg) in [(6_000, media("Two", false)), (7_000, Msg::Event(Event::Media(None))), (8_000, media("Three", true))] {
+            app.on(at, msg);
+            assert!(app.tucked, "{at}");
+        }
+        app.on(9_000, Msg::Event(Event::Notice(mk_notice(1, "Discord", "Minh", "Chào bạn"))));
+        assert!(!app.tucked, "messages still do");
+
+        // Videos kept off the pill do not hold it either. Songs still do.
+        let mut app = mk_app();
+        app.config.bar.position = Edge::Bottom;
+        app.config.pill.edge = PillEdge::Top;
+        app.config.music.videos_on_pill = false;
+        app.on(0, Msg::Event(Event::Wake));
+        app.on(5_000, media("Clip", true));
+        assert!(app.media.is_some() && matches!(app.pill, Pill::Date) && app.tucked);
+        app.on(6_000, media("Song", false));
+        app.on(60_000, Msg::Event(Event::Wake));
+        assert!(!app.tucked && matches!(app.pill, Pill::Media(_)));
+    }
+
+    #[test]
     fn a_pill_on_its_own_edge_shows_up_for_something_new_and_tucks_itself_away() {
         use crate::config::{Edge, PillEdge};
         let mut app = mk_app();
@@ -6915,7 +7216,7 @@ mod tests {
         assert!(app.tucked, "nhạc dừng thì thu vào như thường");
 
         // Tắt trong Cài đặt: bài mới thì hiện ra, cùng bài mà app nhạc báo lại vị trí thì thôi.
-        app.config.pill.stay_for_music = false;
+        app.config.pill.stay_for_music = crate::config::MediaReveal::Peek;
         app.on(11_000, Msg::Event(Event::Media(Some(mk_media(true)))));
         assert!(!app.tucked);
         app.on(16_000, wake.clone());
@@ -7006,13 +7307,43 @@ mod tests {
     }
 
     #[test]
+    fn silent_media_reveal_keeps_tracks_available_and_alerts_working() {
+        use crate::config::{AutoHide, MediaReveal, PillEdge};
+        for edge in [PillEdge::Bar, PillEdge::Bottom] {
+            let mut app = mk_app();
+            app.config.bar.auto_hide = AutoHide::Always;
+            app.config.pill.edge = edge;
+            app.config.pill.stay_for_music = MediaReveal::Never;
+            app.on(0, Msg::Event(Event::Wake));
+            app.on(5_000, Msg::Event(Event::Wake));
+            assert!(app.tucked);
+            for i in 1..=4 {
+                let media = Media { title: format!("Clip {i}"), video: true, ..mk_media(true) };
+                app.on(5_000 + i, Msg::Event(Event::Media(Some(media.clone()))));
+                assert!(app.tucked);
+                assert_eq!(app.pill, Pill::Media(media));
+            }
+            app.on(6_000, Msg::Event(Event::Media(None)));
+            assert!(app.tucked);
+            app.on(7_000, Msg::Event(Event::Media(Some(mk_media(true)))));
+            app.on(7_100, Msg::Do(0, Action::PillEnter));
+            assert!(!app.tucked && matches!(app.pill, Pill::Media(_)));
+            app.on(7_200, Msg::Do(0, Action::PillLeave));
+            app.on(13_000, Msg::Event(Event::Wake));
+            assert!(app.tucked);
+            app.on(13_100, Msg::Event(Event::Notice(mk_notice(1, "Chat", "Sam", "Hi"))));
+            assert!(!app.tucked);
+        }
+    }
+
+    #[test]
     fn temporary_hide_survives_music_until_edge_reveal() {
         use crate::config::{Edge, PillEdge};
         for edge in [PillEdge::Bar, PillEdge::Bottom] {
             let mut app = mk_app();
             app.config.bar.position = Edge::Top;
             app.config.pill.edge = edge;
-            app.config.pill.stay_for_music = true;
+            app.config.pill.stay_for_music = crate::config::MediaReveal::Always;
             let config = app.config.clone();
             app.on(0, Msg::Event(Event::Media(Some(mk_media(true)))));
             app.on(10, Msg::Do(1, Action::Open(Place::Menu(Menu::Pill))));
@@ -7078,6 +7409,40 @@ mod tests {
         app.state.bar_windows[0] = (0, true, work);
         app.fullscreen = vec![true];
         assert_eq!(app.corner_frame(0), None);
+    }
+
+    #[test]
+    fn following_the_active_window_keeps_space_and_visits_only_until_release() {
+        let mut app = mk_app();
+        let space = app.config.reserved(app.bar_edge(0));
+        app.config.bar.follow_display = true;
+        app.config.bar.reveal_delay = 0;
+        app.config.bar.notices_on = crate::config::NoticeScreen::Active;
+        let activate = |monitor| {
+            let mut w = mk_win(1, true);
+            w.monitor = monitor;
+            Msg::Event(Event::Apps(vec![mk_entry("sample", vec![w])]))
+        };
+        app.on(1, activate(1));
+        assert!(app.bar_tucked(0) && !app.bar_tucked(1));
+        assert!(app.pill_tucked(0) && app.notice_on(1));
+        assert_eq!(app.config.reserved(app.bar_edge(0)), space);
+        app.on(2, Msg::Do(0, Action::BarNear(true)));
+        assert!(app.bar_visits(0) && !app.bar_tucked(0));
+        app.on(3, Msg::Do(0, Action::Open(Place::Start)));
+        app.on(4, Msg::Do(0, Action::BarNear(false)));
+        app.on(1000, Msg::Event(Event::Wake));
+        assert!(!app.bar_tucked(0));
+        app.set_open(None, &mut vec![]);
+        app.on(1001, Msg::Event(Event::Wake));
+        app.on(2000, Msg::Event(Event::Wake));
+        assert!(app.bar_tucked(0) && app.state.bar_hide.is_none() && app.state.bar_show.is_none());
+        app.config.bar.hidden_screens = vec!["2".into()];
+        assert!(!app.bar_slides() && !app.bar_tucked(0) && app.notice_on(0));
+        app.config.bar.hidden_screens.clear();
+        app.on(2001, Msg::Event(Event::Monitors(vec![app.monitors[0].clone()])));
+        assert!(!app.bar_slides() && !app.bar_tucked(0) && !app.pill_tucked(0));
+        assert_eq!(app.bar_up, None);
     }
 
     #[test]
@@ -9065,7 +9430,7 @@ mod tests {
     fn bar_wheel_routes_and_respects_modifiers() {
         let mut app = mk_app();
         app.volume.level = 50;
-        let roll = |id: Option<&str>, ctrl, shift| Msg::Do(0, Action::BarWheel(id.map(str::to_owned), 1, ctrl, shift));
+        let roll = |id: Option<&str>, ctrl, shift| Msg::Do(0, Action::BarWheel(id.map(str::to_owned), 1, ctrl, shift, false));
         assert!(app.on(1, roll(None, false, true)).contains(&Effect::SetVolume(51)));
         assert!(app.on(2, roll(None, false, false)).contains(&Effect::SetVolume(53)));
         assert!(app.on(3, roll(Some("a"), true, true)).contains(&Effect::WheelLight(0, 1)));

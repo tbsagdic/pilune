@@ -199,7 +199,7 @@ pub(super) fn github(cx: &Cx) -> Vec<Node<Action>> {
     let mut out = Vec::new();
     if g.state == GitHubState::Unreadable {
         let msg = if g.read_at > 0 {
-            tf!("không đọc được, số lúc {}", "unavailable, as of {}", fmt::reset(&cx.app.clock, g.read_at))
+            tf!("không đọc được, số lúc {}", "unavailable, as of {}", fmt::reset_time(&cx.app.clock, &cx.app.config.clock, g.read_at))
         } else {
             t!("không đọc được", "unavailable").into()
         };

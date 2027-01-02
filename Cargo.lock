@@ -319,11 +319,12 @@ dependencies = [
 
 [[package]]
 name = "pilune"
-version = "0.2.5"
+version = "0.2.6"
 dependencies = [
  "pilune-core",
  "pilune-platform",
  "pilune-ui",
+ "rqrr",
  "serde",
  "serde_json",
  "windows",
@@ -331,7 +332,7 @@ dependencies = [
 
 [[package]]
 name = "pilune-clean"
-version = "0.2.5"
+version = "0.2.6"
 dependencies = [
  "pilune-platform",
  "windows",
@@ -339,8 +340,10 @@ dependencies = [
 
 [[package]]
 name = "pilune-core"
-version = "0.2.5"
+version = "0.2.6"
 dependencies = [
+ "base64",
+ "qrcodegen",
  "serde",
  "serde_json",
  "toml_edit",
@@ -349,7 +352,7 @@ dependencies = [
 
 [[package]]
 name = "pilune-platform"
-version = "0.2.5"
+version = "0.2.6"
 dependencies = [
  "alacritty_terminal",
  "base64",
@@ -367,7 +370,7 @@ dependencies = [
 
 [[package]]
 name = "pilune-setup"
-version = "0.2.5"
+version = "0.2.6"
 dependencies = [
  "pilune-core",
  "pilune-platform",
@@ -377,7 +380,7 @@ dependencies = [
 
 [[package]]
 name = "pilune-ui"
-version = "0.2.5"
+version = "0.2.6"
 dependencies = [
  "pilune-core",
  "serde_json",
@@ -430,6 +433,12 @@ checksum = "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
 dependencies = [
  "unicode-ident",
 ]
+
+[[package]]
+name = "qrcodegen"
+version = "1.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4339fc7a1021c9c1621d87f5e3505f2805c8c105420ba2f2a4df86814590c142"
 
 [[package]]
 name = "quote"

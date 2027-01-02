@@ -35,6 +35,7 @@ const WEB_ART_CACHE_BYTES: usize = 256 * 1024;
 
 enum Cmd {
     Signal(Signal),
+    IgnorePreviews(bool),
     PressApp(String, MediaKey),
     Press(MediaKey),
     Seek(Ms),
@@ -55,14 +56,18 @@ pub struct MediaSource {
 }
 
 impl MediaSource {
-    pub fn start(emit: Emit, decode: fn(&[u8], u32) -> Option<Pic>) -> Self {
+    pub fn start(emit: Emit, decode: fn(&[u8], u32) -> Option<Pic>, ignore_previews: bool) -> Self {
         let (tx, rx) = mpsc::channel();
         let tx_bg = tx.clone();
         let handle = thread::Builder::new()
             .name("music".into())
-            .spawn(move || run(tx_bg, rx, emit, decode))
+            .spawn(move || run(tx_bg, rx, emit, decode, ignore_previews))
             .ok();
         Self { tx, thread: handle }
+    }
+
+    pub fn ignore_previews(&self, enabled: bool) {
+        let _ = self.tx.send(Cmd::IgnorePreviews(enabled));
     }
 
     pub fn press_app(&self, id: String, key: MediaKey) {
@@ -193,6 +198,7 @@ fn run(
     rx: mpsc::Receiver<Cmd>,
     emit: Emit,
     decode: fn(&[u8], u32) -> Option<Pic>,
+    ignore_previews: bool,
 ) {
     // Khai báo `_ro` trước để Rust thả hết đối tượng WinRT trước khi `RoUninitialize`.
     let Some(_ro) = RoGuard::init() else {
@@ -227,7 +233,7 @@ fn run(
 
     let mut bound: Option<BoundSession> = None;
     let mut meta: Option<CachedMeta> = None;
-    let mut state = MediaState::default();
+    let mut state = MediaState { ignore_previews, ..Default::default() };
     let mut coal = Coalescer::default();
     let mut dirty = Dirty {
         session: true,
@@ -247,6 +253,9 @@ fn run(
     );
 
     loop {
+        if let Some(at) = state.preview.next {
+            coal.at(at);
+        }
         if let Some((at, _)) = state.retry {
             coal.at(at);
         }
@@ -265,6 +274,12 @@ fn run(
         if let Some(cmd) = msg {
             match cmd {
                 Cmd::Stop => break,
+                Cmd::IgnorePreviews(enabled) => {
+                    state.ignore_previews = enabled;
+                    state.preview = BrowserPreview::default();
+                    dirty.props = true;
+                    coal.mark(Instant::now());
+                }
                 Cmd::PressApp(id, key) => {
                     let mut found = None;
                     for (source, session) in app_sessions(&sub.manager) {
@@ -311,6 +326,10 @@ fn run(
 
         if coal.take_if_due(Instant::now()) {
             dirty.props |= state.retry_due(Instant::now());
+            if state.preview.next.is_some_and(|at| at <= Instant::now()) {
+                state.preview.next = None;
+                dirty.props = true;
+            }
             // Nhạc đang dừng có thể vừa hết lượt giữ chỗ.
             state.refresh_apps |= state.paused_since.is_some();
             flush(
@@ -372,6 +391,78 @@ fn is_web(app: &str) -> bool {
     ].iter().any(|name| app.contains(name))
         || matches!(app.as_str(), "edge" | "arc")
         || app.len() == 16 && app.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+// SMTC does not identify hover previews. Only inspect the foreground browser for a new track.
+fn browser_window(source: &str) -> Option<(isize, u32, String)> {
+    use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId};
+    let mut pid = 0;
+    // SAFETY: Windows validates the foreground handle and writes only the PID.
+    let hwnd = unsafe {
+        let hwnd = GetForegroundWindow();
+        GetWindowThreadProcessId(hwnd, Some(&mut pid));
+        hwnd
+    };
+    let (path, _) = crate::apps::query_exe_and_start(pid)?;
+    let stem = std::path::Path::new(&path).file_stem()?.to_str()?.to_ascii_lowercase();
+    let source = source.to_ascii_lowercase();
+    if !source.contains(&stem) && !crate::apps::window_aumid(hwnd).is_some_and(|id| id.eq_ignore_ascii_case(&source))
+        && !(stem == "firefox" && source.len() == 16 && source.bytes().all(|b| b.is_ascii_hexdigit()))
+    {
+        return None;
+    }
+    Some((hwnd.0 as isize, pid, crate::apps::read_window_title(hwnd)))
+}
+
+#[derive(Default)]
+struct BrowserPreview {
+    app: String,
+    title: String,
+    pending: Option<(isize, u32)>,
+    next: Option<Instant>,
+}
+
+impl BrowserPreview {
+    fn title_matches(caption: &str, title: &str) -> bool {
+        let caption = caption.to_lowercase();
+        caption.contains("youtube music") || (!title.trim().is_empty() && caption.contains(&title.trim().to_lowercase()))
+    }
+
+    fn hide(
+        &mut self, app: &str, title: &str, playing: bool, now: Instant,
+        foreground: impl FnOnce(&str) -> Option<(isize, u32, String)>,
+        confirmed: impl FnOnce(isize, u32) -> bool,
+    ) -> bool {
+        if !is_web(app) {
+            *self = Self::default();
+            return false;
+        }
+        if self.app != app || self.title != title {
+            *self = Self::default();
+            if !playing { return false; }
+            self.app = app.into();
+            self.title = title.into();
+            let Some((window, pid, caption)) = foreground(app) else { return false };
+            if Self::title_matches(&caption, title) {
+                return false;
+            }
+            self.pending = Some((window, pid));
+            self.next = Some(now + Duration::from_millis(350));
+        }
+        // Once confirmed, keep the same track visible after a tab switch or minimize.
+        let Some((window, pid)) = self.pending else { return false };
+        if !playing {
+            self.next = None;
+        } else if self.next.is_none_or(|at| at <= now) {
+            if confirmed(window, pid) {
+                self.pending = None;
+                self.next = None;
+                return false;
+            }
+            self.next = Some(now + Duration::from_secs(2));
+        }
+        true
+    }
 }
 
 fn social_source(value: &str) -> bool {
@@ -537,6 +628,7 @@ fn flush(
     let now_ft = now_filetime();
 
     let Some(b) = bound.as_ref() else {
+        state.preview = BrowserPreview::default();
         if let Some(out) = state.apply(None, now_tick, now_ft, 65, || None, decode) {
             emit(Event::Media(out));
         }
@@ -648,7 +740,11 @@ fn flush(
         return;
     };
 
-    if m.title.is_empty() && m.artist.is_empty() && !playing {
+    let hidden = state.ignore_previews && state.preview.hide(&m.app_id, &m.title, playing, Instant::now(), browser_window, |window, pid| {
+        let caption = crate::apps::read_window_title(windows::Win32::Foundation::HWND(window as _));
+        BrowserPreview::title_matches(&caption, &m.title) || crate::control::sound::audible(pid).unwrap_or(true)
+    });
+    if hidden || (m.title.is_empty() && m.artist.is_empty() && !playing) {
         if let Some(out) = state.apply(None, now_tick, now_ft, 65, || None, decode) {
             emit(Event::Media(out));
         }
@@ -709,6 +805,7 @@ fn handle_dead_session(
     let old = bound.as_ref().map(|b| b.session.clone());
     *bound = None;
     *meta = None;
+    state.preview = BrowserPreview::default();
     if let Ok(next) = manager.GetCurrentSession()
         && old.as_ref() != Some(&next)
         && next
@@ -768,7 +865,7 @@ pub(crate) fn split_credit(title: &str) -> Option<(&str, &str)> {
 }
 
 // A channel can publish a song by a different artist. Preserve version tags like (Live).
-fn browser_song<'a>(artist: &'a str, title: &'a str) -> (&'a str, &'a str) {
+pub(crate) fn browser_song<'a>(artist: &'a str, title: &'a str) -> (&'a str, &'a str) {
     let Some((prefix, rest)) = split_credit(title) else {
         return (artist, title);
     };
@@ -868,6 +965,8 @@ fn source_logo(pic: &Pic, icon: &Pic) -> bool {
 
 #[derive(Default)]
 struct MediaState {
+    ignore_previews: bool,
+    preview: BrowserPreview,
     apps: Vec<(String, bool)>,
     refresh_apps: bool,
     other_players: Vec<PlaybackWatch>,
@@ -1161,6 +1260,37 @@ mod tests {
             source_icon: None,
             has_cover,
         }
+    }
+
+    #[test]
+    fn silent_hover_is_hidden_until_the_tab_opens_or_audio_starts() {
+        let mut filter = BrowserPreview::default();
+        let now = Instant::now();
+        let feed = |_: &str| Some((7, 42, "YouTube - Google Chrome".into()));
+        let later = now + Duration::from_millis(350);
+        assert!(filter.hide("Chrome", "Sample", true, now, feed, |_, _| panic!()));
+        assert!(filter.hide("Chrome", "Sample", true, later, feed, |_, _| false));
+        assert!(filter.hide("Chrome", "Sample", false, later, feed, |_, _| panic!()));
+        assert!(filter.next.is_none());
+        assert!(!filter.hide("Chrome", "Sample", true, later, feed, |_, _|
+            BrowserPreview::title_matches("(2) Sample - YouTube - Google Chrome", "Sample")));
+        // The user can minimize the browser or switch tabs without losing the player.
+        assert!(!filter.hide("Chrome", "Sample", true, later, |_| panic!(), |_, _| panic!()));
+        assert!(filter.hide("Chrome", "Next", true, now, feed, |_, _| panic!()));
+        assert!(!filter.hide("Chrome", "Next", true, later, feed, |w, pid| (w, pid) == (7, 42)));
+        assert!(filter.next.is_none());
+    }
+
+    #[test]
+    fn matching_tabs_and_music_do_not_wait_for_sound() {
+        let mut filter = BrowserPreview::default();
+        let now = Instant::now();
+        for (app, caption) in [("MSEdge", "Sample - YouTube - Edge"), ("Firefox", "YouTube Music")] {
+            assert!(!filter.hide(app, "Sample", true, now, |_| Some((1, 2, caption.into())), |_, _| panic!()));
+        }
+        assert!(!filter.hide("Spotify.exe", "Sample", true, now, |_| panic!(), |_, _| panic!()));
+        assert!(!filter.hide("Chrome", "Background", true, now, |_| None, |_, _| panic!()));
+        assert!(filter.next.is_none());
     }
 
     #[test]

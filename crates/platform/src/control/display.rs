@@ -841,7 +841,7 @@ fn keep_rate(screen: &Screen) {
 const PERSONALIZE: PCWSTR = w!(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
 const THEME: PCWSTR = w!("AppsUseLightTheme");
 
-fn dark() -> bool {
+pub(super) fn dark() -> bool {
     let mut value = 1u32;
     // SAFETY: Chỉ nhận DWORD, vùng đích có đúng bốn byte.
     unsafe {

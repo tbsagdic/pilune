@@ -405,6 +405,7 @@ fn hash_node_content<A>(
                     for c in [color,track,today] { h.color(*c); }
                 }
                 Shape::Terminal(line) => { h.byte(5); h.u64(line.hash()); }
+                Shape::Qr(code) => { h.byte(7); for dark in code.squares() { h.byte(u8::from(*dark)); } }
                 Shape::Edge {
                     width,
                     value,
@@ -2640,7 +2641,7 @@ impl LayerSet {
                     v,
                 )
             }
-            Shape::Dots { .. } | Shape::Terminal(_) | Shape::Line { .. } => {
+            Shape::Dots { .. } | Shape::Terminal(_) | Shape::Line { .. } | Shape::Qr(_) => {
                 let _ = root.Close();
                 return Ok(None);
             }

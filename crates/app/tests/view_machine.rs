@@ -223,3 +223,50 @@ fn render_all_nine_machine_widgets_cleanly() {
         assert_eq!(laid.rect.w, 380.0);
     }
 }
+
+/// The card in the light and in the dark theme, as the window around it would draw it.
+fn both(app: &mut App, ink: &Ink, name: &str, card: &'static str) {
+    use pilune_core::look::Brightness;
+    let kept = (app.themes[0].clone(), app.config.appearance.brightness);
+    for (tag, brightness) in [("light", Brightness::Light), ("dark", Brightness::Dark)] {
+        app.config.appearance.brightness = brightness;
+        app.themes[0] = kept.0.clone().with(&app.look());
+        let mut page = view::card(&Cx::new(app, 0, ink), &Card::Widget(card));
+        if tag == "light" { pilune::frames::light_content(&mut page); }
+        look(&format!("{name}-{tag}"), ink, &page);
+    }
+    (app.themes[0], app.config.appearance.brightness) = kept;
+}
+
+#[test]
+fn speed_test_and_charge_reminder_cards() {
+    use pilune_core::widget::machine::speed::{News, Stage};
+    let ink = Ink::new().unwrap();
+    let mut app = sample_app(&ink);
+    let machine = |what| Msg::Event(Event::Widget(widget::Data::Machine(what)));
+    let press = || Msg::Do(0, Action::Widget(widget::Do::Machine(Do::Speed)));
+    both(&mut app, &ink, "speed-idle", "network");
+    app.on(220_000, press());
+    app.on(221_000, machine(Data::Speed(News::Live(Stage::Down, 268_400))));
+    both(&mut app, &ink, "speed-running", "network");
+    for (at, down) in [(222_000, 212_000), (900_000, 287_300)] {
+        app.on(at, machine(Data::Speed(News::Done { ping: 9, down, up: 94_600 })));
+        app.on(at, press());
+    }
+    app.on(900_000, press());
+    both(&mut app, &ink, "speed-done", "network");
+    app.on(901_000, Msg::Do(0, pilune_core::widget::machine::charge::action(80)));
+    both(&mut app, &ink, "charge-reminder", "battery");
+}
+
+#[test]
+fn daily_limits_card() {
+    let ink = Ink::new().unwrap();
+    let mut app = sample_app(&ink);
+    let name = "Visual Studio Code".to_string();
+    app.on(220_000, Msg::Do(0, Action::Open(Place::Card(Card::Widget("screen_time")))));
+    for op in [Do::SetLimit(name.clone(), 120), Do::EditLimit(name)] {
+        app.on(220_000, Msg::Do(0, Action::Widget(widget::Do::Machine(op))));
+    }
+    both(&mut app, &ink, "daily", "screen_time");
+}

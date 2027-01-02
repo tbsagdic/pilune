@@ -60,6 +60,7 @@ pub enum Tab {
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ShortcutRecording {
+    pub section: &'static str,
     modifiers: Vec<u16>,
     main: Option<(u16, String)>,
     invalid: bool,
@@ -121,6 +122,7 @@ impl ShortcutRecording {
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Settings {
+    pub mode: Option<crate::modes::Mode>,
     /// The desktop widget whose look is being edited.
     pub desktop: Option<crate::widget::WidgetId>,
     pub glaze: Option<Option<crate::glaze::Import>>,
@@ -168,6 +170,8 @@ pub struct Settings {
     /// The row with the two gap sliders is open.
     pub spacing: bool,
     pub switch_slider: Option<(bool, u8)>,
+    /// The limit being dragged, by [`crate::meters::slot`].
+    pub meter_high: Option<(u8, u8)>,
     pub window: Option<(f32, f32)>,
     /// Chữ đang gõ trong ô "Tìm cài đặt" ở đầu cột trái.
     pub find: String,
@@ -215,6 +219,7 @@ pub struct Settings {
     pub language_menu: bool,
     /// Danh sách chọn việc khi bấm chỗ trống đang mở (`Some(false)` bấm đôi, `Some(true)` bấm giữa).
     pub blank_menu: Option<bool>,
+    pub corner: usize,
     pub pad_menu: Option<&'static str>,
     pub pad_preview: Option<&'static str>,
     /// Thông báo kết quả chép / dán mã chia sẻ chủ đề (`true` là lỗi).
@@ -343,6 +348,7 @@ pub mod discord;
 /// Một ô gõ được.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Slot {
+    ModeName, ModeApps, ModeTime,
     FocusSite,
     FocusApp,
     PageName,
@@ -414,7 +420,13 @@ pub enum Do {
     PreviewGlaze,
     FinishGlaze(bool),
     ReleaseNotes(bool),
-    RecordShortcut,
+    /// For this section of the config file.
+    RecordShortcut(&'static str),
+    /// Choose the folder of this setting in the dialog of Windows.
+    PickFolder(&'static str, &'static str),
+    /// Open the folder where the files of this section go.
+    OpenFolder(&'static str),
+    Mode(crate::modes::EditMode),
     ShortcutKey { vk: u16, down: bool },
     CancelShortcut,
     McpRetry,
@@ -440,6 +452,8 @@ pub enum Do {
     Display(usize),
     /// Show the bar on exactly these displays.
     BarScreens(Vec<usize>),
+    /// One bar that moves to the display in use.
+    BarFollow,
     /// Mở cửa sổ ở trang này, hoặc chuyển trang khi đã mở.
     Open(Tab),
     Close,
@@ -509,6 +523,8 @@ pub enum Do {
     PreviewMotion,
     PreviewWheel(i32),
     StatusIcon(&'static str),
+    /// One place to the left or to the right among the status icons.
+    StatusMove(&'static str, bool),
     BackgroundOpacity(u8),
     AppPosition(u8),
     IconSpacing(u8),
@@ -519,6 +535,7 @@ pub enum Do {
     BarSide(u8),
     ToggleSpacing,
     SwitchSlider(bool, u8),
+    MeterHigh(u8, u8),
     FinishSize,
     /// Chữ đang gõ trong ô "Tìm cài đặt" ở cột trái.
     Find(String),
@@ -531,6 +548,8 @@ pub enum Do {
     ImportConfig,
     /// Xoá toàn bộ bộ nhớ đệm bìa album động.
     ClearArtworkCache,
+    /// Set up the YouTube extension and show its folder, or take it away.
+    Youtube(bool),
     /// Chọn một chủ đề có sẵn, trong kho (`store:<id>`) hoặc riêng (`custom:<id>`).
     PickTheme(String),
     /// Hoàn tác về chủ đề trước đó trong vòng 10 giây.
@@ -540,6 +559,7 @@ pub enum Do {
     /// Mở/đóng danh sách chọn Ngôn ngữ.
     ToggleLanguageMenu,
     /// Mở/đóng danh sách chọn việc khi bấm chỗ trống (`false` bấm đôi, `true` bấm giữa).
+    Corner(usize),
     ToggleBlankMenu(bool),
     PadMenu(&'static str),
     PadPreview(Option<&'static str>),
@@ -622,6 +642,9 @@ pub enum Account {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Ask {
     PreviewGlaze,
+    PickFolder(&'static str, &'static str),
+    /// The section and its folder, empty for the usual one.
+    OpenFolder(&'static str, String),
     Mcp(u64, McpJob),
     Reset(bool),
     Mail(u64, mail::Job),
@@ -631,6 +654,7 @@ pub enum Ask {
     DiscordForget(String),
     /// Cất vào Credential Manager. Trống là xoá.
     Secret(String, String, String),
+    PluginPost(crate::widget::WidgetId, String),
     CheckPlugin(Box<PluginCheck>),
     Account(WidgetId, Account),
     KeyPage,
@@ -644,6 +668,7 @@ pub enum Ask {
     ExportConfig,
     ImportConfig,
     ClearArtworkCache,
+    Youtube(bool),
     /// Ghi `%APPDATA%\Pilune\themes.toml` ở luồng nền.
     SaveThemes(String),
     /// Mở công cụ lấy màu màn hình sẵn có cho ô màu của chủ đề.
@@ -1059,10 +1084,23 @@ impl App {
                     cli_setup_maybe_check(self, self.config.chat.provider, fx);
                 }
             }
-            Do::RecordShortcut => {
-                if let Some(s) = &mut self.settings && s.tab == Tab::Capture {
+            Do::Mode(edit) => self.edit_mode(edit, fx),
+            Do::PickFolder(section, key) => fx.push(Effect::Settings(Ask::PickFolder(section, key))),
+            Do::OpenFolder(section) => {
+                let c = &self.config;
+                let folder = match section {
+                    "screenshot" => &c.screenshot.folder,
+                    "record" => &c.record.folder,
+                    "downloads" => &c.downloads.folder,
+                    "wallpaper" => &c.wallpaper.folder,
+                    _ => &c.chat.folder,
+                };
+                fx.push(Effect::Settings(Ask::OpenFolder(section, folder.trim().into())));
+            }
+            Do::RecordShortcut(section) => {
+                if let Some(s) = &mut self.settings && (s.tab == Tab::Capture || section == "mode" && s.mode.is_some()) {
                     s.editing = None;
-                    s.recording = Some(ShortcutRecording::default());
+                    s.recording = Some(ShortcutRecording { section, ..Default::default() });
                 }
             }
             Do::CancelShortcut => {}
@@ -1072,8 +1110,13 @@ impl App {
                 if vk == 0x1B {
                     s.recording = None;
                 } else if let Some(chord) = keys.key(vk, down) {
+                    let section = keys.section;
                     s.recording = None;
-                    self.settings_do(mon, Do::Put("screenshot".into(), "shortcut".into(), Value::Text(chord)), fx);
+                    if section == "mode" {
+                        if let Some(m) = &mut s.mode { m.shortcut = chord; }
+                        return;
+                    }
+                    self.settings_do(mon, Do::Put(section.into(), "shortcut".into(), Value::Text(chord)), fx);
                 }
             }
             Do::Close => self.settings = None,
@@ -1294,8 +1337,13 @@ impl App {
             Do::Display(i) => {
                 if let Some(s) = &mut self.settings { s.display = i; }
             }
+            Do::BarFollow => {
+                self.settings_do(mon, Do::BarScreens((0..self.monitors.len()).collect()), fx);
+                put(fx, "bar", "follow_display", Value::Bool(true));
+            }
             Do::BarScreens(on) => {
                 let Some(&first) = on.first() else { return };
+                if self.config.bar.follow_display { put(fx, "bar", "follow_display", Value::Bool(false)); }
                 if on.len() == 1 && let Some(s) = &mut self.settings { s.display = first; }
                 let number = |i: usize| (i + 1).to_string();
                 let others = on.iter().any(|&i| i > 0);
@@ -1326,6 +1374,15 @@ impl App {
                 if matches!(self.open, Some(Open { place: Place::Menu(Menu::StatusIcon(_)), .. })) {
                     self.set_open(None, fx);
                 }
+            }
+            Do::StatusMove(id, right) => {
+                let mut all = self.config.bar.status_parts();
+                let Some(at) = all.iter().position(|p| *p == id) else { return };
+                let to = if right { at + 1 } else { at.wrapping_sub(1) };
+                if to >= all.len() { return; }
+                all.swap(at, to);
+                self.config.bar.status_order = all.map(String::from).into();
+                put(fx, "bar", "status_order", Value::List(self.config.bar.status_order.clone()));
             }
             Do::Part(id, part) => {
                 let mut on: Vec<Part> = self.bar_parts(id).into_iter().filter(|p| p.1).map(|p| p.0).collect();
@@ -1475,6 +1532,7 @@ impl App {
                         s.text.clear();
                         s.editing = None;
                     }
+                    Some(s) if s.mode.is_some() && s.tab == Tab::Focus => s.mode = None,
                     Some(s) if s.mcp_draft.add_open || s.mcp_import_open || s.mcp_remove_ask.is_some() => {
                         close_mcp_draft(s);
                         s.text.clear();
@@ -1785,6 +1843,11 @@ impl App {
                     s.bar_radius = Some(value);
                 }
             }
+            Do::MeterHigh(slot, value) => {
+                if let Some(s) = &mut self.settings {
+                    s.meter_high = Some((slot.min(3), value.clamp(*crate::meters::LIMITS.start(), *crate::meters::LIMITS.end())));
+                }
+            }
             Do::SwitchSlider(dim, value) => {
                 if let Some(s) = &mut self.settings {
                     s.switch_slider = Some((dim, value));
@@ -1812,6 +1875,9 @@ impl App {
                 }
                 if let Some(value) = self.settings.as_mut().and_then(|s| s.bar_radius.take()) {
                     put(fx, "bar", "radius", Value::Int(value.into()));
+                }
+                if let Some((slot, value)) = self.settings.as_mut().and_then(|s| s.meter_high.take()) {
+                    put(fx, "machine", crate::meters::LIMIT_KEYS[usize::from(slot)], Value::Int(value.into()));
                 }
                 if let Some((dim, value)) = self.settings.as_mut().and_then(|s| s.switch_slider.take()) {
                     put(fx, "start", if dim { "alt_tab_dim" } else { "alt_tab_size" }, Value::Int(value.into()));
@@ -2027,6 +2093,7 @@ impl App {
                 fx.push(Effect::Settings(Ask::ClearArtworkCache));
                 self.state.pill.show_said(self.now, crate::t!("Đã xoá bộ nhớ đệm bìa động", "Animated cover cache cleared").into(), FEEDBACK_MS);
             }
+            Do::Youtube(on) => fx.push(Effect::Settings(Ask::Youtube(on))),
             Do::PickTheme(id) => self.pick_theme(id, fx),
             Do::UndoTheme => self.undo_theme(fx),
             Do::ToggleMaterialMenu => {
@@ -2059,6 +2126,9 @@ impl App {
                 if let Some(s) = &mut self.settings {
                     s.pad_menu = (s.pad_menu != Some(key)).then_some(key);
                 }
+            }
+            Do::Corner(index) => {
+                if let Some(s) = &mut self.settings { s.corner = index.min(3); }
             }
             Do::ToggleBlankMenu(middle) => {
                 if let Some(s) = &mut self.settings {
@@ -2384,6 +2454,9 @@ impl App {
     /// Chữ đang có của một ô. Khoá bí mật không bao giờ được đọc lại để hiện.
     fn text_of(&self, slot: &Slot) -> String {
         match slot {
+            Slot::ModeName => self.settings.as_ref().and_then(|s|s.mode.as_ref()).map(|m|m.name.clone()).unwrap_or_default(),
+            Slot::ModeTime => self.settings.as_ref().and_then(|s|s.mode.as_ref()?.schedule).map(|v|v.time()).unwrap_or_default(),
+            Slot::ModeApps => String::new(),
             Slot::PageName => self.page_name().to_owned(),
             Slot::ThemeSaveName => {
                 let n = self.custom_themes.len() + 1;
@@ -2407,9 +2480,7 @@ impl App {
                     ("start", "web_search") => c.start.web_search.clone(),
                     ("terminal", "shortcut") => c.terminal.shortcut.clone(),
                     ("terminal", "font") => c.terminal.font.clone(),
-                    ("wallpaper", "folder") => c.wallpaper.folder.clone(),
                     ("chat", "shortcut") => c.chat.shortcut.clone(),
-                    ("chat", "folder") => c.chat.folder.clone(),
                     ("chat", "mcp_profile") => c.chat.mcp_profile.clone(),
                     ("mcp", "name") => self.settings.as_ref().map(|s| s.mcp_draft.name.clone()).unwrap_or_default(),
                     ("mcp", "endpoint") => self.settings.as_ref().map(|s| s.mcp_draft.endpoint.clone()).unwrap_or_default(),
@@ -2428,8 +2499,6 @@ impl App {
                     ("chat", "command_code_model") => c.chat.command_code_model.clone(),
                     ("chat", "address") => c.chat.address.clone(),
                     ("screenshot", "shortcut") => c.screenshot.shortcut.clone(),
-                    ("screenshot", "folder") => c.screenshot.folder.clone(),
-                    ("downloads", "folder") => c.downloads.folder.clone(),
                     _ => {
                         let id = section.strip_prefix("plugin.").unwrap_or_default();
                         let field = |p: &crate::widget::Plugin| {
@@ -2591,10 +2660,19 @@ impl App {
         }
     }
 
+    /// The dialog of Windows returned this folder.
+    pub(crate) fn folder_picked(&mut self, section: &str, key: &str, path: String, fx: &mut Vec<Effect>) {
+        match key {
+            "folder" => self.settings_do(0, Do::Put(section.into(), key.into(), Value::Text(path)), fx),
+            _ => self.typed(Slot::Append(section.into(), key.into()), &path, fx),
+        }
+    }
+
     fn typed(&mut self, slot: Slot, text: &str, fx: &mut Vec<Effect>) {
         // "Tên địa chỉ": địa chỉ là từ cuối cùng.
         let pair = || text.rsplit_once(char::is_whitespace).map(|(a, b)| (a.trim().to_string(), b.to_string()));
         match slot {
+            Slot::ModeName | Slot::ModeTime | Slot::ModeApps => self.mode_text(slot, text),
             Slot::PageName => self.rename_page(text, fx),
             Slot::Text(section, key) if section.starts_with("plugin.") => {
                 if let Some(s) = &mut self.settings {
@@ -2904,7 +2982,7 @@ mod tests {
         run(&mut app, Do::Open(Tab::Capture));
         let key = |vk, down| Do::ShortcutKey { vk, down };
         for modifiers_first in [true, false] {
-            run(&mut app, Do::RecordShortcut);
+            run(&mut app, Do::RecordShortcut("screenshot"));
             for vk in [0x5B, 0xA0, 0x53, 0x53] {
                 assert!(run(&mut app, key(vk, true)).is_empty());
             }
@@ -2916,7 +2994,7 @@ mod tests {
             assert_eq!(crate::config::parse(&saved).unwrap().screenshot.shortcut, "Win+Shift+S");
             assert!(run(&mut app, key(0xA0, false)).is_empty());
         }
-        run(&mut app, Do::RecordShortcut);
+        run(&mut app, Do::RecordShortcut("screenshot"));
         for (vk, down) in [(0x53, true), (0x53, false), (0x5B, true), (0x20, true), (0x20, false), (0x5B, false)] {
             assert!(run(&mut app, key(vk, down)).is_empty());
         }
@@ -2924,11 +3002,17 @@ mod tests {
         assert!(run(&mut app, key(0x1B, true)).is_empty());
         assert!(run(&mut app, key(0x71, false)).is_empty());
         assert!(app.settings.as_ref().unwrap().recording.is_none());
-        run(&mut app, Do::RecordShortcut);
+        run(&mut app, Do::RecordShortcut("screenshot"));
         let fx = run(&mut app, Do::Put("screenshot".into(), "shortcut".into(), Value::Text(String::new())));
         let [Effect::EditConfig(edit)] = fx.as_slice() else { panic!("{fx:?}") };
         let saved = crate::config::edit("[screenshot]\nshortcut='F2'", edit).unwrap();
         assert!(crate::config::parse(&saved).unwrap().screenshot.shortcut.is_empty());
+        run(&mut app, Do::RecordShortcut("record"));
+        run(&mut app, key(0x78, true));
+        let fx = run(&mut app, key(0x78, false));
+        let [Effect::EditConfig(edit)] = fx.as_slice() else { panic!("{fx:?}") };
+        let saved = crate::config::parse(&crate::config::edit("", edit).unwrap()).unwrap();
+        assert_eq!((saved.record.shortcut.as_str(), saved.screenshot.shortcut.as_str()), ("F9", "Win+Shift+S"));
         assert!(app.settings.unwrap().recording.is_none());
     }
 
@@ -3282,6 +3366,13 @@ mod tests {
             assert!(fx.iter().any(|e| matches!(e, Effect::EditConfig(_))));
         }
         assert_eq!(app.config.bar.hidden_status.len(), 8);
+        run(&mut app, Do::StatusMove("bell", false));
+        assert!(app.config.bar.status_order.is_empty(), "nothing before the first");
+        run(&mut app, Do::StatusMove("sound", true));
+        run(&mut app, Do::StatusMove("sound", true));
+        assert_eq!(app.config.bar.status_parts(), ["bell", "input", "wifi", "battery", "clock", "sound"]);
+        app.config.bar.status_order = vec!["clock".into(), "unknown".into()];
+        assert_eq!(app.config.bar.status_parts()[..3], ["clock", "bell", "input"]);
         run(&mut app, Do::StatusIcon("time"));
         assert!(app.config.bar.shows("time"));
         assert!(!app.config.bar.shows("date"));

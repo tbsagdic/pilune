@@ -8,7 +8,7 @@ import TEXT from './text.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), out = join(root, 'dist/site'), base = (process.argv[2] || '').replace(/\/?$/, '/');
 const REPO = 'https://github.com/JunnDung/pilune', read = f => readFileSync(join(root, f), 'utf8').replace(/\r/g, '');
-const DOCS = { 'docs/plugins.md': 'Plugins', 'docs/plugin-reference.md': 'Plugin reference', 'docs/mail-sign-in.md': 'Mail sign-in', 'docs/architecture.md': 'Architecture', 'CONTRIBUTING.md': 'Contributing', 'PRIVACY.md': 'Privacy', 'SECURITY.md': 'Security', 'CHANGELOG.md': 'Changelog' };
+const DOCS = { 'docs/plugins.md': 'Plugins', 'docs/plugin-reference.md': 'Plugin reference', 'docs/mail-sign-in.md': 'Mail sign-in', 'docs/architecture.md': 'Architecture', 'CONTRIBUTING.md': 'Contributing', 'PRIVACY.md': 'Privacy', 'SECURITY.md': 'Security', 'docs/code-signing.md': 'Code signing policy', 'CHANGELOG.md': 'Changelog' };
 const slugOf = f => posix.basename(f, '.md').toLowerCase(), slug = t => t.toLowerCase().replace(/<[^>]+>|`/g, '').replace(/&\w+;/g, '').replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s/g, '-');
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
@@ -61,7 +61,7 @@ ${body}
 `;
 // The site's own bar sits at the bottom, because Pilune's bar is at the top.
 const dock = (t, up, home, other, here) => `<nav class="dock" aria-label="Pilune"><a class="brand" href="${home}" aria-label="Pilune">${logo(up, 26)}<span>Pilune</span></a><a href="${home}features.html"${here === 'features' ? ' aria-current="page"' : ''}>${t.features}</a><a class="wide" href="${up}docs/plugins.html"${here === 'docs' ? ' aria-current="page"' : ''}>${t.docs}</a><a href="${REPO}">${t.github}</a>${other}<a class="button" href="${DOWNLOAD}">${t.download}</a></nav>`;
-const footer = (t, up, other = '') => `<footer>${logo(up, 28)}<p>Pilune · GPL-3.0</p><nav aria-label="Footer"><a href="${up}docs/privacy.html">Privacy</a><a href="${up}docs/security.html">Security</a><a href="${up}docs/changelog.html">Changelog</a><a href="${up}docs/contributing.html">Contributing</a>${other}</nav></footer>`;
+const footer = (t, up, other = '') => `<footer>${logo(up, 28)}<p>Pilune · GPL-3.0</p><nav aria-label="Footer"><a href="${up}docs/privacy.html">Privacy</a><a href="${up}docs/security.html">Security</a><a href="${up}docs/code-signing.html">Code signing policy</a><a href="${up}docs/changelog.html">Changelog</a><a href="${up}docs/contributing.html">Contributing</a>${other}</nav></footer>`;
 const still = (f, alt, up) => picture(`<img src="docs/media/${f}.webp" alt="${esc(alt)}">`, up);
 
 rmSync(out, { recursive: true, force: true }); mkdirSync(join(out, 'vi'), { recursive: true }); mkdirSync(join(out, 'docs'));
@@ -76,10 +76,10 @@ ${t.beats.map(([h, p], i) => `<div class="say"><h2>${h}</h2><p>${p}</p>${i === t
 </div></section>
 <section class="music"><div><h2>${t.musicHead}</h2><p>${t.music}</p><small>${t.musicNote}</small></div>${still('lyrics', t.music, up)}</section>
 <section class="more"><h2>${t.stripHead}</h2><div class="strip" tabindex="0">${t.strip.map(([f, h, p]) => `<figure>${still(f, h, up)}<figcaption><b>${h}</b> ${p}</figcaption></figure>`).join('')}</div></section>
-<section class="widgets"><div class="top"><h2>${t.widgetsHead}</h2><div><p>${t.widgets}</p><p><a href="features.html#${slug(lang === 'en' ? 'All 55 widgets' : 'Đủ 55 tiện ích')}">${t.widgetsLink}</a> <a href="${up}docs/plugins.html">${t.pluginLink}</a></p></div></div><div class="roll" tabindex="0"><div>${['widgets-time', 'widgets-work', 'widgets-pc', 'widgets-code', 'planning'].map(f => still(f, t.widgetsHead, up)).join('')}</div></div></section>
+<section class="widgets"><div class="top"><h2>${t.widgetsHead}</h2><div><p>${t.widgets}</p><p><a href="features.html#${slug(lang === 'en' ? 'All 60 widgets' : 'Đủ 60 tiện ích')}">${t.widgetsLink}</a> <a href="${up}docs/plugins.html">${t.pluginLink}</a></p></div></div><div class="roll" tabindex="0"><div>${['widgets-time', 'widgets-work', 'widgets-pc', 'widgets-code', 'planning'].map(f => still(f, t.widgetsHead, up)).join('')}</div></div></section>
 <section class="all"><h2>${t.allHead}</h2><nav class="index" aria-label="${t.featuresTitle}">${index(chapters, 'features.html')}</nav><a class="plain" href="features.html">${t.all}</a></section>
 <section class="light"><h2>${t.lightHead}</h2><div class="row"><div><span>${t.light[0]}</span><b>${logo(up, 44)}pilune.exe</b></div><div><span>${t.light[1]}</span><b>45–47 MB</b><span>${t.after}</span></div><div><span>${t.light[2]}</span><b>${t.cpu}</b></div></div><p>${t.light2}</p></section>
-<section class="get" id="get"><div class="sheet"><div><h2>${t.getHead}</h2><p class="facts">${t.facts.join('<br>')}</p><div class="act"><a class="button" href="${DOWNLOAD}">${t.get}</a><a class="plain" href="${REPO}/releases">${t.notes}</a></div><small>${t.signed}</small></div>
+<section class="get" id="get"><div class="sheet"><div><h2>${t.getHead}</h2><p class="facts">${t.facts.join('<br>')}</p><div class="act"><a class="button" href="${DOWNLOAD}">${t.get}</a><a class="plain" href="${REPO}/releases">${t.notes}</a></div><small>${t.signed} <a href="${up}docs/code-signing.html">${t.policy}</a></small></div>
 <div><h3>${t.backHead}</h3><p>${t.back}</p><div class="code"><pre tabindex="0"><code>&amp; "$env:LOCALAPPDATA\\Programs\\Pilune\\pilune.exe" --restore</code></pre><button data-done="${t.copied}">${t.copy}</button></div></div></div></section>
 <section class="help"><h2>${t.helpHead}</h2><ul>${t.help.map(([a, b]) => `<li><a href="${b}">${a}</a></li>`).join('')}</ul><small>${t.credit}</small></section>
 </main>

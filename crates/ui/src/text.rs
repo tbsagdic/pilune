@@ -12,6 +12,7 @@ use windows::Win32::Graphics::DirectWrite::{
     DWRITE_FACTORY_TYPE_SHARED, DWRITE_FONT_AXIS_TAG_WEIGHT, DWRITE_FONT_AXIS_VALUE,
     DWRITE_FONT_FAMILY_MODEL_TYPOGRAPHIC, DWRITE_FONT_FEATURE,
     DWRITE_FONT_FEATURE_TAG_TABULAR_FIGURES, DWRITE_FONT_LINE_GAP_USAGE_DEFAULT,
+    DWRITE_FONT_STRETCH_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_WEIGHT_NORMAL, IDWriteFont,
     DWRITE_GRID_FIT_MODE_DEFAULT, DWRITE_HIT_TEST_METRICS, DWRITE_LINE_METRICS,
     DWRITE_LINE_SPACING, DWRITE_LINE_SPACING_METHOD_UNIFORM, DWRITE_PIXEL_GEOMETRY_FLAT,
     DWRITE_RENDERING_MODE1_NATURAL_SYMMETRIC, DWRITE_TEXT_METRICS, DWRITE_TEXT_RANGE,
@@ -32,6 +33,7 @@ static HANKEN_VIETNAMESE_TTF: &[u8] = include_bytes!("../assets/hanken-grotesk-v
 const HANKEN_FAMILY: PCWSTR = w!("Hanken Grotesk");
 const SEGOE_VAR_FAMILY: PCWSTR = w!("Segoe UI Variable Text");
 const SEGOE_UI_FAMILY: PCWSTR = w!("Segoe UI");
+const EMOJI_FAMILY: PCWSTR = w!("Segoe UI Emoji");
 const LOCALE_VI: PCWSTR = w!("vi-VN");
 const MAX_DW_DIM: f32 = 1_000_000.0;
 /// Layouts kept for drawing, about 37 KB each.
@@ -426,6 +428,28 @@ fn engine() -> windows::core::Result<&'static TextEngine> {
     Ok(ENGINE.get().expect("TextEngine vừa được khởi tạo"))
 }
 
+/// Whether the emoji font of this Windows has every part of `text`. New emoji come with Windows updates.
+pub fn draws_emoji(text: &str) -> bool {
+    thread_local! {
+        static FONT: Option<IDWriteFont> = emoji_font().ok();
+    }
+    FONT.with(|font| font.as_ref().is_none_or(|font| {
+        // SAFETY: Only asks the font about one character.
+        text.chars().filter(|c| !matches!(c, '\u{fe0f}' | '\u{200d}')).all(|c| unsafe { font.HasCharacter(c as u32) }.is_ok_and(|b| b.as_bool()))
+    }))
+}
+
+fn emoji_font() -> windows::core::Result<IDWriteFont> {
+    let (mut fonts, mut index, mut found) = (None, 0, windows::core::BOOL(0));
+    // SAFETY: Plain DirectWrite calls that fill in local values. An unknown family fails in `GetFontFamily`.
+    unsafe {
+        engine()?.factory.cast::<IDWriteFactory>()?.GetSystemFontCollection(&mut fonts, false)?;
+        let fonts = fonts.ok_or_else(windows::core::Error::empty)?;
+        fonts.FindFamilyName(EMOJI_FAMILY, &mut index, &mut found)?;
+        fonts.GetFontFamily(index)?.GetFirstMatchingFont(DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STRETCH_NORMAL, DWRITE_FONT_STYLE_NORMAL)
+    }
+}
+
 /// Ghép dấu rời vào chữ.
 pub(crate) fn joined(s: &str) -> String {
     String::from_utf16_lossy(&to_nfc_utf16(s, false))
@@ -591,6 +615,14 @@ fn make_layout(
                     layout.SetFontStyle(windows::Win32::Graphics::DirectWrite::DWRITE_FONT_STYLE_ITALIC, range)?
                 }
                 Font::Normal => {}
+            }
+            // U+FE0F asks for the color picture of a sign that the text font has as well.
+            for end in utf16.iter().enumerate().filter(|c| *c.1 == 0xfe0f && c.0 > 0).map(|c| c.0) {
+                let start = if end > 1 && (0xdc00..0xe000).contains(&utf16[end - 1]) { end - 2 } else { end - 1 };
+                let sign = DWRITE_TEXT_RANGE { startPosition: start as u32, length: (end + 1 - start) as u32 };
+                let fonts = eng.factory.GetSystemFontCollection(false, DWRITE_FONT_FAMILY_MODEL_TYPOGRAPHIC)?;
+                layout.SetFontCollection(&fonts, sign)?;
+                layout.SetFontFamilyName(EMOJI_FAMILY, sign)?;
             }
             layout.SetTypography(&eng.tabular_typography, range)?;
             if style.strikethrough {
@@ -937,6 +969,12 @@ mod tests {
             draw();
         }
         assert_eq!(SHAPED.get(), drawn);
+    }
+
+    #[test]
+    fn only_emoji_of_this_windows_are_offered() {
+        assert!(["😀", "☺️", "👩‍💻", "🇻🇳"].into_iter().all(draws_emoji));
+        assert!(!draws_emoji("\u{1FAFF}"), "not assigned yet");
     }
 
     #[test]

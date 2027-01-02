@@ -289,8 +289,8 @@ pub enum Do {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Ask {
     Rename(String,Option<String>),
-    /// Bắt đầu chụp màn hình (đóng băng mọi màn hình rồi mở khung chọn vùng).
-    Start,
+    /// Freezes every display, then lets an area be chosen. True keeps the panel that was open in the picture.
+    Start(bool),
     /// Mở lại ảnh từ đường dẫn lịch sử để vẽ.
     Reopen(String),
     /// Đọc lại danh sách 20 ảnh gần nhất từ `%LOCALAPPDATA%\Pilune\chup\`.
@@ -1371,6 +1371,7 @@ pub fn sample_loupe(shots: &[MonitorShot], x: i32, y: i32, side: usize) -> Vec<u
 pub fn face(app: &App) -> Face {
     let mut card = vec![Block::Buttons(vec![
         Button::new(crate::t!("Chụp màn hình", "Screenshot"), Action::Sys(Sys::Screenshot)).main(),
+        Button::new(crate::t!("Quay màn hình", "Record screen"), Action::Sys(Sys::Record)),
     ])];
     if app.undo_shot.is_some(){
         card.push(Block::Buttons(vec![Button::new(crate::t!("Hoàn tác đổi tên","Undo rename"),Action::UndoShot)]));
@@ -1623,7 +1624,7 @@ mod tests {
 
         // Mặc định dung = "pilune": Sys::Screenshot mở chụp của Pilune.
         let fx = app.on(10, Msg::Do(0, Action::Sys(Sys::Screenshot)));
-        assert!(fx.contains(&Effect::Snap(Ask::Start)));
+        assert!(fx.contains(&Effect::Snap(Ask::Start(false))));
         assert!(!fx.contains(&Effect::Sys(Sys::Screenshot)));
 
         // Tìm "chụp" trong Start ra kết quả đầu tiên là Chụp màn hình và chạy được.
@@ -1631,17 +1632,17 @@ mod tests {
         app.on(30, Msg::Do(0, Action::StartType("chụp".into())));
         assert_eq!(app.start.found.first(), Some(&Found::Setting(Setting::Screenshot)));
         let fx = app.on(40, Msg::Do(0, Action::StartRun(0)));
-        assert!(fx.contains(&Effect::Snap(Ask::Start)));
+        assert!(fx.contains(&Effect::Snap(Ask::Start(false))));
 
         // Đổi sang dung = "windows": dùng công cụ của Windows như cũ.
         app.config.screenshot.tool = SnapTool::Windows;
         let fx = app.on(50, Msg::Do(0, Action::Sys(Sys::Screenshot)));
         assert!(fx.contains(&Effect::Sys(Sys::Screenshot)));
-        assert!(!fx.contains(&Effect::Snap(Ask::Start)));
+        assert!(!fx.iter().any(|f| matches!(f, Effect::Snap(Ask::Start(_)))));
 
-        // Phím nóng Hot::Snap luôn gọi chụp Pilune.
+        // Phím nóng Hot::Snap luôn gọi chụp Pilune, and keeps an open panel in the picture.
         let fx = app.on(60, Msg::Do(0, Action::Hot(Hot::Snap)));
-        assert!(fx.contains(&Effect::Snap(Ask::Start)));
+        assert!(fx.contains(&Effect::Snap(Ask::Start(true))));
 
         // Chép xong -> pill hiện SnapCopied, bấm vào pill mở lại phần vẽ.
         let thumb = Bitmap { w: 1, h: 1, px: vec![255; 4] }.shrunk(1);
