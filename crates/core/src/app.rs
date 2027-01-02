@@ -1071,13 +1071,18 @@ impl App {
             return;
         }
         let of_bar = |o: &&Open| !self.apart_on(o.monitor) || !matches!(o.place, Place::Chat | Place::Panel(_) | Place::Menu(Menu::Pill));
-        let near = self.state.bar_near.or(self.state.pill_hovered.filter(|&i| !self.apart_on(i)));
-        let held = (self.open.as_ref().filter(of_bar).map(|o| o.monitor))
+        let can_visit = |&i: &MonitorId| self.config.bar.auto_hide.enabled()
+            || self.state.hidden_once == Some(i) || self.bar_elsewhere(i);
+        let near = self.state.bar_near.or(self.state.pill_hovered.filter(|&i| !self.apart_on(i))).filter(can_visit);
+        let held = (self.open.as_ref().filter(|o| of_bar(o) || self.bar_elsewhere(o.monitor)).map(|o| o.monitor))
             .or(self.sorting.as_ref().and_then(|s| s.bar))
             .or(self.app_sorting.as_ref().map(|s| s.monitor))
             .or(self.group_sorting.as_ref().map(|s| s.monitor))
-            .or(near.filter(|&mon| self.bar_up == Some(mon)));
+            .or(near.filter(|&mon| self.bar_up == Some(mon)))
+            .filter(can_visit);
+        self.bar_up = self.bar_up.filter(can_visit);
         let State { bar_show, bar_hide, .. } = &mut self.state;
+        if self.bar_up.is_none() { *bar_hide = None; }
         if near.is_none() {
             *bar_show = None;
         }
@@ -1113,12 +1118,18 @@ impl App {
 
     /// The bar slides at the edge: it hides by itself, or it follows the display in use.
     pub fn bar_slides(&self) -> bool {
-        self.config.bar.auto_hide.enabled() || self.config.bar.follow_display
+        self.config.bar.auto_hide.enabled() || (self.config.bar.follow_display
+            && (0..self.monitors.len()).filter(|&i| self.has_bar(i)).nth(1).is_some())
     }
 
     /// This bar waits at the edge because another display is in use.
     fn bar_elsewhere(&self, mon: MonitorId) -> bool {
-        self.config.bar.follow_display && self.has_bar(mon) && self.has_bar(self.state.in_use) && mon != self.state.in_use
+        self.config.bar.follow_display && self.has_bar(mon) && mon != self.followed_display()
+    }
+
+    fn followed_display(&self) -> MonitorId {
+        let active = self.state.in_use;
+        if active < self.monitors.len() && self.has_bar(active) { active } else { self.first_bar() }
     }
 
     /// The pointer pulled out a bar that will slide back.
@@ -1160,8 +1171,10 @@ impl App {
         // Trên app toàn màn hình thì chế độ chạm mép đã lo việc ẩn hiện.
         let covered = self.fullscreen.get(mon).copied().unwrap_or(false);
         use crate::config::AutoHide;
-        if self.bar_focus == Some(mon) || self.bar_up == Some(mon) || covered { return false; }
-        if self.state.hidden_once == Some(mon) || self.bar_elsewhere(mon) { return true; }
+        if self.bar_focus == Some(mon) || self.bar_up == Some(mon) { return false; }
+        if self.bar_elsewhere(mon) { return true; }
+        if covered { return false; }
+        if self.state.hidden_once == Some(mon) { return true; }
         match self.config.bar.auto_hide {
             AutoHide::Never => false,
             AutoHide::Always => true,
@@ -1187,7 +1200,7 @@ impl App {
 
     /// Pill đang thu lại còn một vạch trên màn hình này. Nằm giữa thanh thì thanh hiện là nó hiện theo.
     pub fn pill_tucked(&self, mon: MonitorId) -> bool {
-        if self.bar_elsewhere(mon) && self.bar_up != Some(mon) { return true; }
+        if self.bar_elsewhere(mon) && self.bar_tucked(mon) { return true; }
         if self.apart_on(mon) {
             self.state.hidden_pill == Some(mon) || (!self.config.pill.reserve_space && self.tucked)
         } else {
@@ -2085,6 +2098,8 @@ impl App {
             self.shelf_drag = false;
         }
         self.monitors = list;
+        if self.state.in_use >= count { self.state.in_use = self.first_bar(); }
+        if self.bar_up.is_some_and(|i| i >= count) { self.bar_up = None; }
         self.fullscreen.resize(count, false);
         if self.themes.len() > count {
             self.themes.truncate(count);
@@ -4635,6 +4650,9 @@ impl App {
 
     pub fn notice_on(&self, monitor: MonitorId) -> bool {
         use crate::config::NoticeScreen;
+        if self.config.bar.follow_display && self.config.bar.notices_on != NoticeScreen::All {
+            return monitor == self.followed_display();
+        }
         match self.config.bar.notices_on {
             NoticeScreen::All => true,
             NoticeScreen::Main => monitor == self.first_bar(),
@@ -7123,6 +7141,40 @@ mod tests {
         app.state.bar_windows[0] = (0, true, work);
         app.fullscreen = vec![true];
         assert_eq!(app.corner_frame(0), None);
+    }
+
+    #[test]
+    fn following_the_active_window_keeps_space_and_visits_only_until_release() {
+        let mut app = mk_app();
+        let space = app.config.reserved(app.bar_edge(0));
+        app.config.bar.follow_display = true;
+        app.config.bar.reveal_delay = 0;
+        app.config.bar.notices_on = crate::config::NoticeScreen::Active;
+        let activate = |monitor| {
+            let mut w = mk_win(1, true);
+            w.monitor = monitor;
+            Msg::Event(Event::Apps(vec![mk_entry("sample", vec![w])]))
+        };
+        app.on(1, activate(1));
+        assert!(app.bar_tucked(0) && !app.bar_tucked(1));
+        assert!(app.pill_tucked(0) && app.notice_on(1));
+        assert_eq!(app.config.reserved(app.bar_edge(0)), space);
+        app.on(2, Msg::Do(0, Action::BarNear(true)));
+        assert!(app.bar_visits(0) && !app.bar_tucked(0));
+        app.on(3, Msg::Do(0, Action::Open(Place::Start)));
+        app.on(4, Msg::Do(0, Action::BarNear(false)));
+        app.on(1000, Msg::Event(Event::Wake));
+        assert!(!app.bar_tucked(0));
+        app.set_open(None, &mut vec![]);
+        app.on(1001, Msg::Event(Event::Wake));
+        app.on(2000, Msg::Event(Event::Wake));
+        assert!(app.bar_tucked(0) && app.state.bar_hide.is_none() && app.state.bar_show.is_none());
+        app.config.bar.hidden_screens = vec!["2".into()];
+        assert!(!app.bar_slides() && !app.bar_tucked(0) && app.notice_on(0));
+        app.config.bar.hidden_screens.clear();
+        app.on(2001, Msg::Event(Event::Monitors(vec![app.monitors[0].clone()])));
+        assert!(!app.bar_slides() && !app.bar_tucked(0) && !app.pill_tucked(0));
+        assert_eq!(app.bar_up, None);
     }
 
     #[test]

@@ -2575,7 +2575,7 @@ impl Shell {
     // A revealed bar has gaps that belong to the app below, so leaving an island is not leaving the bar.
     // Ask for the cursor only while the bar is out, never while it is tucked.
     fn watch_bar_edge(&mut self) {
-        let want = !self.app.away && self.app.bar_slides() && self.app.bar_up.is_some();
+        let want = !self.app.away && self.app.bar_up.is_some_and(|i| self.app.bar_visits(i));
         if want != self.watch_edge {
             self.watch_edge = want;
             self.edge_near = None;
