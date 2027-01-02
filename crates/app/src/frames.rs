@@ -221,7 +221,7 @@ fn dark_template(pic: &mut pilune_core::data::Pic) {
 
 /// Resolve semantic colors once, before the tree is shared by the painter and compositor.
 /// Keep picture pixels, terminal cells, and opaque swatches in their original color space.
-pub(crate) fn light_content<A>(node: &mut Node<A>) {
+pub fn light_content<A>(node: &mut Node<A>) {
     dark_ink(node, true, BLACK);
 }
 

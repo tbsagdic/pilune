@@ -207,6 +207,11 @@ struct Entry {
 }
 
 impl Entry {
+    fn interval(&self) -> Duration {
+        let live = self.id == "football" && !self.face.chip.is_empty();
+        Duration::from_secs(if live { 60 } else { self.spec.interval })
+    }
+
     fn due(&self, now: Instant, is_open: bool) -> bool {
         let due_open = is_open && !matches!(self.id, "chess" | "holidays")
             && self.errors == 0
@@ -663,7 +668,7 @@ fn run_loop(
                             e.last_attempt = Some(now);
                             e.errors = 0;
                             e.state = PluginState::Off;
-                            e.next_run = Some(now + Duration::from_secs(e.spec.interval));
+                            e.next_run = Some(now + e.interval());
                         }
                         changed = true;
                         summary
@@ -811,8 +816,7 @@ fn run_loop(
                     e.history = history;
                     e.last_ok = Some((finished, finished_unix));
                     e.errors = 0;
-                    let delay = if e.id == "football" && !e.face.chip.is_empty() { 60 } else { e.spec.interval };
-                    e.next_run = Some(finished + Duration::from_secs(delay));
+                    e.next_run = Some(finished + e.interval());
                     e.state = if wanted { PluginState::Ok(finished_unix) } else { PluginState::Off };
                 }
                 Err(raw_reason) => {
@@ -2074,6 +2078,28 @@ arguments = { startAt = "{now|iso:date}" }
                 assert!(!vietnamese(line), "{id}: chưa dịch {line}");
             }
         }
+    }
+
+    #[test]
+    fn home_control_rejects_even_same_origin_redirects() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let spec = Spec::parse("home-assistant", include_str!("../plugin/home-assistant/plugin.toml")).unwrap();
+        let cfg = BTreeMap::from([("host".into(), url), ("entities".into(), "light.desk".into())]);
+        let other = BTreeMap::from([("host".into(), "https://example.org".into())]);
+        assert_ne!(secret_owner(&spec, true, &cfg), secret_owner(&spec, true, &other));
+        let secrets = BTreeMap::from([("key".into(), "demo-key".into())]);
+        let post = spec.prepare_post("light.desk", &cfg, &secrets, local_now()).unwrap();
+        let server = thread::spawn(move || {
+            let (mut s, _) = listener.accept().unwrap();
+            let request = google::tests::read_http_request(&mut s);
+            assert!(request.starts_with("POST /api/services/light/toggle "));
+            assert!(request.contains("Bearer demo-key"));
+            s.write_all(b"HTTP/1.1 307 Redirect\r\nLocation: /other\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").unwrap();
+        });
+        let error = fetch_with_timeout(&post, Duration::from_secs(4)).unwrap_err();
+        server.join().unwrap();
+        assert!(error.contains("307") && !error.contains("demo-key"));
     }
 
     #[test]

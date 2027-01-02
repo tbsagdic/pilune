@@ -38,15 +38,20 @@ pieces = [{ text = "{games[0].live}", when = "{games[0].live}" }]
 kind = "big_number"
 icon = "f-calendar-ltr"
 value = "{games[0].value}"
-note = "{games[0].title}"
+note = "{games[0].title} · {games[0].date}"
 when = "{games[0].title}"
 
 [[card]]
 kind = "rows"
-repeat = "games"
+repeat = "games[1:]"
 title = "{title}"
 subtitle = "{date}"
 value = "{value}"
+
+[[card]]
+kind = "note"
+text = "Chưa có trận đấu"
+when = "{games|count|map:0=1,*=}"
 
 [[card]]
 kind = "note"

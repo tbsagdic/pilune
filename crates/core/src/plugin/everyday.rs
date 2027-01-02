@@ -39,7 +39,11 @@ fn home(root: &Map<String, Value>) -> Value {
             "unknown" | "unavailable" | "" => crate::t!("Không đọc được", "Unavailable").into(),
             s => format!("{}{}", s.chars().take(12).collect::<String>(), attr["unit_of_measurement"].as_str().unwrap_or("")),
         };
-        let hint = if !enabled { "" } else if raw == "on" { off } else { on };
+        let hint = if !enabled { String::new() } else if raw == "on" {
+            crate::tf!("Tắt {name}", "Turn off {name}", name = label)
+        } else {
+            crate::tf!("Bật {name}", "Turn on {name}", name = label)
+        };
         json!({"label":label,"reading":reading,"hint":hint,"tone":if raw=="on" {"good"} else {""},
             "post":enabled.then_some(key)})
     }).collect()
@@ -153,6 +157,8 @@ pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, now: Now) {
                 days.insert((y,m,d), json!({"name":v["name"], "left":label, "date":format!("{d:02}/{m:02}")}));
             }
         }
+        root.remove("yearly");
+        root.remove("next");
         root.insert("days".into(), days.into_values().take(5).collect());
     }
     if id == "hacker-news" && let Some(hits) = root.get_mut("front").and_then(|v| v["hits"].as_array_mut()) {
@@ -192,6 +198,7 @@ pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, now: Now) {
             }
         }
         root.remove("games");
+        root.remove("archive");
         root.insert("ratings".into(), ratings);
         root.insert("recent".into(), recent.into());
     }
@@ -206,6 +213,7 @@ pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, now: Now) {
                     "episode":airing["episode"],"left":fmt::until(now.unix, ts),"time":local_time(ts, now)}));
             }
         }
+        root.remove("watching");
         root.insert("episodes".into(), upcoming.into_values().take(6).collect());
     }
     if id == "formula-one" {
@@ -228,6 +236,7 @@ pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, now: Now) {
     }
     if id == "football" {
         let games = matches_today(root.get("schedule").unwrap_or(&Value::Null), now);
+        root.remove("schedule");
         root.insert("games".into(), games);
     }
     if id == "home-assistant" {
@@ -381,7 +390,7 @@ mod tests {
         let (spec, cfg, data, now) = fixture("holidays");
         let face = spec.render(data.as_object().unwrap(), &cfg, now);
         assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == fmt::until(0, 7 * 86400)), "{face:?}");
-        assert!(matches!(&face.card[1], Block::Lines(rows) if rows[0].value == "01/01"));
+        assert!(matches!(&face.card[1], Block::Lines(rows) if rows[0].value == "06/01"));
     }
 
     #[test]

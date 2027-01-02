@@ -21,7 +21,7 @@ kind = "big_number"
 icon = "m-plugin-ycombinator"
 value = "{front.hits[0].points}"
 unit = "điểm"
-note = "{front.hits[0].title}"
+note = "Hacker News · Algolia"
 
 [[card]]
 kind = "rows"

@@ -37,4 +37,9 @@ value = "{points}"
 
 [[card]]
 kind = "note"
+text = "Chưa có lịch đua"
+when = "{session.left|map:=1,*=}"
+
+[[card]]
+kind = "note"
 text = "Jolpica-F1 · CC BY-NC-SA 4.0"

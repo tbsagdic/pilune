@@ -31,10 +31,15 @@ pieces = [{ text = "{days[0].left}", when = "{days[0].left}" }]
 kind = "big_number"
 icon = "k-calendar"
 value = "{days[0].left}"
-note = "{days[0].name}"
+note = "{days[0].name} · {days[0].date}"
 
 [[card]]
 kind = "rows"
-repeat = "days"
+repeat = "days[1:]"
 title = "{name}"
 value = "{date}"
+
+[[card]]
+kind = "note"
+text = "Chưa có ngày nghỉ lễ"
+when = "{days|count|map:0=1,*=}"

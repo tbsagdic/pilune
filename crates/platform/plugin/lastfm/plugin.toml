@@ -50,3 +50,7 @@ repeat = "artists.topartists.artist"
 title = "{name}"
 value = "{playcount}"
 link = "{url}"
+
+[[card]]
+kind = "rows"
+items = [{ icon = "m-plugin-lastdotfm", title = "Powered by AudioScrobbler and Last.fm", link = "https://www.last.fm/user/{field.user|url}" }]
