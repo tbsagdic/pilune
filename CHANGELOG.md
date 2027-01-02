@@ -54,6 +54,7 @@
 - A reminder to unplug once the battery reaches 80, 90 or 100%. Off until you choose a level in the battery card.
 - Test the speed of your internet connection from the Network card. It uses speed.cloudflare.com and runs only when you press the button.
 - Record a display, a window or any area as an MP4 video, with the sound of the PC, your microphone and the pointer if you like. The pill shows the time and has pause and stop. Start it from the capture toolbar, by typing “record screen” in Start or with Win+Shift+R. Videos stay on your PC, in Videos\Pilune.
+- Screenshots now show Pilune as you see it: the bar, widgets, an open panel and its windows. To leave them out, turn off “Show Pilune in screenshots” in Settings → Start, windows and keys → Screenshots.
 - Win+Shift+S and Print Screen now open Pilune's capture tool. Print Screen stays as it is if you had switched it off for the Windows tool. To give the keys back, choose Windows in Settings → Start, windows and keys → Screenshots.
 - Choose folders for screenshots, videos, downloads, wallpapers, projects and cleanup in the Windows folder dialog instead of typing a path, and open them from Settings.
 - Sort files has a simpler page that shows what waits, how to sort and which files go where. Rules read from top to bottom in three steps. Folders made by the presets have English names in every language, unless the old folder is already there.

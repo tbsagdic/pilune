@@ -119,9 +119,20 @@ fn watch_custom_plugins(folder: &Path) -> bool {
     })
 }
 
+/// Writes the stock manifests once. Later versions replace the ones that nobody edited since.
 fn install_local(folder: &Path) -> io::Result<()> {
     let marker = folder.join(".pilune-local-v1");
-    if marker.exists() { return Ok(()); }
+    if let Ok(installed) = fs::metadata(&marker).and_then(|m| m.modified()) {
+        for &(id, source) in LOCAL {
+            let path = folder.join(id).join("plugin.toml");
+            let untouched = fs::metadata(&path).and_then(|m| m.modified()).is_ok_and(|at| at <= installed);
+            if untouched && fs::read(&path).is_ok_and(|old| old != source.as_bytes()) {
+                fs::write(&path, source)?;
+                fs::File::options().write(true).open(&path)?.set_modified(installed)?;
+            }
+        }
+        return Ok(());
+    }
     fs::create_dir_all(folder)?;
     for &(id, source) in LOCAL {
         let dir = folder.join(id);
@@ -2017,8 +2028,21 @@ mod tests {
         assert!(!load().iter().any(|e| e.id == "caldav"));
         fs::remove_file(dir.0.join("league/plugin.toml")).unwrap();
         let steam = dir.0.join("steam/plugin.toml");
-        fs::write(&steam, fs::read_to_string(&steam).unwrap().replace("Steam", "Steam A")).unwrap();
-        install_local(&dir.0).unwrap();
+        let put = |path: &Path, text: &str, edited: bool| {
+            fs::write(path, text).unwrap();
+            let at = fs::metadata(dir.0.join(".pilune-local-v1")).unwrap().modified().unwrap();
+            let at = if edited { at + Duration::from_secs(1) } else { at - Duration::from_secs(1) };
+            fs::File::options().write(true).open(path).unwrap().set_modified(at).unwrap();
+        };
+        put(&steam, &fs::read_to_string(&steam).unwrap().replace("Steam", "Steam A"), true);
+        // An old stock manifest that nobody edited follows the new version, each time it changes.
+        let epic = dir.0.join("epic/plugin.toml");
+        let new = fs::read_to_string(&epic).unwrap();
+        for _ in 0..2 {
+            put(&epic, &new.replace("m-plugin-epicgames", "f-games"), false);
+            install_local(&dir.0).unwrap();
+            assert_eq!(fs::read_to_string(&epic).unwrap(), new);
+        }
         let entries = load();
         assert!(!entries.iter().any(|e| e.id == "league"));
         assert!(entries.iter().any(|e| e.spec.name == "Steam A"));

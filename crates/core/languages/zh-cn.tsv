@@ -1273,7 +1273,8 @@ In use: {} ({})	已用：{}（{}）
 In {left} days	{left} 天后
 Inactive	未启用
 Inactive projects	非活跃项目
-Include Pilune settings in screenshots	截图中包含 Pilune 设置
+Show Pilune in screenshots	在截图中显示 Pilune
+Keep the bar, widgets, open panels and Pilune's windows in the picture	图片中保留任务栏、小组件、打开的面板和 Pilune 窗口
 Includes API keys and calendar URLs. This cannot be undone.	包含 API 密钥和日历 URL。此操作无法撤销。
 Includes local private repos and other branches.	包含本地私有仓库和其他分支。
 Incomplete PNG data	PNG 数据不完整

@@ -614,7 +614,8 @@ Dark mode	ダークモード
 Light mode	ライトモード
 Quiet mode	サイレントモード
 Calendar system	暦の種類
-Include Pilune settings in screenshots	スクリーンショットに Pilune の設定を含める
+Show Pilune in screenshots	スクリーンショットに Pilune を表示
+Keep the bar, widgets, open panels and Pilune's windows in the picture	バー、ウィジェット、開いているパネル、Pilune のウィンドウも写します
 Lyrics script	歌詞の表記
 Corner radius	角の半径
 Collect behind a bar icon	バーのアイコンにまとめる

@@ -3795,7 +3795,7 @@ impl Shell {
         if let Some(v) = &self.pinned_todos {
             out.push(v.win.hwnd().0 as isize);
         }
-        if !self.app.config.screenshot.include_settings && let Some(s) = &self.settings {
+        if let Some(s) = &self.settings {
             out.push(s.hwnd().0 as isize);
         }
         if let Some(t) = &self.taskmgr {
@@ -3814,7 +3814,7 @@ impl Shell {
         use pilune_platform::snap::record::{News, Options, reason};
         use record::{Ask, Heard};
         match ask {
-            Ask::Choose => self.start_snap(true),
+            Ask::Choose => self.start_snap(true, false),
             Ask::Frame(plan) => {
                 let Some(m) = self.monitors.get(plan.monitor) else { return };
                 let info = &m.screen.info;
@@ -3869,15 +3869,22 @@ impl Shell {
         }
     }
 
-    fn start_snap(&mut self, video: bool) {
+    fn start_snap(&mut self, video: bool, panel: bool) {
         self.snapping = None;
-        // Ẩn ngay thẻ đang thu nhỏ để không lọt vào ảnh chụp.
+        let screens: Vec<Screen> = self.monitors.iter().map(|m| m.screen.clone()).collect();
+        let mut own = self.own_hwnds();
+        let show = self.app.config.screenshot.include_settings;
+        // The panel whose button was pressed is closing, so it stays out of the picture.
+        let hidden = match (show, panel) {
+            (true, true) => vec![],
+            (true, false) => vec![self.pop.hwnd().0 as isize],
+            _ => own.clone(),
+        };
+        let captured = pilune_platform::snap::capture_all(&screens, &hidden);
         self.pop.visible(false);
         self.pop_frames.clear();
         self.pop_on = None;
-        let screens: Vec<Screen> = self.monitors.iter().map(|m| m.screen.clone()).collect();
-        let own = self.own_hwnds();
-        let captured = match pilune_platform::snap::capture_all(&screens, &own) {
+        let captured = match captured {
             Ok(c) => c,
             Err(e) => {
                 self.files.log("screenshot", &e.to_string());
@@ -3886,6 +3893,10 @@ impl Shell {
             }
         };
         let shots = captured.into_iter().map(|c| c.shot).collect();
+        if show {
+            let windows = [self.settings.as_ref().map(|s| s.hwnd()), self.taskmgr.as_ref().map(|t| t.hwnd())];
+            own.retain(|id| !windows.iter().flatten().any(|w| w.0 as isize == *id));
+        }
         let windows = pilune_platform::snap::visible_windows(&own);
         let accent = self.app.themes.first().map_or(pilune_core::color::Color::rgb(0x8ab4ff), |t| t.accent);
         let queue = self.queue.clone();
@@ -5109,7 +5120,7 @@ impl Shell {
             }
             Effect::Record(ask) => self.record(ask),
             Effect::Snap(what) => match what {
-                core_snap::Ask::Start => self.start_snap(false),
+                core_snap::Ask::Start(panel) => self.start_snap(false, panel),
                 core_snap::Ask::Reopen(path) => {
                     let queue = self.queue.clone();
                     let emit = self.emit.clone();

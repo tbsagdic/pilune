@@ -5025,7 +5025,7 @@ fn capture(cx: &Cx, s: &Settings) -> Vec<N> {
                 "print_screen",
             ),
             capture_shortcut(s, (spec(109).title)(), "screenshot", &ch.shortcut),
-            toggle(cx, (spec(209).title)(), "", ch.include_settings, "screenshot", "include_settings"),
+            toggle(cx, (spec(209).title)(), t!("Chụp cả thanh, tiện ích, bảng đang mở và cửa sổ của Pilune", "Keep the bar, widgets, open panels and Pilune's windows in the picture"), ch.include_settings, "screenshot", "include_settings"),
             folder_row(
                 t!("Thư mục lưu ảnh", "Save folder"),
                 &ch.folder,
@@ -6874,7 +6874,7 @@ fn navigation_and_search_targets_exist() {
         ("am lich", 127),
         ("Persian", 208),
         ("chup man hinh", 107),
-        ("include pilune settings", 209),
+        ("show pilune in screenshots", 209),
         ("dat lai tu dau", 193),
         ("tiếng anh", 175),
         ("khởi động cùng windows", 176),

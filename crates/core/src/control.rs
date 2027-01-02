@@ -326,7 +326,7 @@ impl App {
         if what == Sys::TaskManager {
             self.taskmgr_open(mon, None, fx);
         } else if what == Sys::Screenshot && self.config.screenshot.tool == crate::config::SnapTool::Pilune {
-            fx.push(Effect::Snap(crate::snap::Ask::Start));
+            fx.push(Effect::Snap(crate::snap::Ask::Start(false)));
         } else if what == Sys::Record {
             self.record_do(self.now, crate::record::Do::Toggle, fx);
         } else {

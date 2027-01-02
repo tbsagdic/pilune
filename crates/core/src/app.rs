@@ -3864,7 +3864,7 @@ impl App {
             }
             Action::Hot(Hot::Snap) => {
                 self.set_open(None, fx);
-                fx.push(Effect::Snap(crate::snap::Ask::Start));
+                fx.push(Effect::Snap(crate::snap::Ask::Start(true)));
             }
             Action::Hot(Hot::Record) => self.record_do(now, crate::record::Do::Toggle, fx),
             Action::Hot(Hot::TaskManager) => {

@@ -1278,7 +1278,8 @@ In use: {} ({})	Kullanımda: {} ({})
 In {left} days	{left} gün içinde
 Inactive	Etkin değil
 Inactive projects	Etkin olmayan projeler
-Include Pilune settings in screenshots	Ekran görüntülerine Pilune ayarlarını dahil et
+Show Pilune in screenshots	Pilune’u ekran görüntülerinde göster
+Keep the bar, widgets, open panels and Pilune's windows in the picture	Çubuk, araçlar, açık paneller ve Pilune pencereleri görüntüde kalır
 Includes API keys and calendar URLs. This cannot be undone.	API anahtarlarını ve takvim URL'lerini içerir. Bu işlem geri alınamaz.
 Includes local private repos and other branches.	Yerel özel depoları ve diğer dalları içerir.
 Incomplete PNG data	eksik PNG verisi

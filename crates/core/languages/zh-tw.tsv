@@ -614,7 +614,8 @@ Dark mode	深色模式
 Light mode	淺色模式
 Quiet mode	靜音模式
 Calendar system	曆法
-Include Pilune settings in screenshots	擷取畫面時包含 Pilune 設定
+Show Pilune in screenshots	在擷取畫面中顯示 Pilune
+Keep the bar, widgets, open panels and Pilune's windows in the picture	圖片中保留工具列、小工具、開啟的面板和 Pilune 視窗
 Lyrics script	歌詞顯示方式
 Corner radius	圓角半徑
 Collect behind a bar icon	收合到工具列圖示

@@ -1811,6 +1811,7 @@ pub struct SnapConfig {
     pub tool: SnapTool,
     /// Bật thì phím Print Screen mở chụp của Pilune qua hook đang có.
     pub print_screen: bool,
+    /// Keeps the bar, widgets and windows of Pilune in the picture.
     pub include_settings: bool,
     pub hide_pilune: bool,
     /// The key of the Windows tool by default. Empty is off.
@@ -1825,7 +1826,7 @@ impl Default for SnapConfig {
             auto_name: false,
             tool: SnapTool::Pilune,
             print_screen: true,
-            include_settings: false,
+            include_settings: true,
             hide_pilune: false,
             shortcut: "Win+Shift+S".into(),
             folder: String::new(),
@@ -1834,7 +1835,8 @@ impl Default for SnapConfig {
 }
 
 impl SnapConfig {
-    /// Files from before 0.2.6 name the old defaults, which left both keys to Windows. Returns what to write.
+    /// Files from before 0.2.6 name the old defaults, which left both keys to Windows and Pilune out of the picture.
+    /// Returns what to write.
     pub fn take_keys(&mut self, print_screen_free: bool) -> Vec<(&'static str, Value)> {
         let usual = Self::default();
         let mut out = vec![];
@@ -1845,6 +1847,10 @@ impl SnapConfig {
         if !self.print_screen && print_screen_free {
             self.print_screen = true;
             out.push(("print_screen", Value::Bool(true)));
+        }
+        if !self.include_settings {
+            self.include_settings = true;
+            out.push(("include_settings", Value::Bool(true)));
         }
         out
     }
@@ -2517,8 +2523,8 @@ command_code_model = \"\"
 tool = \"pilune\"
 # Print Screen opens Pilune's screenshot tool.
 print_screen = true
-# Include the visible Pilune settings window in screenshots.
-include_settings = false
+# Show Pilune itself in screenshots: the bar, widgets, panels and windows.
+include_settings = true
 hide_pilune = false
 # Opens the screenshot tool. Empty leaves Win+Shift+S to Windows.
 shortcut = \"Win+Shift+S\"
@@ -3324,8 +3330,8 @@ height = 38
         let def = Config::default();
         assert_eq!(def.screenshot.tool, SnapTool::Pilune);
         assert!(def.screenshot.print_screen);
-        assert!(!def.screenshot.include_settings);
-        assert!(parse("[screenshot]\ninclude_settings = true").unwrap().screenshot.include_settings);
+        assert!(def.screenshot.include_settings);
+        assert!(!parse("[screenshot]\ninclude_settings = false").unwrap().screenshot.include_settings);
         assert_eq!(def.screenshot.shortcut, "Win+Shift+S");
         assert!(def.screenshot.folder.is_empty());
         assert_eq!(parse("").unwrap().screenshot, def.screenshot);
@@ -3340,14 +3346,14 @@ height = 38
 
     #[test]
     fn old_files_take_the_capture_keys_once_and_keep_what_was_chosen() {
-        let old = "[screenshot]\ntool = \"pilune\"\nprint_screen = false\nshortcut = \"\"\n";
+        let old = "[screenshot]\ntool = \"pilune\"\nprint_screen = false\ninclude_settings = false\nshortcut = \"\"\n";
         let mut c = parse(old).unwrap().screenshot;
         let mut text = old.to_string();
         for (key, value) in c.take_keys(true) {
             text = edit(&text, &Edit::Put("screenshot".into(), key.into(), value)).unwrap();
         }
         assert_eq!(parse(&text).unwrap().screenshot, c);
-        assert!(c.print_screen && c.shortcut == "Win+Shift+S");
+        assert!(c.print_screen && c.include_settings && c.shortcut == "Win+Shift+S");
         assert!(c.take_keys(true).is_empty());
         // Another capture tool has Print Screen, and the shortcut was chosen.
         let mut own = parse("[screenshot]\nprint_screen = false\nshortcut = \"Ctrl+Shift+S\"").unwrap().screenshot;
