@@ -545,14 +545,15 @@ pub(super) fn event_body(cx: &Cx, ev: &pilune_core::widget::ics::CalendarEvent, 
         }
         when.push_str(&format!(" · {}", t!("Cả ngày", "All day")));
     } else {
-        when.push_str(&format!(" · {:02}:{:02}", ev.start_hm.0, ev.start_hm.1));
+        let clock = &cx.app.config.clock;
+        when.push_str(&format!(" · {}", clock.hm(ev.start_hm.0, ev.start_hm.1)));
         if ev.end_unix > ev.start_unix {
             if ev.end_day != ev.start_day {
                 when.push_str(&format!(" – {} · ", date(ev.end_day)));
             } else {
                 when.push('–');
             }
-            when.push_str(&format!("{:02}:{:02}", ev.end_hm.0, ev.end_hm.1));
+            when.push_str(&clock.hm(ev.end_hm.0, ev.end_hm.1));
         }
     }
     let mut rows = vec![wrap(&ev.title, 650), wrap(&when, 550).color(cx.theme().accent_light)];

@@ -43,7 +43,10 @@
 - Yearly calendar events written without a month no longer appear every month.
 - The 12 or 24 hour clock setting now applies to events, reminders, forecasts, world clocks and other times throughout Pilune.
 - Steam, Epic Games, League of Legends, Counter-Strike 2, Dub, Polar and npm show their own logos in Settings, on the bar and on the pill. RustCord shows the icon of the installed app.
-- Choose whether a new song brings back a hidden pill, and keep browser videos off the pill. Thanks to swiftiecoder (#159).
+- Choose whether music and videos keep an auto-hidden pill out, show it briefly when they change or never bring it out. Browser videos can stay off the pill. Thanks to damian5602 (#164) and swiftiecoder (#159).
+- Ignore the silent previews that browsers play when you hover over a video. Off by default, in Settings → Pill and panel → Music and lyrics. Thanks to damian5602 (#163).
+- Click an event in Calendar, Today or a reminder on the pill to read its description, place and meeting link. Thanks to damian5602 (#165).
+- A window that is maximized later, or right after the bar takes its space, no longer stays under the bar. Thanks to damian5602 (#166) and Zcfolas (#148).
 - AI usage works with just the ChatGPT or Antigravity app, without a command-line tool. With the Claude app, open Code in it once, then sign in once from Settings → AI usage and agents.
 - Ask AI works with the current Antigravity CLI again. Thanks to swiftiecoder (#160).
 - Stop the music after 15, 30 or 60 minutes or at the end of the song, from the clock button on the lyrics page or by typing “stop music in 30 minutes” in Start.
