@@ -319,7 +319,7 @@ dependencies = [
 
 [[package]]
 name = "pilune"
-version = "0.2.5"
+version = "0.2.6"
 dependencies = [
  "pilune-core",
  "pilune-platform",
@@ -331,7 +331,7 @@ dependencies = [
 
 [[package]]
 name = "pilune-clean"
-version = "0.2.5"
+version = "0.2.6"
 dependencies = [
  "pilune-platform",
  "windows",
@@ -339,7 +339,7 @@ dependencies = [
 
 [[package]]
 name = "pilune-core"
-version = "0.2.5"
+version = "0.2.6"
 dependencies = [
  "base64",
  "serde",
@@ -350,7 +350,7 @@ dependencies = [
 
 [[package]]
 name = "pilune-platform"
-version = "0.2.5"
+version = "0.2.6"
 dependencies = [
  "alacritty_terminal",
  "base64",
@@ -368,7 +368,7 @@ dependencies = [
 
 [[package]]
 name = "pilune-setup"
-version = "0.2.5"
+version = "0.2.6"
 dependencies = [
  "pilune-core",
  "pilune-platform",
@@ -378,7 +378,7 @@ dependencies = [
 
 [[package]]
 name = "pilune-ui"
-version = "0.2.5"
+version = "0.2.6"
 dependencies = [
  "pilune-core",
  "serde_json",

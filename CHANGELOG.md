@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.6 (2027-01-02)
 
 - Track habits on selected weekdays, check them off and see streaks on the desktop.
 - Open the Windows touch keyboard with one click on the bar.
