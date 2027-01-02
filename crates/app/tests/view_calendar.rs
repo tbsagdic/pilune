@@ -272,8 +272,8 @@ fn calendar_and_reminder_toggle_details_without_stealing_join() {
         }
     };
     let home = |a: &App| view::panel(&Cx::new(a, 0, &ink), Page::Home);
-    check(view::pill(&Cx::new(&app, 0, &ink)), toggle(true), false);
-    app.on(961_001, Msg::Do(0, toggle(true)));
+    check(view::pill(&Cx::new(&app, 0, &ink)), Action::PillClick, false);
+    app.on(961_001, Msg::Do(0, Action::PillClick));
     assert!(matches!(app.open.as_ref().map(|o| &o.place), Some(Place::Panel(Page::Home))));
     check(home(&app), toggle(true), true);
     app.on(961_002, Msg::Do(0, toggle(true)));

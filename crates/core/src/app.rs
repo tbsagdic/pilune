@@ -3210,6 +3210,12 @@ impl App {
             Action::PillClick => {
                 self.state.hover_open = None;
                 self.state.hover_close = None;
+                if !self.panel_open() && let Pill::Calendar(ev) = &self.pill && let Some(key) = ev.details
+                    && self.calendar_detail(key).is_some()
+                {
+                    self.on_action(now, mon, Action::EventDetails { key, reminder: true }, fx);
+                    return;
+                }
                 if let Some(id) = self.reply_id() {
                     self.set_open(Some(Open { monitor: mon, place: Place::Panel(Page::Reply(id)), held: true }), fx);
                     return;
@@ -4453,6 +4459,11 @@ impl App {
     pub(crate) fn set_open(&mut self, next: Option<Open>, fx: &mut Vec<Effect>) {
         if self.open.as_ref().map(|o| &o.place) != next.as_ref().map(|o| &o.place) {
             self.widgets.time.expanded_event = None;
+            if matches!(next, Some(Open { place: Place::Panel(Page::Home), held: false, .. }))
+                && matches!(&self.pill, Pill::Calendar(ev) if ev.details.is_some())
+            {
+                self.select_page(0);
+            }
         }
         self.bar_focus = None;
         self.start.sizing = None;

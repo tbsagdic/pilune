@@ -160,7 +160,8 @@ impl App {
 }
 
 pub fn join_url<'a>(app: &'a App, ev: &crate::pill::CalendarPill) -> Option<&'a str> {
-    app.calendar_detail(ev.details?)?.meeting.as_deref()
+    let key = ev.details?;
+    app.calendar_events().find(|e| e.start_unix == ev.starts_at && e.detail_key() == Some(key))?.meeting.as_deref()
 }
 
 pub(crate) fn reminder(app:&mut App,now:crate::data::Ms,fx:&mut Vec<crate::msg::Effect>){
