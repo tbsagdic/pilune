@@ -18,7 +18,6 @@ Both dates side by side, with Gregorian months	两种日期并排，按公历月
 Icons open their own page	图标打开各自的页面
 Wi-Fi, sound, battery and the clock, instead of the control center	Wi-Fi、声音、电池和时钟，不再打开控制中心
 Antigravity app usage	Antigravity 应用用量
-Without agy, Pilune asks the Antigravity app on this PC	没有 agy 时，Pilune 会向此电脑上的 Antigravity 应用查询
 Could not open the tray menu. Open the app directly.	无法打开托盘菜单。请直接打开应用。
 Both	两者
 Lyrics script	歌词文字
@@ -827,7 +826,6 @@ Remove from desktop	从桌面移除
 Widget settings	小组件设置
 Widgets right on your wallpaper, in three sizes	小组件直接放在壁纸上，三种大小
 Desktop	桌面
-Destination	目标位置
 Destination cannot be empty	目标位置不能为空
 Destination cannot contain '..'	目标位置不能包含 '..'
 Destination cannot end with a dot or space	目标位置不能以点或空格结尾
@@ -873,7 +871,6 @@ Do nothing	不执行任何操作
 Docker: 2 containers running	Docker：2 个容器运行中
 Docs	文档
 Documents	文档
-Domain	域名
 Domain blocked	域名已阻止
 Domain, e.g. facebook.com	域名，例如 facebook.com
 Done	完成
@@ -1985,12 +1982,10 @@ Permanent · Crash logs	永久 · 崩溃日志
 Personalization	个性化
 Phone	手机
 Photos	照片
-Phrase	短语
 Pick a screen color and copy its code	拾取屏幕颜色并复制色值
 Pick a theme, accent color, match active apps and save custom themes	选择主题、强调色、匹配活动应用并保存自定义主题
 Pick color	拾取颜色
 Pick date	选择日期
-Pick folder	选择文件夹
 Pick folders and set rules to automatically organize files	选择文件夹并设置规则以自动整理文件
 Pick screen accent	拾取屏幕强调色
 Pick screen color	屏幕取色
@@ -2060,7 +2055,6 @@ Power plans	电源计划
 Power saver	节电模式
 PowerShell not found	未找到 PowerShell
 Preset themes	预设主题
-Presets	预设
 Press Delete again or confirm to end this process?	再次按 Delete 或确认以结束此进程？
 Press a shortcut	请按下快捷键
 Press again	再按一次
@@ -2270,7 +2264,6 @@ Row {} · {}	第 {} 行 · {}
 Rule \"{}\"	规则 \"{}\"
 Rule disabled	规则已禁用
 Rule name	规则名称
-Rules	规则
 Run	运行
 Run as administrator	以管理员身份运行
 Run {}	运行 {}
@@ -2918,7 +2911,6 @@ Weekday	工作日
 Weight	粗细
 What would you like to ask?	你想问什么？
 When an app is fullscreen	当应用全屏时
-When off, query Claude Code, Codex and Antigravity directly	关闭时，直接查询 Claude Code、Codex 和 Antigravity
 Pill	胶囊
 Pill alignment	胶囊对齐方式
 Wi-Fi	Wi-Fi
@@ -3601,7 +3593,6 @@ Copy failed	复制失败
 Could not open link	无法打开链接
 Workspace {}	工作区 {}
 {unread} new notifications	{unread} 条新通知
-No AI tools found. Install Claude Code or Codex and sign in. For Antigravity desktop, install the agy CLI and sign in to see usage.	未找到 AI 工具。请安装 Claude Code 或 Codex 并登录。如使用 Antigravity 桌面版，请安装 agy CLI 并登录以查看用量。
 AI settings	AI 设置
 Move to	移动到
 Hide bar and pill temporarily	暂时隐藏任务栏和胶囊
@@ -3967,11 +3958,6 @@ Pink noise	粉红噪音
 White noise	白噪音
 {n} min	{n} 分钟
 Could not open the speakers	无法打开扬声器
-The running timer and today's hours	正在运行的计时和今日时长
-Open your Toggl Track profile, scroll to the end and copy the API Token.	打开 Toggl Track 个人资料，滚动到底部并复制 API Token。
-Toggl API token	Toggl API 令牌
-Pilune only reads. It never starts or stops the timer.	Pilune 仅读取，不会启动或停止计时。
-hours today	今日小时
 YouTube video in the music tile	音乐磁贴中的 YouTube 视频
 Just the video, even behind other tabs. Needs a browser extension	只显示视频，被其他标签页遮住也行。需要浏览器扩展
 Set up	设置
@@ -4093,3 +4079,12 @@ Start [menu]	开始
 Input [watts]	输入
 Reading [disk]	正在读取
 Writing [disk]	写入
+AI apps on this PC	此电脑上的 AI 应用
+Usage is showing	正在显示用量
+Sign in once in your browser to see usage	在浏览器中登录一次即可查看用量
+Install the Claude app and open Code in it once	安装 Claude 应用并打开一次 Code
+Install the ChatGPT app and sign in	安装 ChatGPT 应用并登录
+Open the Antigravity app to read usage	打开 Antigravity 应用以读取用量
+When off, asks Claude, ChatGPT and Antigravity directly	关闭后直接询问 Claude、ChatGPT 和 Antigravity
+Asks the open Antigravity app, nothing leaves this PC	询问已打开的 Antigravity 应用，不会向外发送任何内容
+No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	未找到 AI 应用。安装 Claude、ChatGPT 或 Antigravity 并登录，即可在此查看用量。使用 Claude 时，请在应用中打开一次 Code。

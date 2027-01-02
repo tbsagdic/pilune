@@ -18,7 +18,6 @@ Both dates side by side, with Gregorian months	İki tarih yan yana, aylar miladi
 Icons open their own page	Simgeler kendi sayfasını açsın
 Wi-Fi, sound, battery and the clock, instead of the control center	Denetim merkezi yerine Wi-Fi, ses, pil ve saat
 Antigravity app usage	Antigravity uygulama kullanımı
-Without agy, Pilune asks the Antigravity app on this PC	agy yoksa Pilune bu bilgisayardaki Antigravity uygulamasına sorar
 Could not open the tray menu. Open the app directly.	Tepsi menüsü açılamadı. Uygulamayı doğrudan açın.
 Both	İkisi de
 Start background	Başlat arka planı
@@ -832,7 +831,6 @@ Remove from desktop	Masaüstünden kaldır
 Widget settings	Bileşen ayarları
 Widgets right on your wallpaper, in three sizes	Bileşenler doğrudan duvar kağıdında, üç boyutta
 Desktop	Masaüstü
-Destination	Hedef
 Destination cannot be empty	Hedef boş olamaz
 Destination cannot contain '..'	Hedef '..' içeremez
 Destination cannot end with a dot or space	Hedef nokta veya boşlukla bitemez
@@ -878,7 +876,6 @@ Do nothing	Hiçbir şey yapma
 Docker: 2 containers running	Docker: 2 konteyner çalışıyor
 Docs	Belgeler
 Documents	Belgeler
-Domain	Alan adı
 Domain blocked	alan adı engellendi
 Domain, e.g. facebook.com	Alan adı, örn. facebook.com
 Done	Bitti
@@ -1990,12 +1987,10 @@ Permanent · Crash logs	Kalıcı · Çökme günlükleri
 Personalization	Kişiselleştirme
 Phone	Telefon
 Photos	Fotoğraflar
-Phrase	İfade
 Pick a screen color and copy its code	Ekrandan renk seç ve kodunu kopyala
 Pick a theme, accent color, match active apps and save custom themes	Tema ve vurgu rengi seç, etkin uygulamaya uyarla ve özel temalar kaydet
 Pick color	Renk seç
 Pick date	Tarih seç
-Pick folder	Klasör seç
 Pick folders and set rules to automatically organize files	Klasörleri seç ve dosyaları otomatik düzenlemek için kurallar belirle
 Pick screen accent	Ekrandan vurgu rengi seç
 Pick screen color	Ekrandan renk seç
@@ -2066,7 +2061,6 @@ Power plans	Güç planları
 Power saver	Güç tasarrufu
 PowerShell not found	PowerShell bulunamadı
 Preset themes	Hazır temalar
-Presets	Hazır kurallar
 Press Delete again or confirm to end this process?	Bu işlem sonlandırılsın mı? Tekrar Delete'e bas veya onayla.
 Press a shortcut	Bir kısayola basın
 Press again	Tekrar bas
@@ -2276,7 +2270,6 @@ Row {} · {}	Satır {} · {}
 Rule \"{}\"	\"{}\" kuralı
 Rule disabled	Kural devre dışı
 Rule name	Kural adı
-Rules	Kurallar
 Run	Çalıştır
 Run as administrator	Yönetici olarak çalıştır
 Run {}	Çalıştır: {}
@@ -2924,7 +2917,6 @@ Weekday	Haftanın günü
 Weight	Ağırlık
 What would you like to ask?	Ne sormak istersin?
 When an app is fullscreen	Bir uygulama tam ekranken
-When off, query Claude Code, Codex and Antigravity directly	Kapalıyken Claude Code, Codex ve Antigravity doğrudan sorgulanır
 Pill	Kapsül
 Wi-Fi	Wi-Fi
 Wi-Fi is off	Wi-Fi kapalı
@@ -3685,7 +3677,6 @@ Choose where to install Pilune	Pilune kurulum konumunu seçin
 Pilune runs at sign-in. Continue only if other users cannot change files in this folder.	Pilune oturum açıldığında çalışır. Yalnızca diğer kullanıcılar bu klasördeki dosyaları değiştiremiyorsa devam edin.
 Choose folder	Klasör seç
 Change…	Değiştir…
-No AI tools found. Install Claude Code or Codex and sign in. For Antigravity desktop, install the agy CLI and sign in to see usage.	Yapay zekâ aracı bulunamadı. Claude Code veya Codex kurup oturum açın. Antigravity desktop kullanımını görmek için agy CLI kurup oturum açın.
 keys that start local files ([tiling].keys)	Yerel dosyaları başlatan tuşlar ([tiling].keys)
 Pilune workspaces (experimental)	Pilune çalışma alanları (deneysel)
 Pilune hides windows on other workspaces. Use the button below to show them all.	Pilune diğer çalışma alanlarındaki pencereleri gizler. Hepsini göstermek için aşağıdaki düğmeyi kullanın.
@@ -3967,11 +3958,6 @@ Pink noise	Pembe gürültü
 White noise	Beyaz gürültü
 {n} min	{n} dk
 Could not open the speakers	Hoparlörler açılamadı
-The running timer and today's hours	Çalışan sayaç ve bugünkü saatler
-Open your Toggl Track profile, scroll to the end and copy the API Token.	Toggl Track profilinizi açın, sona kaydırın ve API Token’ı kopyalayın.
-Toggl API token	Toggl API jetonu
-Pilune only reads. It never starts or stops the timer.	Pilune yalnızca okur. Sayacı başlatmaz veya durdurmaz.
-hours today	saat bugün
 YouTube video in the music tile	Müzik kutucuğunda YouTube videosu
 Just the video, even behind other tabs. Needs a browser extension	Başka sekmelerin arkasında bile yalnızca video. Tarayıcı uzantısı gerekir
 Set up	Kur
@@ -4093,3 +4079,12 @@ Start [menu]	Başlat
 Input [watts]	Giriş
 Reading [disk]	Okuyor
 Writing [disk]	Yazıyor
+AI apps on this PC	Bu bilgisayardaki yapay zekâ uygulamaları
+Usage is showing	Kullanım gösteriliyor
+Sign in once in your browser to see usage	Kullanımı görmek için tarayıcıda bir kez oturum aç
+Install the Claude app and open Code in it once	Claude uygulamasını kur ve içinde Code’u bir kez aç
+Install the ChatGPT app and sign in	ChatGPT uygulamasını kur ve oturum aç
+Open the Antigravity app to read usage	Kullanımı okumak için Antigravity uygulamasını aç
+When off, asks Claude, ChatGPT and Antigravity directly	Kapalıyken Claude, ChatGPT ve Antigravity’ye doğrudan sorar
+Asks the open Antigravity app, nothing leaves this PC	Açık Antigravity uygulamasına sorar, hiçbir şey bu bilgisayardan çıkmaz
+No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	Yapay zekâ uygulaması bulunamadı. Kullanımı burada görmek için Claude, ChatGPT veya Antigravity kur ve oturum aç. Claude’da Code’u bir kez aç.

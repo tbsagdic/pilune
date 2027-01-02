@@ -1658,7 +1658,6 @@ Disk writes may cause lag	Penulisan ke disk bisa memperlambat
 Skip both areas that may cause lag	Lewati dua area yang bisa memperlambat
 All but the first area need administrator rights	Semua area kecuali yang pertama memerlukan hak administrator
 Other tools	Alat lain
-No AI tools found. Install Claude Code or Codex and sign in. For Antigravity desktop, install the agy CLI and sign in to see usage.	Alat AI tidak ditemukan. Pasang Claude Code atau Codex lalu masuk. Untuk Antigravity desktop, pasang agy CLI dan masuk untuk melihat pemakaian.
 AI settings	Pengaturan AI
 Used	Terpakai
 Cached	Dari cache
@@ -2691,11 +2690,9 @@ Not signed in	Belum masuk
 Installing…	Memasang…
 Waiting for you to sign in…	Menunggu Anda masuk…
 Provider	Penyedia
-When off, query Claude Code, Codex and Antigravity directly	Jika mati, langsung bertanya ke Claude Code, Codex, dan Antigravity
 Reads Cursor's sign-in file on this PC and sends it only to Cursor	Membaca file masuk Cursor di PC ini dan mengirimnya hanya ke Cursor
 Reads Command Code's sign-in file on this PC and sends it only to Command Code	Membaca file masuk Command Code di PC ini dan mengirimnya hanya ke Command Code
 Antigravity app usage	Pemakaian aplikasi Antigravity
-Without agy, Pilune asks the Antigravity app on this PC	Tanpa agy, Pilune bertanya ke aplikasi Antigravity di PC ini
 Turn off MCP	Matikan MCP
 Reading…	Membaca…
 Retry	Coba lagi
@@ -2871,7 +2868,6 @@ Copy selected	Salin pilihan
 Open link	Buka tautan
 Exit (Esc)	Keluar (Esc)
 Color {}	Warna {}
-Rules	Aturan
 Sort	Sortir
 No folders. Click + to add one	Tidak ada folder. Klik + untuk menambah
 Last sort was interrupted	Penyortiran terakhir terputus
@@ -2889,7 +2885,6 @@ Auto-sort new files	Sortir file baru otomatis
 Working…	Memproses…
 Skip this file	Lewati file ini
 Make rule from file	Buat aturan dari file
-Presets	Prasetel
 By type	Per jenis
 Exclude	Kecualikan
 E.g. *.bak	Mis. *.bak
@@ -2899,11 +2894,7 @@ Match any	Cocok salah satu
 Remove condition	Hapus syarat
 Open file	Buka file
 Days	Hari
-Domain	Domain
-Phrase	Frasa
 Add condition	Tambah syarat
-Destination	Tujuan
-Pick folder	Pilih folder
 Delete rule	Hapus aturan
 Choose a folder with +, then add a sorting rule.	Pilih folder dengan +, lalu tambahkan aturan sortir.
 Folder {name}	Folder {name}
@@ -3967,11 +3958,6 @@ Pink noise	Derau merah muda
 White noise	Derau putih
 {n} min	{n} mnt
 Could not open the speakers	Tidak dapat membuka speaker
-The running timer and today's hours	Pengatur waktu yang berjalan dan jam hari ini
-Open your Toggl Track profile, scroll to the end and copy the API Token.	Buka profil Toggl Track, gulir ke akhir, lalu salin API Token.
-Toggl API token	Token API Toggl
-Pilune only reads. It never starts or stops the timer.	Pilune hanya membaca dan tidak pernah memulai atau menghentikan pengatur waktu.
-hours today	jam hari ini
 YouTube video in the music tile	Video YouTube di ubin musik
 Just the video, even behind other tabs. Needs a browser extension	Hanya videonya, meski di balik tab lain. Perlu ekstensi browser
 Set up	Siapkan
@@ -4093,3 +4079,12 @@ Start [menu]	Start
 Input [watts]	Masuk
 Reading [disk]	Membaca
 Writing [disk]	Menulis
+AI apps on this PC	Aplikasi AI di PC ini
+Usage is showing	Pemakaian sudah tampil
+Sign in once in your browser to see usage	Masuk sekali lewat browser untuk melihat pemakaian
+Install the Claude app and open Code in it once	Pasang aplikasi Claude lalu buka Code sekali
+Install the ChatGPT app and sign in	Pasang aplikasi ChatGPT lalu masuk
+Open the Antigravity app to read usage	Buka aplikasi Antigravity untuk membaca pemakaian
+When off, asks Claude, ChatGPT and Antigravity directly	Jika mati, langsung bertanya ke Claude, ChatGPT, dan Antigravity
+Asks the open Antigravity app, nothing leaves this PC	Bertanya ke aplikasi Antigravity yang terbuka, tidak ada yang keluar dari PC ini
+No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	Aplikasi AI tidak ditemukan. Pasang Claude, ChatGPT, atau Antigravity lalu masuk untuk melihat pemakaian di sini. Untuk Claude, buka Code sekali.

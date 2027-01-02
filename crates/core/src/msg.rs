@@ -109,6 +109,8 @@ pub enum Event {
     Agents(Option<Vec<Agent>>),
     /// Kết quả của một công cụ. Thay mọi [`Quota`] cùng `tool`.
     Quota(Tool, Vec<Quota>),
+    /// The tool's own sign-in ended, whether it worked or not.
+    QuotaSignInDone(Tool),
     Sample(Sample),
     Detail(Detail),
     Procs(crate::procs::Data),
@@ -857,6 +859,8 @@ pub enum Action {
 
     ZoneToggle(Zone),
     AutoClean(bool),
+    /// Sign in to a tool whose usage cannot be read yet.
+    QuotaSignIn(Tool),
     Clean,
     Procs(crate::procs::Do),
     TaskMgr(crate::taskmgr::Do),
@@ -1050,6 +1054,8 @@ pub enum Effect {
     /// Bỏ thông báo khỏi Windows, `None` là bỏ hết.
     CloseNotice(Option<u32>),
     RefreshQuota(Why),
+    /// Runs the sign-in of the tool itself, which opens the browser.
+    QuotaSignIn(Tool),
     /// Bắt đầu đọc chi tiết cho ô này, `None` là thôi.
     WatchDetail(Option<Tab>),
     Procs(crate::procs::Ask),

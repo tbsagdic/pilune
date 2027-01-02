@@ -525,7 +525,7 @@ impl Default for MachineBar {
 }
 
 /// Công cụ AI nào hiện trên cụm Hạn mức, theo [`crate::data::Tool::key`]. Trống là hai công cụ đầu tiên.
-#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct QuotaBar {
     pub show: Vec<String>,
@@ -533,8 +533,14 @@ pub struct QuotaBar {
     pub cursor: bool,
     /// The same for Command Code.
     pub command_code: bool,
-    /// Allow local Antigravity usage requests when the CLI is missing.
+    /// Ask the running Antigravity app when the CLI has no numbers. Nothing leaves this PC.
     pub antigravity_app: bool,
+}
+
+impl Default for QuotaBar {
+    fn default() -> Self {
+        Self { show: vec![], cursor: false, command_code: false, antigravity_app: true }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
@@ -2187,7 +2193,8 @@ show = []
 # and sends it only to that app's own server.
 cursor = false
 command_code = false
-antigravity_app = false
+# Ask the running Antigravity app on this PC when its command-line tool has no numbers.
+antigravity_app = true
 
 [color]
 # Tint the bar with the icon of the app in front, screen by screen.

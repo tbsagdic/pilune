@@ -4,7 +4,7 @@ use pilune_core::color::{BAD, BLACK, Color, MUTED, TILE, WARN, WHITE, mix_color}
 use pilune_core::config::{
     CoverQuality, Edge, FontWeight, FullscreenBar, Magnify, MotionFeel, MotionSpeed, OpenBy, Shape as BarShape, SnapTool, UiSize, Value, WeekStart,
 };
-use pilune_core::data::{GlassBlock, Rect, WallTab, WallsState};
+use pilune_core::data::{GlassBlock, QuotaState, Rect, Tool, WallTab, WallsState};
 use pilune_core::look::{self, CATALOG_FILTERS, CATALOG_PREFIX, CUSTOM_PREFIX, Corners, Material, PRESETS, WALLPAPER_ID};
 use pilune_core::msg::{Action, Sys};
 use pilune_core::settings::{self, Do, Settings, Side, Slot, Tab, ThemeColorSlot, Zone, zone_mark};
@@ -1094,7 +1094,7 @@ fn caps(keys: &[&str]) -> N {
 
 fn key_row(cx: &Cx, keys: &[&str], name: &str, sub: &str, on: bool, section: &str, key: &str) -> N {
     let flip = onoff(cx, name, on, put(section, key, Value::Bool(!on)));
-    line(vec![words(name, sub), caps(keys).opacity(if on { 1.0 } else { 0.45 }), flip]).h(Len::Px(54.0))
+    line(vec![words(name, sub), caps(keys).opacity(if on { 1.0 } else { 0.65 }), flip]).h(Len::Px(54.0))
 }
 
 /// Chọn một trong vài lựa chọn. Nền của mục đang chọn trượt tới mục mới.
@@ -5340,15 +5340,46 @@ fn provider_row(cx: &Cx, chat: &pilune_core::config::ChatConfig) -> N {
     col([text(label, 14.0, 600), choices]).gap(8.0).pad(15.0, 9.0, 13.0, 9.0).w(Len::Px(full_w()))
 }
 
+/// What Pilune can read from one AI app, with the sign-in when that is all it misses.
+fn ai_app(cx: &Cx, tool: Tool, name: &str, missing: &str) -> N {
+    let rows = || cx.app.quotas.iter().filter(move |q| q.tool == tool);
+    let waiting = cx.app.quota_sign_in == Some(tool);
+    let signed_out = rows().next().is_some() && rows().all(|q| q.state == QuotaState::NotSignedIn);
+    let sub = if waiting {
+        t!("Tiếp tục đăng nhập trong trình duyệt…", "Continue in your browser…")
+    } else if rows().any(|q| !q.windows.is_empty()) {
+        t!("Đang có số liệu", "Usage is showing")
+    } else if signed_out && tool.signs_in() {
+        t!("Đăng nhập một lần bằng trình duyệt để xem hạn mức", "Sign in once in your browser to see usage")
+    } else if signed_out {
+        t!("Chưa đăng nhập", "Signed out")
+    } else {
+        missing
+    };
+    let mut kids = vec![tool_badge(tool, false), words(name, sub)];
+    if signed_out && tool.signs_in() && !waiting {
+        kids.push(button(t!("Đăng nhập", "Sign in"), Action::QuotaSignIn(tool)));
+    }
+    line(kids).h(Len::Px(54.0))
+}
+
 fn ai(cx: &Cx, _s: &Settings) -> Vec<N> {
     let c = &cx.app.config;
-    let mut out = vec![group(
+    let apps = group(
+        t!("Ứng dụng AI trên máy này", "AI apps on this PC"),
+        vec![
+            ai_app(cx, Tool::Claude, "Claude", t!("Cài ứng dụng Claude rồi mở mục Code một lần", "Install the Claude app and open Code in it once")),
+            ai_app(cx, Tool::Codex, "ChatGPT, Codex", t!("Cài ứng dụng ChatGPT rồi đăng nhập", "Install the ChatGPT app and sign in")),
+            ai_app(cx, Tool::Antigravity, "Antigravity", t!("Mở ứng dụng Antigravity để đọc hạn mức", "Open the Antigravity app to read usage")),
+        ],
+    );
+    let mut out = vec![apps, group(
         "",
         vec![
             toggle(
                 cx,
                 t!("Lấy số liệu AI từ T3 Code", "Get AI usage from T3 Code"),
-                t!("Tắt thì hỏi thẳng Claude Code, Codex và Antigravity", "When off, query Claude Code, Codex and Antigravity directly"),
+                t!("Tắt thì hỏi thẳng Claude, ChatGPT và Antigravity", "When off, asks Claude, ChatGPT and Antigravity directly"),
                 c.t3code.enabled,
                 "t3code",
                 "enabled",
@@ -5378,7 +5409,7 @@ fn ai(cx: &Cx, _s: &Settings) -> Vec<N> {
             toggle(
                 cx,
                 t!("Hạn mức từ ứng dụng Antigravity", "Antigravity app usage"),
-                t!("Khi thiếu agy, Pilune hỏi ứng dụng Antigravity trên máy này", "Without agy, Pilune asks the Antigravity app on this PC"),
+                t!("Hỏi ứng dụng Antigravity đang mở, không gửi gì ra ngoài", "Asks the open Antigravity app, nothing leaves this PC"),
                 c.quota.antigravity_app,
                 "quota",
                 "antigravity_app",

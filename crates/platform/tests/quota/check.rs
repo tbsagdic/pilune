@@ -234,6 +234,55 @@ fn online_tools_that_are_off_lose_their_rows_and_ask_again_when_turned_on() {
 }
 
 #[test]
+fn a_signed_out_tool_is_asked_hourly_unless_the_card_opens() {
+    let quotas = Quotas::start(&Worker::start(), false, vec![], failed(Tool::Claude, &[], QuotaState::NotSignedIn, QuotaSource::Tool), Arc::new(|_| {}));
+    let mut state = quotas.state.lock().unwrap();
+    let ago = |secs| Instant::now().checked_sub(Duration::from_secs(secs)).unwrap();
+    state.last.insert(Tool::Claude, ago(900));
+    assert!(!state.due(Tool::Claude, Why::Idle));
+    assert!(state.due(Tool::Claude, Why::CardOpened));
+    assert!(state.due(Tool::Claude, Why::AgentFinished));
+    state.last.insert(Tool::Claude, ago(3_700));
+    assert!(state.due(Tool::Claude, Why::Idle));
+}
+
+#[test]
+fn tools_inside_the_apps_are_found_after_installed_ones() {
+    let root = empty_dir().unwrap();
+    let (home, local, roaming) = (root.join("home"), root.join("local"), root.join("roaming"));
+    let search = CliSearch::new([None, None, None], Some(home.clone()), Some(local.clone()), Some(roaming.clone()));
+    assert!(search.find("claude").is_none() && search.find("agy").is_none());
+    let add = |path: PathBuf| {
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, b"fake").unwrap();
+        path
+    };
+    add(roaming.join("Claude/claude-code/2.1.9/claude.exe"));
+    add(local.join("Claude-Data/claude_x/claude-code/2.2.0/0a1b/half.part"));
+    let newest = add(local.join("Claude-Data/claude_x/claude-code/2.1.10/0a1b/claude.exe"));
+    add(local.join("Packages/Claude_pzs8sxrjxfjjc/LocalCache/Roaming/Claude/claude-code/2.1.2/claude.exe"));
+    assert_eq!(search.find("claude"), Some(newest));
+    let agy = add(home.join(".gemini/bin/agy.exe"));
+    assert_eq!(search.find("agy"), Some(agy));
+    let own = add(home.join(".local/bin/claude.exe"));
+    assert_eq!(search.find("claude"), Some(own));
+    fs::remove_dir_all(root).unwrap();
+}
+
+/// Asks the tools inside the apps on this PC. Run by hand only.
+#[test]
+#[ignore]
+fn tools_inside_the_apps_answer() {
+    let search = CliSearch::system();
+    for (tool, name) in [(Tool::Claude, "claude"), (Tool::Codex, "codex")] {
+        let rows = native(tool, search.inside_app(name).as_deref(), &[], now());
+        println!("{tool:?} {:?}", rows.iter().map(|q| (q.state, q.windows.len())).collect::<Vec<_>>());
+        assert!(!rows.is_empty(), "{tool:?}");
+    }
+    println!("Antigravity app {:?}", antigravity_app::read(now()).map(|rows| rows.len()));
+}
+
+#[test]
 fn codex_server() {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fake.cmd");
     let output = invoke(&path, &["server"], CODEX).unwrap();

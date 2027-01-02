@@ -628,8 +628,8 @@ pub fn quotas(cx: &Cx) -> Vec<Node<Action>> {
     if visible.is_empty() {
         let style = TextStyle { lines: 4, line: 1.4, ..TextStyle::new(13.0, 500) };
         let help = t!(
-            "Chưa thấy công cụ AI nào. Cài Claude Code hoặc Codex rồi đăng nhập. Nếu chỉ có Antigravity desktop, hãy cài và đăng nhập CLI agy để xem hạn mức.",
-            "No AI tools found. Install Claude Code or Codex and sign in. For Antigravity desktop, install the agy CLI and sign in to see usage."
+            "Chưa thấy ứng dụng AI nào. Cài Claude, ChatGPT hoặc Antigravity rồi đăng nhập là hạn mức hiện ở đây. Với Claude, hãy mở mục Code một lần.",
+            "No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once."
         );
         let open = Action::Settings(settings::Do::Open(settings::Tab::Ai));
         let mut out = vec![
@@ -787,6 +787,19 @@ fn who(tool: Tool, plan: Option<&str>, right: Option<String>) -> Node<Action> {
     row(kids).h(Len::Px(27.0)).gap(9.0)
 }
 
+/// The way out for a signed-out tool that needs nothing but the browser.
+fn sign_in(cx: &Cx, q: &Quota) -> Option<Node<Action>> {
+    if q.state != QuotaState::NotSignedIn || !q.tool.signs_in() {
+        return None;
+    }
+    let tail = if cx.app.quota_sign_in == Some(q.tool) {
+        text(t!("Tiếp tục đăng nhập trong trình duyệt…", "Continue in your browser…"), 13.0, 500).color(MUTED)
+    } else {
+        super::small_button(t!("Đăng nhập", "Sign in"), Action::QuotaSignIn(q.tool))
+    };
+    Some(row([tail, space()]).pad(0.0, 8.0, 0.0, 0.0))
+}
+
 fn single(cx: &Cx, q: &Quota) -> Node<Action> {
     let plan = q.plan.as_deref();
     let trouble = trouble(cx, q);
@@ -805,10 +818,11 @@ fn single(cx: &Cx, q: &Quota) -> Node<Action> {
             );
         }
         kids.extend(claude_gpt(q));
+        kids.extend(sign_in(cx, q));
         return col(kids);
     };
     if q.state == QuotaState::NotSignedIn {
-        return col([who(q.tool, plan, trouble)]);
+        return col([Some(who(q.tool, plan, trouble)), sign_in(cx, q)].into_iter().flatten().collect::<Vec<_>>());
     }
     let theme = cx.theme();
     let (used, used5) = (week.used.min(100), five.used.min(100));

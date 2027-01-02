@@ -1658,7 +1658,6 @@ Disk writes may cause lag	Zapis na dysk może spowolnić komputer
 Skip both areas that may cause lag	Pomiń oba obszary, które mogą spowalniać
 All but the first area need administrator rights	Wszystkie obszary oprócz pierwszego wymagają praw administratora
 Other tools	Inne narzędzia
-No AI tools found. Install Claude Code or Codex and sign in. For Antigravity desktop, install the agy CLI and sign in to see usage.	Nie znaleziono narzędzi AI. Zainstaluj Claude Code lub Codex i zaloguj się. Dla Antigravity zainstaluj agy CLI i zaloguj się, aby zobaczyć zużycie.
 AI settings	Ustawienia AI
 Used	Użyte
 Cached	Z pamięci
@@ -2691,11 +2690,9 @@ Not signed in	Nie zalogowano
 Installing…	Instalowanie…
 Waiting for you to sign in…	Oczekiwanie na zalogowanie…
 Provider	Dostawca
-When off, query Claude Code, Codex and Antigravity directly	Wyłączone pyta bezpośrednio Claude Code, Codex i Antigravity
 Reads Cursor's sign-in file on this PC and sends it only to Cursor	Czyta plik logowania Cursor na tym komputerze i wysyła go tylko do Cursor
 Reads Command Code's sign-in file on this PC and sends it only to Command Code	Czyta plik logowania Command Code na tym komputerze i wysyła go tylko do Command Code
 Antigravity app usage	Zużycie aplikacji Antigravity
-Without agy, Pilune asks the Antigravity app on this PC	Bez agy Pilune pyta aplikację Antigravity na tym komputerze
 Turn off MCP	Wyłącz MCP
 Reading…	Odczytywanie…
 Retry	Ponów
@@ -2871,7 +2868,6 @@ Copy selected	Kopiuj zaznaczone
 Open link	Otwórz link
 Exit (Esc)	Zamknij (Esc)
 Color {}	Kolor {}
-Rules	Reguły
 Sort	Uporządkuj
 No folders. Click + to add one	Brak folderów. Kliknij +, aby dodać
 Last sort was interrupted	Ostatnie porządkowanie przerwano
@@ -2889,7 +2885,6 @@ Auto-sort new files	Automatycznie porządkuj nowe pliki
 Working…	Trwa praca…
 Skip this file	Pomiń ten plik
 Make rule from file	Utwórz regułę z pliku
-Presets	Gotowe zestawy
 By type	Według typu
 Exclude	Wyklucz
 E.g. *.bak	Np. *.bak
@@ -2899,11 +2894,7 @@ Match any	Dowolny
 Remove condition	Usuń warunek
 Open file	Otwórz plik
 Days	Dni
-Domain	Domena
-Phrase	Fraza
 Add condition	Dodaj warunek
-Destination	Miejsce docelowe
-Pick folder	Wybierz folder
 Delete rule	Usuń regułę
 Choose a folder with +, then add a sorting rule.	Wybierz folder przyciskiem +, potem dodaj regułę.
 Folder {name}	Folder {name}
@@ -3967,11 +3958,6 @@ Pink noise	Szum różowy
 White noise	Szum biały
 {n} min	{n} min
 Could not open the speakers	Nie udało się otworzyć głośników
-The running timer and today's hours	Działający zegar i dzisiejsze godziny
-Open your Toggl Track profile, scroll to the end and copy the API Token.	Otwórz profil Toggl Track, przewiń na koniec i skopiuj API Token.
-Toggl API token	Token API Toggl
-Pilune only reads. It never starts or stops the timer.	Pilune tylko odczytuje. Nigdy nie uruchamia ani nie zatrzymuje zegara.
-hours today	godzin dzisiaj
 YouTube video in the music tile	Wideo z YouTube w kafelku muzyki
 Just the video, even behind other tabs. Needs a browser extension	Samo wideo, nawet za innymi kartami. Wymaga rozszerzenia przeglądarki
 Set up	Skonfiguruj
@@ -4093,3 +4079,12 @@ Start [menu]	Start
 Input [watts]	Wejście
 Reading [disk]	Odczyt
 Writing [disk]	Zapis
+AI apps on this PC	Aplikacje AI na tym komputerze
+Usage is showing	Użycie jest widoczne
+Sign in once in your browser to see usage	Zaloguj się raz w przeglądarce, aby zobaczyć użycie
+Install the Claude app and open Code in it once	Zainstaluj aplikację Claude i raz otwórz w niej Code
+Install the ChatGPT app and sign in	Zainstaluj aplikację ChatGPT i zaloguj się
+Open the Antigravity app to read usage	Otwórz aplikację Antigravity, aby odczytać użycie
+When off, asks Claude, ChatGPT and Antigravity directly	Po wyłączeniu pyta bezpośrednio Claude, ChatGPT i Antigravity
+Asks the open Antigravity app, nothing leaves this PC	Pyta otwartą aplikację Antigravity, nic nie opuszcza tego komputera
+No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	Nie znaleziono aplikacji AI. Zainstaluj Claude, ChatGPT lub Antigravity i zaloguj się, aby zobaczyć tu użycie. W Claude otwórz raz Code.

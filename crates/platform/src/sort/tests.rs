@@ -216,8 +216,8 @@ fn junction_in_dest_and_dest_replaced_by_file_are_rejected() {
     make_junction(&src.join("Documents"), &outside);
     fs::write(src.join("secret.pdf"), b"secret").unwrap();
     fs::write(src.join("photo.jpg"), b"img").unwrap();
-    // Thay thư mục đích "Ảnh" bằng một file thường.
-    fs::write(src.join("Ảnh"), b"i-am-a-file").unwrap();
+    // Thay thư mục đích "Images" bằng một file thường.
+    fs::write(src.join("Images"), b"i-am-a-file").unwrap();
 
     let f = folder_cfg(&src, preset_by_kind());
     let plan = scan_folder_with(&f, &[], &t.0.to_string_lossy(), &Protected::empty()).unwrap();
@@ -229,7 +229,7 @@ fn junction_in_dest_and_dest_replaced_by_file_are_rejected() {
     assert!(src.join("secret.pdf").exists());
     assert!(!outside.join("secret.pdf").exists());
     assert!(src.join("photo.jpg").exists());
-    assert_eq!(fs::read(src.join("Ảnh")).unwrap(), b"i-am-a-file");
+    assert_eq!(fs::read(src.join("Images")).unwrap(), b"i-am-a-file");
 }
 
 #[test]
@@ -373,7 +373,7 @@ fn power_cut_at_every_byte_of_journal_and_recovery() {
     assert!(src.join("a.pdf").exists());
     assert!(src.join("b.jpg").exists());
     assert!(!src.join("Documents").exists());
-    assert!(!src.join("Ảnh").exists());
+    assert!(!src.join("Images").exists());
     assert!(store.load_all().1.is_empty());
 
     // Thử khôi phục "Để nguyên" khi sổ dở dang.
@@ -420,7 +420,7 @@ fn undo_twice_edited_deleted_moved_and_single_file() {
     let u1 = execute_undo(&run.id, Some(&img_to), &store, ExecOpts::default()).unwrap();
     assert_eq!(u1.moves.len(), 1);
     assert!(src.join("untouched.jpg").exists());
-    assert!(!src.join("Ảnh").exists(), "thư mục mình tạo giờ rỗng phải bị xoá");
+    assert!(!src.join("Images").exists(), "thư mục mình tạo giờ rỗng phải bị xoá");
 
     // 5. Hoàn tác phần còn lại của lần xếp.
     let u2 = execute_undo(&run.id, None, &store, ExecOpts::default()).unwrap();

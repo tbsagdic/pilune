@@ -1658,7 +1658,6 @@ Disk writes may cause lag	ディスクへの書き込みで動作が遅くなる
 Skip both areas that may cause lag	動作が遅くなる可能性のある 2 項目を除外
 All but the first area need administrator rights	最初の項目以外は管理者権限が必要です
 Other tools	その他のツール
-No AI tools found. Install Claude Code or Codex and sign in. For Antigravity desktop, install the agy CLI and sign in to see usage.	AI ツールが見つかりません。Claude Code または Codex をインストールしてサインインしてください。デスクトップ版 Antigravity の使用量を確認するには、agy CLI をインストールしてサインインしてください。
 AI settings	AI 設定
 Used	使用済み
 Cached	キャッシュ済み
@@ -2691,11 +2690,9 @@ Not signed in	未サインイン
 Installing…	インストール中…
 Waiting for you to sign in…	サインインを待っています…
 Provider	プロバイダー
-When off, query Claude Code, Codex and Antigravity directly	オフの場合は Claude Code、Codex、Antigravity に直接問い合わせます
 Reads Cursor's sign-in file on this PC and sends it only to Cursor	この PC の Cursor のサインイン ファイルを読み取り、Cursor にのみ送信します
 Reads Command Code's sign-in file on this PC and sends it only to Command Code	この PC の Command Code のサインイン ファイルを読み取り、Command Code にのみ送信します
 Antigravity app usage	Antigravity アプリの使用量
-Without agy, Pilune asks the Antigravity app on this PC	agy がない場合はこの PC の Antigravity アプリに問い合わせます
 Turn off MCP	MCP をオフにする
 Reading…	読み取り中…
 Retry	再試行
@@ -2871,7 +2868,6 @@ Copy selected	選択範囲をコピー
 Open link	リンクを開く
 Exit (Esc)	終了（Esc）
 Color {}	色 {}
-Rules	ルール
 Sort	整理
 No folders. Click + to add one	フォルダーがありません。+ で追加してください
 Last sort was interrupted	前回の整理は中断されました
@@ -2889,7 +2885,6 @@ Auto-sort new files	新しいファイルを自動整理
 Working…	処理中…
 Skip this file	このファイルをスキップ
 Make rule from file	ファイルからルールを作成
-Presets	プリセット
 By type	種類別
 Exclude	除外
 E.g. *.bak	例：*.bak
@@ -2899,11 +2894,7 @@ Match any	いずれかに一致
 Remove condition	条件を削除
 Open file	ファイルを開く
 Days	日数
-Domain	ドメイン
-Phrase	語句
 Add condition	条件を追加
-Destination	移動先
-Pick folder	フォルダーを選択
 Delete rule	ルールを削除
 Choose a folder with +, then add a sorting rule.	+ でフォルダーを選び、整理ルールを追加してください。
 Folder {name}	フォルダー {name}
@@ -3967,11 +3958,6 @@ Pink noise	ピンクノイズ
 White noise	ホワイトノイズ
 {n} min	{n} 分
 Could not open the speakers	スピーカーを開けませんでした
-The running timer and today's hours	動作中のタイマーと今日の時間
-Open your Toggl Track profile, scroll to the end and copy the API Token.	Toggl Track のプロフィールを開き、一番下の API Token をコピーします。
-Toggl API token	Toggl の API トークン
-Pilune only reads. It never starts or stops the timer.	Pilune は読み取るだけで、タイマーを開始も停止もしません。
-hours today	時間（今日）
 YouTube video in the music tile	音楽タイルの YouTube 動画
 Just the video, even behind other tabs. Needs a browser extension	動画だけを表示。ほかのタブの裏でも可。拡張機能が必要
 Set up	設定する
@@ -4093,3 +4079,12 @@ Start [menu]	スタート
 Input [watts]	入力
 Reading [disk]	読み取り
 Writing [disk]	書き込み
+AI apps on this PC	このPCのAIアプリ
+Usage is showing	使用量を表示中
+Sign in once in your browser to see usage	ブラウザーで一度サインインすると使用量を表示
+Install the Claude app and open Code in it once	Claudeアプリを入れて、Codeを一度開いてください
+Install the ChatGPT app and sign in	ChatGPTアプリを入れてサインインしてください
+Open the Antigravity app to read usage	Antigravityアプリを開くと使用量を読み取れます
+When off, asks Claude, ChatGPT and Antigravity directly	オフのときはClaude、ChatGPT、Antigravityに直接確認します
+Asks the open Antigravity app, nothing leaves this PC	開いているAntigravityアプリに確認し、PCの外には何も送りません
+No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	AIアプリが見つかりません。Claude、ChatGPT、Antigravityのいずれかを入れてサインインすると、ここに使用量が表示されます。Claudeではアプリ内のCodeを一度開いてください。

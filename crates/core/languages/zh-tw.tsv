@@ -1658,7 +1658,6 @@ Disk writes may cause lag	寫入磁碟時可能會有延遲
 Skip both areas that may cause lag	略過兩個可能造成延遲的區域
 All but the first area need administrator rights	除了第一項，其餘皆需系統管理員權限
 Other tools	其他工具
-No AI tools found. Install Claude Code or Codex and sign in. For Antigravity desktop, install the agy CLI and sign in to see usage.	找不到 AI 工具。請安裝 Claude Code 或 Codex 並登入。若要查看 Antigravity 桌面版用量，請安裝 agy CLI 並登入。
 AI settings	AI 設定
 Used	已使用
 Cached	已快取
@@ -2691,11 +2690,9 @@ Not signed in	尚未登入
 Installing…	正在安裝…
 Waiting for you to sign in…	正在等候登入…
 Provider	提供者
-When off, query Claude Code, Codex and Antigravity directly	關閉時直接向 Claude Code、Codex 和 Antigravity 查詢
 Reads Cursor's sign-in file on this PC and sends it only to Cursor	讀取本機的 Cursor 登入檔，僅傳送給 Cursor
 Reads Command Code's sign-in file on this PC and sends it only to Command Code	讀取本機的 Command Code 登入檔，僅傳送給 Command Code
 Antigravity app usage	Antigravity 應用程式用量
-Without agy, Pilune asks the Antigravity app on this PC	沒有 agy 時，Pilune 會向本機的 Antigravity 應用程式查詢
 Turn off MCP	關閉 MCP
 Reading…	正在讀取…
 Retry	重試
@@ -2871,7 +2868,6 @@ Copy selected	複製選取範圍
 Open link	開啟連結
 Exit (Esc)	結束（Esc）
 Color {}	色彩 {}
-Rules	規則
 Sort	整理
 No folders. Click + to add one	沒有資料夾。按 + 新增
 Last sort was interrupted	上次整理已中斷
@@ -2889,7 +2885,6 @@ Auto-sort new files	自動整理新檔案
 Working…	處理中…
 Skip this file	略過此檔案
 Make rule from file	依檔案建立規則
-Presets	預設組合
 By type	依類型
 Exclude	排除
 E.g. *.bak	例如 *.bak
@@ -2899,11 +2894,7 @@ Match any	符合任一條件
 Remove condition	移除條件
 Open file	開啟檔案
 Days	天數
-Domain	網域
-Phrase	片語
 Add condition	新增條件
-Destination	目的地
-Pick folder	選擇資料夾
 Delete rule	刪除規則
 Choose a folder with +, then add a sorting rule.	按 + 選擇資料夾，再新增整理規則。
 Folder {name}	資料夾 {name}
@@ -3967,11 +3958,6 @@ Pink noise	粉紅噪音
 White noise	白噪音
 {n} min	{n} 分鐘
 Could not open the speakers	無法開啟喇叭
-The running timer and today's hours	進行中的計時和今日時數
-Open your Toggl Track profile, scroll to the end and copy the API Token.	開啟 Toggl Track 個人資料，捲動到底部並複製 API Token。
-Toggl API token	Toggl API 權杖
-Pilune only reads. It never starts or stops the timer.	Pilune 只會讀取，不會開始或停止計時。
-hours today	今日小時
 YouTube video in the music tile	音樂磚中的 YouTube 影片
 Just the video, even behind other tabs. Needs a browser extension	只顯示影片，被其他分頁遮住也行。需要瀏覽器擴充功能
 Set up	設定
@@ -4093,3 +4079,12 @@ Start [menu]	開始
 Input [watts]	輸入
 Reading [disk]	讀取
 Writing [disk]	寫入
+AI apps on this PC	這台電腦上的 AI 應用程式
+Usage is showing	正在顯示用量
+Sign in once in your browser to see usage	在瀏覽器中登入一次即可查看用量
+Install the Claude app and open Code in it once	安裝 Claude 應用程式並開啟一次 Code
+Install the ChatGPT app and sign in	安裝 ChatGPT 應用程式並登入
+Open the Antigravity app to read usage	開啟 Antigravity 應用程式以讀取用量
+When off, asks Claude, ChatGPT and Antigravity directly	關閉時直接詢問 Claude、ChatGPT 和 Antigravity
+Asks the open Antigravity app, nothing leaves this PC	詢問已開啟的 Antigravity 應用程式，不會向外傳送任何內容
+No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	找不到 AI 應用程式。安裝 Claude、ChatGPT 或 Antigravity 並登入，即可在此查看用量。使用 Claude 時，請在應用程式中開啟一次 Code。

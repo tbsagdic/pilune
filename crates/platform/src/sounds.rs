@@ -118,10 +118,10 @@ impl Synth {
         let noise = [self.rng.white(), self.rng.white()];
         let out = match self.sound {
             Sound::White => noise.map(|w| w * 0.16),
-            Sound::Pink => self.each(noise, |e, w| e.pink.next(w) * 1.15),
+            Sound::Pink => self.each(noise, |e, w| e.pink.next(w) * 0.52),
             // The second filter takes away the part that only moves the speaker.
             Sound::Brown => self.each(noise, |e, w| {
-                let deep = e.a.next(w, 110.0) * 6.2;
+                let deep = e.a.next(w, 110.0) * 3.3;
                 deep - e.b.next(deep, 18.0)
             }),
             Sound::Rain => self.rain(noise),

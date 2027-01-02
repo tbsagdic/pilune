@@ -1658,7 +1658,6 @@ Disk writes may cause lag	디스크 쓰기로 인해 느려질 수 있어요
 Skip both areas that may cause lag	속도 저하가 생길 수 있는 두 영역 모두 건너뛰기
 All but the first area need administrator rights	첫 번째 영역 외에는 관리자 권한이 필요해요
 Other tools	기타 도구
-No AI tools found. Install Claude Code or Codex and sign in. For Antigravity desktop, install the agy CLI and sign in to see usage.	AI 도구를 찾지 못했어요. Claude Code 또는 Codex를 설치하고 로그인하세요. 데스크톱용 Antigravity의 사용량을 보려면 agy CLI를 설치하고 로그인하세요.
 AI settings	AI 설정
 Used	사용됨
 Cached	캐시됨
@@ -2691,11 +2690,9 @@ Not signed in	로그인 안 됨
 Installing…	설치 중…
 Waiting for you to sign in…	로그인 대기 중…
 Provider	제공업체
-When off, query Claude Code, Codex and Antigravity directly	끄면 Claude Code, Codex, Antigravity에 직접 문의해요
 Reads Cursor's sign-in file on this PC and sends it only to Cursor	이 PC의 Cursor 로그인 파일을 읽어 Cursor에만 보내요
 Reads Command Code's sign-in file on this PC and sends it only to Command Code	이 PC의 Command Code 로그인 파일을 읽어 Command Code에만 보내요
 Antigravity app usage	Antigravity 앱 사용량
-Without agy, Pilune asks the Antigravity app on this PC	agy가 없으면 이 PC의 Antigravity 앱에서 정보를 가져와요
 Turn off MCP	MCP 끄기
 Reading…	읽는 중…
 Retry	다시 시도
@@ -2871,7 +2868,6 @@ Copy selected	선택 영역 복사
 Open link	링크 열기
 Exit (Esc)	종료(Esc)
 Color {}	색 {}
-Rules	규칙
 Sort	정리
 No folders. Click + to add one	폴더가 없어요. +를 눌러 추가하세요
 Last sort was interrupted	지난 정리가 중단됐어요
@@ -2889,7 +2885,6 @@ Auto-sort new files	새 파일 자동 정리
 Working…	작업 중…
 Skip this file	이 파일 건너뛰기
 Make rule from file	파일로 규칙 만들기
-Presets	기본 제공 규칙
 By type	형식별
 Exclude	제외
 E.g. *.bak	예: *.bak
@@ -2899,11 +2894,7 @@ Match any	하나 이상 일치
 Remove condition	조건 제거
 Open file	파일 열기
 Days	일수
-Domain	도메인
-Phrase	문구
 Add condition	조건 추가
-Destination	대상
-Pick folder	폴더 선택
 Delete rule	규칙 삭제
 Choose a folder with +, then add a sorting rule.	+로 폴더를 선택하고 정리 규칙을 추가하세요.
 Folder {name}	폴더 {name}
@@ -3967,11 +3958,6 @@ Pink noise	핑크 노이즈
 White noise	화이트 노이즈
 {n} min	{n}분
 Could not open the speakers	스피커를 열 수 없음
-The running timer and today's hours	실행 중인 타이머와 오늘의 시간
-Open your Toggl Track profile, scroll to the end and copy the API Token.	Toggl Track 프로필을 열고 맨 아래의 API Token을 복사하세요.
-Toggl API token	Toggl API 토큰
-Pilune only reads. It never starts or stops the timer.	Pilune은 읽기만 하며 타이머를 시작하거나 멈추지 않습니다.
-hours today	오늘 시간
 YouTube video in the music tile	음악 타일의 YouTube 동영상
 Just the video, even behind other tabs. Needs a browser extension	다른 탭 뒤에 있어도 동영상만 표시. 브라우저 확장 프로그램 필요
 Set up	설정하기
@@ -4093,3 +4079,12 @@ Start [menu]	시작
 Input [watts]	입력
 Reading [disk]	읽기
 Writing [disk]	쓰기
+AI apps on this PC	이 PC의 AI 앱
+Usage is showing	사용량 표시 중
+Sign in once in your browser to see usage	브라우저에서 한 번 로그인하면 사용량이 표시됩니다
+Install the Claude app and open Code in it once	Claude 앱을 설치하고 Code를 한 번 여세요
+Install the ChatGPT app and sign in	ChatGPT 앱을 설치하고 로그인하세요
+Open the Antigravity app to read usage	Antigravity 앱을 열면 사용량을 읽습니다
+When off, asks Claude, ChatGPT and Antigravity directly	끄면 Claude, ChatGPT, Antigravity에 직접 물어봅니다
+Asks the open Antigravity app, nothing leaves this PC	열려 있는 Antigravity 앱에 물어보며 PC 밖으로 나가는 것은 없습니다
+No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	AI 앱을 찾지 못했습니다. Claude, ChatGPT 또는 Antigravity를 설치하고 로그인하면 여기에 사용량이 표시됩니다. Claude는 앱에서 Code를 한 번 여세요.

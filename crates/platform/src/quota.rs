@@ -37,6 +37,7 @@ use windows::Win32::{
 
 const LIMIT: u64 = 1024 * 1024;
 const TIMEOUT: Duration = Duration::from_secs(30);
+const SIGN_IN_TIMEOUT: Duration = Duration::from_secs(300);
 const HTTP_LIMIT: usize = 1024 * 1024;
 const API_TIMEOUT: Duration = Duration::from_secs(15);
 const AUTH_LIMIT: u64 = 64 * 1024;
@@ -244,6 +245,8 @@ impl CliSearch {
             self.local.as_ref().map(|p| p.join("Microsoft/WinGet/Links")),
             self.home.as_ref().map(|p| p.join(".local/bin")),
             self.local.as_ref().filter(|_| name == "agy").map(|p| p.join("agy/bin")),
+            // Antigravity IDE and the Antigravity extension put their own copy here.
+            self.home.as_ref().filter(|_| name == "agy").map(|p| p.join(".gemini/bin")),
         ];
         // T3 Code keeps its command-line tool here; prefer it over anything else called t3.
         let own = self.home.as_ref().filter(|_| name == "t3").map(|p| p.join(".t3/bin"));
@@ -258,6 +261,39 @@ impl CliSearch {
                 !desktop_path(&target)
             })
     }
+
+    fn find(&self, name: &str) -> Option<PathBuf> {
+        self.candidates(name).next().or_else(|| self.inside_app(name))
+    }
+
+    /// The command-line tool that the Claude or ChatGPT app brings along, for people who never installed one.
+    fn inside_app(&self, name: &str) -> Option<PathBuf> {
+        match name {
+            "claude" => {
+                let data = self.local.as_ref().and_then(|p| p.join("Claude-Data").read_dir().ok());
+                let data = data.into_iter().flatten().flatten().map(|d| d.path());
+                let packed = self.local.as_ref().map(|p| p.join("Packages/Claude_pzs8sxrjxfjjc/LocalCache/Roaming/Claude"));
+                let plain = self.roaming.as_ref().map(|p| p.join("Claude"));
+                data.chain(packed).chain(plain).filter_map(|dir| newest_claude(&dir.join("claude-code"))).max().map(|found| found.1)
+            }
+            "codex" => crate::taskmgr::startup::package_install_dir("OpenAI.Codex_2p2nqsd0c76g0")
+                .map(|dir| dir.join(r"app\resources\codex.exe"))
+                .filter(|path| path.is_file()),
+            _ => None,
+        }
+    }
+}
+
+/// The Claude app keeps each version in a folder of its own, some with one more folder inside.
+fn newest_claude(dir: &Path) -> Option<(Vec<u32>, PathBuf)> {
+    let inside = |dir: &Path| dir.read_dir().into_iter().flatten().flatten().map(|d| d.path()).collect::<Vec<_>>();
+    inside(dir).into_iter()
+        .filter_map(|folder| {
+            let version = folder.file_name()?.to_str()?.split('.').map(|n| n.parse().ok()).collect::<Option<Vec<u32>>>()?;
+            let exe = std::iter::once(folder.clone()).chain(inside(&folder)).map(|d| d.join("claude.exe")).find(|exe| exe.is_file())?;
+            Some((version, exe))
+        })
+        .max()
 }
 
 /// Whether a program lies where a desktop app is installed. A folder that only happens to be called "claude" does not count.
@@ -284,7 +320,23 @@ fn app_alias(path: &Path) -> bool {
 }
 
 pub(crate) fn find(name: &str) -> Option<PathBuf> {
-    CliSearch::system().candidates(name).next()
+    CliSearch::system().find(name)
+}
+
+/// Runs the tool's own sign-in until it ends. The browser does the rest, so no password or token passes through Pilune.
+fn sign_in(tool: Tool) {
+    let (name, args): (_, &[&str]) = match tool {
+        Tool::Claude => ("claude", &["auth", "login", "--claudeai"]),
+        Tool::Codex => ("codex", &["login"]),
+        _ => return,
+    };
+    let Some(path) = find(name) else { return };
+    // The input stays open: a tool that also takes a pasted code may stop when it ends.
+    let child = Command::new(path).args(args).creation_flags(CREATE_NO_WINDOW.0)
+        .stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null()).spawn();
+    if let Ok(child) = child {
+        crate::ask::setup::wait_for(child, SIGN_IN_TIMEOUT);
+    }
 }
 
 fn scan_sessions(dir: &Path, latest: &mut Option<(SystemTime, PathBuf)>) {
@@ -529,6 +581,21 @@ impl Quotas {
         self.refresh(Why::CardOpened);
     }
 
+    pub fn sign_in(&self, tool: Tool) {
+        let (state, worker, emit) = (Arc::downgrade(&self.state), self.worker.clone(), self.emit.clone());
+        crate::worker::aside(move || {
+            sign_in(tool);
+            worker.slow(move || {
+                if let Some(state) = state.upgrade() {
+                    let mut state = state.lock().unwrap();
+                    state.last.remove(&tool);
+                    state.refresh(Why::CardOpened);
+                }
+                emit(Event::QuotaSignInDone(tool));
+            });
+        });
+    }
+
     pub fn refresh(&self, why: Why) {
         let state = Arc::downgrade(&self.state);
         self.worker.slow(move || {
@@ -559,6 +626,10 @@ impl State {
             let read = self.known.iter().filter(|q| q.tool == tool && q.source == QuotaSource::Tool && q.state == QuotaState::Ok && q.read_at <= time);
             read.map(|q| time.saturating_sub(q.read_at)).min().unwrap_or(Unix::MAX)
         });
+        // Starting a signed-out tool every five minutes only costs memory.
+        if why == Why::Idle && age < 3600 && self.known.iter().any(|q| q.tool == tool && q.state == QuotaState::NotSignedIn) {
+            return false;
+        }
         due(tool, why, age)
     }
 
@@ -606,19 +677,22 @@ impl State {
     fn refresh_tools(&mut self, why: Why) {
         let allowed = self.online.clone();
         let search = std::cell::OnceCell::new();
-        let find = |name: &str| search.get_or_init(CliSearch::system).candidates(name).next();
+        let find = |name: &str| search.get_or_init(CliSearch::system).find(name);
         self.refresh_tools_with(
             why,
             || find("t3").and_then(|path| invoke(&path, &["usage", "limits"], "")),
             |tool, name, known| {
-                let path = find(name);
-                if tool == Tool::Antigravity && path.is_none() && allowed.lock().unwrap().contains(&tool) {
-                    let rows = antigravity_app::read(now());
-                    if allowed.lock().unwrap().contains(&tool) {
-                        return rows.unwrap_or_else(|| failed(tool, known, QuotaState::Unreadable, QuotaSource::Tool));
-                    }
+                let rows = native(tool, find(name).as_deref(), known, now());
+                let answered = rows.iter().any(|q| q.state == QuotaState::Ok && !q.windows.is_empty());
+                if answered || tool != Tool::Antigravity || !allowed.lock().unwrap().contains(&tool) {
+                    return rows;
                 }
-                native(tool, path.as_deref(), known, now())
+                match antigravity_app::read(now()) {
+                    Some(app) if allowed.lock().unwrap().contains(&tool) => app,
+                    // Neither a command-line tool nor a running app: keep the last numbers, or show nothing.
+                    _ if rows.is_empty() => failed(tool, known, QuotaState::Stale, QuotaSource::Tool),
+                    _ => rows,
+                }
             },
         );
     }

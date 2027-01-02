@@ -1,5 +1,5 @@
 //! Chỉ tạo luồng khi gửi. Luồng điều phối giữ Job để dừng được cả khi stdout đang chờ.
-mod setup;
+pub(crate) mod setup;
 
 use pilune_core::t;
 use crate::{http, quota, secrets, worker};

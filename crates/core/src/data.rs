@@ -278,6 +278,11 @@ impl Tool {
             Tool::Other => "other",
         }
     }
+
+    /// Whether the tool has a sign-in command that needs nothing but a browser.
+    pub fn signs_in(self) -> bool {
+        matches!(self, Tool::Claude | Tool::Codex)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

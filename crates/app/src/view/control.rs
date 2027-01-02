@@ -1199,9 +1199,9 @@ fn sound(cx: &Cx) -> Vec<Node<Action>> {
     ])
     .gap(12.0);
     let mut out = vec![back(t!("Âm thanh", "Sound"), None), below(line, 14.0)];
-    sound_presets(cx, &mut out);
     let Some(s) = &cx.app.control.sound else {
         out.push(below(note(t!("Chưa đọc được thiết bị âm thanh", "Audio devices unavailable")), 8.0));
+        sound_presets(cx, &mut out);
         return out;
     };
     if !s.outputs.is_empty() {
@@ -1241,6 +1241,7 @@ fn sound(cx: &Cx) -> Vec<Node<Action>> {
         out.push(heading(t!("Micro", "Mic"), 15.0));
         out.push(mix(button, 7.0, &m.name, slider).pad(1.0, 0.0, 6.0, 0.0));
     }
+    sound_presets(cx, &mut out);
     out
 }
 
@@ -1293,14 +1294,14 @@ fn display(cx: &Cx) -> Vec<Node<Action>> {
     for (i, s) in d.list.iter().enumerate() {
         out.push(below(screen(cx, s), if i == 0 && d.layout.is_none() { 14.0 } else { GAP }));
     }
-    if d.list.iter().filter(|s| s.brightness.is_some()).nth(1).is_some() {
-        let (name, on) = (t!("Chỉnh độ sáng mọi màn hình cùng lúc", "Change brightness on all displays"), cx.app.config.bar.one_brightness);
-        let change = settings::Do::Put("bar".into(), "one_brightness".into(), Value::Bool(!on));
-        out.push(below(row([text(name, 14.0, 500).color(MUTED).grow(), switch(cx, name, on, Action::Settings(change))]).h(Len::Px(32.0)), 12.0));
-    }
     let dark = switch(cx, t!("Nền tối cho ứng dụng", "Dark mode for apps"), d.dark, Action::Set(Set::Dark(!d.dark)));
     let line = row([text(t!("Nền tối cho ứng dụng", "Dark mode for apps"), 14.0, 500).color(MUTED).grow(), dark]).h(Len::Px(32.0));
     out.push(below(line, 12.0));
+    if d.list.iter().filter(|s| s.brightness.is_some()).nth(1).is_some() {
+        let (name, on) = (t!("Chỉnh độ sáng mọi màn hình cùng lúc", "Change brightness on all displays"), cx.app.config.bar.one_brightness);
+        let change = settings::Do::Put("bar".into(), "one_brightness".into(), Value::Bool(!on));
+        out.push(row([text(name, 14.0, 500).color(MUTED).grow(), switch(cx, name, on, Action::Settings(change))]).h(Len::Px(32.0)));
+    }
     out
 }
 

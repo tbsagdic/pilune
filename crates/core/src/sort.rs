@@ -3980,11 +3980,11 @@ mod tests {
         ];
         let mut existing: HashMap<String, HashSet<String>> = HashMap::new();
         existing.insert(
-            r"c:\users\demo\downloads\tài liệu".into(),
+            r"c:\users\demo\downloads\documents".into(),
             ["BAO-CAO.PDF".to_lowercase()].into_iter().collect(),
         );
         existing.insert(
-            r"c:\users\demo\downloads\ảnh".into(),
+            r"c:\users\demo\downloads\images".into(),
             ["img_2041.mov".into()].into_iter().collect(),
         );
         let p = plan(&PlanInput {
@@ -3997,17 +3997,17 @@ mod tests {
         });
         let dest = |name: &str| p.items.iter().find(|i| i.source == name).map(|i| i.to.as_str());
         assert_eq!(dest("bao-cao.pdf"), Some(r"C:\Users\demo\Downloads\Documents\bao-cao 2.pdf"));
-        // IMG_2041.MOV trùng ở đích -> cả JPG và MOV cùng nhận số 2 và cùng vào Ảnh.
-        assert_eq!(dest("IMG_2041.JPG"), Some(r"C:\Users\demo\Downloads\Ảnh\IMG_2041 2.JPG"));
-        assert_eq!(dest("IMG_2041.MOV"), Some(r"C:\Users\demo\Downloads\Ảnh\IMG_2041 2.MOV"));
-        // RAW đi theo JPEG vào Ảnh.
-        assert_eq!(dest("DSC_1000.NEF"), Some(r"C:\Users\demo\Downloads\Ảnh\DSC_1000.NEF"));
+        // IMG_2041.MOV trùng ở đích -> cả JPG và MOV cùng nhận số 2 và cùng vào Images.
+        assert_eq!(dest("IMG_2041.JPG"), Some(r"C:\Users\demo\Downloads\Images\IMG_2041 2.JPG"));
+        assert_eq!(dest("IMG_2041.MOV"), Some(r"C:\Users\demo\Downloads\Images\IMG_2041 2.MOV"));
+        // RAW đi theo JPEG vào Images.
+        assert_eq!(dest("DSC_1000.NEF"), Some(r"C:\Users\demo\Downloads\Images\DSC_1000.NEF"));
         // Phụ đề đi theo phim vào Video.
         assert_eq!(dest("phim.vi.srt"), Some(r"C:\Users\demo\Downloads\Video\phim.vi.srt"));
-        // .r00 đi theo .rar vào File nén.
-        assert_eq!(dest("nen.r00"), Some(r"C:\Users\demo\Downloads\File nén\nen.r00"));
+        // .r00 đi theo .rar vào Archives.
+        assert_eq!(dest("nen.r00"), Some(r"C:\Users\demo\Downloads\Archives\nen.r00"));
         // Demo.mov không phải tên máy ảnh -> đi theo luật Video, KHÔNG đi theo Demo.jpg.
-        assert_eq!(dest("Demo.jpg"), Some(r"C:\Users\demo\Downloads\Ảnh\Demo.jpg"));
+        assert_eq!(dest("Demo.jpg"), Some(r"C:\Users\demo\Downloads\Images\Demo.jpg"));
         assert_eq!(dest("Demo.mov"), Some(r"C:\Users\demo\Downloads\Video\Demo.mov"));
         // trang.html thuộc Code (không nằm trong preset_by_kind) -> ở yên cùng trang_files.
         assert!(p.unmatched.contains(&"la.xyz".to_string()));
@@ -4045,8 +4045,8 @@ mod tests {
         let dest = |name: &str| p.items.iter().find(|i| i.source == name).map(|i| i.to.as_str());
         assert_eq!(dest("bai-viet.html"), Some(r"C:\Users\demo\Downloads\Web\bai-viet.html"));
         assert_eq!(dest("bai-viet_files"), Some(r"C:\Users\demo\Downloads\Web\bai-viet_files"));
-        assert_eq!(dest("backup.001"), Some(r"C:\Users\demo\Downloads\File nén\backup.001"));
-        assert_eq!(dest("data.z01"), Some(r"C:\Users\demo\Downloads\File nén\data.z01"));
+        assert_eq!(dest("backup.001"), Some(r"C:\Users\demo\Downloads\Archives\backup.001"));
+        assert_eq!(dest("data.z01"), Some(r"C:\Users\demo\Downloads\Archives\data.z01"));
     }
 
     #[test]

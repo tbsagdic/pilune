@@ -207,7 +207,13 @@ fn pages_match_the_mockup() {
         let app = app(&ink, page);
         let (node, laid) = view(&ink, &app, page);
         // Wi-Fi ghi "có mật khẩu" thay cho "mạng riêng". Ô pin có thêm dấu % và mũi tên mở danh sách.
-        let edge = if matches!(name, "cc-wifi" | "cc-main") { 1.5 } else { 1.0 };
+        // Sound presets and the shared brightness switch came later, below all that the mockup shows.
+        let edge = match name {
+            "cc-wifi" | "cc-main" => 1.5,
+            "cc-sound" => 73.5,
+            "cc-display" => 32.5,
+            _ => 1.0,
+        };
         let result = compare_with(name, &paint(&ink, &node, &laid, 1.0), Diff { mean: 7.5, edge });
         println!("{name}: {:.2}x{:.2} {result:?}", laid.rect.w, laid.rect.h);
         if let Err(e) = result {

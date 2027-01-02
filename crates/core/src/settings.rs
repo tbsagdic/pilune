@@ -3012,7 +3012,7 @@ mod tests {
         let fx = run(&mut app, key(0x78, false));
         let [Effect::EditConfig(edit)] = fx.as_slice() else { panic!("{fx:?}") };
         let saved = crate::config::parse(&crate::config::edit("", edit).unwrap()).unwrap();
-        assert_eq!((saved.record.shortcut.as_str(), saved.screenshot.shortcut.as_str()), ("F9", ""));
+        assert_eq!((saved.record.shortcut.as_str(), saved.screenshot.shortcut.as_str()), ("F9", "Win+Shift+S"));
         assert!(app.settings.unwrap().recording.is_none());
     }
 

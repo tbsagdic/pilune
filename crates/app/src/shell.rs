@@ -627,6 +627,11 @@ fn start(opt: Options) -> windows::core::Result<()> {
         for (key, value) in config.screenshot.take_keys(pilune_platform::snap::print_screen_free()) {
             files.edit(&Edit::Put("screenshot".into(), key.into(), value));
         }
+        // Every file from before 0.2.6 names the old default.
+        if !config.quota.antigravity_app {
+            config.quota.antigravity_app = true;
+            files.edit(&Edit::Put("quota".into(), "antigravity_app".into(), Value::Bool(true)));
+        }
     }
     apply_language(&config);
     apply_look_ui(&ui, &config);
@@ -5209,6 +5214,7 @@ impl Shell {
             Effect::OpenNotice(id) => self.src.notices.open(id),
             Effect::CloseNotice(id) => self.src.notices.close(id),
             Effect::RefreshQuota(why) => self.src.quotas.refresh(why),
+            Effect::QuotaSignIn(tool) => self.src.quotas.sign_in(tool),
             Effect::WatchDetail(tab) => self.src.machine.watch(tab),
             Effect::Procs(ask) => match ask {
                 procs::Ask::Watch(on) => self.src.procs.watch(on),

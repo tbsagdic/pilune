@@ -381,6 +381,8 @@ pub struct App {
     /// Đã lọc và xếp theo mục 4.3. `None` là không có nguồn.
     pub agents: Option<Vec<Agent>>,
     pub quotas: Vec<Quota>,
+    /// The tool whose sign-in is open in the browser.
+    pub quota_sign_in: Option<Tool>,
     pub notices: Vec<Notice>,
     /// Chế độ chọn trên trang Thông báo; `None` là bình thường.
     pub notices_picked: Option<std::collections::HashSet<u32>>,
@@ -661,6 +663,7 @@ impl App {
             terminal_shells: None,
             terminal_alert: None,
             quotas,
+            quota_sign_in: None,
             notices: Vec::new(),
             notices_picked: None,
             reply_values: Vec::new(),
@@ -2840,6 +2843,11 @@ impl App {
             Event::Quota(tool, list) => {
                 self.on_quota(tool, list, fx);
             }
+            Event::QuotaSignInDone(tool) => {
+                if self.quota_sign_in == Some(tool) {
+                    self.quota_sign_in = None;
+                }
+            }
             Event::Sample(sample) => {
                 self.on_sample(now, sample, fx);
             }
@@ -4329,6 +4337,12 @@ impl App {
                     self.config.ram.zones.sort_unstable();
                 }
                 fx.push(Effect::EditConfig(Edit::CleanZones(self.config.ram.zones.clone())));
+            }
+            Action::QuotaSignIn(tool) => {
+                if self.quota_sign_in.is_none() && tool.signs_in() {
+                    self.quota_sign_in = Some(tool);
+                    fx.push(Effect::QuotaSignIn(tool));
+                }
             }
             Action::AutoClean(on) => {
                 self.config.ram.auto = on;

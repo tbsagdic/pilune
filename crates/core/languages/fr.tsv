@@ -1658,7 +1658,6 @@ Disk writes may cause lag	Les écritures sur disque peuvent entraîner des ralen
 Skip both areas that may cause lag	Ignorer les deux zones susceptibles de ralentir le PC
 All but the first area need administrator rights	Toutes les zones sauf la première nécessitent des droits d’administrateur
 Other tools	Autres outils
-No AI tools found. Install Claude Code or Codex and sign in. For Antigravity desktop, install the agy CLI and sign in to see usage.	Aucun outil d’IA détecté. Installez Claude Code ou Codex et connectez-vous. Pour voir l’utilisation d’Antigravity sur le bureau, installez l’interface en ligne de commande agy et connectez-vous.
 AI settings	Paramètres de l’IA
 Used	Utilisé
 Cached	En cache
@@ -2691,11 +2690,9 @@ Not signed in	Non connecté
 Installing…	Installation…
 Waiting for you to sign in…	En attente de votre connexion…
 Provider	Fournisseur
-When off, query Claude Code, Codex and Antigravity directly	Si désactivé, interroge directement Claude Code, Codex et Antigravity
 Reads Cursor's sign-in file on this PC and sends it only to Cursor	Lit le fichier de connexion de Cursor sur ce PC et l’envoie uniquement à Cursor
 Reads Command Code's sign-in file on this PC and sends it only to Command Code	Lit le fichier de connexion de Command Code sur ce PC et l’envoie uniquement à Command Code
 Antigravity app usage	Utilisation de l’appli Antigravity
-Without agy, Pilune asks the Antigravity app on this PC	Sans agy, Pilune interroge l’application Antigravity sur ce PC
 Turn off MCP	Désactiver MCP
 Reading…	Lecture…
 Retry	Réessayer
@@ -2871,7 +2868,6 @@ Copy selected	Copier la sélection
 Open link	Ouvrir le lien
 Exit (Esc)	Quitter (Échap)
 Color {}	Couleur {}
-Rules	Règles
 Sort	Trier
 No folders. Click + to add one	Aucun dossier. Cliquez sur + pour en ajouter un
 Last sort was interrupted	Le dernier tri a été interrompu
@@ -2889,7 +2885,6 @@ Auto-sort new files	Tri automatique des nouveaux fichiers
 Working…	Traitement…
 Skip this file	Ignorer ce fichier
 Make rule from file	Créer une règle à partir du fichier
-Presets	Préréglages
 By type	Par type
 Exclude	Exclure
 E.g. *.bak	Ex. : *.bak
@@ -2899,11 +2894,7 @@ Match any	Au moins une
 Remove condition	Retirer la condition
 Open file	Ouvrir le fichier
 Days	Jours
-Domain	Domaine
-Phrase	Expression
 Add condition	Ajouter une condition
-Destination	Destination
-Pick folder	Choisir un dossier
 Delete rule	Supprimer la règle
 Choose a folder with +, then add a sorting rule.	Choisissez un dossier avec +, puis ajoutez une règle de tri.
 Folder {name}	Dossier {name}
@@ -3967,11 +3958,6 @@ Pink noise	Bruit rose
 White noise	Bruit blanc
 {n} min	{n} min
 Could not open the speakers	Impossible d’ouvrir les haut-parleurs
-The running timer and today's hours	Le minuteur en cours et les heures du jour
-Open your Toggl Track profile, scroll to the end and copy the API Token.	Ouvrez votre profil Toggl Track, allez tout en bas et copiez l’API Token.
-Toggl API token	Jeton API Toggl
-Pilune only reads. It never starts or stops the timer.	Pilune ne fait que lire. Il ne lance ni n’arrête jamais le minuteur.
-hours today	heures aujourd’hui
 YouTube video in the music tile	Vidéo YouTube dans la tuile musicale
 Just the video, even behind other tabs. Needs a browser extension	Seulement la vidéo, même derrière d’autres onglets. Extension requise
 Set up	Configurer
@@ -4093,3 +4079,12 @@ Start [menu]	Démarrer
 Input [watts]	Entrée
 Reading [disk]	Lecture
 Writing [disk]	Écriture
+AI apps on this PC	Applications d’IA sur ce PC
+Usage is showing	L’utilisation s’affiche
+Sign in once in your browser to see usage	Connectez-vous une fois dans le navigateur pour voir l’utilisation
+Install the Claude app and open Code in it once	Installez l’app Claude et ouvrez-y Code une fois
+Install the ChatGPT app and sign in	Installez l’app ChatGPT et connectez-vous
+Open the Antigravity app to read usage	Ouvrez l’app Antigravity pour lire l’utilisation
+When off, asks Claude, ChatGPT and Antigravity directly	Si désactivé, interroge directement Claude, ChatGPT et Antigravity
+Asks the open Antigravity app, nothing leaves this PC	Interroge l’app Antigravity ouverte, rien ne quitte ce PC
+No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	Aucune app d’IA trouvée. Installez Claude, ChatGPT ou Antigravity et connectez-vous pour voir l’utilisation ici. Dans Claude, ouvrez Code une fois.
