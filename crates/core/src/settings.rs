@@ -514,6 +514,8 @@ pub enum Do {
     PreviewMotion,
     PreviewWheel(i32),
     StatusIcon(&'static str),
+    /// One place to the left or to the right among the status icons.
+    StatusMove(&'static str, bool),
     BackgroundOpacity(u8),
     AppPosition(u8),
     IconSpacing(u8),
@@ -1339,6 +1341,15 @@ impl App {
                 if matches!(self.open, Some(Open { place: Place::Menu(Menu::StatusIcon(_)), .. })) {
                     self.set_open(None, fx);
                 }
+            }
+            Do::StatusMove(id, right) => {
+                let mut all = self.config.bar.status_parts();
+                let Some(at) = all.iter().position(|p| *p == id) else { return };
+                let to = if right { at + 1 } else { at.wrapping_sub(1) };
+                if to >= all.len() { return; }
+                all.swap(at, to);
+                self.config.bar.status_order = all.map(String::from).into();
+                put(fx, "bar", "status_order", Value::List(self.config.bar.status_order.clone()));
             }
             Do::Part(id, part) => {
                 let mut on: Vec<Part> = self.bar_parts(id).into_iter().filter(|p| p.1).map(|p| p.0).collect();
@@ -3306,6 +3317,13 @@ mod tests {
             assert!(fx.iter().any(|e| matches!(e, Effect::EditConfig(_))));
         }
         assert_eq!(app.config.bar.hidden_status.len(), 8);
+        run(&mut app, Do::StatusMove("bell", false));
+        assert!(app.config.bar.status_order.is_empty(), "nothing before the first");
+        run(&mut app, Do::StatusMove("sound", true));
+        run(&mut app, Do::StatusMove("sound", true));
+        assert_eq!(app.config.bar.status_parts(), ["bell", "input", "wifi", "battery", "clock", "sound"]);
+        app.config.bar.status_order = vec!["clock".into(), "unknown".into()];
+        assert_eq!(app.config.bar.status_parts()[..3], ["clock", "bell", "input"]);
         run(&mut app, Do::StatusIcon("time"));
         assert!(app.config.bar.shows("time"));
         assert!(!app.config.bar.shows("date"));

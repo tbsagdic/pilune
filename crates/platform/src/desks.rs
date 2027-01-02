@@ -212,7 +212,7 @@ fn wake(thread_id: u32) {
     }
 }
 
-fn mutex_exists(name: PCWSTR) -> bool {
+pub(crate) fn mutex_exists(name: PCWSTR) -> bool {
     // SAFETY: The name is a constant that ends in NUL, and the handle is closed at once.
     unsafe {
         match OpenMutexW(SYNCHRONIZATION_SYNCHRONIZE, false, name) {
@@ -243,10 +243,11 @@ pub(crate) fn glaze_runs() -> bool {
     mutex_exists(GLAZE)
 }
 
-struct Active(HANDLE);
+/// A name other processes of Pilune can look for.
+pub(crate) struct Active(HANDLE);
 
 impl Active {
-    fn hold(name: PCWSTR) -> Option<Self> {
+    pub(crate) fn hold(name: PCWSTR) -> Option<Self> {
         // SAFETY: The name is a constant that ends in NUL. `Drop` closes the handle.
         unsafe { CreateMutexW(None, false, name) }.ok().map(Self)
     }

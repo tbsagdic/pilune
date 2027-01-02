@@ -49,6 +49,7 @@ pub mod machine;
 pub mod media;
 pub mod notices;
 pub mod banners;
+pub mod peek;
 pub mod picker;
 pub mod oauth;
 pub mod plugins;

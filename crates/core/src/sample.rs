@@ -101,6 +101,7 @@ pub fn app(pic: &dyn Fn(&str) -> Pic) -> App {
         config,
         Saved {
             sound_presets: vec![],
+            quiet_until: None,
             photo: None,
             desktop_look: Default::default(),
             desktop: Default::default(),

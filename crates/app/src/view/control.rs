@@ -4,7 +4,9 @@ use pilune_core::{t, tf};
 use pilune_core::color::{BLACK, Color, MUTED, OK, TILE, WARN, WHITE};
 use pilune_core::control::{Awake, Hotspot};
 use pilune_core::data::{BtDevice, DeviceKind, Display, Layout, Net, PowerMode, Secret, Wifi, WifiAbout, WifiIssue, WifiNet};
+use pilune_core::config::Value;
 use pilune_core::fmt;
+use pilune_core::settings;
 use pilune_core::msg::{Action, Card, ControlPage, Nav, Place, Set, Sys};
 use pilune_core::wifi::{Do, Joining, KeyView, band};
 use pilune_ui::layout;
@@ -138,6 +140,14 @@ pub(super) fn percent(v: f32) -> u8 {
 impl Slider {
     /// Thanh dày có icon. Các phần động là lớp màu trơn riêng, nên kéo không phải vẽ lại gì.
     pub(super) fn thick(mut self, cx: &Cx, image: Node<Action>) -> Node<Action> {
+        if !cx.app.config.bar.slider_numbers { return self.track(cx, image); }
+        let (width, number) = (self.w, format!("{}%", self.value));
+        self.w -= 46.;
+        row([self.track(cx, image), text(number, 13., 600).color(MUTED).w(Len::Px(38.)).justify(Align::End)])
+            .gap(8.).size(width, 32.).align(Align::Center)
+    }
+
+    fn track(mut self, cx: &Cx, image: Node<Action>) -> Node<Action> {
         if cx.theme().surface.light {
             // Reserve the icon's own space so the thumb never crosses it.
             let width = self.w;
@@ -258,6 +268,7 @@ fn screen_name(monitor: usize) -> String {
 
 fn main(cx: &Cx) -> Vec<Node<Action>> {
     let mut rows = vec![top(cx)];
+    rows.extend(quiet(cx));
     rows.extend(screens(cx));
     rows.push(volume(cx));
     rows.extend(power(cx));
@@ -269,6 +280,25 @@ fn main(cx: &Cx) -> Vec<Node<Action>> {
         out.push(if i == 0 { n } else { below(n, GAP) });
     }
     out
+}
+
+/// How long Do not disturb stays, only while it is on.
+fn quiet(cx: &Cx) -> Option<Node<Action>> {
+    if cx.app.control.power.quiet != Some(true) { return None; }
+    let until = cx.app.saved.quiet_until;
+    let list = cx.app.quiet_choices();
+    let picked = list.iter().position(|c| c.1 == until).unwrap_or(0);
+    let accent = cx.theme().accent;
+    let chips = list.into_iter().enumerate().map(|(i, (name, at))| {
+        let on = i == picked;
+        row([text(name, 12., 600).color(if on { BLACK } else { WHITE })]).h(Len::Px(28.)).pad(9., 0., 9., 0.).center().radius(14.)
+            .bg(if on { accent } else { WHITE.alpha(0.08) }).hover(HOVER).button(name, Action::Quiet(at))
+    });
+    let end = until.map_or_else(String::new, |at| tf!("Tới {}", "Until {}", fmt::reset_time(&cx.app.clock, &cx.app.config.clock, at)));
+    Some(tile(vec![
+        row([text(t!("Không làm phiền", "Do not disturb"), 13., 600).color(MUTED), space(), text(end, 13., 600).color(MUTED)]).h(Len::Px(16.25)),
+        below(row(chips.collect::<Vec<_>>()).gap(5.), 9.),
+    ]))
 }
 
 /// One row for every USB drive, only while one is plugged in.
@@ -529,8 +559,9 @@ fn screens(cx: &Cx) -> Option<Node<Action>> {
     let label = d.layout.map_or(t!("Chi tiết", "Details"), |l| layout_name(l, d.laptop).1);
     let mut kids = vec![head(t!("Màn hình", "Display"), more(label, ControlPage::Display))];
     let bright: Vec<_> = d.list.iter().filter_map(|s| Some((s, s.brightness?))).collect();
-    for (i, (s, level)) in bright.iter().enumerate() {
-        let line = if d.list.len() == 1 {
+    let one = cx.app.config.bar.one_brightness && bright.len() > 1;
+    for (i, (s, level)) in bright.iter().take(if one { 1 } else { usize::MAX }).enumerate() {
+        let line = if d.list.len() == 1 || one {
             row([brightness(cx, s, *level, FULL - 2.0 * INNER)])
         } else {
             row([brightness(cx, s, *level, 252.0), text(screen_name(s.monitor), 13.0, 500).color(MUTED)]).gap(12.0)
@@ -1246,6 +1277,11 @@ fn display(cx: &Cx) -> Vec<Node<Action>> {
     }
     for (i, s) in d.list.iter().enumerate() {
         out.push(below(screen(cx, s), if i == 0 && d.layout.is_none() { 14.0 } else { GAP }));
+    }
+    if d.list.iter().filter(|s| s.brightness.is_some()).nth(1).is_some() {
+        let (name, on) = (t!("Chỉnh độ sáng mọi màn hình cùng lúc", "Change brightness on all displays"), cx.app.config.bar.one_brightness);
+        let change = settings::Do::Put("bar".into(), "one_brightness".into(), Value::Bool(!on));
+        out.push(below(row([text(name, 14.0, 500).color(MUTED).grow(), switch(cx, name, on, Action::Settings(change))]).h(Len::Px(32.0)), 12.0));
     }
     let dark = switch(cx, t!("Nền tối cho ứng dụng", "Dark mode for apps"), d.dark, Action::Set(Set::Dark(!d.dark)));
     let line = row([text(t!("Nền tối cho ứng dụng", "Dark mode for apps"), 14.0, 500).color(MUTED).grow(), dark]).h(Len::Px(32.0));

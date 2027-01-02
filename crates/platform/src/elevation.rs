@@ -188,6 +188,8 @@ fn hot_code(h: Hot) -> Option<u8> {
 
 /// Without the user's own keys.
 const PLAIN: usize = 21;
+/// Keys that came later. A helper of an older version does not know them, so they are sent only when one of them is on.
+const LATER: usize = 2;
 
 fn encode(w: Want) -> Vec<u8> {
     let sc = |s: Option<Shortcut>| {
@@ -223,6 +225,9 @@ fn encode(w: Want) -> Vec<u8> {
         w.workspaces_ctrl as u8,
         w.tiles as u8,
     ];
+    if w.tab_stays || w.alt_space {
+        all.extend([w.tab_stays as u8, w.alt_space as u8]);
+    }
     for own in w.own.0 {
         let [vk, held] = sc(own.map(|o| o.key));
         all.extend([vk, own.map_or(0, |o| held | (o.pass as u8) << 4 | (o.held as u8) << 5 | (o.always as u8) << 6)]);
@@ -267,12 +272,14 @@ fn shortcut(vk: u8, m: u8) -> Option<Option<Shortcut>> {
     }))
 }
 fn decode(b: &[u8]) -> Option<Want> {
-    let (b, own) = b.split_at_checked(PLAIN)?;
+    let (b, rest) = b.split_at_checked(PLAIN)?;
+    let (later, own) = if rest.len() > 2 * MAX { rest.split_at_checked(LATER)? } else { (&[0; LATER][..], rest) };
     let own = owns(own)?;
+    let &[stays, space] = later else { return None };
     let &[win, game, tab, a, b_, v, n, s, x, esc, volume, numbers, prtsc, terminal, sk, sm, ck, cm, spaces, spaces_ctrl, tiles] = b else {
         return None;
     };
-    let on = [win, game, tab, a, b_, v, n, s, x, esc, volume, numbers, prtsc, spaces, spaces_ctrl, tiles];
+    let on = [win, game, tab, a, b_, v, n, s, x, esc, volume, numbers, prtsc, spaces, spaces_ctrl, tiles, stays, space];
     if on.iter().any(|&v| v > 1) || !matches!(terminal, 0 | 192 | b'A'..=b'Z') {
         return None;
     }
@@ -284,6 +291,8 @@ fn decode(b: &[u8]) -> Option<Want> {
         own,
         disable_game_win: game != 0,
         tab: tab != 0,
+        tab_stays: stays != 0,
+        alt_space: space != 0,
         win_a: a != 0,
         win_b: b_ != 0,
         win_v: v != 0,

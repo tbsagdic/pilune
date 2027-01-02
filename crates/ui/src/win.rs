@@ -7708,6 +7708,14 @@ fn loop_cpu_counts_each_interval_once() {
     assert!(take_loop_cpu().all(|(_, pair)| pair == (0, 0)));
 }
 
+/// The message being handled came from a touchpad. Windows never says so for some older drivers.
+pub fn from_touchpad() -> bool {
+    use windows::Win32::UI::Input::{GetCurrentInputMessageSource, IMDT_TOUCHPAD, INPUT_MESSAGE_SOURCE};
+    let mut source = INPUT_MESSAGE_SOURCE::default();
+    // SAFETY: `source` is a local value that Windows only fills in.
+    unsafe { GetCurrentInputMessageSource(&mut source) }.is_ok() && source.deviceType == IMDT_TOUCHPAD
+}
+
 pub fn run(mut on_display_change: impl FnMut()) -> windows::core::Result<()> {
     ensure_dpi_aware();
     let hinstance = ensure_window_classes()?;

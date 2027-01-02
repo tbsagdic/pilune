@@ -93,6 +93,13 @@ pub struct BarConfig {
     pub reveal_delay: u64,
     pub slide: u16,
     pub wheel: bool,
+    /// Scrolling up makes it quieter or darker, for each device of its own.
+    pub wheel_reverse: bool,
+    pub touchpad_reverse: bool,
+    /// One brightness slider for all displays.
+    pub one_brightness: bool,
+    /// The percentage next to the large sliders of the control center.
+    pub slider_numbers: bool,
     /// Wi-Fi, sound, battery and the clock open their own page instead of the control center.
     pub direct_status: bool,
     pub double_click: BlankAction,
@@ -102,6 +109,8 @@ pub struct BarConfig {
     pub icon_spacing: u8,
     pub background_opacity: u8,
     pub hidden_status: Vec<String>,
+    /// The icons of the status cluster from left to right. Those it leaves out follow in their usual order.
+    pub status_order: Vec<String>,
     /// Bên trái pill, từ trái sang phải. `wallpaper` luôn nằm ở góc.
     /// At the left screen edge, from the edge inwards.
     pub left_edge: Vec<String>,
@@ -235,6 +244,13 @@ impl BarConfig {
     pub fn shows(&self, id: &str) -> bool {
         !self.hidden_status.iter().any(|item| item == id)
     }
+
+    /// The parts of the status cluster from left to right.
+    pub fn status_parts(&self) -> [&'static str; 6] {
+        let mut all = ["bell", "input", "wifi", "sound", "battery", "clock"];
+        all.sort_by_key(|id| self.status_order.iter().position(|o| o == id).unwrap_or(usize::MAX));
+        all
+    }
 }
 
 /// A place on the bar that keeps its own order.
@@ -286,6 +302,10 @@ impl Default for BarConfig {
             reveal_delay: 200,
             slide: 100,
             wheel: true,
+            wheel_reverse: false,
+            touchpad_reverse: false,
+            one_brightness: false,
+            slider_numbers: false,
             direct_status: false,
             double_click: BlankAction::None,
             middle_click: BlankAction::None,
@@ -294,6 +314,7 @@ impl Default for BarConfig {
             icon_spacing: 9,
             background_opacity: 100,
             hidden_status: vec![],
+            status_order: vec![],
             left_edge: vec![],
             left: list(&["apps"]),
             right: vec![],
@@ -576,6 +597,8 @@ pub struct DockConfig {
     pub browser_profiles: bool,
     /// Dừng chuột trên app thì hiện hình các cửa sổ của nó.
     pub previews: bool,
+    /// Resting on a preview shows the whole window in its place.
+    pub peek: bool,
     /// Opt into the experimental workspace controller.
     pub workspaces: bool,
     pub workspace_source: WorkspaceSource,
@@ -741,7 +764,7 @@ pub enum WorkspaceKeys {
 
 impl Default for DockConfig {
     fn default() -> Self {
-        Self { magnify: Magnify::Large, previews: true, middle_click_closes: false, click_minimizes: false, labels: false, split_windows: false, workspaces: false, workspace_source: WorkspaceSource::Auto, workspace_keys: WorkspaceKeys::Off, workspace_primary_only: false, workspace_other_screens: true, workspace_toggle: false, stage: false, stage_right: false, stage_desktop: true, workspace_names: vec![], workspace_keep: vec![], workspace_displays: vec![], browser_profiles: true }
+        Self { magnify: Magnify::Large, previews: true, peek: false, middle_click_closes: false, click_minimizes: false, labels: false, split_windows: false, workspaces: false, workspace_source: WorkspaceSource::Auto, workspace_keys: WorkspaceKeys::Off, workspace_primary_only: false, workspace_other_screens: true, workspace_toggle: false, stage: false, stage_right: false, stage_desktop: true, workspace_names: vec![], workspace_keep: vec![], workspace_displays: vec![], browser_profiles: true }
     }
 }
 
@@ -1600,6 +1623,8 @@ pub struct StartConfig {
     pub win_key: bool,
     pub from_button: bool,
     pub alt_tab: bool,
+    /// The switcher stays open after Alt is released.
+    pub alt_tab_stays: bool,
     pub alt_tab_this_screen: bool,
     /// Only the windows of the workspace in use.
     pub alt_tab_this_workspace: bool,
@@ -1660,6 +1685,7 @@ impl Default for StartConfig {
             win_key: true,
             from_button: false,
             alt_tab: true,
+            alt_tab_stays: false,
             alt_tab_this_screen: false,
             alt_tab_this_workspace: false,
             alt_tab_delay: 0,
@@ -1708,6 +1734,8 @@ pub struct KeysConfig {
     pub win_n: bool,
     /// `Win+S` và `Win+Q` mở Start để tìm.
     pub win_s: bool,
+    /// Alt+Space opens search too.
+    pub alt_space: bool,
     /// `Win+X` mở menu nhanh của nút Windows.
     pub win_x: bool,
     /// `Ctrl+Shift+Esc` mở Trình quản lý tác vụ của Pilune thay cho của Windows.
@@ -1725,6 +1753,7 @@ impl Default for KeysConfig {
             win_v: true,
             win_n: true,
             win_s: true,
+            alt_space: false,
             win_x: true,
             ctrl_shift_esc: true,
             volume: true,
@@ -2003,6 +2032,13 @@ reveal_delay = 200
 slide = 100
 # Scroll on the bar for volume, with Ctrl for brightness, with Shift in steps of 1%.
 wheel = true
+# One brightness slider in the control center for all displays.
+one_brightness = false
+# Show the percentage next to the large sliders.
+slider_numbers = false
+# Turn the direction around: scrolling up makes it quieter or darker.
+wheel_reverse = false
+touchpad_reverse = false
 # Wi-Fi, sound, battery and the clock open their own page instead of the control center.
 direct_status = false
 # Double-click and middle-click on an empty part of the bar.
@@ -2018,6 +2054,8 @@ icon_spacing = 9
 background_opacity = 100
 # Icons hidden from the status cluster.
 hidden_status = []
+# Order of the status icons: bell, input, wifi, sound, battery and clock. Empty is this order.
+status_order = []
 # Clusters in the four places of the bar, each from left to right: at the left screen edge, left and right of the pill,
 # and at the right edge before the status cluster. The status cluster sits in the right corner by default.
 left_edge = []
@@ -2100,6 +2138,8 @@ browser_profiles = true
 magnify = \"large\"
 # Rest the pointer on an app to see its windows.
 previews = true
+# Rest the pointer on a preview to see the whole window in its place.
+peek = false
 # Enable experimental workspaces. This may hide windows.
 workspaces = false
 # Who manages them: \"auto\" (suspend while GlazeWM runs), \"pilune\" or \"glazewm\".
@@ -2298,6 +2338,8 @@ win_key = true
 from_button = false
 # Pilune's Alt+Tab.
 alt_tab = true
+# Keep it open after Alt is released. Enter or a click chooses a window, Esc closes it.
+alt_tab_stays = false
 # List only windows on the screen the pointer is on when Alt+Tab starts.
 alt_tab_this_screen = false
 # Alt+Tab shows only the windows of the workspace in use.
@@ -2337,6 +2379,8 @@ win_v = true
 win_n = true
 # Win+S and Win+Q open Start to search.
 win_s = true
+# Alt+Space opens it too, instead of the menu of the window.
+alt_space = false
 # Win+X opens the quick menu of the Windows button.
 win_x = true
 # Ctrl+Shift+Esc opens Pilune's Task Manager instead of the one in Windows.

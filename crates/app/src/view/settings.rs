@@ -2919,6 +2919,12 @@ fn bar_style(cx: &Cx, s: &Settings) -> Vec<N> {
                 "bar",
                 "wheel",
             )];
+            if bar.wheel {
+                let name = t!("Đảo chiều con lăn", "Reverse the wheel");
+                mouse_rows.push(toggle(cx, name, t!("Cuộn lên để giảm âm lượng hoặc độ sáng", "Scroll up to lower volume or brightness"),
+                    bar.wheel_reverse, "bar", "wheel_reverse"));
+                mouse_rows.push(toggle(cx, t!("Đảo chiều touchpad", "Reverse the touchpad"), "", bar.touchpad_reverse, "bar", "touchpad_reverse"));
+            }
             mouse_rows.push(toggle(
                 cx,
                 t!("Bấm icon mở đúng mục", "Icons open their own page"),
@@ -2947,6 +2953,12 @@ fn bar_style(cx: &Cx, s: &Settings) -> Vec<N> {
             ));
             group(t!("Chuột trên thanh", "Bar mouse actions"), mouse_rows)
         },
+        group("Control Center", vec![
+            toggle(cx, t!("Hiện phần trăm trên thanh kéo", "Percentages on sliders"), t!("Âm lượng và độ sáng", "Volume and brightness"),
+                bar.slider_numbers, "bar", "slider_numbers"),
+            toggle(cx, t!("Chỉnh độ sáng mọi màn hình cùng lúc", "Change brightness on all displays"), t!("Một thanh kéo thay vì mỗi màn hình một thanh", "One slider instead of one per display"),
+                bar.one_brightness, "bar", "one_brightness"),
+        ]),
     ];
 
     advanced(s, &mut out, || {
@@ -2995,6 +3007,19 @@ fn status(cx: &Cx, _s: &Settings) -> Vec<N> {
     let status_icons = std::iter::once(bell).chain(
         settings::STATUS_ICONS.into_iter().map(|(id, name)| setting(name, "", onoff(cx, name, c.bar.shows(id), act(Do::StatusIcon(id)))))).collect();
     let mut out = vec![group(t!("Biểu tượng trạng thái", "Status icons"), status_icons)];
+    let order = c.bar.status_parts();
+    let rows = order.iter().enumerate().map(|(i, &id)| {
+        let name = match id {
+            "bell" => t!("Chuông thông báo", "Notification bell"),
+            "clock" => t!("Ngày và giờ", "Date and time"),
+            _ => settings::STATUS_ICONS.into_iter().find(|s| s.0 == id).map_or("", |s| s.1),
+        };
+        let mut tools = vec![];
+        if i > 0 { tools.push(button("↑", act(Do::StatusMove(id, false)))); }
+        if i + 1 < order.len() { tools.push(button("↓", act(Do::StatusMove(id, true)))); }
+        setting(name, "", row(tools).gap(4.).align(Align::Center))
+    });
+    out.push(group(t!("Thứ tự trên thanh", "Order on the bar"), rows.collect()));
 
     let mut rows = Vec::new();
     for (place, list) in [Some(true), Some(false), None].into_iter().zip(cx.app.tray_lists()) {
@@ -3131,6 +3156,8 @@ fn apps(cx: &Cx, s: &Settings) -> Vec<N> {
                 "dock",
                 "previews",
             ),
+            toggle(cx, t!("Xem cả cửa sổ", "Show the whole window"), t!("Dừng chuột trên ảnh xem trước để thấy cửa sổ đúng chỗ của nó", "Rest on a preview to see the window in its own place"),
+                c.dock.peek, "dock", "peek"),
             setting(
                 t!("Bấm app có nhiều cửa sổ", "Click an app with several windows"),
                 t!("App có một cửa sổ luôn thu nhỏ hoặc mở lại khi bấm", "An app with one window always minimizes or restores"),
@@ -4640,6 +4667,8 @@ fn switch_group(cx: &Cx, s: &Settings) -> Vec<N> {
             ],
         ),
     )]);
+    rows.push(toggle(cx, t!("Giữ mở khi thả Alt", "Keep open after releasing Alt"),
+        t!("Chọn bằng Enter hoặc bấm chuột, Esc để đóng", "Enter or a click chooses, Esc closes"), c.alt_tab_stays, "start", "alt_tab_stays"));
     let mut out = vec![group("Alt+Tab", rows)];
     advanced(s, &mut out, || {
         let mut rows = vec![switch_slider(cx, true, dim)];
@@ -4687,6 +4716,15 @@ fn keys(cx: &Cx, s: &Settings) -> Vec<N> {
                 k.win_s,
                 "keys",
                 "win_s",
+            ),
+            key_row(
+                cx,
+                &["Alt", "Space"],
+                t!("Tìm kiếm bằng Alt+Space", "Search with Alt+Space"),
+                t!("Thay cho menu của cửa sổ", "Instead of the window menu"),
+                k.alt_space,
+                "keys",
+                "alt_space",
             ),
             key_row(
                 cx,

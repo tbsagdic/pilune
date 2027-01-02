@@ -3046,7 +3046,7 @@ fn probe_window(hwnd: HWND, own: &[WindowId], desktop: HWND, shell: HWND, foregr
     })
 }
 
-fn visible_bounds(hwnd: HWND) -> Option<Rect> {
+pub(crate) fn visible_bounds(hwnd: HWND) -> Option<Rect> {
     let mut rc = RECT::default();
     // SAFETY: Đọc DWMWA_EXTENDED_FRAME_BOUNDS, dự phòng GetWindowRect.
     let dwm_rect_ok = unsafe {

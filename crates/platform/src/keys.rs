@@ -123,6 +123,9 @@ const CHECK_MS: u32 = 6_000;
 const CHOOSING_MS: u32 = 250;
 /// Hook báo vòng lặp của luồng phím rằng vừa bắt đầu hoặc thôi chọn cửa sổ.
 const WM_CHOOSING: u32 = WM_APP + 1;
+/// A switcher that stays open needs this long at most before [`switcher_open`] tells of it.
+const SWITCH_START_MS: u64 = 600;
+const SWITCHER: windows::core::PCWSTR = windows::core::w!("Local\\Pilune.Switcher.Open");
 /// Giữ Win lâu hơn thì là đang nghĩ tới một tổ hợp, không phải bấm mở Start.
 const TAP_MS: u64 = 500;
 /// Giữ phím thì Windows lặp lại tin nhấn. Cách nhau lâu hơn thì là lần nhấn mới, tin nhả đã mất.
@@ -164,6 +167,10 @@ pub struct Want {
     pub win: bool,
     pub disable_game_win: bool,
     pub tab: bool,
+    /// Alt+Tab stays open after Alt is released.
+    pub tab_stays: bool,
+    /// Alt+Space opens search.
+    pub alt_space: bool,
     pub win_a: bool,
     pub win_b: bool,
     pub win_v: bool,
@@ -202,6 +209,7 @@ impl Want {
             || self.win
             || self.disable_game_win
             || self.tab
+            || self.alt_space
             || self.win_a
             || self.win_b
             || self.win_v
@@ -275,6 +283,8 @@ struct Machine {
     win: Option<(u64, WinTap)>,
     /// Đang giữ Alt để chọn cửa sổ.
     choosing: bool,
+    /// When Tab last asked for the switcher.
+    tab_at: u64,
     /// Keys without Alt resize the window now.
     resizing: bool,
     /// Alt vật lý vừa đến nhưng Windows chưa cập nhật trạng thái phím.
@@ -366,6 +376,7 @@ impl Machine {
             layout_picker: false,
             win: None,
             choosing: false,
+            tab_at: 0,
             resizing: false,
             alt_at: [None; 2],
             eaten: Keyset::default(),
@@ -402,7 +413,7 @@ impl Machine {
             self.alt_at[side] = down.then_some(ms);
             if down {
                 self.spoil();
-            } else if std::mem::take(&mut self.choosing) {
+            } else if !self.want.tab_stays && std::mem::take(&mut self.choosing) {
                 return Out { hot: Some(Hot::Commit), ..PASS };
             }
             return PASS;
@@ -415,7 +426,7 @@ impl Machine {
         } else if vk == VK_TAB && !mods.alt && self.want.tab {
             mods.alt = self.alt_at.iter().flatten().any(|&at| ms.saturating_sub(at) <= 200);
         }
-        let lost = self.choosing && !mods.alt;
+        let lost = self.choosing && !mods.alt && !self.want.tab_stays;
         if lost {
             self.alt_at = [None; 2];
             self.choosing = false;
@@ -428,6 +439,7 @@ impl Machine {
             }
             if is_modifier(vk) { PASS } else { self.plain(vk, down, repeat, mods, audio, ui_alive, char) }
         };
+        if matches!(out.hot, Some(Hot::Switch { .. })) { self.tab_at = ms; }
         Out { commit: lost, ..out }
     }
 
@@ -593,6 +605,9 @@ impl Machine {
                 return Out { mask: Mask::Key, ..block(hot) };
             }
         }
+        if self.want.alt_space && vk == VK_SPACE && mods == (Mods { alt: true, ..Mods::default() }) {
+            return Out { mask: Mask::Key, ..block(Hot::Search) };
+        }
         if let Some(hot) = volume_key(vk)
             && self.want.volume
             && mods == Mods::default()
@@ -694,6 +709,34 @@ impl Machine {
     }
 }
 
+/// Held by Pilune while a switcher that needs no Alt is open, so the hooks know when to leave the keys alone.
+pub struct SwitcherOpen(#[allow(dead_code)] crate::desks::Active);
+
+impl SwitcherOpen {
+    pub fn hold() -> Option<Self> {
+        crate::desks::Active::hold(SWITCHER).map(Self)
+    }
+}
+
+fn switcher_open() -> bool {
+    crate::desks::mutex_exists(SWITCHER)
+}
+
+/// A mouse button went down since the last call, and the pointer is over no window of Pilune.
+fn clicked_elsewhere() -> bool {
+    // SAFETY: Only reads key states, the pointer and the class name of the window below it.
+    unsafe {
+        // Every button has to be read, because reading clears its mark.
+        if [VK_LBUTTON, VK_RBUTTON, VK_MBUTTON].map(|b| GetAsyncKeyState(b.0.into())) == [0; 3] { return false; }
+        let mut at = POINT::default();
+        let mut name = [0u16; 16];
+        GetCursorPos(&mut at).is_ok() && {
+            let n = GetClassNameW(GetAncestor(WindowFromPoint(at), GA_ROOT), &mut name);
+            String::from_utf16_lossy(&name[..n.max(0) as usize]) != "PiluneUiWin"
+        }
+    }
+}
+
 fn pressed(vk: VIRTUAL_KEY) -> bool {
     // SAFETY: mã phím ảo hợp lệ, chỉ đọc bit cao.
     unsafe { GetAsyncKeyState(vk.0.into()) < 0 }
@@ -767,6 +810,16 @@ impl State {
         }
         let (_, before) = self.lock.take_if(|(key, _)| *key == vk)?;
         (before != lit).then_some(Hot::LockKey { num: vk == VK_NUMLOCK, on: lit })
+    }
+
+    /// Ends a switcher that stays open without Alt: it is gone, the user clicked somewhere else, or the Win key starts something new.
+    fn stay_over(&mut self, at: u64, alt: bool, win: bool) {
+        if !self.machine.choosing || !self.machine.want.tab_stays { return; }
+        let gone = !alt && at.saturating_sub(self.machine.tab_at) > SWITCH_START_MS && !switcher_open();
+        if !gone && !(win && !alt) && !clicked_elsewhere() { return; }
+        self.machine.choosing = false;
+        self.machine.alt_at = [None; 2];
+        if !gone { self.tell(Hot::Cancel); }
     }
 
     fn tell(&mut self, hot: Hot) {
@@ -919,6 +972,7 @@ fn handle(k: &KBDLLHOOKSTRUCT, down: bool) -> bool {
             shift: pressed(VK_SHIFT),
             ctrl: pressed(VK_CONTROL),
         };
+        if down { s.stay_over(at, mods.alt, is_win(vk)); }
         let configured = s.machine.want;
         if down && (configured.workspaces || configured.own.0[0].is_some()) {
             if mods.ctrl && mods.alt && pressed(VK_RMENU) || !crate::desks::active() {
@@ -993,6 +1047,8 @@ fn handle(k: &KBDLLHOOKSTRUCT, down: bool) -> bool {
     let block = with(|s| s.finish(vk, out, masked)).unwrap_or(false);
     watch_clicks(vk);
     if before != with(|s| s.waiting()) {
+        // Forget clicks from before the switcher opened.
+        if with(|s| s.machine.want.tab_stays) == Some(true) { clicked_elsewhere(); }
         // SAFETY: gửi vào hàng đợi của chính luồng này.
         let _ = unsafe { PostThreadMessageW(GetCurrentThreadId(), WM_CHOOSING, WPARAM(0), LPARAM(0)) };
     }
@@ -1199,6 +1255,7 @@ fn release_choosing() {
         if let Some(hot) = s.owed.take() {
             s.push(hot);
         }
+        if s.machine.want.tab_stays { return s.stay_over(now(), held, false); }
         if !held && std::mem::take(&mut s.machine.choosing) {
             s.machine.alt_at = [None; 2];
             s.tell(Hot::Commit);
@@ -1511,6 +1568,8 @@ mod tests {
         disable_game_win: false,
         win: true,
         tab: true,
+        tab_stays: false,
+        alt_space: false,
         win_a: true,
         win_b: true,
         win_v: true,
@@ -1864,6 +1923,38 @@ mod tests {
         b.up(VK_LMENU);
         assert_eq!(b.up(VK_TAB), BLOCK);
         b.idle();
+    }
+
+    #[test]
+    fn a_switcher_that_stays_open_needs_no_alt() {
+        let mut b = Board::new(Want { tab_stays: true, ..ALL });
+        b.down(VK_LMENU);
+        assert_eq!(b.hot(VK_TAB), NEXT);
+        assert_eq!(b.up(VK_LMENU), PASS, "letting go chooses nothing");
+        assert_eq!([b.hot(VK_TAB), b.hot(VK_LEFT), b.hot(E)], [NEXT, PREV, Some(Hot::Type('e'))]);
+        assert_eq!(b.hot(VK_RETURN), Some(Hot::Commit));
+        b.idle();
+        assert_eq!((b.down(E), b.up(E)), (PASS, PASS));
+        b.down(VK_LMENU);
+        b.hot(VK_TAB);
+        b.up(VK_LMENU);
+        assert_eq!(b.hot(VK_ESCAPE), Some(Hot::Cancel));
+        b.idle();
+    }
+
+    #[test]
+    fn alt_space_opens_search_unless_the_user_gave_it_another_job() {
+        let space = VK_SPACE;
+        let mut b = Board::new(Want { alt_space: true, ..ALL });
+        b.down(VK_LMENU);
+        assert_eq!(b.down(space), Out { mask: Mask::Key, ..block(Hot::Search) });
+        assert_eq!(b.up(space), BLOCK);
+        b.down(VK_LSHIFT);
+        assert_eq!(b.down(space), PASS);
+        let lines = ["alt+space: close".to_owned()];
+        let mut b = Board::new(Want { alt_space: true, own: Owns::of(&pilune_core::binds::parse(&lines)), ..ALL });
+        b.down(VK_LMENU);
+        assert_eq!(b.hot(space), Some(Hot::Own { line: 0, held: false }));
     }
 
     #[test]

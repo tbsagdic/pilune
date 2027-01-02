@@ -137,7 +137,7 @@ impl Tab {
             about: || crate::t!("Chọn cạnh màn hình, chỉnh cỡ, tự ẩn và thao tác chuột", "Choose a screen edge, size, auto-hide and mouse actions"),
             parent: None, related: &[181, 177, 58],
             @fields
-            bar { app_alignment, auto_hide, background_opacity, desktop_corner, direct_status, double_click, fullscreen, gap, height, locked, middle_click, position, radius, reveal_delay, round_window_corners, shadow, side_gap, solid_maximized, slide, wheel, width }
+            bar { app_alignment, auto_hide, background_opacity, desktop_corner, direct_status, double_click, fullscreen, gap, height, locked, middle_click, one_brightness, position, radius, reveal_delay, round_window_corners, shadow, side_gap, solid_maximized, slide, slider_numbers, touchpad_reverse, wheel, wheel_reverse, width }
         },
         Apps {
             category: Category::Bar, area: Area::Bar, icon: "k-apps-list",
@@ -146,7 +146,7 @@ impl Tab {
             parent: None, related: &[184, 105, 89],
             @fields
             bar { icon_size, icon_spacing }
-            dock { browser_profiles, click_minimizes, labels, magnify, middle_click_closes, previews, split_windows,
+            dock { browser_profiles, click_minimizes, labels, magnify, middle_click_closes, peek, previews, split_windows,
                 workspaces, workspace_source, workspace_keys, workspace_primary_only, workspace_other_screens, workspace_toggle, stage, stage_right, stage_desktop,
                 workspace_names, workspace_keep, workspace_displays }
             tiling { enabled, gap, edge, edge_top, smart_edges, new_windows, center_floating, full_screen, border,
@@ -170,7 +170,7 @@ impl Tab {
             about: || crate::t!("Chọn biểu tượng hiện ở góc phải và khôi phục biểu tượng khay đã ẩn", "Choose corner status icons and restore hidden tray icons"),
             parent: None, related: &[120, 102],
             @fields
-            bar { hidden_status }
+            bar { hidden_status, status_order }
             tray { hidden }
         },
         Pill {
@@ -269,7 +269,7 @@ impl Tab {
             about: || crate::t!("Đổi kiểu hiển thị, kích cỡ và màn hình của bảng chuyển cửa sổ Alt+Tab", "Customize style, size and display scope of the Alt+Tab window switcher"),
             parent: None, related: &[19, 18],
             @fields
-            start { alt_tab, alt_tab_delay, alt_tab_dim, alt_tab_hints, alt_tab_size, alt_tab_style, alt_tab_this_screen, alt_tab_titles }
+            start { alt_tab, alt_tab_delay, alt_tab_dim, alt_tab_hints, alt_tab_size, alt_tab_stays, alt_tab_style, alt_tab_this_screen, alt_tab_titles }
         },
         Keys {
             category: Category::Windows, area: Area::None, icon: "i-windows11",
@@ -278,7 +278,7 @@ impl Tab {
             parent: None, related: &[83, 109, 113],
             @fields
             touchpad { enabled, three_horizontal, three_up, three_down, three_tap, four_horizontal, four_up, four_down, four_tap }
-            keys { block_win_in_games, ctrl_shift_esc, volume, win_a, win_b, win_n, win_s, win_v, win_x }
+            keys { alt_space, block_win_in_games, ctrl_shift_esc, volume, win_a, win_b, win_n, win_s, win_v, win_x }
         },
         Capture {
             category: Category::Windows, area: Area::Screen, icon: "i-windows11",

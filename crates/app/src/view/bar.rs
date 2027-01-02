@@ -134,7 +134,7 @@ fn wheel(id: Option<String>, steps: i32) -> Action {
     use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyState, VK_CONTROL, VK_SHIFT};
     // SAFETY: Đọc trạng thái phím trong luồng xử lý sự kiện chuột.
     unsafe {
-        Action::BarWheel(id, steps, GetKeyState(i32::from(VK_CONTROL.0)) < 0, GetKeyState(i32::from(VK_SHIFT.0)) < 0)
+        Action::BarWheel(id, steps, GetKeyState(i32::from(VK_CONTROL.0)) < 0, GetKeyState(i32::from(VK_SHIFT.0)) < 0, pilune_ui::from_touchpad())
     }
 }
 
@@ -1581,20 +1581,23 @@ fn cluster_status(cx: &Cx) -> Node<Action> {
         info_kids.push(row([icon("k-camera", 16.0)]).size(if compact { 28. } else { 24. }, 24.).center().tip(tip));
     }
 
-    if cx.app.config.pill.notice_icon { info_kids.push(row([bell(cx)]).pad(-5.5, 0., -5.5, 0.)); }
+    let mut parts = Vec::new();
+    if cx.app.config.pill.notice_icon { parts.push(("bell", row([bell(cx)]).pad(-5.5, 0., -5.5, 0.))); }
     if bar.shows("input") && let Some(kb) = &cx.app.keyboard {
         let badge = row([typing_badge(cx, kb)]).size(28., 28.).center()
             .button(t!("Đổi bàn phím", "Switch keyboard"), Action::NextKeyboard).tip(t!("Đổi bàn phím Windows (Win + Space)", "Switch Windows keyboard (Win + Space)"));
-        info_kids.push(part(badge, "input"));
+        parts.push(("input", part(badge, "input")));
     }
-    if bar.shows("wifi") { info_kids.push(part(icon(wifi_icon(cx.app.net), 17.).color(WHITE), "wifi")); }
-    if bar.shows("sound") { info_kids.push(part(icon(speaker_icon(cx.app.volume), 17.).color(WHITE), "sound")); }
+    if bar.shows("wifi") { parts.push(("wifi", part(icon(wifi_icon(cx.app.net), 17.).color(WHITE), "wifi"))); }
+    if bar.shows("sound") { parts.push(("sound", part(icon(speaker_icon(cx.app.volume), 17.).color(WHITE), "sound"))); }
     if let Some(bat) = cx.app.battery {
         if bar.shows("battery_percent") {
-            info_kids.push(part(digits("bar-bat", &bat.percent.min(100).to_string(), 14.5, 600, WHITE), "battery_percent"));
+            parts.push(("battery", part(digits("bar-bat", &bat.percent.min(100).to_string(), 14.5, 600, WHITE), "battery_percent")));
         }
-        if bar.shows("battery") { info_kids.push(part(battery_widget(bat), "battery")); }
+        if bar.shows("battery") { parts.push(("battery", part(battery_widget(bat), "battery"))); }
     }
+    let order = bar.status_parts();
+    let place = |id: &str| order.iter().position(|o| *o == id);
 
     // The date stays put whatever the pill shows, so the corner does not change its width with every notification.
     let cfg = &cx.app.config.clock;
@@ -1611,6 +1614,9 @@ fn cluster_status(cx: &Cx) -> Node<Action> {
         }
     };
     if cx.edge.vertical() {
+        // The clock keeps the end of a vertical bar, where its rows have the full width.
+        parts.sort_by_key(|p| place(p.0));
+        info_kids.extend(parts.into_iter().map(|p| p.1));
         outer_kids.extend(info_kids);
         let columns = if cx.thickness() >= 58. { 2 } else { 1 };
         let mut cells = outer_kids.into_iter();
@@ -1648,12 +1654,15 @@ fn cluster_status(cx: &Cx) -> Node<Action> {
             .accept(0, |id, _| Action::TrayDrop { id, pinned: true, before: None });
     }
     if cfg.two_lines && show_date && bar.shows("time") {
-        info_kids.push(col([part(time(12.5), "time"), part(date(11.), "date")]).center());
+        parts.push(("clock", col([part(time(12.5), "time"), part(date(11.), "date")]).center()));
     } else {
         let clock = show_date.then(|| part(date(14.5), "date")).into_iter().chain(bar.shows("time").then(|| part(time(14.5), "time")));
         let clock = clock.collect::<Vec<_>>();
-        if !clock.is_empty() { info_kids.push(row(clock).pad(if compact { 4. } else { 1. }, 0., 0., 0.)); }
+        if !clock.is_empty() { parts.push(("clock", row(clock).pad(if compact { 4. } else { 1. }, 0., 0., 0.))); }
     }
+    parts.sort_by_key(|p| place(p.0));
+    let clock_last = parts.last().is_some_and(|p| p.0 == "clock");
+    info_kids.extend(parts.into_iter().map(|p| p.1));
     if info_kids.is_empty() { info_kids.push(row([icon("f-settings", 17.)]).size(28., 28.).center()); }
 
     // Compact tray and status cells already include the full 28 px hit width.
@@ -1662,7 +1671,7 @@ fn cluster_status(cx: &Cx) -> Node<Action> {
         (true, false) => 1.0,
         (false, false) => 0.0,
     };
-    let last_plate = !cfg.two_lines && (show_date || bar.shows("time"));
+    let last_plate = !cfg.two_lines && clock_last;
     let info_pad_r = if notch { 7.0 } else { 13.0 } - if last_plate { edge } else { 0.0 };
     let status_btn = row(info_kids)
         .h(Len::Px(h))
@@ -1712,8 +1721,9 @@ fn tray_arrow(cx: &Cx, h: f32) -> Node<Action> {
 /// Ngôn ngữ đang gõ, như ô bộ gõ trên thanh menu của macOS. Nền trắng là đang gõ tiếng Việt.
 fn bell(cx: &Cx) -> Node<Action> {
     let unread = cx.app.unread();
-    let label = if unread > 0 { tf!("{unread} thông báo mới", "{unread} new notifications") } else { t!("Thông báo", "Notifications").into() };
-    let mut layers = vec![row([icon("f-alert", 17.0).color(if unread > 0 { WHITE } else { MUTED })]).size(28.0, 28.0).center()];
+    let quiet = cx.app.control.power.quiet == Some(true);
+    let label = if quiet && unread == 0 { t!("Đang không làm phiền", "Do not disturb is on").into() } else if unread > 0 { tf!("{unread} thông báo mới", "{unread} new notifications") } else { t!("Thông báo", "Notifications").into() };
+    let mut layers = vec![row([icon(if quiet { "f-alert-off" } else { "f-alert" }, 17.0).color(if unread > 0 && !quiet { WHITE } else { MUTED })]).size(28.0, 28.0).center()];
     if unread > 0 {
         let count = if unread > 9 { "9+".into() } else { unread.to_string() };
         let badge = row([text(count, 9.0, 700).color(BLACK)]).center().size(if unread > 9 { 18.0 } else { 13.0 }, 13.0)

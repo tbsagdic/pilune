@@ -1166,6 +1166,9 @@ pub struct CodeDay {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Saved {
+    /// Do not disturb goes off at this time.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub quiet_until: Option<Unix>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub sound_presets: Vec<crate::presets::Preset>,
     #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]

@@ -86,6 +86,8 @@ pub enum Event {
     Sticks(Vec<crate::data::Stick>),
     /// A drive was let go, or the name of the app that still uses it.
     Ejected(String, Result<(), String>),
+    /// Do not disturb of Windows went on or off, here or anywhere else.
+    Quiet(bool),
     /// No speaker could play the background sound.
     SoundsFailed,
     BarWindows(Vec<(MonitorId, bool, Rect)>),
@@ -745,6 +747,8 @@ pub enum Action {
     ShelfSelectAll,
     PreviewFile(String),
     ClosePreview,
+    /// The pointer rests on the preview of this window, or on none.
+    Peek(Option<WindowId>),
     TogglePreview,
     ShelfReveal(String),
     ShelfRemove(String),
@@ -758,6 +762,8 @@ pub enum Action {
 
     Set(Set),
     Awake(Awake),
+    /// Do not disturb until then. `None` is until it is turned off.
+    Quiet(Option<Unix>),
     /// Khởi động lại và tắt máy phải nhận hai lần trong 3 giây.
     Sys(Sys),
     Wifi(wifi::Do),
@@ -769,7 +775,8 @@ pub enum Action {
     NextKeyboard,
     /// Số nấc cuộn, dương là lên.
     Scroll(i32),
-    BarWheel(Option<String>, i32, bool, bool),
+    /// App under the pointer, steps, Ctrl, Shift, and whether a touchpad sent it.
+    BarWheel(Option<String>, i32, bool, bool, bool),
 
     TrayClick(TrayId, TrayClick, Rect),
     /// Điều hướng bàn phím trong bảng biểu tượng khay.
@@ -895,6 +902,8 @@ pub enum Effect {
     CheckDigestQuiet(Ms),
     Activate(WindowId),
     Minimize(WindowId),
+    /// Show this window in full over the others, or stop that.
+    Peek(Option<WindowId>),
     CloseWindow(WindowId),
     FocusWorkspace(String),
     /// Move the window in use to one of Pilune's own workspaces, counted from 0.

@@ -670,7 +670,7 @@ impl App {
     }
 
     fn clip_pick(&mut self, id: u32, shift: bool) {
-        if self.direct != Some(Page::Clips) { return; }
+        if !matches!(self.open, Some(Open { place: Place::Panel(Page::Clips), .. })) { return; }
         let shown: Vec<u32> = self.coding.shown_clips().iter().map(|c| c.id).collect();
         let Some(at) = shown.iter().position(|&x| x == id) else { return };
         let ui = &mut self.coding.clip_ui;

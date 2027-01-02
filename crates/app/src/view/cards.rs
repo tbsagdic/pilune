@@ -1208,7 +1208,7 @@ fn preview_cells(cx: &Cx, app: &AppEntry) -> Vec<Node<Action>> {
             .h(Len::Px(28.0))
             .gap(8.0)
             .pad(3.0, 0.0, 0.0, 0.0);
-            col([head, super::switch::shot(cx, app, w, SHOT_W, SHOT_H, 1.0)])
+            let cell = col([head, super::switch::shot(cx, app, w, SHOT_W, SHOT_H, 1.0)])
                 .gap(5.0)
                 .w(Len::Px(SHOT_W + 2.0 * SHOT_PAD))
                 .pad(SHOT_PAD, 5.0, SHOT_PAD, SHOT_PAD)
@@ -1216,7 +1216,9 @@ fn preview_cells(cx: &Cx, app: &AppEntry) -> Vec<Node<Action>> {
                 .hover(HOVER)
                 .key(Key::at("window", w.id), Motion::Slide)
                 .button(name, Action::WindowClick(w.id))
-                .on(Gesture::Middle, Action::WindowClose(w.id))
+                .on(Gesture::Middle, Action::WindowClose(w.id));
+            if !cx.app.config.dock.peek { return cell; }
+            cell.on(Gesture::Enter, Action::Peek(Some(w.id))).on(Gesture::Leave, Action::Peek(None))
         })
         .collect()
 }
@@ -1682,10 +1684,16 @@ pub fn menu(cx: &Cx, m: &Menu) -> Node<Action> {
                 let ask = cx.app.control.confirm == Some(what);
                 entry(if ask { question } else { name }, image, Action::Sys(what), hint, ask)
             };
-            if !waiting { kids.insert(4, gallery()); }
+            if !waiting {
+                kids.insert(4, gallery());
+                let hides = cx.app.config.bar.auto_hide.enabled();
+                let choice = pilune_core::config::Value::Text(if hides { "never" } else { "always" }.into());
+                kids.insert(5, toggle(t!("Tự ẩn thanh", "Auto-hide bar"), hides,
+                    Action::Settings(settings::Do::Put("bar".into(), "auto_hide".into(), choice))));
+            }
             kids.push(power(t!("Ngủ", "Sleep"), "", "f-sleep", Sys::Sleep));
             if cx.app.config.dock.workspaces {
-                kids.insert(5, item(t!("Hiện tất cả cửa sổ đã ẩn", "Show all hidden windows"), Some("f-desktop"), Action::ShowAllWindows));
+                kids.insert(6, item(t!("Hiện tất cả cửa sổ đã ẩn", "Show all hidden windows"), Some("f-desktop"), Action::ShowAllWindows));
             }
             if cx.app.can_hibernate {
                 kids.push(power(t!("Ngủ đông", "Hibernate"), "", "f-hibernate", Sys::Hibernate));

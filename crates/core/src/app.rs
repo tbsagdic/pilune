@@ -372,6 +372,7 @@ pub struct App {
 
     pub sample: Sample,
     pub meters: crate::meters::Meters,
+    pub(crate) peek: crate::peek::State,
     pub cpu_history: VecDeque<u8>,
     pub gpu_history: VecDeque<u8>,
     pub ram_history: VecDeque<u8>,
@@ -645,6 +646,7 @@ impl App {
             sending: None,
             sample: Sample::default(),
             meters: crate::meters::Meters::default(),
+            peek: Default::default(),
             cpu_history: VecDeque::with_capacity(HISTORY),
             gpu_history: VecDeque::with_capacity(HISTORY),
             ram_history: VecDeque::with_capacity(HISTORY),
@@ -916,6 +918,7 @@ impl App {
             self.detail = None;
             fx.push(Effect::WatchDetail(self.desktop_cpu().then_some(Tab::Cpu)));
         }
+        self.sync_peek(now, &mut fx);
         self.sync_tuck(now);
         self.sync_lyrics(&mut fx);
 
@@ -1736,6 +1739,7 @@ impl App {
         }
         if let Some((_, _, Some(at))) = self.start.pin_drag && at > now { consider(at); }
         if let Some(s) = &self.switch && s.show_at > now { consider(s.show_at); }
+        if let Some(at) = self.peek_deadline(now) { consider(at); }
         let bar_clock = || (self.config.bar.shows("time") || self.side_of("clock").is_some())
             && !self.away && self.monitors.iter().enumerate().any(|(i, _)| {
                 self.has_bar(i) && !self.bar_tucked(i) && !self.fullscreen.get(i).copied().unwrap_or(false)
@@ -2794,6 +2798,7 @@ impl App {
                 self.control.sticks = list;
             }
             Event::SoundsFailed => self.sounds_failed(now),
+            Event::Quiet(on) => self.quiet_changed(on, fx),
             Event::Ejected(letter, result) => {
                 if self.control.ejecting.as_ref().is_some_and(|pending| *pending != letter) { return; }
                 self.control.ejecting = None;
@@ -3777,6 +3782,7 @@ impl App {
                     s.hover = id;
                 }
             }
+            Action::Peek(id) => self.peek_over(now, id),
             Action::SwitchDesktop => self.switch_desktop(fx),
             Action::SwitchClick(id) => self.switch_click(id, fx),
             Action::PortOpen(_)
@@ -3817,7 +3823,7 @@ impl App {
                 self.set_open(None, fx);
                 fx.push(Effect::Snap(crate::snap::Ask::Reopen(path)));
             }
-            Action::Set(_) | Action::Awake(_) | Action::Sys(_) | Action::Eject(_) => self.control_do(mon, action, fx),
+            Action::Set(_) | Action::Awake(_) | Action::Quiet(_) | Action::Sys(_) | Action::Eject(_) => self.control_do(mon, action, fx),
             Action::Preset(what) => self.preset(what, fx),
             Action::Bt(what) => self.bt_do(now, what, fx),
             Action::Wifi(what) => self.wifi_do(what, fx),
@@ -3826,8 +3832,10 @@ impl App {
             }
             Action::NextKeyboard => fx.push(Effect::NextKeyboard),
             Action::Scroll(steps) => self.scroll_volume(now, steps.saturating_mul(2), fx),
-            Action::BarWheel(id, steps, ctrl, shift) => {
+            Action::BarWheel(id, steps, ctrl, shift, touchpad) => {
                 if !self.config.bar.wheel || steps == 0 { return; }
+                let turned = if touchpad { self.config.bar.touchpad_reverse } else { self.config.bar.wheel_reverse };
+                let steps = if turned { steps.saturating_neg() } else { steps };
                 let delta = steps.saturating_mul(if shift { 1 } else { 2 });
                 if ctrl {
                     fx.push(Effect::WheelLight(mon, delta));
@@ -4335,6 +4343,8 @@ impl App {
             self.reveal_hidden_pill();
         }
         if !matches!(next, Some(Open { place: Place::Panel(Page::Clips), .. })) { self.coding.clip_ui.emoji = None; }
+        // A switcher that stays open would keep the keys from what opens now.
+        if self.config.start.alt_tab_stays && next.as_ref().is_some_and(|o| o.held) { self.switch = None; }
         self.shelf_ui.preview = None;
         if matches!(next, Some(Open { place: Place::Panel(Page::Notices), .. })) {
             self.state.pill_unseen.clear();
@@ -5705,7 +5715,7 @@ impl App {
         }
         let ram_pct = sample.ram.percent();
         push_history(&mut self.ram_history, ram_pct);
-        self.watch_meters(now, self.state.bar_near.is_some() || self.open.is_some());
+        self.watch_meters(now, self.open.is_some());
 
         if self.config.ram.auto
             && ram_pct > 90
@@ -9179,7 +9189,7 @@ mod tests {
     fn bar_wheel_routes_and_respects_modifiers() {
         let mut app = mk_app();
         app.volume.level = 50;
-        let roll = |id: Option<&str>, ctrl, shift| Msg::Do(0, Action::BarWheel(id.map(str::to_owned), 1, ctrl, shift));
+        let roll = |id: Option<&str>, ctrl, shift| Msg::Do(0, Action::BarWheel(id.map(str::to_owned), 1, ctrl, shift, false));
         assert!(app.on(1, roll(None, false, true)).contains(&Effect::SetVolume(51)));
         assert!(app.on(2, roll(None, false, false)).contains(&Effect::SetVolume(53)));
         assert!(app.on(3, roll(Some("a"), true, true)).contains(&Effect::WheelLight(0, 1)));

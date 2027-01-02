@@ -12,6 +12,7 @@ use std::time::{Duration, Instant};
 use pilune_core::app::{App, EdgePeek, Open, Pill};
 use pilune_core::config::{Config, Edge, Edit, FullscreenBar, MotionFeel, SnapTool, Value, WeekStart};
 use pilune_core::data::{MonitorId, Ms, Rect, Tool, TrayClick, TrayId, WindowId};
+use pilune_core::coding::ClipDo;
 use pilune_core::msg::{Action, Card, Effect, Emit, Event, Hot, Menu, Msg, Place, Why};
 use pilune_core::update::{Update, ready_notice};
 use pilune_core::{layout, procs, settings, snap as core_snap, taskmgr, widget};
@@ -415,6 +416,10 @@ struct Shell {
     switch: Win<Action>,
     /// Cửa sổ toàn màn hình đã nhường chỗ cho bảng Alt+Tab, để trả lại khi huỷ chọn.
     switch_back: Option<HWND>,
+    /// The window whose preview the pointer rests on, shown in full.
+    peek: Option<pilune_platform::peek::Peek>,
+    /// Tells the keyboard hooks that the switcher is open, when it stays open without Alt.
+    switch_open: Option<pilune_platform::keys::SwitcherOpen>,
     /// Đợi luồng kích hoạt chuyển tiêu điểm trước khi ẩn bảng đang ở trước.
     switch_wait: Option<Instant>,
     screens_pending: bool,
@@ -840,6 +845,8 @@ fn start(opt: Options) -> windows::core::Result<()> {
         pop_frames: Vec::new(),
         switch,
         switch_back: None,
+        peek: None,
+        switch_open: None,
         switch_wait: None,
         screens_pending: false,
         glass_probe: None,
@@ -1226,6 +1233,8 @@ fn keys_want(config: &Config, hidden: bool) -> Want {
         win: config.start.win_key,
         disable_game_win: config.keys.block_win_in_games,
         tab: config.start.alt_tab,
+        tab_stays: config.start.alt_tab_stays,
+        alt_space: config.keys.alt_space,
         win_a: config.keys.win_a,
         win_b: config.keys.win_b,
         win_v: config.keys.win_v && config.clipboard.enabled,
@@ -1478,13 +1487,12 @@ fn item(input: Input<Action>, role: Role, monitor: MonitorId) -> Item {
             Item::Msg(Msg::Do(monitor, Action::TaskMgr(taskmgr::Do::RowClick { key, ctrl, shift })))
         }
         // A click means something else while Ctrl or Shift is held: the row joins the picked ones.
-        Input::Do(Action::Clip(pilune_core::coding::ClipDo::Paste { id, plain: false })) if matches!(role, Role::Pill(_)) => {
+        Input::Do(action @ (Action::Clip(ClipDo::Paste { id, plain: false }) | Action::ClipCopy(id))) if matches!(role, Role::Pill(_)) => {
             // SAFETY: Read modifiers while processing the row click.
             let (ctrl, shift) = unsafe {
                 (GetAsyncKeyState(i32::from(VK_CONTROL.0)) < 0, GetAsyncKeyState(i32::from(VK_SHIFT.0)) < 0)
             };
-            let what = if ctrl || shift { pilune_core::coding::ClipDo::Pick { id, shift } } else { pilune_core::coding::ClipDo::Paste { id, plain: false } };
-            Item::Msg(Msg::Do(monitor, Action::Clip(what)))
+            Item::Msg(Msg::Do(monitor, if ctrl || shift { Action::Clip(ClipDo::Pick { id, shift }) } else { action }))
         }
         Input::Do(Action::ShelfOpen(path)) => {
             // SAFETY: Read modifiers while processing the row click.
@@ -3376,6 +3384,10 @@ impl Shell {
     }
 
     fn render_switch(&mut self) {
+        let stays = self.app.config.start.alt_tab_stays && self.app.switch.is_some();
+        if stays != self.switch_open.is_some() {
+            self.switch_open = if stays { pilune_platform::keys::SwitcherOpen::hold() } else { None };
+        }
         let on = self.app.visible_switch().map(|s| s.monitor).filter(|&i| i < self.monitors.len());
         if let Some(since) = self.switch_wait {
             // SW_HIDE khi bảng còn ở trước có thể làm Windows tự kích hoạt lại game.
@@ -4367,6 +4379,10 @@ impl Shell {
                 if !self.src.spaces.as_ref().is_some_and(|s| s.reveal(w)) {
                     apps::activate(w);
                 }
+            }
+            Effect::Peek(w) => {
+                self.peek = None;
+                self.peek = w.and_then(|w| pilune_platform::peek::Peek::show(w, self.pop.hwnd()));
             }
             Effect::Minimize(w) => apps::minimize(w),
             Effect::CloseWindow(w) => self.close_windows(&[w]),

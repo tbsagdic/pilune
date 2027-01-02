@@ -82,13 +82,13 @@ mod tests {
     use super::*;
     use crate::config::Config;
     use crate::data::{Ram, Sample};
-    use crate::msg::{Action, Event, Msg};
+    use crate::msg::{Action, Card, Event, Msg, Place};
 
     fn app() -> App {
         let mut config = Config::default();
         config.machine.only_high = true;
         config.machine.show = vec!["cpu".into(), "ram".into()];
-        App::new(config, crate::app::Saved::default())
+        App::new(config, crate::data::Saved::default())
     }
 
     fn run(app: &mut App, seconds: std::ops::Range<u64>, cpu: u8) {
@@ -122,13 +122,13 @@ mod tests {
     }
 
     #[test]
-    fn it_stays_under_the_pointer_and_always_shows_without_the_option() {
+    fn it_stays_while_something_is_open_and_always_shows_without_the_option() {
         let mut app = app();
         run(&mut app, 0..11, 92);
-        app.on(11_000, Msg::Do(0, Action::BarNear(true)));
+        app.on(11_000, Msg::Do(0, Action::Open(Place::Card(Card::Machine(Tab::Cpu)))));
         run(&mut app, 11..80, 5);
         assert_eq!(app.meters_on_bar().len(), 1);
-        app.on(80_000, Msg::Do(0, Action::BarNear(false)));
+        app.on(80_000, Msg::Do(0, Action::Close));
         run(&mut app, 80..81, 5);
         assert!(app.meters_on_bar().is_empty());
         app.config.machine.only_high = false;
