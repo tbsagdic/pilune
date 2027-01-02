@@ -686,7 +686,7 @@ fn zoom_most(cx: &Cx) -> f32 {
     let want = match cx.app.config.dock.magnify {
         Magnify::Medium => 1.0 + (ZOOM - 1.0) * 0.55,
         // The icon grows over its own gap only.
-        Magnify::Single => ((slot_width(cx) + 2.) / cx.app.bar_icon()).max(1.25),
+        Magnify::Single => ((dock_step(cx) + 2.) / cx.app.bar_icon()).min(ZOOM),
         _ => ZOOM,
     };
     want.min(cx.zoom)
@@ -1860,6 +1860,7 @@ pub(crate) fn side_dock(cx: &Cx, places: &mut [(Cluster, RectF)]) -> Option<(f32
     let p = (y - apps.y - 8.).clamp(0., apps.h - 16.);
     // A short list may need only a fraction of the full rise on its tighter side.
     let want = zoom_most(cx);
+    if cx.app.config.dock.magnify == Magnify::Single { return Some((p, want)); }
     let limit = |away, room: f32| {
         let growth = push(cx, away, want);
         if growth <= room || growth <= 0. { return want; }
@@ -2030,6 +2031,35 @@ fn league_score_reserves_space_even_with_labels_off() {
     let dock = cluster(&cx, Cluster::Apps);
     assert_eq!(measure_still(&cx, Cluster::Apps, cx.screen_w(), bar_h(&cx)), layout(&ink, &dock, cx.screen_w(), bar_h(&cx)).rect.w);
     assert!(matches!(score_text(&cx, score, 32., 10.).kind, Kind::Text(s, _) if s == "21–16"));
+}
+
+#[test]
+fn single_zoom_keeps_centres_fixed_and_crosses_edges_smoothly() {
+    let ink = pilune_ui::Ink::new().unwrap();
+    let mut app = pilune_core::sample::app(&|name| pilune_ui::sample_pic(&ink, name));
+    app.config.dock.magnify = Magnify::Single;
+    app.config.bar.height = 48;
+    for edge in [Edge::Top, Edge::Bottom, Edge::Left, Edge::Right] {
+        app.config.bar.position = edge;
+        for size in 16..=32 {
+            app.config.bar.icon_size = size;
+            for gap in 6..=18 {
+                app.config.bar.icon_spacing = gap;
+                let cx = Cx::new(&app, 0, &ink);
+                let step = dock_step(&cx);
+                let peak = zoom_most(&cx);
+                assert!(peak > 1.);
+                let zoom = |x| icon_zoom(&cx, x, peak);
+                assert_eq!(zoom(step), 1.);
+                assert!((zoom(step * 0.5 - 0.001) - zoom(step * 0.5 + 0.001)).abs() < 0.001);
+                for offset in 0..=step as i32 {
+                    let x = offset as f32;
+                    assert_eq!(push(&cx, x, peak), 0.);
+                    assert!((zoom(x) + zoom(step - x)) * app.bar_icon() * 0.5 <= step);
+                }
+            }
+        }
+    }
 }
 
 #[test]

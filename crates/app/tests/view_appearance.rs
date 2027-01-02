@@ -1333,7 +1333,7 @@ fn side_dock_zoom_and_overflow() {
                 let cx = Cx::new(app, 0, &ink);
                 frames::bar(&cx, cx.screen_w())
             };
-            for (mode, expected) in [(Magnify::Large, 1.65), (Magnify::Medium, 1.3575), (Magnify::Off, 1.)] {
+            for (mode, expected) in [(Magnify::Large, 1.65), (Magnify::Medium, 1.3575), (Magnify::Single, 34. / 22.), (Magnify::Off, 1.)] {
                 app.config.dock.magnify = mode;
                 app.dock = None;
                 let (_, rest) = bar(&app);
@@ -1371,13 +1371,14 @@ fn side_dock_zoom_and_overflow() {
                 });
                 assert!(more);
                 assert!((peak - expected).abs() < 0.001, "{edge:?} {scale} {peak}");
-                assert_eq!(island.h > base.h, mode != Magnify::Off);
-                if scale == 1. && mode == Magnify::Large && std::env::var_os("PILUNE_OUT").is_some() {
+                assert_eq!(island.h > base.h, matches!(mode, Magnify::Medium | Magnify::Large));
+                if mode == Magnify::Single { assert_eq!(rest, places); }
+                if scale == 1. && matches!(mode, Magnify::Large | Magnify::Single) && std::env::var_os("PILUNE_OUT").is_some() {
                     for f in &mut all {
                         bake(&mut f.content);
                         if edge == Edge::Right { f.rect.x -= 1440. - 112.; }
                     }
-                    save_if_ra(&format!("dock-{edge:?}"), &compose_frames(&ink, &all, 112., 800., 2., Color::rgb(0x456080)));
+                    save_if_ra(&format!("dock-{edge:?}-{mode:?}"), &compose_frames(&ink, &all, 112., 800., 2., Color::rgb(0x456080)));
                 }
             }
         }
