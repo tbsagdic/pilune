@@ -78,6 +78,15 @@ fn matches_today(data: &Value, now: Now) -> Value {
 }
 
 pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, now: Now) {
+    if id == "hacker-news" && let Some(hits) = root.get_mut("front").and_then(|v| v["hits"].as_array_mut()) {
+        for story in hits {
+            if !story["url"].as_str().is_some_and(is_safe_action_url)
+                && let Some(id) = story["objectID"].as_str().filter(|s| s.bytes().all(|c| c.is_ascii_digit()))
+            {
+                story["url"] = format!("https://news.ycombinator.com/item?id={id}").into();
+            }
+        }
+    }
     if id == "chess" {
         let user = root["field"]["user"].as_str().unwrap_or_default();
         let chess = root.contains_key("stats");
@@ -257,6 +266,17 @@ mod tests {
         assert_eq!(post.url, "https://api.todoist.com/api/v1/tasks/2/close");
         assert!(post.no_redirect && post.method == "POST");
         assert!(spec.prepare_post("../other", &cfg, &BTreeMap::new(), now).is_err());
+    }
+
+    #[test]
+    fn hacker_news_fixture() {
+        let (spec, cfg, data, now) = fixture("hacker-news");
+        let face = spec.render(data.as_object().unwrap(), &cfg, now);
+        assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == "682"), "{face:?}");
+        let mut text = data;
+        text["front"]["hits"][0]["url"] = Value::Null;
+        let card = spec.render(text.as_object().unwrap(), &cfg, now);
+        assert!(matches!(&card.card[1], Block::Lines(rows) if matches!(&rows[0].action, Some(Action::Url(url)) if url.ends_with("item?id=0"))));
     }
 
     #[test]

@@ -1,0 +1,32 @@
+name = "Hacker News"
+description = "Tin nổi bật trên Hacker News"
+group = "Học tập"
+icon = "m-plugin-ycombinator"
+interval = 900
+guide = "https://hn.algolia.com/api"
+
+[[step]]
+text = "Bật rồi bấm vào tiêu đề để mở bài trong trình duyệt."
+link = "https://hn.algolia.com/api"
+
+[[request]]
+name = "front"
+url = "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=6"
+
+[bar]
+pieces = [{ number = "{front.hits[0].points|short}", when = "{front.hits[0].title}" }]
+
+[[card]]
+kind = "big_number"
+icon = "m-plugin-ycombinator"
+value = "{front.hits[0].points}"
+unit = "điểm"
+note = "{front.hits[0].title}"
+
+[[card]]
+kind = "rows"
+repeat = "front.hits"
+title = "{title}"
+subtitle = "{author}"
+value = "{points}"
+link = "{url}"
