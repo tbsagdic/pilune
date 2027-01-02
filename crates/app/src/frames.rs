@@ -895,6 +895,37 @@ fn bar_background(cx: &Cx, mut frame: Frame<Action>) -> Frame<Action> {
 }
 
 /// Sample the cached wallpaper thumbnail at the cluster, never the desktop.
+#[test]
+fn solid_bar_uses_theme_ink_only_on_the_maximized_display() {
+    use pilune_core::msg::{Event, Msg};
+    let ink = pilune_ui::Ink::new().unwrap();
+    let mut app = pilune_core::sample::app(&|name| pilune_ui::sample_pic(&ink, name));
+    app.config.bar.solid_maximized = true;
+    app.config.bar.background_opacity = 0;
+    let area = app.monitors[0].rect;
+    let rect = RectF { x: 0., y: 0., w: 200., h: 40. };
+    let check = |app: &pilune_core::app::App, solid| {
+        let cx = Cx::new(app, 0, &ink);
+        let fill = Fill::Color(cx.theme().deep);
+        let f = bar_background(&cx, Frame { fill: fill.clone(), ..frame(Key::of("test"), rect, row([])) });
+        assert_eq!(app.bar_solid(0), solid);
+        assert!(!app.bar_solid(1));
+        if solid {
+            assert_eq!(f.fill, fill);
+            assert_eq!(bar_dark_ink(&cx, rect), cx.theme().surface.light);
+        } else {
+            assert!(is_clear(&f.fill));
+        }
+    };
+    check(&app, false);
+    app.on(1, Msg::Event(Event::BarWindows(vec![(0, true, area)])));
+    app.on(201, Msg::Event(Event::Wake));
+    check(&app, true);
+    app.on(202, Msg::Event(Event::BarWindows(vec![])));
+    app.on(402, Msg::Event(Event::Wake));
+    check(&app, false);
+}
+
 fn bar_dark_ink(cx: &Cx, rect: RectF) -> bool {
     let Some(here) = bar_ground(cx, rect) else { return cx.theme().surface.light };
     // Both inks read at about 3:1 on a middle tone. The whole bar picks one there, so neighbors never differ.
