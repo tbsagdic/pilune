@@ -59,6 +59,7 @@ macro_rules! bundled {
 
 /// Plugin kèm sẵn. Phần lớn cần khoá của người dùng, chưa điền thì không gửi gì ra mạng.
 pub const BUNDLED: &[(&str, &str)] = bundled![
+    "bluesky",
     "lastfm",
     "holidays",
     "hacker-news",

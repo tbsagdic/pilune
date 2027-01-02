@@ -78,6 +78,21 @@ fn matches_today(data: &Value, now: Now) -> Value {
 }
 
 pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, now: Now) {
+    if id == "bluesky" {
+        let profile = root.get("profile").unwrap_or(&Value::Null);
+        let feed = root.get("feed").unwrap_or(&Value::Null);
+        let posts: Value = items(&feed["feed"]).iter().map(|v| &v["post"])
+            .filter(|p| p["author"]["did"] == profile["did"])
+            .filter_map(|p| {
+                let key = p["uri"].as_str()?.rsplit('/').next()?;
+                let did = profile["did"].as_str()?;
+                let text = p["record"]["text"].as_str()?.split_whitespace().collect::<Vec<_>>().join(" ");
+                (!text.is_empty()).then(|| json!({"text":text,"likes":p["likeCount"],"date":p["record"]["createdAt"],
+                    "link":format!("https://bsky.app/profile/{did}/post/{key}")}))
+            }).take(5).collect();
+        root.remove("feed");
+        root.insert("posts".into(), posts);
+    }
     if id == "lastfm" && let Some(recent) = root.get("recent") {
         let count = recent["recenttracks"]["@attr"]["total"].clone();
         root.insert("plays".into(), count);
@@ -313,6 +328,15 @@ mod tests {
         assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == "32"), "{face:?}");
         let get = spec.prepare_request(0, &Map::new(), &cfg, &BTreeMap::new(), now).unwrap().unwrap();
         assert!(get.uses_secret && get.url.contains("from=1798131600"));
+    }
+
+    #[test]
+    fn bluesky_fixture() {
+        let (spec, cfg, data, now) = fixture("bluesky");
+        let face = spec.render(data.as_object().unwrap(), &cfg, now);
+        assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == "842"), "{face:?}");
+        assert!(matches!(&face.card[1], Block::Lines(rows) if rows.len() == 3));
+        assert_eq!(clean_input("bluesky", "username", "@mintfox.test"), "mintfox.test");
     }
 
     #[test]

@@ -52,6 +52,7 @@ The table covers the data this plugin reads. An account login to a dashboard alo
 | Hacker News | Nothing | [Algolia front page](https://hn.algolia.com/api). Click a story to open it, or its discussion for a text post. |
 | Public holidays | Two-letter country code from Windows | [Nager.Date v4](https://nagerholidays.com/api), national public holidays this year and next. [Private or non-profit use](https://nagerholidays.com/legal/termsofservice). |
 | Last.fm | Own username and API key | [Personal, non-commercial Pro use only](https://www.last.fm/api/tos). [Today](https://www.last.fm/api/show/user.getRecentTracks) from local midnight and [seven-day artists](https://www.last.fm/api/show/user.getTopArtists). |
+| Bluesky | Full handle | [Public profile](https://docs.bsky.app/docs/api/app-bsky-actor-get-profile) and [author feed](https://docs.bsky.app/docs/api/app-bsky-feed-get-author-feed), excluding reposts and replies. |
 | CoinGecko | Coin IDs, currency, initially VND | Public [markets](https://docs.coingecko.com/reference/coins-markets) and [currencies](https://docs.coingecko.com/docs/fiat-currencies-support). |
 | crates.io | Crate name, initially serde | Public [crate record](https://crates.io/api/v1/crates/serde). |
 | npm | Package name, initially react | Public [registry](https://docs.npmjs.com/using-npm/registry/) and [downloads](https://api.npmjs.org/downloads/range/last-month/react). |
@@ -159,4 +160,4 @@ Except for the bundled Home Assistant private IP option, requests may only use H
 
 Bundled plugins are written in Vietnamese and translated by [`plugin-en.tsv`](../crates/core/src/plugin-en.tsv). Your own plugin can use any language.
 
-The [full reference](plugin-reference.md) covers every key and filter. The [38 bundled plugins](../crates/platform/plugin) are working examples.
+The [full reference](plugin-reference.md) covers every key and filter. The [39 bundled plugins](../crates/platform/plugin) are working examples.

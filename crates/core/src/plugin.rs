@@ -81,7 +81,7 @@ pub struct Login {
 /// Chỉ rút mã ở đường dẫn đã biết. Không suy đoán từ miền lạ hoặc từ ô khoá.
 pub fn clean_input(id: &str, key: &str, raw: &str) -> String {
     let value = raw.trim();
-    if id == "x" && key == "username" && let Some(name) = value.strip_prefix('@') {
+    if matches!(id, "x" | "bluesky") && key == "username" && let Some(name) = value.strip_prefix('@') {
         return name.into();
     }
     if (matches!(id, "coin" | "dodo") && key == "currency") || (id == "holidays" && key == "country") {
