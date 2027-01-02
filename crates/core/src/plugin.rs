@@ -895,6 +895,10 @@ impl Spec {
             g.insert("token".into(), Value::String(tok.to_string()));
             root_map.insert("google".into(), Value::Object(g));
         }
+        if self.id == "lastfm" {
+            let midnight = now.unix - (now.unix + now.tz).rem_euclid(86400);
+            root_map.insert("midnight".into(), midnight.into());
+        }
         if self.id == "holidays" {
             let year = time::date_of((now.unix + now.tz).div_euclid(86400)).0;
             root_map.insert("year".into(), year.into());

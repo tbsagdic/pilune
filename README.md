@@ -16,7 +16,7 @@
 
 </div>
 
-<a href="docs/media/pilune.mp4"><img src="docs/media/pilune.avif" width="100%" alt="A three-minute film of what Pilune does: the pill, colors from your wallpaper, lyrics, replies, Start, Alt+Tab, window layouts, touchpad gestures, Control Center, clipboard, screenshots, files, focus, task manager, cleanup, 49 widgets, 37 plugins, themes and settings"></a>
+<a href="docs/media/pilune.mp4"><img src="docs/media/pilune.avif" width="100%" alt="A three-minute film of what Pilune does: the pill, colors from your wallpaper, lyrics, replies, Start, Alt+Tab, window layouts, touchpad gestures, Control Center, clipboard, screenshots, files, focus, task manager, cleanup, 49 widgets, 38 plugins, themes and settings"></a>
 
 <div align="center"><a href="docs/media/pilune.mp4">Watch the film with sound</a> (3:12)</div>
 
@@ -44,7 +44,7 @@ Every animation below is Pilune drawing its own interface. Almost everything can
 | **Time and plans** | [Focus and time](#focus-and-time) · [Calendar, mail and subscriptions](#calendar-mail-and-subscriptions) |
 | **Looking after the PC** | [Task manager](#task-manager) · [Clean up](#clean-up) |
 | **More tools** | [Ask AI](#ask-ai) · [Terminal](#terminal) · [Coding](#coding) |
-| **Widgets and plugins** | [All 50 widgets](#all-50-widgets) · [All 37 plugins](#all-37-plugins) |
+| **Widgets and plugins** | [All 50 widgets](#all-50-widgets) · [All 38 plugins](#all-38-plugins) |
 | **Shortcuts, privacy and recovery** | [Shortcuts](#shortcuts) · [Privacy and recovery](#privacy-and-recovery) |
 
 ### Every day
@@ -339,7 +339,7 @@ Dress them all alike or one by one: frosted glass, liquid glass, acrylic, a soli
 | Work | Wallpaper, Apps, To-do, Teleprompter, Notes, Clipboard, File shelf, Sort files, Screenshots, Downloads, Unit converter, Daily quote, Now playing*, Notifications*, Layouts*, Photos* |
 | Online | Exchange rates, News, Mail, Messages, Discord |
 
-#### All 37 plugins
+#### All 38 plugins
 
 [Local plugins](docs/plugins.md#local-plugins-in-this-build)
 
@@ -355,7 +355,7 @@ Dress them all alike or one by one: frosted glass, liquid glass, acrylic, a soli
 |---|---|
 | Home | Home Assistant |
 | Sport | Football, Formula 1 |
-| Entertainment | Airing for AniList |
+| Entertainment | Airing for AniList, Last.fm |
 | Games | Chess |
 | Planning | Todoist, Public holidays |
 | Learning | Hacker News |

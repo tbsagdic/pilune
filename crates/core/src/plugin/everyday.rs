@@ -78,6 +78,10 @@ fn matches_today(data: &Value, now: Now) -> Value {
 }
 
 pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, now: Now) {
+    if id == "lastfm" && let Some(recent) = root.get("recent") {
+        let count = recent["recenttracks"]["@attr"]["total"].clone();
+        root.insert("plays".into(), count);
+    }
     if id == "holidays" {
         let today = (now.unix + now.tz).div_euclid(86400);
         let mut days = BTreeMap::new();
@@ -300,6 +304,15 @@ mod tests {
         let face = spec.render(data.as_object().unwrap(), &cfg, now);
         assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == fmt::until(0, 7 * 86400)), "{face:?}");
         assert!(matches!(&face.card[1], Block::Lines(rows) if rows[0].value == "01/01"));
+    }
+
+    #[test]
+    fn lastfm_fixture() {
+        let (spec, cfg, data, now) = fixture("lastfm");
+        let face = spec.render(data.as_object().unwrap(), &cfg, now);
+        assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == "32"), "{face:?}");
+        let get = spec.prepare_request(0, &Map::new(), &cfg, &BTreeMap::new(), now).unwrap().unwrap();
+        assert!(get.uses_secret && get.url.contains("from=1798131600"));
     }
 
     #[test]
