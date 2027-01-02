@@ -3910,3 +3910,24 @@ Solid behind maximized windows	窗口最大化时不透明
 The bar loses its glass while a window fills that display	窗口铺满该显示器时，任务栏不再使用玻璃效果
 Touch keyboard	触摸键盘
 Open the on-screen keyboard of Windows	打开 Windows 屏幕键盘
+Recently used	最近使用
+Smileys	笑脸
+People	人物
+Animals and nature	动物与自然
+Food	食物
+Travel	旅行
+Activities	活动
+Objects	物品
+Symbols	符号
+Flags	旗帜
+Skin tone	肤色
+Search emoji	搜索表情符号
+No emoji used yet	尚未使用过表情符号
+Back to clipboard	返回剪贴板
+Enter types it · Ctrl+Enter copies it	按 Enter 输入 · 按 Ctrl+Enter 复制
+Could not type into this app	无法在此应用中输入
+Eject	弹出
+Ejecting…	正在弹出…
+Safe to remove {letter}	可以安全移除 {letter}
+{app} is using {letter}	{app} 正在使用 {letter}
+{letter} is still in use	{letter} 仍在使用中
