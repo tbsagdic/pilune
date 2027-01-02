@@ -1,7 +1,7 @@
 name = "Dub"
 description = "Lượt bấm vào link rút gọn"
 group = "Trên mạng"
-icon = "k-globe"
+icon = "m-plugin-dub"
 interval = 900
 key_page = "https://app.dub.co/settings/tokens"
 guide = "https://app.dub.co/settings/tokens"
@@ -50,7 +50,7 @@ pieces = [
 
 [[card]]
 kind = "big_number"
-icon = "k-globe"
+icon = "m-plugin-dub"
 value = "{totals.clicks|number}"
 unit = "lượt bấm"
 note = "7 ngày qua"

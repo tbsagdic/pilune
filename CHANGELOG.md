@@ -42,6 +42,7 @@
 - A notification that arrives under a resting pointer waits until you move away.
 - Yearly calendar events written without a month no longer appear every month.
 - The 12 or 24 hour clock setting now applies to events, reminders, forecasts, world clocks and other times throughout Pilune.
+- Steam, Epic Games, League of Legends, Counter-Strike 2, Dub, Polar and npm show their own logos in Settings, on the bar and on the pill. RustCord shows the icon of the installed app.
 
 ## 0.2.5 (2027-01-02)
 

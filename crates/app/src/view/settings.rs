@@ -4308,7 +4308,9 @@ fn plugins(cx: &Cx) -> Vec<N> {
             ellipsis(sub.as_ref().map_or(about, |s| &s.0), 13.0, 500).color(sub.as_ref().map_or(MUTED, |s| s.1)),
         ])
         .grow();
-        let glyph = p.icon.as_ref().map_or_else(|| cluster_icon(cx, p.id, 27.), |g| super::widget::glyph(cx, g, 27.));
+        // RustCord's licence does not allow shipping its logo, so show the one from the installed app.
+        let glyph = (p.id == "rustcord").then(|| cx.named_pic("RustCord", 27.)).flatten()
+            .unwrap_or_else(|| p.icon.as_ref().map_or_else(|| cluster_icon(cx, p.id, 27.), |g| super::widget::glyph(cx, g, 27.)));
         let open = row([glyph, words, text(plugin_level(p), 12.5, 600).color(MUTED)])
             .gap(12.0)
             .h(Len::Px(46.0))

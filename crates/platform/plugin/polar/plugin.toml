@@ -1,7 +1,7 @@
 name = "Polar"
 description = "Doanh thu, đơn hàng và doanh thu định kỳ"
 group = "Bán hàng"
-icon = "k-receipt"
+icon = "m-plugin-polar"
 interval = 600
 key_page = "https://polar.sh/dashboard"
 guide = "https://polar.sh/docs/integrate/oat"
@@ -50,7 +50,7 @@ pieces = [
 
 [[card]]
 kind = "big_number"
-icon = "k-receipt"
+icon = "m-plugin-polar"
 value = "{stats.periods[-1].revenue|cents:USD}"
 unit = "hôm nay"
 note = "{stats.periods[-1].orders|number} đơn"

@@ -1,6 +1,6 @@
 name = "Counter-Strike 2"
 description = "Game State Integration, score and match alerts"
 group = "Apps"
-icon = "f-flash"
+icon = "i-cs2"
 # Local event provider in Pilune. Uses the existing pill or app icon.
 command = ["pilune:cs2"]

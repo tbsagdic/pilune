@@ -190,7 +190,7 @@ fn pill_content(cx: &Cx) -> Node<Action> {
                 .find_map(|a| cx.app_pic(a, size))
                 .or_else(|| cx.named_pic(match game { Game::League => "League of Legends", Game::Cs2 => "Counter-Strike 2" }, size));
             let mut items = vec![
-                logo.unwrap_or_else(|| text(game.name(), 12., 700).color(MUTED)),
+                logo.unwrap_or_else(|| icon(match game { Game::League => "i-league", Game::Cs2 => "i-cs2" }, size)),
                 icon(glyph, 15.).color(color).key(Key::of("match-icon"), Motion::Slide),
                 text(alert.text(), 14., 700).color(color),
             ];
@@ -954,8 +954,8 @@ pub(super) fn pill_download(cx: &Cx, list: &[ActiveDownload], show_wait: bool, m
     let shown = fit_middle_name(cx, &dl.name, 14.5, 600, name_room, h);
 
     let logo = match dl.name.split_once(" · ") {
-        Some(("Steam", _)) => cx.named_pic("Steam", 16.),
-        Some(("Epic Games", _)) => cx.named_pic("Epic Games Launcher", 16.).or_else(|| cx.named_pic("Epic Games", 16.)),
+        Some(("Steam", _)) => Some(icon("i-steam", 16.)),
+        Some(("Epic Games", _)) => Some(icon("m-plugin-epicgames", 16.).color(WHITE)),
         _ => None,
     };
     row([

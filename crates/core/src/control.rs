@@ -153,11 +153,11 @@ impl App {
                 }
             }
             Action::Sys(what) => self.system(mon, what, fx),
-            Action::Eject(letter) => if self.control.ejecting.is_none()
-                && self.control.sticks.iter().any(|s| s.letter == letter) {
+            Action::Eject(letter) if self.control.ejecting.is_none()
+                && self.control.sticks.iter().any(|s| s.letter == letter) => {
                 self.control.ejecting = Some(letter.clone());
                 fx.push(Effect::Eject(letter));
-            },
+            }
             _ => {}
         }
     }

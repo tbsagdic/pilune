@@ -354,7 +354,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Plugin logos (Home Assistant, Codeforces, Bluesky, Last.fm, Hacker News, Todoist, Toggl Track, Cờ vua~Chess, AniList, Formula 1): Simple Icons 15.0.0 (CC0-1.0, https://github.com/simple-icons/simple-icons/tree/15.0.0). Trademarks belong to their owners.
+Plugin logos (Home Assistant, Codeforces, Bluesky, Last.fm, Hacker News, Todoist, Toggl Track, Cờ vua~Chess, AniList, Formula 1, Epic Games): Simple Icons 15.0.0 (CC0-1.0, https://github.com/simple-icons/simple-icons/tree/15.0.0). Steam and Polar: SVGL (MIT, https://github.com/pheralb/svgl). League of Legends, Counter-Strike 2 and Dub: Dashboard Icons (Apache-2.0, https://github.com/homarr-labs/dashboard-icons). Names and logos belong to their owners, only identify the app or service, and do not imply sponsorship.
 
 Subscription logos: Simple Icons 15.0.0 (CC0-1.0, https://github.com/simple-icons/simple-icons/tree/15.0.0) and LobeHub Icons (MIT, https://github.com/lobehub/lobe-icons, compared with Simple Icons 16.41.0, with Pilune's own GitHub Copilot and Cursor shapes reused). Names and logos belong to their owners, only identify the service, and do not imply sponsorship.
 

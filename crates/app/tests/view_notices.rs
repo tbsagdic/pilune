@@ -172,7 +172,7 @@ fn install_test_plugins(a: &mut App) {
 
 #[test]
 fn local_plugin_previews() {
-    use pilune_core::{settings::{Settings, Tab}, widget::ics::CalendarEvent};
+    use pilune_core::{look::Brightness, settings::{Settings, Tab}, widget::ics::CalendarEvent};
     let ink = Ink::new().unwrap();
     let mut app = base_app(&ink);
     install_test_plugins(&mut app);
@@ -190,7 +190,9 @@ fn local_plugin_previews() {
             end_unix: day * 86400 + i64::from(hour + 1) * 3600, start_hm: (hour, 0), end_hm: (hour + 1, 0),
         });
     }
-    for (name, plugin) in [("caldav-settings", Some("caldav")), ("game-settings", None)] {
+    for (name, plugin) in [("caldav-settings", Some("caldav")), ("game-settings", None), ("game-settings-light", None)] {
+        app.config.appearance.brightness = if name.ends_with("light") { Brightness::Light } else { Brightness::Dark };
+        app.themes[0] = app.themes[0].clone().with(&app.look());
         app.settings = Some(Settings { tab: Tab::Plugins, plugin, window: Some((1040., 820.)), ..Settings::default() });
         let frame = pilune::frames::settings(&Cx::new(&app, 0, &ink), app.settings.as_ref().unwrap());
         let node = frame.content.fill(frame.fill);
@@ -198,6 +200,8 @@ fn local_plugin_previews() {
         look(name, &ink, &node, 1040., 820.);
     }
     app.settings = None;
+    app.config.appearance.brightness = Brightness::Dark;
+    app.themes[0] = app.themes[0].clone().with(&app.look());
     let node = view::card(&Cx::new(&app, 0, &ink), &Card::Widget("calendar"));
     assert!(collect_text(&node).contains("Design review"));
     look("caldav-calendar", &ink, &node, 380., 1200.);
@@ -248,7 +252,20 @@ fn local_integrations_are_configurable_without_extra_tiles() {
     };
     for p in &a.widgets.integrations {
         assert!(render(Tab::Plugins, Some(p.id)).contains(&p.name));
+        assert_eq!(p.id == "rustcord", matches!(&p.icon, Some(pilune_core::widget::Glyph::Icon(i)) if i.starts_with("f-")), "{} has its own logo", p.id);
     }
+    // RustCord has no bundled logo: the installed app lends its own.
+    let logo = sample_pic(&ink, "k-globe");
+    let list = |a: &App| {
+        let node = pilune::frames::settings(&Cx::new(a, 0, &ink), &Settings { tab: Tab::Plugins, ..Settings::default() }).content;
+        let mut found = false;
+        walk(&node, &layout(&ink, &node, 1500., 1300.), &mut |n, _| found |= matches!(&n.kind, Kind::Pic(p) if *p == logo));
+        found
+    };
+    assert!(!list(&a));
+    a.apps[0].name = "RustCord".into();
+    a.apps[0].icon = Some(logo.clone());
+    assert!(list(&a));
     a.on(2, Msg::Event(pilune_core::msg::Event::Plugins(vec![])));
     assert!(a.widgets.integrations.is_empty());
 }
