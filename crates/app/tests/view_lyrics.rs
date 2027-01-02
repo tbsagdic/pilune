@@ -46,6 +46,32 @@ const SONG: &str = "[00:00]Sáng nay phố gấp đôi
 [00:46]Bên kia một dòng sông";
 
 #[test]
+fn lyrics_sync_follows_playback_and_is_specific_to_one_recording() {
+    let ink = Ink::new().unwrap();
+    let mut app = sample::app(&|name| sample_pic(&ink, name));
+    let m = app.media.as_mut().unwrap();
+    m.length = 57000;
+    m.position = 7100;
+    m.playing = false;
+    m.can_seek = true;
+    let key = track_key(m).unwrap();
+    let id = key.id();
+    app.config.music.lyrics = true;
+    app.lyrics.insert(key, Some(parse_lrc("[00:01]one\n[00:03]two\n[00:06]three")));
+    app.on(0, Msg::Do(0, Action::Open(Place::Panel(Page::Lyrics))));
+    let sync = |key, row| Msg::Do(0, Action::Lyric(Do::Sync(key, row)));
+    app.on(1, sync(id, Some(1)));
+    assert_eq!(app.lyric_delay(id), 4100);
+    assert_eq!(app.current_lyric(), Some("two"));
+    app.on(2, sync(id + 1, Some(0)));
+    assert_eq!(app.lyric_delay(id + 1), 0);
+    app.on(3, Msg::Do(0, Action::Lyric(Do::Seek(id, 2))));
+    assert_eq!(app.media.as_ref().unwrap().position, 10100);
+    app.on(4, sync(id, None));
+    assert!(app.saved.lyric_delays.is_empty());
+}
+
+#[test]
 fn lyrics_gallery_and_clicks() {
     let ink = Ink::new().unwrap();
     let mut app = sample::app(&|name| sample_pic(&ink, name));

@@ -1252,6 +1252,15 @@ impl App {
         }
     }
 
+    pub fn lyric_delay(&self, id: u64) -> i64 {
+        self.saved.lyric_delays.iter().find(|(key, _)| *key == id)
+            .map_or(0, |(_, delay)| (*delay).clamp(-120_000, 120_000))
+    }
+
+    pub fn lyric_position(&self, m: &Media, id: u64, now: Ms) -> Ms {
+        lyrics::media_position(m, now).saturating_add_signed(-self.lyric_delay(id))
+    }
+
     /// Câu lời đang hát ở thời điểm hiện tại. `None` khi tắt lời, không có lời, trước câu đầu hoặc đoạn không lời.
     pub fn current_lyric(&self) -> Option<&str> {
         if !self.config.music.lyrics {
@@ -1259,7 +1268,8 @@ impl App {
         }
         let m = self.media.as_ref()?;
         let key = lyrics::track_key(m)?;
-        let pos = lyrics::media_position(m, self.now);
+        if lyrics::media_position(m, self.now) < self.lyric_delay(key.id()).max(0) as Ms { return None; }
+        let pos = self.lyric_position(m, key.id(), self.now);
         self.lyrics.get(&key)?.as_ref()?.line_at_script(pos, self.config.music.lyrics_script)
     }
 
@@ -1275,7 +1285,7 @@ impl App {
     pub fn lyric_for_width(&self) -> Option<&str> {
         let m = self.media.as_ref().filter(|_| self.config.music.lyrics)?;
         let song = self.lyrics.get(&lyrics::track_key(m)?)?.as_ref()?;
-        if song.rests_at(lyrics::media_position(m, self.now)) {
+        if song.rests_at(self.lyric_position(m, lyrics::track_key(m)?.id(), self.now)) {
             return None;
         }
         song.typical_text(self.config.music.lyrics_script)
@@ -1413,8 +1423,9 @@ impl App {
         let lyr = self.lyrics.get(&key)?.as_ref()?;
         if lyr.plain { return None; }
         let pos = lyrics::media_position(m, now);
-        let idx = lyr.lines.partition_point(|l| l.at <= pos);
-        let at = lyr.lines.get(idx)?.at;
+        let delay = self.lyric_delay(key.id());
+        let idx = lyr.lines.partition_point(|l| l.at.saturating_add_signed(delay) <= pos);
+        let at = lyr.lines.get(idx)?.at.saturating_add_signed(delay);
         (m.length == 0 || at <= m.length).then(|| now.max(m.at).saturating_add((at - pos).saturating_mul(1000).div_ceil(u64::from(m.rate_milli.max(1)))))
     }
 
@@ -1435,7 +1446,7 @@ impl App {
         let Some(Some(lyr)) = self.lyrics.get(&key) else { return };
         match action {
             Scroll(step) => {
-                let pos = lyrics::media_position(m, self.now);
+                let pos = self.lyric_position(m, key.id(), self.now);
                 let from = self.lyrics.preview.unwrap_or_else(|| lyr.active_rows(pos).start);
                 let to = from.saturating_add_signed(-(step as isize)).min(lyr.lines.len().saturating_sub(1));
                 self.lyrics.resume = (!lyr.plain).then(|| self.now.saturating_add(4500));
@@ -1455,9 +1466,22 @@ impl App {
                 fx.push(Effect::Copy(text));
                 self.lyrics.menu = None;
             }
+            Sync(id, line) if id == key.id() && !lyr.plain => {
+                let delay = if let Some(i) = line {
+                    let Some(line) = lyr.lines.get(i) else { return };
+                    let now = lyrics::media_position(m, self.now);
+                    if line.text.trim().is_empty() || now.abs_diff(line.at) > 120_000 { return; }
+                    now as i64 - line.at as i64
+                } else { 0 };
+                self.saved.lyric_delays.retain(|(track, _)| *track != id);
+                self.saved.lyric_delays.truncate(99);
+                if delay != 0 { self.saved.lyric_delays.insert(0, (id, delay)); }
+                self.lyrics.follow();
+                fx.push(Effect::Save(Box::new(self.saved.clone())));
+            }
             Seek(id, i) if id == key.id() && !lyr.plain && m.can_seek && m.length > 0 => {
                 let Some(line) = lyr.lines.get(i) else { return };
-                let at = line.at.min(m.length);
+                let at = line.at.saturating_add_signed(self.lyric_delay(id)).min(m.length);
                 self.lyrics.follow();
                 if let Some(m) = &mut self.media {
                     (m.position, m.at) = (at, self.now);

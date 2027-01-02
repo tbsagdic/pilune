@@ -1171,6 +1171,8 @@ pub struct Saved {
     pub quiet_until: Option<Unix>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub sound_presets: Vec<crate::presets::Preset>,
+    /// Milliseconds to delay lyrics, indexed by track and duration. No titles or lyrics.
+    pub lyric_delays: Vec<(u64, i64)>,
     #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub desktop: std::collections::BTreeMap<String, crate::desktop::Widget>,
     pub desktop_look: crate::desktop::Look,

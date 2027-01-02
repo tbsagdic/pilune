@@ -501,6 +501,7 @@ pub enum LyricDo {
     Menu(usize),
     Copy(bool),
     Seek(u64, usize),
+    Sync(u64, Option<usize>),
     Retry,
     Enable,
 }

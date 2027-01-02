@@ -103,6 +103,7 @@ pub fn app(pic: &dyn Fn(&str) -> Pic) -> App {
             sound_presets: vec![],
             quiet_until: None,
             photo: None,
+            lyric_delays: Vec::new(),
             desktop_look: Default::default(),
             desktop: Default::default(),
             disable_widget_drag: false,

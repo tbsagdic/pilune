@@ -2,7 +2,7 @@
 use super::panel::{HOME_HEADER_H, home_media};
 use super::{Cx, ellipsis, icon_button, small_button};
 use pilune_core::color::{MUTED, WHITE};
-use pilune_core::lyrics::{LyricDo as Do, Lyrics, Provider, guess_words, media_position, track_key};
+use pilune_core::lyrics::{LyricDo as Do, Lyrics, Provider, guess_words, track_key};
 use pilune_core::msg::Action;
 use pilune_core::t;
 use pilune_ui::layout;
@@ -36,6 +36,11 @@ fn header(cx: &Cx, w: f32) -> Node<Action> {
             Provider::BetterLyrics => ("Better Lyrics", "https://docs.betterlyrics.org/"),
             Provider::Lrclib => ("LRCLIB", "https://lrclib.net/"),
         };
+        let delay = cx.app.lyric_delay(key.id());
+        if delay != 0 && !song.plain {
+            let label = format!("{:+.2} s ↺", delay as f64 / 1000.);
+            heading.push(text(label.clone(), 13., 600).button(label, Action::Lyric(Do::Sync(key.id(), None))));
+        }
         heading.push(text(label, 12., 600).color(MUTED).button(label, Action::Url(url.into())));
     }
     let title = row(heading).gap(10.).size(w, HOME_HEADER_H).pad(20., 0., 20., 0.);
@@ -72,7 +77,7 @@ pub fn lyrics(cx: &Cx, w: f32, max_h: f32) -> Node<Action> {
             Some(Some(lyr)) if !lyr.lines.is_empty() => {
                 let footer = footer(cx, lyr.plain);
                 let footer_h = if footer.is_some() { 44_f32.min(room * 0.45) } else { 0. };
-                let view = verses(cx, lyr, media_position(m, app.now), key.id(), w, room - footer_h);
+                let view = verses(cx, lyr, app.lyric_position(m, key.id(), app.now), key.id(), w, room - footer_h);
                 if let Some(footer) = footer { col([view, footer.size(w, footer_h)]) } else { view }
             }
             _ => {
@@ -100,6 +105,11 @@ fn footer(cx: &Cx, plain: bool) -> Option<Node<Action>> {
                 .bg(WHITE.alpha(0.12)).hover(WHITE.alpha(0.18))
                 .button(label, Action::Lyric(Do::Copy(all)))
         };
+        if !plain && let Some(key) = cx.app.media.as_ref().and_then(track_key) {
+            let label = t!("Khớp lúc này", "Sync now");
+            kids.push(text(label, 13., 600).pad(6., 6., 6., 6.).radius(9.)
+                .bg(WHITE.alpha(0.16)).button(label, Action::Lyric(Do::Sync(key.id(), Some(i)))));
+        }
         kids.push(copy("f-copy", t!("Chép câu", "Copy line"), false));
         kids.push(copy("f-document-multiple", t!("Chép cả bài", "Copy all"), true));
         kids.push(icon_button("f-dismiss", 14., t!("Đóng", "Close"), Action::Lyric(Do::Menu(i))));
@@ -110,7 +120,7 @@ fn footer(cx: &Cx, plain: bool) -> Option<Node<Action>> {
     } else {
         return None;
     }
-    Some(row(kids).gap(8.).center().pad(24., 0., 24., 8.))
+    Some(row(kids).gap(5.).center().pad(8., 0., 8., 8.))
 }
 
 fn verses(cx: &Cx, lyr: &Lyrics, pos: u64, id: u64, w: f32, h: f32) -> Node<Action> {
