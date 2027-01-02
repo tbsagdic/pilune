@@ -3942,3 +3942,49 @@ Top right	En haut à droite
 Bottom left	En bas à gauche
 Bottom right	En bas à droite
 This corner is unavailable	Ce coin est indisponible
+Do not disturb is on	Ne pas déranger est activé
+Do not disturb	Ne pas déranger
+This evening	Ce soir
+Delete selected items	Supprimer les éléments sélectionnés
+Clear selection	Annuler la sélection
+{count} items	{count} éléments
+Change brightness on all displays	Régler la luminosité de tous les écrans
+One slider instead of one per display	Un seul curseur au lieu d’un par écran
+Percentages on sliders	Pourcentages sur les curseurs
+Volume and brightness	Volume et luminosité
+Reverse the wheel	Inverser la molette
+Scroll up to lower volume or brightness	Défiler vers le haut baisse le volume ou la luminosité
+Reverse the touchpad	Inverser le pavé tactile
+Order on the bar	Ordre sur la barre
+Show the whole window	Afficher toute la fenêtre
+Rest on a preview to see the window in its own place	Laissez le pointeur sur un aperçu pour voir la fenêtre à sa place
+Keep open after releasing Alt	Garder ouvert après avoir relâché Alt
+Enter or a click chooses, Esc closes	Entrée ou un clic choisit, Échap ferme
+Search with Alt+Space	Rechercher avec Alt+Espace
+Instead of the window menu	À la place du menu de la fenêtre
+Show only when high	Afficher seulement si élevé
+Appears after 10 seconds above the limit and leaves after 30 seconds well below it	Apparaît après 10 secondes au-dessus de la limite et part après 30 secondes bien en dessous
+When to show	Quand afficher
+Stop {}	Arrêter {}
+Background sound volume	Volume des sons d’ambiance
+{n} min left	encore {n} min
+Stop after	Arrêter après
+Click to play	Cliquez pour écouter
+Playing	En lecture
+No timer running	Aucun minuteur en cours
+Untitled	Sans titre
+{title} · since {}	{title} · depuis {}
+Background sounds	Sons d’ambiance
+Rain, waves, wind and noise to focus or fall asleep	Pluie, vagues, vent et bruit pour se concentrer ou s’endormir
+Waves	Vagues
+Wind	Vent
+Brown noise	Bruit brun
+Pink noise	Bruit rose
+White noise	Bruit blanc
+{n} min	{n} min
+Could not open the speakers	Impossible d’ouvrir les haut-parleurs
+The running timer and today's hours	Le minuteur en cours et les heures du jour
+Open your Toggl Track profile, scroll to the end and copy the API Token.	Ouvrez votre profil Toggl Track, allez tout en bas et copiez l’API Token.
+Toggl API token	Jeton API Toggl
+Pilune only reads. It never starts or stops the timer.	Pilune ne fait que lire. Il ne lance ni n’arrête jamais le minuteur.
+hours today	heures aujourd’hui

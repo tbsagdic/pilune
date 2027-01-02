@@ -3942,3 +3942,49 @@ Top right	Prawy górny
 Bottom left	Lewy dolny
 Bottom right	Prawy dolny
 This corner is unavailable	Ten róg jest niedostępny
+Do not disturb is on	Nie przeszkadzać jest włączone
+Do not disturb	Nie przeszkadzać
+This evening	Wieczorem
+Delete selected items	Usuń zaznaczone elementy
+Clear selection	Wyczyść zaznaczenie
+{count} items	Elementy: {count}
+Change brightness on all displays	Zmieniaj jasność wszystkich ekranów
+One slider instead of one per display	Jeden suwak zamiast osobnego dla ekranu
+Percentages on sliders	Procenty przy suwakach
+Volume and brightness	Głośność i jasność
+Reverse the wheel	Odwróć kółko
+Scroll up to lower volume or brightness	Przewijanie w górę zmniejsza głośność lub jasność
+Reverse the touchpad	Odwróć panel dotykowy
+Order on the bar	Kolejność na pasku
+Show the whole window	Pokaż całe okno
+Rest on a preview to see the window in its own place	Zatrzymaj wskaźnik na podglądzie, aby zobaczyć okno na jego miejscu
+Keep open after releasing Alt	Nie zamykaj po puszczeniu Alt
+Enter or a click chooses, Esc closes	Enter lub kliknięcie wybiera, Esc zamyka
+Search with Alt+Space	Szukaj przez Alt+Spacja
+Instead of the window menu	Zamiast menu okna
+Show only when high	Pokaż tylko, gdy wysokie
+Appears after 10 seconds above the limit and leaves after 30 seconds well below it	Pojawia się po 10 s powyżej limitu i znika po 30 s wyraźnie poniżej
+When to show	Kiedy pokazywać
+Stop {}	Zatrzymaj: {}
+Background sound volume	Głośność dźwięków w tle
+{n} min left	zostało {n} min
+Stop after	Zatrzymaj po
+Click to play	Kliknij, aby odtworzyć
+Playing	Odtwarzanie
+No timer running	Żaden zegar nie działa
+Untitled	Bez tytułu
+{title} · since {}	{title} · od {}
+Background sounds	Dźwięki w tle
+Rain, waves, wind and noise to focus or fall asleep	Deszcz, fale, wiatr i szum do skupienia lub zasypiania
+Waves	Fale
+Wind	Wiatr
+Brown noise	Szum brązowy
+Pink noise	Szum różowy
+White noise	Szum biały
+{n} min	{n} min
+Could not open the speakers	Nie udało się otworzyć głośników
+The running timer and today's hours	Działający zegar i dzisiejsze godziny
+Open your Toggl Track profile, scroll to the end and copy the API Token.	Otwórz profil Toggl Track, przewiń na koniec i skopiuj API Token.
+Toggl API token	Token API Toggl
+Pilune only reads. It never starts or stops the timer.	Pilune tylko odczytuje. Nigdy nie uruchamia ani nie zatrzymuje zegara.
+hours today	godzin dzisiaj

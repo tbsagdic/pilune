@@ -3942,3 +3942,49 @@ Top right	右上角
 Bottom left	左下角
 Bottom right	右下角
 This corner is unavailable	此角落不可用
+Do not disturb is on	勿扰模式已开启
+Do not disturb	勿扰
+This evening	今晚
+Delete selected items	删除所选项目
+Clear selection	取消选择
+{count} items	{count} 个项目
+Change brightness on all displays	同时调整所有显示器亮度
+One slider instead of one per display	用一个滑块代替每个显示器一个
+Percentages on sliders	滑块显示百分比
+Volume and brightness	音量和亮度
+Reverse the wheel	反转滚轮方向
+Scroll up to lower volume or brightness	向上滚动时降低音量或亮度
+Reverse the touchpad	反转触摸板方向
+Order on the bar	在栏上的顺序
+Show the whole window	显示整个窗口
+Rest on a preview to see the window in its own place	指针停在预览上即可在原位置查看窗口
+Keep open after releasing Alt	松开 Alt 后保持打开
+Enter or a click chooses, Esc closes	按 Enter 或点击选择，Esc 关闭
+Search with Alt+Space	用 Alt+空格搜索
+Instead of the window menu	代替窗口菜单
+Show only when high	仅在过高时显示
+Appears after 10 seconds above the limit and leaves after 30 seconds well below it	超过上限 10 秒后出现，明显低于上限 30 秒后消失
+When to show	何时显示
+Stop {}	停止{}
+Background sound volume	背景声音音量
+{n} min left	剩余 {n} 分钟
+Stop after	定时停止
+Click to play	点击播放
+Playing	正在播放
+No timer running	没有正在运行的计时
+Untitled	未命名
+{title} · since {}	{title} · 自 {}
+Background sounds	背景声音
+Rain, waves, wind and noise to focus or fall asleep	用于专注或入睡的雨声、海浪、风声和噪音
+Waves	海浪
+Wind	风声
+Brown noise	棕噪音
+Pink noise	粉红噪音
+White noise	白噪音
+{n} min	{n} 分钟
+Could not open the speakers	无法打开扬声器
+The running timer and today's hours	正在运行的计时和今日时长
+Open your Toggl Track profile, scroll to the end and copy the API Token.	打开 Toggl Track 个人资料，滚动到底部并复制 API Token。
+Toggl API token	Toggl API 令牌
+Pilune only reads. It never starts or stops the timer.	Pilune 仅读取，不会启动或停止计时。
+hours today	今日小时

@@ -44,7 +44,8 @@ impl Peek {
             };
             DwmUpdateThumbnailProperties(peek.thumb, &all).ok()?;
             if round {
-                let _ = DwmSetWindowAttribute(host, DWMWA_WINDOW_CORNER_PREFERENCE, (&raw const DWMWCP_ROUND).cast(), 4);
+                let corners = DWMWCP_ROUND;
+                let _ = DwmSetWindowAttribute(host, DWMWA_WINDOW_CORNER_PREFERENCE, (&raw const corners).cast(), 4);
             }
             SetWindowPos(host, Some(below), at.x, at.y, at.w, at.h, SWP_NOACTIVATE | SWP_SHOWWINDOW).ok()?;
         }
@@ -74,11 +75,16 @@ fn place(window: HWND) -> Option<(Rect, bool)> {
     // SAFETY: `p` has its size set and is only filled in.
     unsafe { GetWindowPlacement(window, &mut p) }.ok()?;
     let r = p.rcNormalPosition;
-    let normal = Rect { x: r.left, y: r.top, w: r.right - r.left, h: r.bottom - r.top };
-    if p.flags.0 & WPF_RESTORETOMAXIMIZED.0 == 0 { return Some((normal, true)); }
     // SAFETY: Finds the display the window comes back to.
     let screen = unsafe { MonitorFromRect(&r, MONITOR_DEFAULTTONEAREST) };
-    crate::screens::work_of(screen.0 as isize).map(|(_, free)| (free, false))
+    let (whole, free) = crate::screens::work_of(screen.0 as isize)?;
+    if p.flags.0 & WPF_RESTORETOMAXIMIZED.0 != 0 { return Some((free, false)); }
+    Some((from_work(Rect { x: r.left, y: r.top, w: r.right - r.left, h: r.bottom - r.top }, whole, free), true))
+}
+
+/// Windows counts the place of a minimized window from the corner of the free part of the display, so a bar on top or on the left moves it.
+fn from_work(at: Rect, whole: Rect, free: Rect) -> Rect {
+    Rect { x: at.x + free.x - whole.x, y: at.y + free.y - whole.y, ..at }
 }
 
 #[cfg(test)]
@@ -90,6 +96,15 @@ mod tests {
         let ex = WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST;
         // SAFETY: A window of this test, far away from every display.
         unsafe { CreateWindowExW(ex, w!("STATIC"), w!(""), style | WS_VISIBLE, -20_000, -20_000, 400, 300, None, None, None, None) }.unwrap()
+    }
+
+    #[test]
+    fn a_minimized_window_is_shown_below_a_bar_on_top() {
+        let whole = Rect { x: 1920, y: 0, w: 1920, h: 1080 };
+        let free = Rect { y: 40, h: 1040, ..whole };
+        let at = Rect { x: 2000, y: 100, w: 800, h: 600 };
+        assert_eq!(from_work(at, whole, free), Rect { y: 140, ..at });
+        assert_eq!(from_work(at, whole, whole), at, "no bar, nothing to move");
     }
 
     #[test]

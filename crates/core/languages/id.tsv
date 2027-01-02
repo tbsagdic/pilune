@@ -3942,3 +3942,49 @@ Top right	Kanan atas
 Bottom left	Kiri bawah
 Bottom right	Kanan bawah
 This corner is unavailable	Sudut ini tidak tersedia
+Do not disturb is on	Jangan ganggu aktif
+Do not disturb	Jangan ganggu
+This evening	Malam ini
+Delete selected items	Hapus item yang dipilih
+Clear selection	Batalkan pilihan
+{count} items	{count} item
+Change brightness on all displays	Ubah kecerahan semua layar
+One slider instead of one per display	Satu penggeser, bukan satu per layar
+Percentages on sliders	Persentase pada penggeser
+Volume and brightness	Volume dan kecerahan
+Reverse the wheel	Balik arah roda
+Scroll up to lower volume or brightness	Gulir ke atas untuk menurunkan volume atau kecerahan
+Reverse the touchpad	Balik arah touchpad
+Order on the bar	Urutan di bilah
+Show the whole window	Tampilkan seluruh jendela
+Rest on a preview to see the window in its own place	Arahkan ke pratinjau untuk melihat jendela di tempatnya
+Keep open after releasing Alt	Tetap terbuka setelah Alt dilepas
+Enter or a click chooses, Esc closes	Enter atau klik memilih, Esc menutup
+Search with Alt+Space	Cari dengan Alt+Spasi
+Instead of the window menu	Menggantikan menu jendela
+Show only when high	Tampilkan hanya saat tinggi
+Appears after 10 seconds above the limit and leaves after 30 seconds well below it	Muncul setelah 10 detik di atas batas dan hilang setelah 30 detik jauh di bawahnya
+When to show	Kapan ditampilkan
+Stop {}	Hentikan {}
+Background sound volume	Volume suara latar
+{n} min left	{n} mnt lagi
+Stop after	Berhenti setelah
+Click to play	Klik untuk memutar
+Playing	Sedang diputar
+No timer running	Tidak ada pengatur waktu berjalan
+Untitled	Tanpa judul
+{title} · since {}	{title} · sejak {}
+Background sounds	Suara latar
+Rain, waves, wind and noise to focus or fall asleep	Hujan, ombak, angin, dan derau untuk fokus atau tidur
+Waves	Ombak
+Wind	Angin
+Brown noise	Derau cokelat
+Pink noise	Derau merah muda
+White noise	Derau putih
+{n} min	{n} mnt
+Could not open the speakers	Tidak dapat membuka speaker
+The running timer and today's hours	Pengatur waktu yang berjalan dan jam hari ini
+Open your Toggl Track profile, scroll to the end and copy the API Token.	Buka profil Toggl Track, gulir ke akhir, lalu salin API Token.
+Toggl API token	Token API Toggl
+Pilune only reads. It never starts or stops the timer.	Pilune hanya membaca dan tidak pernah memulai atau menghentikan pengatur waktu.
+hours today	jam hari ini

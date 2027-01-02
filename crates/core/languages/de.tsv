@@ -3942,3 +3942,49 @@ Top right	Oben rechts
 Bottom left	Unten links
 Bottom right	Unten rechts
 This corner is unavailable	Diese Ecke ist nicht verfügbar
+Do not disturb is on	„Nicht stören“ ist an
+Do not disturb	Nicht stören
+This evening	Heute Abend
+Delete selected items	Ausgewählte Einträge löschen
+Clear selection	Auswahl aufheben
+{count} items	{count} Einträge
+Change brightness on all displays	Helligkeit aller Bildschirme ändern
+One slider instead of one per display	Ein Regler statt einer pro Bildschirm
+Percentages on sliders	Prozentwerte an Reglern
+Volume and brightness	Lautstärke und Helligkeit
+Reverse the wheel	Mausrad umkehren
+Scroll up to lower volume or brightness	Nach oben scrollen macht leiser oder dunkler
+Reverse the touchpad	Touchpad umkehren
+Order on the bar	Reihenfolge auf der Leiste
+Show the whole window	Ganzes Fenster zeigen
+Rest on a preview to see the window in its own place	Auf einer Vorschau verweilen zeigt das Fenster an seinem Platz
+Keep open after releasing Alt	Nach Loslassen von Alt offen halten
+Enter or a click chooses, Esc closes	Enter oder Klick wählt, Esc schließt
+Search with Alt+Space	Suche mit Alt+Leertaste
+Instead of the window menu	Statt des Fenstermenüs
+Show only when high	Nur bei hohen Werten zeigen
+Appears after 10 seconds above the limit and leaves after 30 seconds well below it	Erscheint nach 10 Sekunden über der Grenze und geht nach 30 Sekunden deutlich darunter
+When to show	Wann anzeigen
+Stop {}	{} stoppen
+Background sound volume	Lautstärke der Hintergrundklänge
+{n} min left	noch {n} Min.
+Stop after	Stoppen nach
+Click to play	Zum Abspielen klicken
+Playing	Läuft
+No timer running	Kein Timer läuft
+Untitled	Ohne Titel
+{title} · since {}	{title} · seit {}
+Background sounds	Hintergrundklänge
+Rain, waves, wind and noise to focus or fall asleep	Regen, Wellen, Wind und Rauschen zum Konzentrieren oder Einschlafen
+Waves	Wellen
+Wind	Wind
+Brown noise	Braunes Rauschen
+Pink noise	Rosa Rauschen
+White noise	Weißes Rauschen
+{n} min	{n} Min.
+Could not open the speakers	Lautsprecher konnten nicht geöffnet werden
+The running timer and today's hours	Der laufende Timer und die Stunden von heute
+Open your Toggl Track profile, scroll to the end and copy the API Token.	Öffne dein Toggl-Track-Profil, scrolle ans Ende und kopiere das API Token.
+Toggl API token	Toggl-API-Token
+Pilune only reads. It never starts or stops the timer.	Pilune liest nur und startet oder stoppt den Timer nie.
+hours today	Stunden heute

@@ -3942,3 +3942,49 @@ Top right	Справа вверху
 Bottom left	Слева внизу
 Bottom right	Справа внизу
 This corner is unavailable	Этот угол недоступен
+Do not disturb is on	Режим «Не беспокоить» включён
+Do not disturb	Не беспокоить
+This evening	До вечера
+Delete selected items	Удалить выбранное
+Clear selection	Снять выделение
+{count} items	Элементов: {count}
+Change brightness on all displays	Менять яркость всех экранов
+One slider instead of one per display	Один ползунок вместо отдельных
+Percentages on sliders	Проценты у ползунков
+Volume and brightness	Громкость и яркость
+Reverse the wheel	Обратить колесо
+Scroll up to lower volume or brightness	Прокрутка вверх уменьшает громкость или яркость
+Reverse the touchpad	Обратить тачпад
+Order on the bar	Порядок на панели
+Show the whole window	Показывать окно целиком
+Rest on a preview to see the window in its own place	Задержите указатель на миниатюре, чтобы увидеть окно на месте
+Keep open after releasing Alt	Не закрывать после отпускания Alt
+Enter or a click chooses, Esc closes	Enter или щелчок выбирает, Esc закрывает
+Search with Alt+Space	Поиск по Alt+Пробел
+Instead of the window menu	Вместо меню окна
+Show only when high	Показывать только при высокой нагрузке
+Appears after 10 seconds above the limit and leaves after 30 seconds well below it	Появляется через 10 с выше порога и исчезает через 30 с заметно ниже него
+When to show	Когда показывать
+Stop {}	Остановить: {}
+Background sound volume	Громкость фоновых звуков
+{n} min left	осталось {n} мин
+Stop after	Остановить через
+Click to play	Нажмите, чтобы включить
+Playing	Играет
+No timer running	Таймер не запущен
+Untitled	Без названия
+{title} · since {}	{title} · с {}
+Background sounds	Фоновые звуки
+Rain, waves, wind and noise to focus or fall asleep	Дождь, волны, ветер и шум для работы или сна
+Waves	Волны
+Wind	Ветер
+Brown noise	Коричневый шум
+Pink noise	Розовый шум
+White noise	Белый шум
+{n} min	{n} мин
+Could not open the speakers	Не удалось открыть динамики
+The running timer and today's hours	Текущий таймер и часы за сегодня
+Open your Toggl Track profile, scroll to the end and copy the API Token.	Откройте профиль Toggl Track, прокрутите до конца и скопируйте API Token.
+Toggl API token	API-токен Toggl
+Pilune only reads. It never starts or stops the timer.	Pilune только читает и не запускает и не останавливает таймер.
+hours today	часов сегодня

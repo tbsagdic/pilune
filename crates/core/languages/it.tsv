@@ -3942,3 +3942,49 @@ Top right	In alto a destra
 Bottom left	In basso a sinistra
 Bottom right	In basso a destra
 This corner is unavailable	Questo angolo non è disponibile
+Do not disturb is on	Non disturbare è attivo
+Do not disturb	Non disturbare
+This evening	Stasera
+Delete selected items	Elimina gli elementi selezionati
+Clear selection	Annulla selezione
+{count} items	{count} elementi
+Change brightness on all displays	Cambia la luminosità di tutti gli schermi
+One slider instead of one per display	Un cursore invece di uno per schermo
+Percentages on sliders	Percentuali sui cursori
+Volume and brightness	Volume e luminosità
+Reverse the wheel	Inverti la rotellina
+Scroll up to lower volume or brightness	Scorri in su per abbassare volume o luminosità
+Reverse the touchpad	Inverti il touchpad
+Order on the bar	Ordine sulla barra
+Show the whole window	Mostra l’intera finestra
+Rest on a preview to see the window in its own place	Ferma il puntatore su un’anteprima per vedere la finestra al suo posto
+Keep open after releasing Alt	Tieni aperto dopo aver rilasciato Alt
+Enter or a click chooses, Esc closes	Invio o un clic sceglie, Esc chiude
+Search with Alt+Space	Cerca con Alt+Spazio
+Instead of the window menu	Al posto del menu della finestra
+Show only when high	Mostra solo quando è alto
+Appears after 10 seconds above the limit and leaves after 30 seconds well below it	Appare dopo 10 secondi sopra il limite e sparisce dopo 30 secondi ben al di sotto
+When to show	Quando mostrare
+Stop {}	Ferma {}
+Background sound volume	Volume dei suoni di sottofondo
+{n} min left	ancora {n} min
+Stop after	Ferma dopo
+Click to play	Fai clic per riprodurre
+Playing	In riproduzione
+No timer running	Nessun timer attivo
+Untitled	Senza titolo
+{title} · since {}	{title} · dalle {}
+Background sounds	Suoni di sottofondo
+Rain, waves, wind and noise to focus or fall asleep	Pioggia, onde, vento e rumore per concentrarsi o addormentarsi
+Waves	Onde
+Wind	Vento
+Brown noise	Rumore marrone
+Pink noise	Rumore rosa
+White noise	Rumore bianco
+{n} min	{n} min
+Could not open the speakers	Impossibile aprire gli altoparlanti
+The running timer and today's hours	Il timer attivo e le ore di oggi
+Open your Toggl Track profile, scroll to the end and copy the API Token.	Apri il tuo profilo Toggl Track, scorri fino in fondo e copia l’API Token.
+Toggl API token	Token API di Toggl
+Pilune only reads. It never starts or stops the timer.	Pilune legge soltanto. Non avvia né ferma mai il timer.
+hours today	ore oggi

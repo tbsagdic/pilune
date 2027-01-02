@@ -3942,3 +3942,49 @@ Top right	Superior direito
 Bottom left	Inferior esquerdo
 Bottom right	Inferior direito
 This corner is unavailable	Este canto está indisponível
+Do not disturb is on	Não perturbe está ativado
+Do not disturb	Não perturbe
+This evening	Hoje à noite
+Delete selected items	Excluir itens selecionados
+Clear selection	Limpar seleção
+{count} items	{count} itens
+Change brightness on all displays	Mudar o brilho de todas as telas
+One slider instead of one per display	Um controle em vez de um por tela
+Percentages on sliders	Porcentagem nos controles
+Volume and brightness	Volume e brilho
+Reverse the wheel	Inverter a roda
+Scroll up to lower volume or brightness	Rolar para cima reduz o volume ou o brilho
+Reverse the touchpad	Inverter o touchpad
+Order on the bar	Ordem na barra
+Show the whole window	Mostrar a janela inteira
+Rest on a preview to see the window in its own place	Deixe o ponteiro na prévia para ver a janela no lugar dela
+Keep open after releasing Alt	Manter aberto ao soltar Alt
+Enter or a click chooses, Esc closes	Enter ou clique escolhe, Esc fecha
+Search with Alt+Space	Pesquisar com Alt+Espaço
+Instead of the window menu	No lugar do menu da janela
+Show only when high	Mostrar só quando estiver alto
+Appears after 10 seconds above the limit and leaves after 30 seconds well below it	Aparece após 10 segundos acima do limite e some após 30 segundos bem abaixo
+When to show	Quando mostrar
+Stop {}	Parar {}
+Background sound volume	Volume dos sons de fundo
+{n} min left	faltam {n} min
+Stop after	Parar após
+Click to play	Clique para tocar
+Playing	Tocando
+No timer running	Nenhum timer em andamento
+Untitled	Sem título
+{title} · since {}	{title} · desde {}
+Background sounds	Sons de fundo
+Rain, waves, wind and noise to focus or fall asleep	Chuva, ondas, vento e ruído para focar ou dormir
+Waves	Ondas
+Wind	Vento
+Brown noise	Ruído marrom
+Pink noise	Ruído rosa
+White noise	Ruído branco
+{n} min	{n} min
+Could not open the speakers	Não foi possível abrir os alto-falantes
+The running timer and today's hours	O timer em andamento e as horas de hoje
+Open your Toggl Track profile, scroll to the end and copy the API Token.	Abra seu perfil do Toggl Track, role até o fim e copie o API Token.
+Toggl API token	Token de API do Toggl
+Pilune only reads. It never starts or stops the timer.	O Pilune só lê. Nunca inicia nem para o timer.
+hours today	horas hoje

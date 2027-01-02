@@ -3942,3 +3942,49 @@ Top right	Arriba a la derecha
 Bottom left	Abajo a la izquierda
 Bottom right	Abajo a la derecha
 This corner is unavailable	Esta esquina no está disponible
+Do not disturb is on	No molestar está activado
+Do not disturb	No molestar
+This evening	Esta noche
+Delete selected items	Eliminar los elementos seleccionados
+Clear selection	Quitar la selección
+{count} items	{count} elementos
+Change brightness on all displays	Cambiar el brillo de todas las pantallas
+One slider instead of one per display	Un control en vez de uno por pantalla
+Percentages on sliders	Porcentajes en los controles
+Volume and brightness	Volumen y brillo
+Reverse the wheel	Invertir la rueda
+Scroll up to lower volume or brightness	Desplazar hacia arriba baja el volumen o el brillo
+Reverse the touchpad	Invertir el panel táctil
+Order on the bar	Orden en la barra
+Show the whole window	Mostrar la ventana completa
+Rest on a preview to see the window in its own place	Deja el puntero en una vista previa para ver la ventana en su sitio
+Keep open after releasing Alt	Mantener abierto al soltar Alt
+Enter or a click chooses, Esc closes	Intro o un clic elige, Esc cierra
+Search with Alt+Space	Buscar con Alt+Espacio
+Instead of the window menu	En lugar del menú de la ventana
+Show only when high	Mostrar solo cuando sea alto
+Appears after 10 seconds above the limit and leaves after 30 seconds well below it	Aparece tras 10 segundos por encima del límite y se va tras 30 segundos muy por debajo
+When to show	Cuándo mostrar
+Stop {}	Detener {}
+Background sound volume	Volumen de los sonidos de fondo
+{n} min left	quedan {n} min
+Stop after	Detener tras
+Click to play	Haz clic para reproducir
+Playing	Sonando
+No timer running	Ningún temporizador en marcha
+Untitled	Sin título
+{title} · since {}	{title} · desde las {}
+Background sounds	Sonidos de fondo
+Rain, waves, wind and noise to focus or fall asleep	Lluvia, olas, viento y ruido para concentrarte o dormir
+Waves	Olas
+Wind	Viento
+Brown noise	Ruido marrón
+Pink noise	Ruido rosa
+White noise	Ruido blanco
+{n} min	{n} min
+Could not open the speakers	No se pudieron abrir los altavoces
+The running timer and today's hours	El temporizador en marcha y las horas de hoy
+Open your Toggl Track profile, scroll to the end and copy the API Token.	Abre tu perfil de Toggl Track, baja hasta el final y copia el API Token.
+Toggl API token	Token de API de Toggl
+Pilune only reads. It never starts or stops the timer.	Pilune solo lee. Nunca inicia ni detiene el temporizador.
+hours today	horas hoy

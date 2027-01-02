@@ -3942,3 +3942,49 @@ Top right	Sağ üst
 Bottom left	Sol alt
 Bottom right	Sağ alt
 This corner is unavailable	Bu köşe kullanılamıyor
+Do not disturb is on	Rahatsız etme açık
+Do not disturb	Rahatsız etme
+This evening	Bu akşam
+Delete selected items	Seçilen öğeleri sil
+Clear selection	Seçimi temizle
+{count} items	{count} öğe
+Change brightness on all displays	Tüm ekranların parlaklığını değiştir
+One slider instead of one per display	Ekran başına değil, tek kaydırıcı
+Percentages on sliders	Kaydırıcılarda yüzde
+Volume and brightness	Ses ve parlaklık
+Reverse the wheel	Tekerleği ters çevir
+Scroll up to lower volume or brightness	Yukarı kaydırınca ses veya parlaklık azalır
+Reverse the touchpad	Dokunmatik yüzeyi ters çevir
+Order on the bar	Çubuktaki sıra
+Show the whole window	Tüm pencereyi göster
+Rest on a preview to see the window in its own place	Pencereyi yerinde görmek için önizlemenin üzerinde bekleyin
+Keep open after releasing Alt	Alt bırakılınca açık kalsın
+Enter or a click chooses, Esc closes	Enter veya tıklama seçer, Esc kapatır
+Search with Alt+Space	Alt+Boşluk ile ara
+Instead of the window menu	Pencere menüsünün yerine
+Show only when high	Yalnızca yüksekken göster
+Appears after 10 seconds above the limit and leaves after 30 seconds well below it	Sınırın üstünde 10 saniye sonra görünür, belirgin altında 30 saniye sonra gider
+When to show	Ne zaman gösterilsin
+Stop {}	{} durdur
+Background sound volume	Arka plan sesi düzeyi
+{n} min left	{n} dk kaldı
+Stop after	Şu süre sonra dur
+Click to play	Çalmak için tıklayın
+Playing	Çalıyor
+No timer running	Çalışan sayaç yok
+Untitled	Başlıksız
+{title} · since {}	{title} · {} itibarıyla
+Background sounds	Arka plan sesleri
+Rain, waves, wind and noise to focus or fall asleep	Odaklanmak veya uyumak için yağmur, dalga, rüzgâr ve gürültü
+Waves	Dalgalar
+Wind	Rüzgâr
+Brown noise	Kahverengi gürültü
+Pink noise	Pembe gürültü
+White noise	Beyaz gürültü
+{n} min	{n} dk
+Could not open the speakers	Hoparlörler açılamadı
+The running timer and today's hours	Çalışan sayaç ve bugünkü saatler
+Open your Toggl Track profile, scroll to the end and copy the API Token.	Toggl Track profilinizi açın, sona kaydırın ve API Token’ı kopyalayın.
+Toggl API token	Toggl API jetonu
+Pilune only reads. It never starts or stops the timer.	Pilune yalnızca okur. Sayacı başlatmaz veya durdurmaz.
+hours today	saat bugün

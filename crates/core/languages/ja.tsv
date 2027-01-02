@@ -3942,3 +3942,49 @@ Top right	右上
 Bottom left	左下
 Bottom right	右下
 This corner is unavailable	この隅は使えません
+Do not disturb is on	通知オフが有効
+Do not disturb	通知オフ
+This evening	今夜まで
+Delete selected items	選択した項目を削除
+Clear selection	選択を解除
+{count} items	{count} 件
+Change brightness on all displays	すべてのディスプレイの明るさを変更
+One slider instead of one per display	ディスプレイごとではなく 1 つのスライダー
+Percentages on sliders	スライダーにパーセントを表示
+Volume and brightness	音量と明るさ
+Reverse the wheel	ホイールの向きを反転
+Scroll up to lower volume or brightness	上にスクロールで音量や明るさを下げる
+Reverse the touchpad	タッチパッドの向きを反転
+Order on the bar	バーでの並び順
+Show the whole window	ウィンドウ全体を表示
+Rest on a preview to see the window in its own place	プレビューにポインターを置くと、元の位置にウィンドウを表示
+Keep open after releasing Alt	Alt を離しても開いたままにする
+Enter or a click chooses, Esc closes	Enter かクリックで選択、Esc で閉じる
+Search with Alt+Space	Alt+Space で検索
+Instead of the window menu	ウィンドウメニューの代わり
+Show only when high	高いときだけ表示
+Appears after 10 seconds above the limit and leaves after 30 seconds well below it	上限を 10 秒超えると表示し、十分下がって 30 秒で消えます
+When to show	表示する条件
+Stop {}	{}を停止
+Background sound volume	環境音の音量
+{n} min left	残り {n} 分
+Stop after	自動で停止
+Click to play	クリックで再生
+Playing	再生中
+No timer running	動作中のタイマーなし
+Untitled	無題
+{title} · since {}	{title} · {} から
+Background sounds	環境音
+Rain, waves, wind and noise to focus or fall asleep	集中や入眠のための雨、波、風、ノイズ
+Waves	波
+Wind	風
+Brown noise	ブラウンノイズ
+Pink noise	ピンクノイズ
+White noise	ホワイトノイズ
+{n} min	{n} 分
+Could not open the speakers	スピーカーを開けませんでした
+The running timer and today's hours	動作中のタイマーと今日の時間
+Open your Toggl Track profile, scroll to the end and copy the API Token.	Toggl Track のプロフィールを開き、一番下の API Token をコピーします。
+Toggl API token	Toggl の API トークン
+Pilune only reads. It never starts or stops the timer.	Pilune は読み取るだけで、タイマーを開始も停止もしません。
+hours today	時間（今日）

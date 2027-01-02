@@ -3942,3 +3942,49 @@ Top right	오른쪽 위
 Bottom left	왼쪽 아래
 Bottom right	오른쪽 아래
 This corner is unavailable	이 모서리는 사용할 수 없습니다
+Do not disturb is on	방해 금지 켜짐
+Do not disturb	방해 금지
+This evening	오늘 저녁
+Delete selected items	선택한 항목 삭제
+Clear selection	선택 해제
+{count} items	{count}개 항목
+Change brightness on all displays	모든 디스플레이 밝기 조절
+One slider instead of one per display	디스플레이마다가 아닌 슬라이더 하나
+Percentages on sliders	슬라이더에 퍼센트 표시
+Volume and brightness	볼륨과 밝기
+Reverse the wheel	휠 방향 반전
+Scroll up to lower volume or brightness	위로 스크롤하면 볼륨이나 밝기가 낮아짐
+Reverse the touchpad	터치패드 방향 반전
+Order on the bar	막대에서의 순서
+Show the whole window	전체 창 표시
+Rest on a preview to see the window in its own place	미리 보기에 포인터를 두면 창이 제자리에 보임
+Keep open after releasing Alt	Alt를 놓아도 열어 두기
+Enter or a click chooses, Esc closes	Enter나 클릭으로 선택, Esc로 닫기
+Search with Alt+Space	Alt+Space로 검색
+Instead of the window menu	창 메뉴 대신
+Show only when high	높을 때만 표시
+Appears after 10 seconds above the limit and leaves after 30 seconds well below it	한도를 10초 넘으면 나타나고 30초 동안 충분히 낮으면 사라짐
+When to show	표시 조건
+Stop {}	{} 정지
+Background sound volume	배경 소리 볼륨
+{n} min left	{n}분 남음
+Stop after	다음 후 정지
+Click to play	클릭하여 재생
+Playing	재생 중
+No timer running	실행 중인 타이머 없음
+Untitled	제목 없음
+{title} · since {}	{title} · {}부터
+Background sounds	배경 소리
+Rain, waves, wind and noise to focus or fall asleep	집중하거나 잠들 때 듣는 비, 파도, 바람, 소음
+Waves	파도
+Wind	바람
+Brown noise	브라운 노이즈
+Pink noise	핑크 노이즈
+White noise	화이트 노이즈
+{n} min	{n}분
+Could not open the speakers	스피커를 열 수 없음
+The running timer and today's hours	실행 중인 타이머와 오늘의 시간
+Open your Toggl Track profile, scroll to the end and copy the API Token.	Toggl Track 프로필을 열고 맨 아래의 API Token을 복사하세요.
+Toggl API token	Toggl API 토큰
+Pilune only reads. It never starts or stops the timer.	Pilune은 읽기만 하며 타이머를 시작하거나 멈추지 않습니다.
+hours today	오늘 시간
