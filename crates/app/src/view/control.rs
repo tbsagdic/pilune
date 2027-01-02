@@ -1116,6 +1116,34 @@ fn pairing(p: &Pending, serial: u64) -> Node<Action> {
 
 // ---- Trang âm thanh ----
 
+fn sound_presets(cx: &Cx, out: &mut Vec<Node<Action>>) {
+    use pilune_core::presets::Do;
+    let c = &cx.app.control;
+    out.push(heading(t!("Cấu hình âm thanh", "Sound presets"), 15.));
+    if c.sound.iter().flat_map(|s| &s.outputs).any(|o| o.active) {
+        let input = Node::new(Kind::Input {
+            hint: t!("Tên", "Name").into(), style: TextStyle::new(14., 500),
+            make: |s| Action::Preset(Do::Name(s)),
+            live: Some(Live {
+                value: c.preset_name.clone(), turn: c.preset_turn,
+                typed: |s| Action::Preset(Do::Name(s)),
+                nav: |n| matches!(n, Nav::Enter { .. }).then_some(Action::Preset(Do::Save)),
+            }),
+            secret: false,
+        }).grow().key(Key::at("preset-name", 0), Motion::Slide);
+        let field = row([input]).pad(10., 0., 10., 0.).h(Len::Px(36.)).bg(SHADE).radius(10.).grow();
+        out.push(row([field, small_button(t!("Lưu", "Save"), Action::Preset(Do::Save))]).gap(8.));
+    }
+    for p in &cx.app.saved.sound_presets {
+        let sub = format!("{}% · {}", if p.muted { 0 } else { p.level }, p.device);
+        let apply = col([tight(&p.name), text(sub, 12., 500).color(MUTED)])
+            .pad(10., 6., 10., 6.).grow().radius(10.).hover(HOVER)
+            .button(&p.name, Action::Set(Set::Preset(Box::new(p.clone()))));
+        let remove = small_button(t!("Xoá", "Remove"), Action::Preset(Do::Remove(p.name.clone())));
+        out.push(below(row([apply, remove]).gap(8.), 4.));
+    }
+}
+
 fn sound(cx: &Cx) -> Vec<Node<Action>> {
     let vol = cx.app.volume;
     let shown = if vol.muted { 0 } else { vol.level };
@@ -1125,6 +1153,7 @@ fn sound(cx: &Cx) -> Vec<Node<Action>> {
     ])
     .gap(12.0);
     let mut out = vec![back(t!("Âm thanh", "Sound"), None), below(line, 14.0)];
+    sound_presets(cx, &mut out);
     let Some(s) = &cx.app.control.sound else {
         out.push(below(note(t!("Chưa đọc được thiết bị âm thanh", "Audio devices unavailable")), 8.0));
         return out;

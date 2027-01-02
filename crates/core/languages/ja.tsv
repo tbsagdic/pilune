@@ -3931,3 +3931,5 @@ Ejecting…	取り出し中…
 Safe to remove {letter}	{letter} を安全に取り外せます
 {app} is using {letter}	{app} が {letter} を使用しています
 {letter} is still in use	{letter} はまだ使用中です
+Sound presets	サウンド設定
+Audio device unavailable for {}	{} のオーディオ機器を使えません

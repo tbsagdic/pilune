@@ -182,6 +182,15 @@ impl Mixer {
             *slot = Some(watch)
         }
     }
+    pub fn preset(&self, p: pilune_core::presets::Preset) {
+        let emit = self.emit.clone();
+        worker::aside(move || {
+            if apply_preset(&p).is_err() {
+                emit(Event::Say(pilune_core::tf!("Không dùng được thiết bị âm thanh cho {}", "Audio device unavailable for {}", p.name)));
+            }
+        });
+    }
+
     pub fn set(&self, set: Set) {
         if let Some(w) = self.watch.lock().unwrap().as_ref() {
             let _ = w.tx.send(Job::Set(set));
@@ -623,6 +632,32 @@ impl Drop for SessionList {
                 let _ = ep.UnregisterControlChangeNotify(&self.level);
             }
         }
+    }
+}
+
+fn apply_preset(p: &pilune_core::presets::Preset) -> Result<()> {
+    let scalar = |v: u8| f32::from(v.min(100)) / 100.;
+    // SAFETY: COM is initialized on this worker. Keep both endpoints alive for the entire operation.
+    unsafe {
+        let devices: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
+        let all = devices.EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE)?;
+        for i in 0..all.GetCount()? {
+            let d = all.Item(i)?;
+            if !p.matches_output(d.GetId().ok().and_then(take).as_deref()) { continue; }
+            let speaker: IAudioEndpointVolume = d.Activate(CLSCTX_ALL, None)?;
+            let mic: Option<IAudioEndpointVolume> = if p.mic.is_some() {
+                Some(devices.GetDefaultAudioEndpoint(eCapture, eConsole)?.Activate(CLSCTX_ALL, None)?)
+            } else { None };
+            change_output(&p.output)?;
+            speaker.SetMasterVolumeLevelScalar(scalar(p.level), null())?;
+            speaker.SetMute(p.muted, null())?;
+            if let (Some(ep), Some((level, muted))) = (mic, p.mic) {
+                ep.SetMasterVolumeLevelScalar(scalar(level), null())?;
+                ep.SetMute(muted, null())?;
+            }
+            return Ok(());
+        }
+        Err(windows::Win32::Foundation::ERROR_NOT_FOUND.to_hresult().into())
     }
 }
 

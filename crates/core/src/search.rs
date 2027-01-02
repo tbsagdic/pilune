@@ -70,7 +70,7 @@ pub struct Source<'a> {
 }
 
 /// Số dòng kết quả, không tính dòng tìm trên web.
-const ROWS: usize = 6;
+pub(crate) const ROWS: usize = 6;
 /// Nhiều nhất bốn trang cài đặt hoặc công cụ Windows trong một lần tìm.
 const MAX_WIN_PAGES: usize = 4;
 const DAY: Unix = 86_400;

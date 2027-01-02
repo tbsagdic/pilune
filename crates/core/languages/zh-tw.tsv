@@ -3931,3 +3931,5 @@ Ejecting…	正在退出…
 Safe to remove {letter}	可以安全移除 {letter}
 {app} is using {letter}	{app} 正在使用 {letter}
 {letter} is still in use	{letter} 仍在使用中
+Sound presets	音效預設
+Audio device unavailable for {}	{} 的音訊裝置無法使用

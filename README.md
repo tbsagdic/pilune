@@ -159,6 +159,8 @@ In **Settings → Start and search**, enable **Open Start from its taskbar butto
 
 #### Control Center
 
+In Sound, save the current output, volume and microphone settings under a name. Apply them from Sound or search for the name in Start. A missing device shows an error.
+
 <img src="docs/media/control.webp" width="100%" alt="Volume, Wi-Fi, Bluetooth, sound and displays">
 
 - **Wi-Fi:** scan, join, disconnect, show or copy the password, signal, channel, speeds, IP and MAC addresses.

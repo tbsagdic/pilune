@@ -100,6 +100,7 @@ pub fn app(pic: &dyn Fn(&str) -> Pic) -> App {
     let mut app = App::new(
         config,
         Saved {
+            sound_presets: vec![],
             photo: None,
             desktop_look: Default::default(),
             desktop: Default::default(),

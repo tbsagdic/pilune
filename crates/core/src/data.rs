@@ -1166,6 +1166,8 @@ pub struct CodeDay {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Saved {
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub sound_presets: Vec<crate::presets::Preset>,
     #[serde(skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub desktop: std::collections::BTreeMap<String, crate::desktop::Widget>,
     pub desktop_look: crate::desktop::Look,

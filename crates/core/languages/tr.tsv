@@ -3931,3 +3931,5 @@ Ejecting…	Çıkarılıyor…
 Safe to remove {letter}	{letter} güvenle çıkarılabilir
 {app} is using {letter}	{app}, {letter} sürücüsünü kullanıyor
 {letter} is still in use	{letter} hâlâ kullanımda
+Sound presets	Ses profilleri
+Audio device unavailable for {}	{} için ses aygıtı kullanılamıyor

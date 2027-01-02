@@ -544,6 +544,7 @@ pub enum Set {
     Volume(u8),
     Mute(bool),
     Output(String),
+    Preset(Box<crate::presets::Preset>),
     AppVolume(u64, u8),
     MicVolume(u8),
     MicMute(bool),
@@ -562,6 +563,7 @@ pub enum BarTarget {
 /// Việc người dùng làm trên giao diện. Màn hình nằm trong [`Msg::Do`].
 #[derive(Clone, Debug, PartialEq)]
 pub enum Action {
+    Preset(crate::presets::Do),
     QuickKey(u8),
     NameShot(String),
     UndoShot,

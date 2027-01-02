@@ -159,6 +159,8 @@ Trong **Cài đặt → Start và tìm kiếm**, chọn **Mở Start từ nút t
 
 #### Control Center
 
+Trong Âm thanh, lưu thiết bị phát, âm lượng và cài đặt micro theo tên. Chọn lại tại đây hoặc tìm tên trong Start. Pilune sẽ báo nếu thiếu thiết bị.
+
 <img src="docs/media/control.webp" width="100%" alt="Âm lượng, Wi-Fi, Bluetooth, âm thanh và màn hình">
 
 - **Wi-Fi:** quét, kết nối, ngắt, xem hoặc chép mật khẩu, cường độ sóng, kênh, tốc độ, địa chỉ IP và MAC.

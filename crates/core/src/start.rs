@@ -480,6 +480,7 @@ impl App {
                 command.insert(self, &mut found);
             }
             search::add_files(&mut found, self.start.files.clone());
+            self.find_presets(&mut found);
         }
         if self.config.chat.enabled && !self.start.query.trim().is_empty() {
             found.push(Found::Chat(self.start.query.trim().into()));

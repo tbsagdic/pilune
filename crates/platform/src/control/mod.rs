@@ -53,6 +53,7 @@ impl ControlCenter {
             Set::Brightness(..) | Set::Layout(_) | Set::Rate(..) | Set::KeepRate(_) | Set::Dark(_) => {
                 self.display.set(set);
             }
+            Set::Preset(p) => self.sound.preset(*p),
             Set::Volume(v) => status::set_volume(v),
             Set::Mute(on) => status::set_mute(on),
             Set::Output(_) | Set::AppVolume(..) | Set::MicVolume(_) | Set::MicMute(_) => {

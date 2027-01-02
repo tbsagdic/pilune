@@ -3931,3 +3931,5 @@ Ejecting…	Mengeluarkan…
 Safe to remove {letter}	{letter} aman untuk dicabut
 {app} is using {letter}	{app} sedang menggunakan {letter}
 {letter} is still in use	{letter} masih digunakan
+Sound presets	Profil suara
+Audio device unavailable for {}	Perangkat audio untuk {} tidak tersedia

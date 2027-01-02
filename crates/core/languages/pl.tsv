@@ -3931,3 +3931,5 @@ Ejecting…	Wysuwanie…
 Safe to remove {letter}	Możesz bezpiecznie odłączyć {letter}
 {app} is using {letter}	{app} korzysta z {letter}
 {letter} is still in use	Dysk {letter} jest nadal używany
+Sound presets	Profile dźwięku
+Audio device unavailable for {}	Urządzenie audio dla {} jest niedostępne

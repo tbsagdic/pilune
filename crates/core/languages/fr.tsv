@@ -3931,3 +3931,5 @@ Ejecting…	Éjection…
 Safe to remove {letter}	Vous pouvez retirer {letter} en toute sécurité
 {app} is using {letter}	{app} utilise {letter}
 {letter} is still in use	{letter} est encore utilisé
+Sound presets	Profils audio
+Audio device unavailable for {}	Périphérique audio indisponible pour {}

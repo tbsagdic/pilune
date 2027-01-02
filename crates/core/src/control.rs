@@ -78,6 +78,8 @@ pub struct Control {
     /// Thiết bị đã ghép đôi.
     pub devices: Vec<BtDevice>,
     pub sound: Option<Sound>,
+    pub preset_name: String,
+    pub preset_turn: u32,
     pub displays: Option<Displays>,
     pub sticks: Vec<crate::data::Stick>,
     /// The drive Windows is letting go of.
@@ -223,6 +225,7 @@ impl App {
                 }
                 return;
             }
+            Set::Preset(_) => {}
             Set::Mute(on) => self.volume.muted = *on,
             Set::Output(id) => {
                 let list = c.sound.iter_mut().flat_map(|s| &mut s.outputs);
