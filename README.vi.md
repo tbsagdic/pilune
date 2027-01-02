@@ -16,7 +16,7 @@
 
 </div>
 
-<a href="docs/media/pilune.mp4"><img src="docs/media/pilune.avif" width="100%" alt="Phim ba phút về những gì Pilune làm được: pill, màu lấy từ hình nền, lời bài hát, trả lời tin nhắn, Start, Alt+Tab, bố cục cửa sổ, cử chỉ touchpad, Control Center, clipboard, chụp màn hình, tệp, tập trung, quản lý tác vụ, dọn máy, 49 widget, 40 plugin, chủ đề và cài đặt"></a>
+<a href="docs/media/pilune.mp4"><img src="docs/media/pilune.avif" width="100%" alt="Phim ba phút về những gì Pilune làm được: pill, màu lấy từ hình nền, lời bài hát, trả lời tin nhắn, Start, Alt+Tab, bố cục cửa sổ, cử chỉ touchpad, Control Center, clipboard, chụp màn hình, tệp, tập trung, quản lý tác vụ, dọn máy, 49 widget, 29 plugin, chủ đề và cài đặt"></a>
 
 <div align="center"><a href="docs/media/pilune.mp4">Xem phim có tiếng</a> (3:12)</div>
 
@@ -44,7 +44,7 @@ Mọi đoạn động dưới đây là giao diện do chính Pilune vẽ ra. G�
 | **Thời gian và kế hoạch** | [Tập trung và thời gian](#tập-trung-và-thời-gian) · [Lịch, thư và gói đăng ký](#lịch-thư-và-gói-đăng-ký) |
 | **Chăm sóc máy** | [Trình quản lý tác vụ](#trình-quản-lý-tác-vụ) · [Dọn máy](#dọn-máy) |
 | **Công cụ khác** | [Hỏi AI](#hỏi-ai) · [Terminal](#terminal) · [Lập trình](#lập-trình) |
-| **Tiện ích và plugin** | [Đủ 51 tiện ích](#đủ-51-tiện-ích) · [Đủ 29 plugin](#đủ-29-plugin) |
+| **Tiện ích và plugin** | [Đủ 59 tiện ích](#đủ-59-tiện-ích) · [Đủ 46 plugin](#đủ-46-plugin) |
 | **Phím tắt, riêng tư và khôi phục** | [Phím tắt](#phím-tắt) · [Riêng tư và khôi phục](#riêng-tư-và-khôi-phục) |
 
 ### Dùng hằng ngày
@@ -57,6 +57,10 @@ Mọi đoạn động dưới đây là giao diện do chính Pilune vẽ ra. G�
 - Nổi cách mép, hoặc dính vào mép với tai thỏ như MacBook. Pill nằm bên trái, giữa hay bên phải thanh, xen giữa các widget bạn chọn, tách riêng hoặc dời sang mép đối diện.
 - Chỉnh chiều cao, chiều rộng, độ đục và độ bo góc của thanh. Cửa sổ phóng to cạnh thanh nổi cũng bo góc được.
 - App ghim và app đang mở với icon thật. Phóng to khi rê chuột, hiện tên, mỗi cửa sổ một icon, đánh dấu app không phản hồi, đổi icon tuỳ ý.
+- Chọn **Chỉ icon này** để phóng to icon dưới con trỏ mà không đẩy các icon bên cạnh.
+- Thả file lên icon để mở bằng app đó. Giữ file trên icon để đưa cửa sổ ra trước. Nếu app có nhiều cửa sổ, giữ file trên hình xem trước của cửa sổ cần dùng rồi kéo vào trong.
+- Chọn **Đang dùng** để thanh đi theo cửa sổ đang hoạt động. Rê chuột sát mép màn hình khác để gọi thanh ra tạm thời. Khoảng trống dành cho thanh vẫn giữ nguyên.
+- Có thể cho thanh chuyển sang nền đặc khi có cửa sổ phóng to trên màn hình đó. Khi thu nhỏ cửa sổ, thanh trở về nền cũ.
 - Xem trước cửa sổ khi rê chuột, kể cả cửa sổ đang thu nhỏ. Kéo để đổi chỗ, hoặc thả app vào nhóm có tên rồi mở cả nhóm. Bấm vào app để thu nhỏ hoặc mở lại, làm được với mọi cửa sổ của app.
 - Ghim thư mục cạnh app: thả vào chỗ trống trên thanh, rồi bấm để xem file mới nhất, mở hoặc kéo ra ngoài.
 - Icon app hiện số tin chưa đọc. Trình duyệt có nhiều hồ sơ thì hiện ảnh của từng hồ sơ.
@@ -138,6 +142,8 @@ Trong **Cài đặt → Start và tìm kiếm**, chọn **Mở Start từ nút t
   - `!g`, `!b`, `!ddg`, `!cc`, `!q`, `!k` hoặc tiền tố của bạn để tìm trên web
   - câu hỏi cho AI
 - Ngủ, khởi động lại và tắt máy, bấm lần hai để xác nhận. Có thêm nút Ngủ đông khi Windows đã bật tính năng này.
+- Giữ Shift khi xác nhận khởi động lại để mở các tùy chọn khôi phục của Windows.
+- Mở ổ USB từ Trung tâm điều khiển hoặc bấm **Tháo** và đợi thông báo trước khi rút ổ.
 - Bấm phải vào tên bạn hoặc vào Cài đặt → Start để dùng ảnh tài khoản Windows, chọn ảnh trên máy hoặc hiện chữ cái đầu.
 - Chọn ảnh của bạn làm nền cho Start, và hiện thẻ Liên kết Điện thoại với tiêu đề các thông báo điện thoại mới nhất. Cả hai mặc định tắt.
 
@@ -171,6 +177,7 @@ Trong **Cài đặt → Start và tìm kiếm**, chọn **Mở Start từ nút t
 <img src="docs/media/clipboard.webp" width="100%" alt="Tìm, lọc, xem trước và định dạng thứ vừa chép">
 
 - Win+V mở 30 thứ vừa chép: chữ, mã, lệnh, liên kết, màu, ảnh và file.
+- Bấm nút emoji cạnh ô tìm kiếm hoặc gõ `:` trước để tìm emoji. Enter gõ thẳng vào app mà không đổi kho tạm. Ctrl+Enter chỉ chép emoji hoặc mục đang chọn.
 - Kéo ảnh từ danh sách hoặc phần xem trước sang ứng dụng khác hay thư mục dưới dạng PNG đúng kích thước gốc. Ảnh chụp vừa chép bay về pill, bạn có thể kéo ngay từ đó hoặc từ lịch sử ảnh chụp của Pilune.
 - Tìm, lọc theo loại, xem trước bằng phím cách, dán bằng phím 1–9. Tối đa 50 mục chữ đã ghim được lưu có mã hoá.
 - Sửa chữ trước khi dán: định dạng hoặc thu gọn JSON, Base64, mã hoá URL, bỏ khoảng trắng thừa, đổi hoa thường, sắp dòng, bỏ dòng trùng.
@@ -312,7 +319,9 @@ Mở Pilune lần nữa để vào Cài đặt hoặc quay lại trang đang xem
 
 ### Tiện ích và plugin
 
-#### Đủ 51 tiện ích
+#### Đủ 59 tiện ích
+
+**Thói quen** cho phép chọn ngày trong tuần, đánh dấu việc đã làm và xem chuỗi ngày duy trì. Trên màn hình nền, chọn Hôm nay, Lưới hoặc Năm. Bấm **Bàn phím cảm ứng** trên thanh để mở bàn phím Windows.
 
 **Lời bài hát** chạy theo nhạc trên màn hình nền. Chọn hai câu, danh sách hoặc chữ trên bìa. Bấm để mở trang lời bài hát.
 
@@ -335,16 +344,17 @@ Trang trí tất cả như nhau hoặc từng cái một: kính mờ, kính lỏ
 | Nhóm | Tiện ích |
 |---|---|
 | Lập trình | Dự án, Hạn mức AI, GitHub, Cổng dev, Server, Thời gian code, Đồ nghề, Lấy màu, Agent* |
-| Máy | Máy tính, Mạng, Độ trễ, Dọn máy, Ổ đĩa, Thùng rác, Pin, Pin thiết bị, Máy chạy được, Thời gian dùng máy, Nút nhanh |
+| Máy | Máy tính, Mạng, Độ trễ, Dọn máy, Ổ đĩa, Thùng rác, Pin, Pin thiết bị, Máy chạy được, Thời gian dùng máy, Nút nhanh, Bàn phím cảm ứng |
 | Thời gian | Gói đăng ký, Đồng hồ, Lịch, Giờ thế giới, Hẹn giờ, Tập trung, Bấm giờ, Đếm ngược, Nghỉ mắt, Ngày tháng năm |
 | Thời tiết | Thời tiết, Không khí, Mặt trời, Mặt trăng |
-| Công việc | Hình nền, Ứng dụng, Việc cần làm, Nhắc lời, Ghi chú, Kho tạm, Kệ file, Sắp xếp file, Ảnh chụp, Tải xuống, Đổi đơn vị, Mỗi ngày một câu, Lời bài hát, Nhạc đang phát*, Thông báo*, Bố cục*, Ảnh* |
+| Công việc | Hình nền, Ứng dụng, Không gian làm việc, Thói quen, Việc cần làm, Nhắc lời, Ghi chú, Kho tạm, Kệ file, Sắp xếp file, Ảnh chụp, Tải xuống, Đổi đơn vị, Mỗi ngày một câu, Lời bài hát, Nhạc đang phát*, Thông báo*, Bố cục*, Ảnh* |
 | Trực tuyến | Tỷ giá, Tin tức, Thư, Tin nhắn, Discord |
 
-#### Đủ 40 plugin
+#### Đủ 46 plugin
 
 [Plugin cục bộ](docs/plugins.md#local-plugins-in-this-build)
 
+- CalDAV đồng bộ lịch bạn chọn.
 - Steam hiện tiến độ tải từ nhật ký và tệp trạng thái trên máy.
 - Epic Games hiện tiến độ từ hàng đợi và cửa sổ ứng dụng.
 - CS2 hiện tỉ số và thông báo trận đấu qua Game State Integration.

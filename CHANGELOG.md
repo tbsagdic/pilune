@@ -2,29 +2,27 @@
 
 ## Unreleased
 
+- Track habits on selected weekdays, check them off and see streaks on the desktop.
+- Open the Windows touch keyboard with one click on the bar.
+- Enlarge just the icon under the pointer without moving its neighbors.
+- Make the bar solid on displays with a maximized window.
+- Follow the active window across displays and reveal other bars at the edge without resizing windows.
+- Press Win+V and type `:` or click the emoji button to search and type emoji without changing the clipboard. Ctrl+Enter copies an emoji or clipboard item without pasting.
+- Open and safely eject USB drives from Control Center.
+- Hold Shift when confirming Restart to open Windows recovery options.
+- Drop files on an app icon to open them, or hold over a window preview to drag into that window.
 - See Home Assistant devices and switch lights on or off from the card.
-
 - Follow football fixtures and see a live score when supplied by football-data.org.
-
 - See the next Formula 1 session and driver standings.
-
 - Count down to the next episodes on a public AniList watching list.
-
 - Check chess ratings and recent games on Lichess or Chess.com.
-
 - Complete today’s Todoist tasks directly from the card.
-
 - Open Hacker News front-page stories from the taskbar.
-
 - See upcoming national holidays for your Windows region or another country.
-
 - See personal Last.fm plays today and top artists this week with a Pro account.
-
 - See Bluesky follower counts and open recent posts.
-
 - Check your Codeforces rating and next contest.
 - Follow lyrics on the desktop with two lines, a scrolling list or words over the cover. Click to open the lyrics page.
-
 - The 12 or 24 hour clock setting now applies to events, reminders, forecasts, world clocks and other times throughout Pilune.
 
 ## 0.2.5 (2027-01-02)

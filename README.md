@@ -44,7 +44,7 @@ Every animation below is Pilune drawing its own interface. Almost everything can
 | **Time and plans** | [Focus and time](#focus-and-time) · [Calendar, mail and subscriptions](#calendar-mail-and-subscriptions) |
 | **Looking after the PC** | [Task manager](#task-manager) · [Clean up](#clean-up) |
 | **More tools** | [Ask AI](#ask-ai) · [Terminal](#terminal) · [Coding](#coding) |
-| **Widgets and plugins** | [All 51 widgets](#all-51-widgets) · [All 29 plugins](#all-29-plugins) |
+| **Widgets and plugins** | [All 59 widgets](#all-59-widgets) · [All 46 plugins](#all-46-plugins) |
 | **Shortcuts, privacy and recovery** | [Shortcuts](#shortcuts) · [Privacy and recovery](#privacy-and-recovery) |
 
 ### Every day
@@ -57,6 +57,10 @@ Every animation below is Pilune drawing its own interface. Almost everything can
 - Floats away from the edge, or attaches to it with a notch like a MacBook. The pill can sit at the left, center or right of the bar, between the widgets you choose, stand apart, or move to the opposite edge.
 - Adjust its height, width, opacity and corners. Maximized windows next to a floating bar can get rounded corners too.
 - Pinned and open apps with their real icons. Magnify on hover, labels, one icon per window, a “not responding” mark, custom icons.
+- Choose **Only this icon** to enlarge the icon under the pointer while its neighbors stay in place.
+- Drop files on an app icon to open them with that app. Hold over the icon to bring its window forward. If several windows are open, hold over a preview, then drag into that window.
+- Choose **In use** to follow the active window across displays. Touch another display’s edge with the pointer to bring its bar out temporarily. The space reserved for each bar stays the same.
+- The bar can turn solid while a window is maximized on that display and return to its usual background when you restore the window.
 - Window previews on hover, also for minimized windows. Drag to reorder, or drop apps into named groups that open together. A click on an app minimizes or restores it, and can do so for all its windows.
 - Pin folders next to your apps: drop one on free space, then click it to see its newest files, open them or drag them out.
 - App icons show unread counts, and browsers with several profiles show the picture of each profile.
@@ -138,6 +142,8 @@ In **Settings → Start and search**, enable **Open Start from its taskbar butto
   - `!g`, `!b`, `!ddg`, `!cc`, `!q`, `!k` or your own prefix to search the web
   - a question for the AI
 - Sleep, restart and shut down, with a second press to confirm. Hibernate is there too when Windows has it turned on.
+- Hold Shift when confirming Restart to open Windows recovery options.
+- Open USB drives from Control Center or choose **Eject** and wait for confirmation before unplugging.
 - Right-click your name or open Settings → Start to use your Windows picture, choose a local image or show initials.
 - Use your own picture as the background of Start, and show a Phone Link card with the titles of your latest phone notifications. Both are off by default.
 
@@ -171,6 +177,7 @@ In **Settings → Start and search**, enable **Open Start from its taskbar butto
 <img src="docs/media/clipboard.webp" width="100%" alt="Searching, filtering, previewing and formatting copied items">
 
 - Win+V opens the last 30 items: text, code, commands, links, colors, images and files.
+- Use the emoji button by the search box or type `:` first to find an emoji. Enter types it without changing the clipboard. Ctrl+Enter copies the selected emoji or clipboard item without pasting.
 - Drag an image from its row or preview to another app or folder as a full-size PNG. A copied screenshot flies to the pill, where you can drag it straight away. Pilune screenshots are also draggable from screenshot history.
 - Search, filter by type, preview with Space, paste with 1–9. Up to 50 pinned text items are stored encrypted.
 - Fix text before pasting: format or minify JSON, Base64, URL encoding, trim, change case, sort lines, remove duplicates.
@@ -312,7 +319,9 @@ Launch Pilune again to open Settings or return to the page you were using.
 
 ### Widgets and plugins
 
-#### All 51 widgets
+#### All 59 widgets
+
+**Habits** lets you choose weekdays, check off today’s tasks and track streaks. Pick Today, Grid or Year on the desktop. Click **Touch keyboard** on the bar to open the Windows keyboard.
 
 <img src="docs/media/widgets-time.webp" width="100%" alt="Time and weather widgets">
 
@@ -335,16 +344,17 @@ Dress them all alike or one by one: frosted glass, liquid glass, acrylic, a soli
 | Group | Widgets |
 |---|---|
 | Code | Projects, AI usage, GitHub, Dev ports, Servers, Coding time, Tools, Color picker, Agents* |
-| PC | PC, Network, Latency, Clean up PC, Drives, Recycle bin, Battery, Device batteries, Uptime, Screen time, Shortcuts |
+| PC | PC, Network, Latency, Clean up PC, Drives, Recycle bin, Battery, Device batteries, Uptime, Screen time, Shortcuts, Touch keyboard |
 | Time | Subscriptions, Clock, Calendar, World clock, Timer, Focus timer, Stopwatch, Countdown, Eye breaks, Time progress |
 | Weather | Weather, Air quality, Sun, Moon |
-| Work | Wallpaper, Apps, To-do, Teleprompter, Notes, Clipboard, File shelf, Sort files, Screenshots, Downloads, Unit converter, Daily quote, Lyrics, Now playing*, Notifications*, Layouts*, Photos* |
+| Work | Wallpaper, Apps, Workspaces, Habits, To-do, Teleprompter, Notes, Clipboard, File shelf, Sort files, Screenshots, Downloads, Unit converter, Daily quote, Lyrics, Now playing*, Notifications*, Layouts*, Photos* |
 | Online | Exchange rates, News, Mail, Messages, Discord |
 
-#### All 40 plugins
+#### All 46 plugins
 
 [Local plugins](docs/plugins.md#local-plugins-in-this-build)
 
+- CalDAV syncs the calendars you choose.
 - Steam shows download progress from local logs and manifests.
 - Epic Games shows queue progress from launcher files and its window.
 - CS2 shows scores and match alerts through Game State Integration.

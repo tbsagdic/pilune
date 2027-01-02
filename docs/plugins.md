@@ -161,4 +161,4 @@ Except for the bundled Home Assistant private IP option, requests may only use H
 
 Bundled plugins are written in Vietnamese and translated by [`plugin-en.tsv`](../crates/core/src/plugin-en.tsv). Your own plugin can use any language.
 
-The [full reference](plugin-reference.md) covers every key and filter. The [40 bundled plugins](../crates/platform/plugin) are working examples.
+The [full reference](plugin-reference.md) covers every key and filter. The [46 included plugins](../crates/platform/plugin) are working examples.
