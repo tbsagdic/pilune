@@ -57,10 +57,11 @@ pub(super) fn body(cx: &Cx, header: N, size: Size, variant: u8) -> N {
                 }
                 row([ellipsis(&h.name, 14., 500).color(WHITE).grow(), week(h)]).gap(12.).h(Len::Px(side + 4.))
             });
-            frame(col(rows.collect::<Vec<_>>()).gap(if large { 5. } else { 6. }))
+            frame(col(rows.collect::<Vec<_>>()).gap(if large { 4. } else { 6. }))
         }
         2 => {
-            let (weeks, side, gap, rows) = if small { (13, 8., 1.9, 1) } else if large { (21, 12.4, 2.3, 2) } else { (34, 7.4, 1.7, 1) };
+            let (weeks, gap, rows) = if small { (13, 1.9, 1) } else if large { (21, 2.3, 2) } else { (34, 1.7, 1) };
+            let side = (w - 36. + gap) / weeks as f32 - gap;
             let monday = day - i64::from(time::weekday_of(day));
             let year = |r: i64| {
                 let first = monday - 7 * (weeks * (rows - r) - 1);
@@ -106,7 +107,7 @@ pub(super) fn body(cx: &Cx, header: N, size: Size, variant: u8) -> N {
                 if !large {
                     return mark(h, 20., 15.).h(Len::Px(31.));
                 }
-                row([mark(h, 22., 16.).grow(), text(habits::streak_label(h, day), 13., 500).color(MUTED)]).gap(8.).h(Len::Px(33.))
+                row([mark(h, 22., 16.).grow(), text(habits::streak_label(h, day), 13., 500).color(MUTED)]).gap(8.).h(Len::Px(32.))
             });
             frame(col(rows.collect::<Vec<_>>()).gap(if large { 2. } else { 1. }))
         }

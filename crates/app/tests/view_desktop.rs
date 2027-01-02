@@ -157,6 +157,21 @@ fn everyday_faces_are_distinct_at_every_size() {
                         }
                         assert!(today(&f.content));
                     }
+                    if id == "habits" && face == 2 {
+                        fn columns(n: &Node<Action>, expected: usize) -> Option<f32> {
+                            match &n.kind {
+                                Kind::Row(k) if k.len() == expected => {
+                                    let Kind::Col(days) = &k[0].kind else { return None };
+                                    let pilune_ui::node::Len::Px(side) = days[0].w else { return None };
+                                    Some(side * expected as f32 + n.gap * (expected - 1) as f32)
+                                }
+                                Kind::Col(k) | Kind::Stack(k) | Kind::Row(k) => k.iter().find_map(|n| columns(n, expected)),
+                                _ => None,
+                            }
+                        }
+                        let weeks = [13, 34, 21][i];
+                        assert!((columns(&f.content, weeks).unwrap() - (w - 36.)).abs() < 0.01);
+                    }
                     let plate = Node::new(Kind::Space).size(w, h).radius(f.radius[0]).fill(f.fill);
                     if id == "weather" && size == Size::Large && face == 1 {
                         fn curve(n: &Node<Action>) -> bool {
