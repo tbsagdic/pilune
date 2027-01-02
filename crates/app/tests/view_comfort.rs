@@ -1,0 +1,128 @@
+//! Pictures of the small comforts of the bar and its cards. Set `PILUNE_OUT` to a folder to keep them.
+
+use pilune::{
+    frames,
+    view::{self, Cluster, Cx},
+};
+use pilune_core::{
+    app::App,
+    desktop::Size,
+    look::{Brightness, Material},
+    msg::{Action, Card, ControlPage, Msg, Place},
+    sample,
+    settings::{Do, Settings, Tab},
+    widget::sounds,
+};
+use pilune_ui::{
+    Ink, RectF, layout,
+    node::{Kind, Node, col, row, stack},
+    paint, sample_pic, save_png,
+};
+
+const MODES: [Brightness; 2] = [Brightness::Dark, Brightness::Light];
+
+fn look(app: &mut App, mode: Brightness) {
+    app.on(1, Msg::Do(0, Action::Settings(Do::SetBrightness(mode))));
+    app.on(2, Msg::Do(0, Action::Settings(Do::SetMaterial(Material::Solid))));
+}
+
+fn save(ink: &Ink, node: &Node<Action>, name: &str, w: f32, h: f32) {
+    let laid = layout(ink, node, w, h);
+    if let Some(dir) = std::env::var_os("PILUNE_OUT") {
+        std::fs::create_dir_all(&dir).unwrap();
+        save_png(&paint(ink, node, &laid, 1.), &std::path::PathBuf::from(dir).join(format!("{name}.png"))).unwrap();
+    }
+}
+
+fn words(n: &Node<Action>, out: &mut String) {
+    match &n.kind {
+        Kind::Text(s, _) => { out.push_str(s); out.push('\n'); }
+        Kind::Row(k) | Kind::Col(k) | Kind::Stack(k) => k.iter().for_each(|n| words(n, out)),
+        _ => {}
+    }
+}
+
+fn card(app: &App, ink: &Ink, card: Card) -> Node<Action> {
+    let at = RectF { x: 1700., y: 10., w: 120., h: 34. };
+    let f = frames::pop(&Cx::new(app, 0, ink), &Place::Card(card), 1920., at).unwrap();
+    let mut node = f.content;
+    node.fill.get_or_insert(f.fill);
+    node
+}
+
+#[test]
+fn do_not_disturb_offers_times_and_crosses_out_the_bell() {
+    let ink = Ink::new().unwrap();
+    for mode in MODES {
+        let mut app = sample::control(&|name| sample_pic(&ink, name), ControlPage::Main);
+        look(&mut app, mode);
+        app.config.bar.slider_numbers = true;
+        app.config.pill.notice_icon = true;
+        app.control.power.quiet = Some(false);
+        let calm = view::cluster(&Cx::new(&app, 0, &ink), Cluster::Status);
+        save(&ink, &card(&app, &ink, Card::Control(ControlPage::Main)), &format!("quiet-off-{mode:?}"), 420., 1080.);
+        let until = app.quiet_choices()[0].1;
+        app.on(3, Msg::Do(0, Action::Quiet(until)));
+        assert_eq!(app.saved.quiet_until, until);
+        app.control.power.quiet = Some(true);
+        let cx = Cx::new(&app, 0, &ink);
+        let quiet = view::cluster(&cx, Cluster::Status);
+        assert!(calm != quiet, "the bell tells the difference");
+        let bars = col([calm, quiet]).gap(8.).pad(12., 12., 12., 12.).bg(cx.theme().deep);
+        save(&ink, &bars, &format!("bell-{mode:?}"), 600., 120.);
+        save(&ink, &card(&app, &ink, Card::Control(ControlPage::Main)), &format!("quiet-on-{mode:?}"), 420., 1080.);
+    }
+}
+
+#[test]
+fn background_sounds_fit_the_card_and_every_desktop_size() {
+    let ink = Ink::new().unwrap();
+    for mode in MODES {
+        let mut app = sample::app(&|name| sample_pic(&ink, name));
+        look(&mut app, mode);
+        app.on(3, Msg::Do(0, sounds::action(sounds::Do::Stop(sounds::Stop::Minutes(30)))));
+        app.on(4, Msg::Do(0, sounds::action(sounds::Do::Pick(sounds::Sound::Waves))));
+        assert_eq!(app.background_sound(), Some(sounds::Sound::Waves));
+        let cx = Cx::new(&app, 0, &ink);
+        let chip = view::cluster(&cx, Cluster::Widget("background_sounds"));
+        let sizes = [Size::Small, Size::Medium, Size::Large].map(|size| {
+            let f = frames::desktop(&cx, "background_sounds", size, [0.; 2]);
+            let (w, h) = (f.rect.w, f.rect.h);
+            let laid = layout(&ink, &f.content, w, h);
+            assert!(laid.rect.w <= w + 0.1 && laid.rect.h <= h + 0.1, "{size:?}");
+            stack([Node::new(Kind::Space).size(w, h).radius(f.radius[0]).fill(f.fill), f.content]).size(w, h)
+        });
+        let open = card(&app, &ink, Card::Widget("background_sounds"));
+        let sheet = row([col([chip, open]).gap(16.), row(sizes).gap(16.)]).gap(24.).pad(16., 16., 16., 16.).bg(pilune_core::color::Color::rgb(0x263747));
+        save(&ink, &sheet, &format!("sounds-{mode:?}"), 1400., 480.);
+    }
+}
+
+#[test]
+fn settings_offer_the_new_choices() {
+    let ink = Ink::new().unwrap();
+    for mode in MODES {
+        let mut app = sample::app(&|name| sample_pic(&ink, name));
+        look(&mut app, mode);
+        app.config.machine.only_high = true;
+        app.config.dock.peek = true;
+        let cx = Cx::new(&app, 0, &ink);
+        for (tab, name, wanted) in [
+            (Tab::Bar, "bar", vec![pilune_core::t!("Hiện phần trăm trên thanh kéo", "Percentages on sliders")]),
+            (Tab::Status, "status", vec![pilune_core::t!("Thứ tự trên thanh", "Order on the bar")]),
+            (Tab::Apps, "apps", vec![pilune_core::t!("Xem cả cửa sổ", "Show the whole window")]),
+            (Tab::Switch, "switch", vec![pilune_core::t!("Giữ mở khi thả Alt", "Keep open after releasing Alt")]),
+            (Tab::Keys, "keys", vec![pilune_core::t!("Tìm kiếm bằng Alt+Space", "Search with Alt+Space")]),
+            (Tab::Widgets, "machine", vec![pilune_core::t!("Chỉ hiện khi cao", "Show only when high")]),
+        ] {
+            let s = Settings { tab, picked: (tab == Tab::Widgets).then(|| "machine".into()), advanced: true, window: Some((1100., 2600.)), ..Settings::default() };
+            let f = frames::settings(&cx, &s);
+            let mut text = String::new();
+            words(&f.content, &mut text);
+            for w in wanted { assert!(text.contains(w), "{tab:?}: {w}"); }
+            let mut node = f.content;
+            node.fill = Some(f.fill);
+            save(&ink, &node, &format!("page-{name}-{mode:?}"), f.rect.w, f.rect.h);
+        }
+    }
+}

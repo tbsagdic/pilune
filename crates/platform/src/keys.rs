@@ -1950,7 +1950,7 @@ mod tests {
         assert_eq!(b.down(space), Out { mask: Mask::Key, ..block(Hot::Search) });
         assert_eq!(b.up(space), BLOCK);
         b.down(VK_LSHIFT);
-        assert_eq!(b.down(space), PASS);
+        assert_ne!(b.down(space).hot, Some(Hot::Search), "Alt+Shift+Space belongs to the workspaces");
         let lines = ["alt+space: close".to_owned()];
         let mut b = Board::new(Want { alt_space: true, own: Owns::of(&pilune_core::binds::parse(&lines)), ..ALL });
         b.down(VK_LMENU);

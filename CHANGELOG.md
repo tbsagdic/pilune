@@ -26,7 +26,7 @@
 - See Bluesky follower counts and open recent posts.
 - Check your Codeforces rating and next contest.
 - Follow lyrics on the desktop with two lines, a scrolling list or words over the cover. Click to open the lyrics page.
-- If lyrics run early or late, scroll to the line being sung and press **Sync now**. The timing is remembered for that recording. Thanks to tbsagdic (#158).
+- If lyrics run early or late, right-click the line being sung and choose **Sync now**. The timing is remembered for that recording. Thanks to tbsagdic (#158).
 - Play rain, waves, wind or noise while you work or fall asleep, with its own volume and a time to stop.
 - See what you are tracking in Toggl Track and today's total.
 - Rest on a window preview to see the whole window in its own place. Turn this on in Settings.

@@ -5857,7 +5857,6 @@ fn kept_folders(cx: &Cx, s: &Settings) -> N {
     )
 }
 
-/// How RAM is freed.
 /// When the numbers of the Computer cluster show, and above which value each of them counts as high.
 fn meters_group(cx: &Cx, s: &Settings) -> N {
     use pilune_core::meters::{LIMITS, slot};
@@ -5884,6 +5883,7 @@ fn meters_group(cx: &Cx, s: &Settings) -> N {
     group(t!("Khi nào hiện", "When to show"), rows)
 }
 
+/// How RAM is freed.
 fn ram_group(cx: &Cx) -> N {
     let c = &cx.app.config.ram;
     group(
