@@ -352,7 +352,6 @@ Customize style, size and display scope of the Alt+Tab window switcher	Atur gaya
 Keyboard shortcuts	Pintasan keyboard
 Toggle global shortcuts for Pilune panels and block Win key in games	Atur pintasan global untuk panel Pilune dan blokir tombol Win saat bermain game
 Screenshots	Cuplikan layar
-Choose capture tool, Print Screen behavior, shortcut and save folder	Pilih alat cuplik, tindakan Print Screen, pintasan, dan folder penyimpanan
 Quick terminal	Terminal cepat
 Configure shortcut, shell, font and height for the drop-down Terminal	Atur pintasan, shell, font, dan tinggi terminal tarik turun
 Clock and world time	Jam dan waktu dunia
@@ -4019,3 +4018,37 @@ Test speed	Uji kecepatan
 Test again	Uji lagi
 Cannot reach {host}	Tidak dapat terhubung ke {host}
 The server refused the test for now ({status})	Server menolak uji untuk saat ini ({status})
+Could not record this display	Layar ini tidak dapat direkam
+No PC sound. Still recording	Tidak ada suara PC. Tetap merekam
+No microphone. Still recording	Tidak ada mikrofon. Tetap merekam
+The display changed or the disk is almost full. Recording stopped	Layar berubah atau disk hampir penuh. Rekaman berhenti
+Recording saved 	Rekaman tersimpan 
+Click to play, drag to another app	Klik untuk memutar, seret ke aplikasi lain
+Recording in	Merekam dalam
+Recording paused	Rekaman dijeda
+Recording	Merekam
+Resume recording	Lanjutkan rekaman
+Stop and save	Berhenti dan simpan
+Screen recording	Perekaman layar
+60 is smoother for games and makes larger files	60 lebih mulus untuk game dengan file lebih besar
+Default: Videos\\Pilune	Default: Video\\Pilune
+Drag to select the area to record	Seret untuk memilih area rekaman
+Start recording	Mulai merekam
+PC sound	Suara PC
+Microphone	Mikrofon
+Pointer	Pointer
+screen recordings	rekaman layar
+Recording cancelled	Rekaman dibatalkan
+Record screen	Rekam layar
+Screenshots and recording	Tangkapan dan rekaman layar
+Choose the capture tool, shortcuts, sound in recordings and save folders	Pilih alat tangkapan, pintasan, suara rekaman, dan folder penyimpanan
+Frames per second	Bingkai per detik
+Record PC sound	Rekam suara PC
+Record microphone	Rekam mikrofon
+Show the pointer in videos	Tampilkan pointer dalam video
+Count down 3 seconds	Hitung mundur 3 detik
+Recording shortcut	Pintasan rekaman
+Video folder	Folder video
+Not enough free space to record	Ruang kosong tidak cukup untuk merekam
+Cannot write to the video folder	Tidak dapat menulis ke folder video
+Record [screen]	Rekam

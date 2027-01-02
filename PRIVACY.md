@@ -11,6 +11,8 @@ Focus keeps the block list and up to 90 days of start times, elapsed seconds and
 
 Pilune has no telemetry and no account of its own. Settings stay in `%APPDATA%\Pilune`, logs and caches in `%LOCALAPPDATA%\Pilune`, and passwords and API keys in Windows Credential Manager.
 
+Screen recordings are written straight to an MP4 file in `Videos\Pilune` or the folder you choose. They are never uploaded. The microphone is off until you turn it on, and Pilune listens to it only while a recording runs.
+
 Screenshot text recognition and QR decoding run locally. Opening a web link from a QR code sends the address to your browser. Choose to remove data during uninstall to delete local caches, including lyrics.
 
 Dragging a clipboard image creates a full-size PNG in your Windows temporary folder. Pilune removes it after cancellation or about a minute after a drop so the receiving app has time to read it. Pilune checks its Pilune-Clipboard temporary folder at startup and removes leftover exports unless they are still locked. Dragging a saved screenshot from the pill or screenshot history uses its existing file.
@@ -71,6 +73,8 @@ Gói đăng ký, số tiền, ghi chú và mốc đã nhắc lưu trong `state.j
 Liên kết họp chỉ mở khi bấm. Đặt lại vẫn giữ file cá nhân và bản sao cấu hình. Xoá khoá là lựa chọn riêng, không thể hoàn tác.
 
 OCR trên máy có thể đưa chữ riêng tư vào tên ảnh. Kiểm tra tên trước khi chia sẻ.
+
+Video quay màn hình được ghi thẳng vào file MP4 trong `Videos\Pilune` hoặc thư mục bạn chọn, không tải lên đâu cả. Micro tắt cho đến khi bạn bật, và Pilune chỉ nghe micro trong lúc đang quay.
 
 Pilune nhận dạng chữ và đọc mã QR ngay trên máy. Khi bạn mở liên kết trong mã QR, Pilune chuyển địa chỉ cho trình duyệt. Chọn xóa dữ liệu khi gỡ ứng dụng để xóa bộ nhớ đệm, kể cả lời bài hát.
 

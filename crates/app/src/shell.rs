@@ -15,7 +15,7 @@ use pilune_core::data::{MonitorId, Ms, Rect, Tool, TrayClick, TrayId, WindowId};
 use pilune_core::coding::ClipDo;
 use pilune_core::msg::{Action, Card, Effect, Emit, Event, Hot, Menu, Msg, Place, Why};
 use pilune_core::update::{Update, ready_notice};
-use pilune_core::{layout, procs, settings, snap as core_snap, taskmgr, widget};
+use pilune_core::{layout, procs, record, settings, snap as core_snap, taskmgr, widget};
 use pilune_platform::agents::T3;
 use pilune_platform::apps::{self, Apps};
 use pilune_platform::arrange::Arrange;
@@ -87,6 +87,7 @@ mod stage;
 use crate::check::Check;
 use crate::frames;
 use crate::snap::{PinEvent, PinnedSnap, SnapOut, SnapOverlay};
+use pilune_platform::snap::record::{Frame as RecordFrame, Recording};
 use crate::view::{self, ARROW, Cluster, Cx, LYRIC_W, lyric_room, tray_key};
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -458,6 +459,8 @@ struct Shell {
     /// Các ảnh đã ghim nổi lên màn hình.
     prompt: Option<Box<prompt::Prompt>>,
     pinned_snaps: Vec<PinnedSnap>,
+    recording: Option<Recording>,
+    record_frame: Option<RecordFrame>,
     /// Cửa sổ đang giữ quyền gõ, và cửa sổ của app khác để trả lại khi đóng.
     typing: Option<Role>,
     /// Mạng Wi-Fi đang có ô mật khẩu.
@@ -879,6 +882,8 @@ fn start(opt: Options) -> windows::core::Result<()> {
         snapping: None,
         prompt: None,
         pinned_snaps: Vec::new(),
+        recording: None,
+        record_frame: None,
         typing: None,
         asking: None,
         clips_focus: None,
@@ -1269,6 +1274,7 @@ fn keys_want(config: &Config, hidden: bool) -> Want {
         snap: pilune_snap
             .then(|| core_snap::parse_shortcut(&config.screenshot.shortcut))
             .flatten(),
+        record: core_snap::parse_shortcut(&config.record.shortcut),
         terminal: config.terminal.hotkey(),
         workspaces: hidden && config.dock.workspaces
             && config.dock.workspace_source != WorkspaceSource::Glazewm
@@ -3795,7 +3801,66 @@ impl Shell {
         out
     }
 
-    fn start_snap(&mut self) {
+    fn record(&mut self, ask: record::Ask) {
+        use pilune_platform::snap::record::{News, Options, reason};
+        use record::{Ask, Heard};
+        match ask {
+            Ask::Choose => self.start_snap(true),
+            Ask::Frame(plan) => {
+                let Some(m) = self.monitors.get(plan.monitor) else { return };
+                let info = &m.screen.info;
+                self.record_frame = RecordFrame::show(plan.area, info.rect, info.scale, pilune_core::color::BAD)
+                    .unwrap_or_else(|e| { self.files.log("record-frame", &e.to_string()); None });
+            }
+            Ask::Start(plan) => {
+                let emit = self.emit.clone();
+                let Some(m) = self.monitors.get(plan.monitor) else {
+                    return emit(Event::Record(Heard::Ended(Err(pilune_core::t!("Không quay được màn hình này", "Could not record this display").into()))));
+                };
+                let (on, c) = (m.screen.info.rect, &self.app.config.record);
+                let options = Options {
+                    display: m.screen.handle,
+                    area: Rect { x: plan.area.x - on.x, y: plan.area.y - on.y, ..plan.area },
+                    folder: c.folder.clone(),
+                    fps: c.fps,
+                    pointer: plan.extras.pointer,
+                    sound: plan.extras.sound,
+                    microphone: plan.extras.microphone,
+                };
+                let (say, log) = (self.emit.clone(), self.files.logger());
+                let started = Recording::start(options, move |news| say(Event::Record(match news {
+                    News::Started => Heard::Started,
+                    News::NoSound => Heard::Say(pilune_core::t!("Không lấy được âm thanh máy, vẫn đang quay", "No PC sound. Still recording").into()),
+                    News::NoMicrophone => Heard::Say(pilune_core::t!("Không dùng được micro, vẫn đang quay", "No microphone. Still recording").into()),
+                    News::Early => Heard::Say(pilune_core::t!("Màn hình đổi hoặc ổ đĩa sắp đầy nên đã dừng quay", "The display changed or the disk is almost full. Recording stopped").into()),
+                })), move |result| {
+                    if let Err(e) = &result { log("record", &e.to_string()); }
+                    emit(Event::Record(Heard::Ended(match result {
+                        Ok(path) => Ok(pilune_core::data::DownloadDone {
+                            name: path.file_name().unwrap_or_default().to_string_lossy().into_owned(),
+                            path: path.to_string_lossy().into_owned(),
+                        }),
+                        Err(e) => Err(reason(&e).into()),
+                    })));
+                });
+                match started {
+                    Ok(recording) => self.recording = Some(recording),
+                    Err(e) => {
+                        self.files.log("record", &e.to_string());
+                        (self.emit)(Event::Record(Heard::Ended(Err(pilune_core::t!("Không quay được màn hình này", "Could not record this display").into()))));
+                    }
+                }
+            }
+            Ask::Pause(paused) => if let Some(r) = &self.recording { r.pause(paused) },
+            Ask::Stop => {
+                self.record_frame = None;
+                if let Some(r) = &self.recording { r.stop() }
+            }
+            Ask::Clear => (self.record_frame, self.recording) = (None, None),
+        }
+    }
+
+    fn start_snap(&mut self, video: bool) {
         self.snapping = None;
         // Ẩn ngay thẻ đang thu nhỏ để không lọt vào ảnh chụp.
         self.pop.visible(false);
@@ -3815,7 +3880,8 @@ impl Shell {
         let windows = pilune_platform::snap::visible_windows(&own);
         let accent = self.app.themes.first().map_or(pilune_core::color::Color::rgb(0x8ab4ff), |t| t.accent);
         let queue = self.queue.clone();
-        match SnapOverlay::start(shots, windows, self.ui.ink().clone(), accent, move |out| {
+        let extras = self.app.config.record.extras();
+        match SnapOverlay::start(shots, windows, self.ui.ink().clone(), accent, extras, video, move |out| {
             queue.push(Item::Snap(out));
         }) {
             Ok(overlay) => self.snapping = Some(overlay),
@@ -3826,6 +3892,12 @@ impl Shell {
     fn on_snap_out(&mut self, out: SnapOut) {
         match out {
             SnapOut::Cancel => {}
+            SnapOut::Record(region, extras) => {
+                let displays: Vec<_> = self.monitors.iter().map(|m| m.screen.info.clone()).collect();
+                if let Some((monitor, area)) = record::area(region, &displays) {
+                    (self.emit)(Event::Record(record::Heard::Chosen(record::Plan { monitor, area, extras })));
+                }
+            }
             SnapOut::Pin { bitmap, region } => {
                 let accent = self.app.themes.first().map_or(pilune_core::color::Color::rgb(0x8ab4ff), |t| t.accent);
                 let queue = self.queue.clone();
@@ -5003,8 +5075,9 @@ impl Shell {
                     }
                 }
             }
+            Effect::Record(ask) => self.record(ask),
             Effect::Snap(what) => match what {
-                core_snap::Ask::Start => self.start_snap(),
+                core_snap::Ask::Start => self.start_snap(false),
                 core_snap::Ask::Reopen(path) => {
                     let queue = self.queue.clone();
                     let emit = self.emit.clone();
@@ -6026,6 +6099,7 @@ unsafe extern "system" fn host_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
                     && let Some(shell) = shell.as_ref()
                 {
                     shell.drawer.quit();
+                    if let Some(r) = &shell.recording { r.close_file(); }
                 }
             });
             pilune_platform::banners::restore();

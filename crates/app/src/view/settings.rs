@@ -4970,20 +4970,21 @@ fn start(cx: &Cx, s: &Settings) -> Vec<N> {
     out
 }
 
-fn screenshot_shortcut(s: &Settings, shortcut: &str) -> N {
-    let (label, action, shown) = if let Some(keys) = &s.recording {
+fn capture_shortcut(s: &Settings, title: &str, section: &'static str, shortcut: &str) -> N {
+    let recording = s.recording.as_ref().filter(|r| r.section == section);
+    let (label, action, shown) = if let Some(keys) = recording {
         let chord = keys.label();
         let hint = if chord.is_empty() { t!("Nhấn tổ hợp phím", "Press a shortcut").into() } else { chord };
         (t!("Hủy", "Cancel"), Do::Escape, hint)
     } else {
         let value = if shortcut.is_empty() { t!("Tắt", "Off") } else { shortcut };
-        (t!("Ghi", "Record"), Do::RecordShortcut, value.to_owned())
+        (t!("Ghi", "Record"), Do::RecordShortcut(section), value.to_owned())
     };
     let mut buttons = vec![button(label, act(action))];
-    if !shortcut.is_empty() || s.recording.is_some() {
-        buttons.push(button(t!("Xóa", "Clear"), choose("screenshot", "shortcut", "")));
+    if !shortcut.is_empty() || recording.is_some() {
+        buttons.push(button(t!("Xóa", "Clear"), choose(section, "shortcut", "")));
     }
-    setting((spec(109).title)(), &shown, row(buttons).gap(6.0))
+    setting(title, &shown, row(buttons).gap(6.0))
 }
 
 fn capture(cx: &Cx, s: &Settings) -> Vec<N> {
@@ -5009,7 +5010,7 @@ fn capture(cx: &Cx, s: &Settings) -> Vec<N> {
                 "screenshot",
                 "print_screen",
             ),
-            screenshot_shortcut(s, &ch.shortcut),
+            capture_shortcut(s, (spec(109).title)(), "screenshot", &ch.shortcut),
             toggle(cx, (spec(209).title)(), "", ch.include_settings, "screenshot", "include_settings"),
             editable(
                 cx,
@@ -5021,6 +5022,29 @@ fn capture(cx: &Cx, s: &Settings) -> Vec<N> {
             ),
         ],
     )];
+
+    let r = &cx.app.config.record;
+    let fps = |name, v: u32| (name, r.fps == v, put("record", "fps", Value::Int(v.into())));
+    out.push(group(t!("Quay màn hình", "Screen recording"), vec![
+        setting(
+            (spec(224).title)(),
+            t!("60 mượt hơn cho trò chơi, file lớn hơn", "60 is smoother for games and makes larger files"),
+            segments(cx, (spec(224).title)(), &[fps("30", 30), fps("60", 60)]),
+        ),
+        toggle(cx, (spec(225).title)(), "", r.sound, "record", "sound"),
+        toggle(cx, (spec(226).title)(), "", r.microphone, "record", "microphone"),
+        toggle(cx, (spec(227).title)(), "", r.pointer, "record", "pointer"),
+        toggle(cx, (spec(228).title)(), "", r.countdown, "record", "countdown"),
+        capture_shortcut(s, (spec(229).title)(), "record", &r.shortcut),
+        editable(
+            cx,
+            s,
+            (spec(230).title)(),
+            &r.folder,
+            t!("Mặc định: Video\\Pilune", "Default: Videos\\Pilune"),
+            Slot::Text("record".into(), "folder".into()),
+        ),
+    ]));
 
     advanced(s, &mut out, || {
         vec![group(
@@ -6765,7 +6789,7 @@ fn navigation_and_search_targets_exist() {
     let ink = pilune_ui::Ink::new().unwrap();
     let app = pilune_core::sample::app(&|s| pilune_ui::sample_pic(&ink, s));
     let cx = Cx::new(&app, 0, &ink);
-    assert_eq!(ROWS.len(), 221);
+    assert_eq!(ROWS.len(), 230);
     const QUERIES: &[(&str, usize)] = &[
         ("doi ngon ngu", 175),
         ("phong thoai discord", 214),

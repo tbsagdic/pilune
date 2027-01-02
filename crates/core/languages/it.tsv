@@ -352,7 +352,6 @@ Customize style, size and display scope of the Alt+Tab window switcher	Personali
 Keyboard shortcuts	Scelte rapide da tastiera
 Toggle global shortcuts for Pilune panels and block Win key in games	Attiva le scelte rapide dei pannelli e blocca il tasto Win nei giochi
 Screenshots	Screenshot
-Choose capture tool, Print Screen behavior, shortcut and save folder	Scegli strumento, tasto Stamp, scelta rapida e cartella
 Quick terminal	Terminale rapido
 Configure shortcut, shell, font and height for the drop-down Terminal	Configura scelta rapida, shell, carattere e altezza del terminale a discesa
 Clock and world time	Orologio e ore nel mondo
@@ -4019,3 +4018,37 @@ Test speed	Misura velocità
 Test again	Misura di nuovo
 Cannot reach {host}	Impossibile raggiungere {host}
 The server refused the test for now ({status})	Il server per ora rifiuta il test ({status})
+Could not record this display	Impossibile registrare questo schermo
+No PC sound. Still recording	Nessun audio del PC. La registrazione continua
+No microphone. Still recording	Nessun microfono. La registrazione continua
+The display changed or the disk is almost full. Recording stopped	Schermo cambiato o disco quasi pieno. Registrazione terminata
+Recording saved 	Registrazione salvata 
+Click to play, drag to another app	Clic per riprodurre, trascina in un’altra app
+Recording in	Registrazione tra
+Recording paused	Registrazione in pausa
+Recording	Registrazione
+Resume recording	Riprendi la registrazione
+Stop and save	Ferma e salva
+Screen recording	Registrazione schermo
+60 is smoother for games and makes larger files	60 è più fluido nei giochi e crea file più grandi
+Default: Videos\\Pilune	Predefinito: Video\\Pilune
+Drag to select the area to record	Trascina per scegliere l’area da registrare
+Start recording	Avvia registrazione
+PC sound	Audio del PC
+Microphone	Microfono
+Pointer	Puntatore
+screen recordings	registrazioni dello schermo
+Recording cancelled	Registrazione annullata
+Record screen	Registra schermo
+Screenshots and recording	Screenshot e registrazione
+Choose the capture tool, shortcuts, sound in recordings and save folders	Scegli strumento di cattura, scorciatoie, audio delle registrazioni e cartelle
+Frames per second	Fotogrammi al secondo
+Record PC sound	Registra l’audio del PC
+Record microphone	Registra il microfono
+Show the pointer in videos	Mostra il puntatore nei video
+Count down 3 seconds	Conto alla rovescia di 3 secondi
+Recording shortcut	Scorciatoia di registrazione
+Video folder	Cartella dei video
+Not enough free space to record	Spazio insufficiente per registrare
+Cannot write to the video folder	Impossibile scrivere nella cartella dei video
+Record [screen]	Registra

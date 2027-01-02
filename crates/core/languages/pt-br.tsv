@@ -352,7 +352,6 @@ Customize style, size and display scope of the Alt+Tab window switcher	Personali
 Keyboard shortcuts	Atalhos de teclado
 Toggle global shortcuts for Pilune panels and block Win key in games	Ative ou desative atalhos globais dos painéis do Pilune e bloqueie a tecla Win em jogos
 Screenshots	Capturas de tela
-Choose capture tool, Print Screen behavior, shortcut and save folder	Escolha a ferramenta de captura, a ação de Print Screen, o atalho e a pasta de destino
 Quick terminal	Terminal rápido
 Configure shortcut, shell, font and height for the drop-down Terminal	Configure o atalho, o shell, a fonte e a altura do terminal suspenso
 Clock and world time	Relógio e hora mundial
@@ -4019,3 +4018,37 @@ Test speed	Testar velocidade
 Test again	Testar de novo
 Cannot reach {host}	Não foi possível conectar a {host}
 The server refused the test for now ({status})	O servidor recusou o teste por enquanto ({status})
+Could not record this display	Não foi possível gravar esta tela
+No PC sound. Still recording	Sem som do PC. A gravação continua
+No microphone. Still recording	Sem microfone. A gravação continua
+The display changed or the disk is almost full. Recording stopped	A tela mudou ou o disco está quase cheio. Gravação encerrada
+Recording saved 	Gravação salva 
+Click to play, drag to another app	Clique para reproduzir ou arraste para outro app
+Recording in	Gravação em
+Recording paused	Gravação pausada
+Recording	Gravando
+Resume recording	Retomar gravação
+Stop and save	Parar e salvar
+Screen recording	Gravação de tela
+60 is smoother for games and makes larger files	60 é mais suave em jogos e gera arquivos maiores
+Default: Videos\\Pilune	Padrão: Vídeos\\Pilune
+Drag to select the area to record	Arraste para escolher a área da gravação
+Start recording	Iniciar gravação
+PC sound	Som do PC
+Microphone	Microfone
+Pointer	Ponteiro
+screen recordings	gravações de tela
+Recording cancelled	Gravação cancelada
+Record screen	Gravar tela
+Screenshots and recording	Capturas e gravação
+Choose the capture tool, shortcuts, sound in recordings and save folders	Escolha a ferramenta de captura, os atalhos, o som das gravações e as pastas
+Frames per second	Quadros por segundo
+Record PC sound	Gravar o som do PC
+Record microphone	Gravar o microfone
+Show the pointer in videos	Mostrar o ponteiro nos vídeos
+Count down 3 seconds	Contagem regressiva de 3 segundos
+Recording shortcut	Atalho de gravação
+Video folder	Pasta de vídeos
+Not enough free space to record	Espaço insuficiente para gravar
+Cannot write to the video folder	Não é possível gravar na pasta de vídeos
+Record [screen]	Gravar

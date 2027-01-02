@@ -182,6 +182,7 @@ pub struct Want {
     pub numbers: bool,
     pub prtsc: bool,
     pub snap: Option<Shortcut>,
+    pub record: Option<Shortcut>,
     pub chat: Option<Shortcut>,
     pub workspaces: bool,
     /// Ctrl+Alt instead of Alt.
@@ -221,6 +222,7 @@ impl Want {
             || self.numbers
             || self.prtsc
             || self.snap.is_some()
+            || self.record.is_some()
             || self.chat.is_some()
             || self.workspaces
             || self.own.0.iter().flatten().any(|o| !o.pass)
@@ -365,7 +367,7 @@ fn return_on_failure(hot: Hot) -> bool {
         Hot::VolumeUp | Hot::VolumeDown | Hot::VolumeMute | Hot::Clips | Hot::Notices | Hot::Search
             | Hot::Quick | Hot::TaskManager | Hot::Tray | Hot::Bar | Hot::Control | Hot::Number(_) | Hot::NewWindow(_) | Hot::AppMenu(_)
             | Hot::LastActive(_)
-            | Hot::Terminal | Hot::Snap | Hot::Chat | Hot::Workspace(_) | Hot::ToWorkspace(_) | Hot::LastWorkspace | Hot::Tile(_) | Hot::Own { .. }
+            | Hot::Terminal | Hot::Snap | Hot::Record | Hot::Chat | Hot::Workspace(_) | Hot::ToWorkspace(_) | Hot::LastWorkspace | Hot::Tile(_) | Hot::Own { .. }
     )
 }
 
@@ -529,7 +531,7 @@ impl Machine {
             };
         }
         // Phím người dùng tự đặt thắng phím có sẵn.
-        for (shortcut, hot) in [(self.want.snap, Hot::Snap), (self.want.chat, Hot::Chat)] {
+        for (shortcut, hot) in [(self.want.snap, Hot::Snap), (self.want.record, Hot::Record), (self.want.chat, Hot::Chat)] {
             if let Some(sc) = shortcut
                 && vk.0 == sc.vk
                 && mods == Mods::of(sc)
@@ -1581,6 +1583,7 @@ mod tests {
         numbers: true,
         prtsc: false,
         snap: None,
+        record: None,
         chat: None,
         workspaces: true,
         workspaces_ctrl: false,
@@ -2530,6 +2533,9 @@ mod tests {
         custom.idle();
 
         // Phím tắt có Win kèm Mask::Key để không bật Start.
+        let mut recording = Board::new(Want { record: pilune_core::snap::parse_shortcut("F9"), ..Want::default() });
+        assert_eq!(recording.down(VIRTUAL_KEY(0x78)), block(Hot::Record));
+
         let sc_win = pilune_core::snap::parse_shortcut("Win+Shift+S").unwrap();
         let mut with_win = Board::new(Want { snap: Some(sc_win), ..Want::default() });
         with_win.down(VK_LWIN);

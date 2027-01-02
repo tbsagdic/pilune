@@ -1371,6 +1371,7 @@ pub fn sample_loupe(shots: &[MonitorShot], x: i32, y: i32, side: usize) -> Vec<u
 pub fn face(app: &App) -> Face {
     let mut card = vec![Block::Buttons(vec![
         Button::new(crate::t!("Chụp màn hình", "Screenshot"), Action::Sys(Sys::Screenshot)).main(),
+        Button::new(crate::t!("Quay màn hình", "Record screen"), Action::Sys(Sys::Record)),
     ])];
     if app.undo_shot.is_some(){
         card.push(Block::Buttons(vec![Button::new(crate::t!("Hoàn tác đổi tên","Undo rename"),Action::UndoShot)]));

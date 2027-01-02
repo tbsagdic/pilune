@@ -41,6 +41,7 @@ pub mod meters;
 mod peek;
 pub mod msg;
 pub mod music_timer;
+pub mod record;
 mod pill;
 pub mod plugin;
 pub mod procs;

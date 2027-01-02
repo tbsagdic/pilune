@@ -352,7 +352,6 @@ Customize style, size and display scope of the Alt+Tab window switcher	Alt+Tab �
 Keyboard shortcuts	바로 가기 키
 Toggle global shortcuts for Pilune panels and block Win key in games	Pilune 패널의 전역 바로 가기 키를 설정하고 게임 중 Win 키를 차단해요
 Screenshots	스크린샷
-Choose capture tool, Print Screen behavior, shortcut and save folder	캡처 도구와 Print Screen 동작, 바로 가기 키, 저장 폴더를 선택해요
 Quick terminal	빠른 터미널
 Configure shortcut, shell, font and height for the drop-down Terminal	드롭다운 터미널의 바로 가기 키, 셸, 글꼴, 높이를 설정해요
 Clock and world time	시계 및 세계 시간
@@ -4019,3 +4018,37 @@ Test speed	속도 측정하기
 Test again	다시 측정
 Cannot reach {host}	{host}에 연결할 수 없습니다
 The server refused the test for now ({status})	서버가 지금은 측정을 거부했습니다({status})
+Could not record this display	이 화면을 녹화할 수 없습니다
+No PC sound. Still recording	PC 소리 없이 계속 녹화합니다
+No microphone. Still recording	마이크 없이 계속 녹화합니다
+The display changed or the disk is almost full. Recording stopped	화면이 바뀌었거나 디스크가 거의 차서 녹화를 마쳤습니다
+Recording saved 	녹화 저장됨 
+Click to play, drag to another app	클릭하면 재생, 다른 앱으로 끌어 놓기
+Recording in	녹화 시작까지
+Recording paused	녹화 일시중지됨
+Recording	녹화 중
+Resume recording	녹화 계속
+Stop and save	중지하고 저장
+Screen recording	화면 녹화
+60 is smoother for games and makes larger files	60은 게임에서 더 부드럽고 파일이 커집니다
+Default: Videos\\Pilune	기본값: 동영상\\Pilune
+Drag to select the area to record	드래그하여 녹화할 영역 선택
+Start recording	녹화 시작
+PC sound	PC 소리
+Microphone	마이크
+Pointer	포인터
+screen recordings	화면 녹화
+Recording cancelled	녹화 취소됨
+Record screen	화면 녹화하기
+Screenshots and recording	스크린샷과 녹화
+Choose the capture tool, shortcuts, sound in recordings and save folders	캡처 도구, 단축키, 녹화 소리, 저장 폴더 선택
+Frames per second	초당 프레임 수
+Record PC sound	PC 소리 녹음
+Record microphone	마이크 녹음
+Show the pointer in videos	동영상에 포인터 표시
+Count down 3 seconds	3초 카운트다운
+Recording shortcut	녹화 단축키
+Video folder	동영상 폴더
+Not enough free space to record	녹화할 여유 공간이 부족합니다
+Cannot write to the video folder	동영상 폴더에 쓸 수 없습니다
+Record [screen]	녹화

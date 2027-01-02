@@ -404,6 +404,41 @@ fn pill_alphanumeric_code_and_downloads_render_cleanly() {
 }
 
 #[test]
+fn a_recording_shows_its_time_and_can_be_paused_stopped_and_dragged() {
+    use pilune_core::record::{Do, Extras, Plan, State};
+
+    let ink = Ink::new().unwrap();
+    let plan = Plan { monitor: 0, area: pilune_core::data::Rect { x: 0, y: 0, w: 800, h: 600 }, extras: Extras::default() };
+    let now = 4_000_000;
+    let on = |paused| State::On { since: Some(now - 3_725_000), paused, lost: 0 };
+    let all = [
+        ("record-countdown", State::Soon { at: now + 2_400, plan }, "3", vec![Do::Stop]),
+        ("record-running", State::On { since: Some(now - 65_000), paused: None, lost: 0 }, "1 : 0 5", vec![Do::Pause, Do::Stop]),
+        ("record-long", on(None), "1 : 0 2 : 0 5", vec![Do::Pause, Do::Stop]),
+        ("record-paused", on(Some(now)), "1 : 0 2 : 0 5", vec![Do::Pause, Do::Stop]),
+    ];
+    let mut app = base_app(&ink);
+    app.now = now;
+    app.pill = Pill::Recording;
+    for (name, state, time, actions) in all {
+        app.record = state;
+        let pill = view::pill(&Cx::new(&app, 0, &ink));
+        let laid = look(name, &ink, &pill, 440.0, 100.0);
+        assert!(collect_text(&pill).contains(time), "{name}: {}", collect_text(&pill));
+        let tree = pilune_ui::hit::build(&pill, &laid, (0., 0.), &Default::default());
+        for action in actions {
+            let target = tree.targets.iter().find(|t| t.on.contains(&(Gesture::Click, Action::Record(action)))).unwrap();
+            let r = target.rect;
+            assert_eq!(pilune_ui::hit::at(&tree, r.x + r.w * 0.5, r.y + r.h * 0.5).unwrap().id, target.id, "{name}");
+        }
+    }
+    app.pill = Pill::Recorded(DownloadDone { name: "pilune-2027-01-02-183055.mp4".into(), path: r"C:\Videos\Pilune\pilune-2027-01-02-183055.mp4".into() });
+    let pill = view::pill(&Cx::new(&app, 0, &ink));
+    look("record-saved", &ink, &pill, 440.0, 100.0);
+    assert!(collect_text(&pill).contains(".mp4"));
+}
+
+#[test]
 fn quota_card_shows_weekly_pace_amber_early_runout_and_fits_max_numbers() {
     let ink = Ink::new().unwrap();
     let mut app = base_app(&ink);

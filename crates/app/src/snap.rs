@@ -11,6 +11,7 @@ use pilune_core::color::{Color, WHITE};
 use pilune_core::data::{Bitmap, MonitorInfo, Rect};
 use pilune_core::snap::{Editor, MonitorShot, Phase, SelectionState, ToolKind, WindowBox, crop_virtual};
 use pilune_core::snap::{OcrLayout, TextSelection, rect_contains, safe_qr_url};
+use pilune_core::record::Extras;
 use pilune_core::t;
 use pilune_platform::{desktop, snap as recognition};
 use pilune_ui::Ink;
@@ -34,7 +35,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::core::{HSTRING, w};
 
-use crate::view::snap::{self as snap_view, Scan, ToolbarCmd, ToolbarHit};
+use crate::view::snap::{self as snap_view, Bar, Scan, ToolbarCmd, ToolbarHit};
 
 const SNAP_CLASS: windows::core::PCWSTR = w!("PiluneSnapOverlay");
 const PIN_CLASS: windows::core::PCWSTR = w!("PiluneSnapPin");
@@ -53,6 +54,8 @@ pub enum SnapOut {
     Copy(Bitmap),
     Save(Bitmap),
     Pin { bitmap: Bitmap, region: Rect },
+    /// In the coordinates of the whole desktop.
+    Record(Rect, Extras),
 }
 
 type Hear = Rc<dyn Fn(SnapOut)>;
@@ -234,6 +237,10 @@ struct OverlayState {
     /// Ảnh vùng đã cắt trước khi vẽ chú thích (tạo đúng một lần khi vào `Phase::Editing`).
     base_crop: Option<Arc<Bitmap>>,
     inspection: Option<Inspection>,
+    /// What a recording includes. Missing for a picture from the history.
+    extras: Option<Extras>,
+    /// A video of the area instead of a picture.
+    video: bool,
     editor: Editor,
     drawing: bool,
     hovered_cmd: Option<ToolbarCmd>,
@@ -293,6 +300,8 @@ impl SnapOverlay {
         windows: Vec<WindowBox>,
         ink: Rc<Ink>,
         accent: Color,
+        extras: Extras,
+        video: bool,
         on_done: impl Fn(SnapOut) + 'static,
     ) -> windows::core::Result<Self> {
         let monitors = shots.iter().map(|s| s.info.clone()).collect();
@@ -302,7 +311,7 @@ impl SnapOverlay {
         if unsafe { GetCursorPos(&mut pt) }.is_ok() {
             sel.pointer_move(pt.x, pt.y);
         }
-        Self::open_with(shots, sel, None, ink, accent, true, on_done)
+        Self::open_with(shots, sel, None, ink, accent, true, Some(extras), video, on_done)
     }
 
     /// Khởi tạo phiên chụp đầy đủ bộ nhớ và cửa sổ nhưng không hiện/cướp focus (dùng cho test đo bộ nhớ).
@@ -311,11 +320,13 @@ impl SnapOverlay {
         windows: Vec<WindowBox>,
         ink: Rc<Ink>,
         accent: Color,
+        extras: Extras,
+        video: bool,
         on_done: impl Fn(SnapOut) + 'static,
     ) -> windows::core::Result<Self> {
         let monitors = shots.iter().map(|s| s.info.clone()).collect();
         let sel = SelectionState::new(monitors, windows);
-        Self::open_with(shots, sel, None, ink, accent, false, on_done)
+        Self::open_with(shots, sel, None, ink, accent, false, Some(extras), video, on_done)
     }
 
     /// Mở lại một ảnh đã chụp (từ pill hoặc thẻ lịch sử) ngay trong chế độ vẽ chú thích.
@@ -344,9 +355,10 @@ impl SnapOverlay {
         let mut sel = SelectionState::new(vec![monitor], vec![]);
         sel.phase = Phase::Editing;
         sel.region = Some(region);
-        Self::open_with(shots, sel, Some(bitmap), ink, accent, true, on_done)
+        Self::open_with(shots, sel, Some(bitmap), ink, accent, true, None, false, on_done)
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn open_with(
         shots: Vec<MonitorShot>,
         sel: SelectionState,
@@ -354,6 +366,8 @@ impl SnapOverlay {
         ink: Rc<Ink>,
         accent: Color,
         visible: bool,
+        extras: Option<Extras>,
+        video: bool,
         on_done: impl Fn(SnapOut) + 'static,
     ) -> windows::core::Result<Self> {
         static CLASS: Once = Once::new();
@@ -400,6 +414,8 @@ impl SnapOverlay {
                 sel,
                 base_crop: base_crop.map(Arc::new),
                 inspection: None,
+                extras,
+                video,
                 editor: Editor::default(),
                 drawing: false,
                 hovered_cmd: None,
@@ -470,13 +486,18 @@ fn paint_overlay(hwnd: HWND) {
                 let Some(region) = st.sel.region else { return };
                 let Some(base) = &st.base_crop else { return };
                 let rendered;
-                let annotated = if st.inspection.is_some() {
+                let annotated = if st.inspection.is_some() || st.video {
                     base.as_ref()
                 } else {
                     rendered = snap_view::render_export(base, &st.editor, &st.ink);
                     &rendered
                 };
                 let tb_mon = st.toolbar_monitor_index();
+                let bar = match (&st.inspection, st.extras) {
+                    (Some(s), _) => Bar::Scan(&s.scan, s.notice),
+                    (_, Some(extras)) if st.video => Bar::Video(extras),
+                    (_, extras) => Bar::Draw { record: extras.is_some() },
+                };
                 st.toolbar_hit = None;
                 for (idx, shot) in st.shots.iter().enumerate() {
                     let mr = shot.info.rect;
@@ -491,7 +512,7 @@ fn paint_overlay(hwnd: HWND) {
                         mr,
                         shot.info.scale.max(1.0),
                         idx == tb_mon,
-                        st.inspection.as_ref().map(|s| (&s.scan, s.notice)),
+                        bar,
                     );
                     if hit.is_some() {
                         st.toolbar_hit = hit;
@@ -508,6 +529,7 @@ fn paint_overlay(hwnd: HWND) {
                         st.accent,
                         mr,
                         shot.info.scale.max(1.0),
+                        st.video,
                     );
                     blit_bitmap(hdc, mr.x - bounds.x, mr.y - bounds.y, &bmp);
                 }
@@ -651,6 +673,24 @@ fn run_toolbar_cmd(cmd: ToolbarCmd) {
             }
             ToolbarCmd::Pin => st.export_bitmap().map(|(bitmap, region)| Next::Finish(SnapOut::Pin { bitmap, region })),
             ToolbarCmd::Cancel => Some(Next::Finish(SnapOut::Cancel)),
+            ToolbarCmd::Video => {
+                st.editor.commit_text();
+                st.video = !st.video && st.extras.is_some();
+                st.toolbar_hit = None;
+                st.hovered_cmd = None;
+                Some(Next::Repaint(st.hwnd))
+            }
+            ToolbarCmd::Sound | ToolbarCmd::Microphone | ToolbarCmd::Pointer => {
+                let extras = st.extras.as_mut()?;
+                let value = match cmd {
+                    ToolbarCmd::Sound => &mut extras.sound,
+                    ToolbarCmd::Microphone => &mut extras.microphone,
+                    _ => &mut extras.pointer,
+                };
+                *value = !*value;
+                Some(Next::Repaint(st.hwnd))
+            }
+            ToolbarCmd::Record => Some(Next::Finish(SnapOut::Record(st.sel.region?, st.extras?))),
         }
     });
     match next {
@@ -727,7 +767,7 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
                     IDC_HAND
                 } else if let Some(scan) = &st.inspection {
                     if matches!(scan.scan, Scan::Text { .. }) { IDC_IBEAM } else { IDC_ARROW }
-                } else if st.sel.phase == Phase::Editing && st.editor.tool == ToolKind::Text {
+                } else if st.sel.phase == Phase::Editing && st.editor.tool == ToolKind::Text && !st.video {
                     IDC_IBEAM
                 } else {
                     IDC_CROSS
@@ -794,6 +834,15 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
                     && tb.contains(vx, vy)
                 {
                     return tb.hit_at(vx, vy).map(Action::Toolbar);
+                }
+                if st.video {
+                    // Nothing is drawn on a video, so another drag chooses another area.
+                    st.sel.phase = Phase::Selecting;
+                    st.sel.region = None;
+                    st.base_crop = None;
+                    st.toolbar_hit = None;
+                    st.sel.pointer_down(vx, vy);
+                    return Some(Action::CaptureAndPaint(st.hwnd));
                 }
                 if let Some(r) = st.sel.region
                     && pilune_core::snap::rect_contains(r, vx, vy)
@@ -947,6 +996,11 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
                         repaint(h);
                     }
                 }
+                return LRESULT(0);
+            }
+
+            if ACTIVE.with_borrow(|s| s.as_ref().is_some_and(|st| st.video)) {
+                if vk == VK_RETURN.0 { run_toolbar_cmd(ToolbarCmd::Record); }
                 return LRESULT(0);
             }
 

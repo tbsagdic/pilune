@@ -230,6 +230,13 @@ pub static ROWS: &[Row] = &[
     Row { tab: Tab::Desktop, title: || crate::t!("Đặt trên màn hình nền", "Put on desktop"), terms: &["Đặt trên màn hình nền", "Put on desktop", "gallery", "kính mờ", "frosted glass", "liquid glass", "tuỳ chỉnh tiện ích", "customize widgets", "tilt", "nghiêng"], advanced: false }, // 221
     Row { tab: Tab::Privacy, title: || crate::t!("Ẩn Pilune khi chia sẻ màn hình", "Hide Pilune when sharing your screen"), terms: &["recording", "screenshots", "chia sẻ màn hình", "ghi màn hình"], advanced: false },
     Row { tab: Tab::Displays, title: || crate::t!("Góc màn hình", "Screen corners"), terms: &["Góc màn hình", "Screen corners", "hot corners"], advanced: false },
+    Row { tab: Tab::Capture, title: || crate::t!("Khung hình mỗi giây", "Frames per second"), terms: &["Khung hình mỗi giây", "Frames per second", "Quay màn hình", "Screen recording", "record screen", "fps", "video"], advanced: false }, // 224
+    Row { tab: Tab::Capture, title: || crate::t!("Quay cả âm thanh máy", "Record PC sound"), terms: &["Quay cả âm thanh máy", "Record PC sound", "system audio"], advanced: false }, // 225
+    Row { tab: Tab::Capture, title: || crate::t!("Quay cả micro", "Record microphone"), terms: &["Quay cả micro", "Record microphone", "voice"], advanced: false }, // 226
+    Row { tab: Tab::Capture, title: || crate::t!("Hiện con trỏ trong video", "Show the pointer in videos"), terms: &["Hiện con trỏ trong video", "Show the pointer in videos", "cursor", "mouse"], advanced: false }, // 227
+    Row { tab: Tab::Capture, title: || crate::t!("Đếm ngược 3 giây", "Count down 3 seconds"), terms: &["Đếm ngược 3 giây", "Count down 3 seconds", "countdown"], advanced: false }, // 228
+    Row { tab: Tab::Capture, title: || crate::t!("Phím tắt quay màn hình", "Recording shortcut"), terms: &["Phím tắt quay màn hình", "Recording shortcut"], advanced: false }, // 229
+    Row { tab: Tab::Capture, title: || crate::t!("Thư mục lưu video", "Video folder"), terms: &["Thư mục lưu video", "Video folder", "Videos\\Pilune"], advanced: false }, // 230
 ];
 pub fn row(id: usize) -> &'static Row { &ROWS[id-1] }
 

@@ -201,6 +201,7 @@ In **Settings → Start and search**, enable **Open Start from its taskbar butto
 - Get text from the image with Windows OCR, or select individual words and lines right on the capture. Scan QR codes to copy their contents or open validated `http`/`https` links. Name the file from its content, if you turn that on.
 - HDR screens are captured with natural brightness.
 - History of the last 20. Resize or convert to JPEG or PNG, without GPS metadata.
+- **Screen recording:** pick an area, a window or a whole display and choose **Record**. Include the sound of the PC, your microphone and the pointer as you like. The pill shows the time, pauses and stops, and you can drag the finished MP4 straight from it. It records 30 or 60 frames per second with the video encoder of your graphics card.
 
 #### Files and downloads
 

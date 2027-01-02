@@ -38,6 +38,7 @@ pub struct Config {
     pub keys: KeysConfig,
     pub touchpad: crate::touchpad::Bindings,
     pub screenshot: SnapConfig,
+    pub record: RecordConfig,
     pub chat: ChatConfig,
     pub tray: TrayConfig,
     pub cleanup: crate::sweep::Config,
@@ -1793,6 +1794,37 @@ pub struct SnapConfig {
     pub folder: String,
 }
 
+/// Screen recording.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct RecordConfig {
+    /// 30 or 60 pictures a second.
+    pub fps: u32,
+    /// What the PC plays.
+    pub sound: bool,
+    pub microphone: bool,
+    /// Show the pointer in the video.
+    pub pointer: bool,
+    /// Three seconds to get ready.
+    pub countdown: bool,
+    /// Starts and ends a recording. Empty is off.
+    pub shortcut: String,
+    /// Empty is Videos\\Pilune.
+    pub folder: String,
+}
+
+impl RecordConfig {
+    pub fn extras(&self) -> crate::record::Extras {
+        crate::record::Extras { sound: self.sound, microphone: self.microphone, pointer: self.pointer }
+    }
+}
+
+impl Default for RecordConfig {
+    fn default() -> Self {
+        Self { fps: 30, sound: true, microphone: false, pointer: true, countdown: true, shortcut: String::new(), folder: String::new() }
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct TrayConfig {
@@ -2435,6 +2467,21 @@ shortcut = \"\"
 # Where screenshots go. Empty is Pictures\\Pilune.
 folder = \"\"
 
+[record]
+# 30 or 60 pictures a second.
+fps = 30
+# What the PC plays, and your microphone.
+sound = true
+microphone = false
+# Show the pointer in the video.
+pointer = true
+# Three seconds to get ready.
+countdown = true
+# Starts and ends a recording, for example \"Ctrl+Shift+R\". Empty is off.
+shortcut = \"\"
+# Where videos go. Empty is Videos\\Pilune.
+folder = \"\"
+
 [tray]
 # Icons hidden from the tray panel too. Show them again in Apps.
 hidden = []
@@ -2549,6 +2596,7 @@ pub fn parse(text: &str) -> Result<Config, String> {
     cfg.start.alt_tab_size = cfg.start.alt_tab_size.clamp(60, 160);
     cfg.start.alt_tab_dim = cfg.start.alt_tab_dim.clamp(0, 60);
     cfg.bar.width = cfg.bar.width.clamp(40, 64);
+    if !matches!(cfg.record.fps, 30 | 60) { cfg.record.fps = 30; }
     cfg.bar.height = cfg.bar.height.clamp(30, 50);
     cfg.bar.background_opacity = cfg.bar.background_opacity.min(100);
     cfg.appearance.dark_from = cfg.appearance.dark_from.min(23);
@@ -2860,7 +2908,7 @@ pub fn export_portable(text: &str) -> Result<ExportReport, String> {
         stripped.push(crate::t!("lịch đã nối ([calendar].sources)", "linked calendars ([calendar].sources)").into());
     }
 
-    for (section, name) in [("wallpaper", crate::t!("hình nền", "wallpapers")), ("screenshot", crate::t!("ảnh chụp", "screenshots")), ("downloads", crate::t!("file tải xuống", "downloads"))] {
+    for (section, name) in [("wallpaper", crate::t!("hình nền", "wallpapers")), ("screenshot", crate::t!("ảnh chụp", "screenshots")), ("record", crate::t!("video quay màn hình", "screen recordings")), ("downloads", crate::t!("file tải xuống", "downloads"))] {
         if let Some(t) = doc.get_mut(section).and_then(as_table)
             && t.get("folder").and_then(|i| i.as_str()).is_some_and(|s| !s.trim().is_empty())
         {
@@ -3179,6 +3227,16 @@ height = 38
         assert!(DEFAULT.contains("[keys]"));
         let partial = parse("[keys]\nwin_a = false\nvolume = false\n").unwrap();
         assert!(!partial.keys.win_a && partial.keys.win_b && !partial.keys.volume);
+    }
+
+    #[test]
+    fn recording_settings_have_defaults_and_odd_values_are_put_right() {
+        let c = parse(DEFAULT).unwrap().record;
+        assert_eq!(c, RecordConfig::default());
+        assert_eq!(parse("").unwrap().record, c);
+        assert!(c.sound && !c.microphone, "the microphone needs a choice");
+        assert_eq!(parse("[record]\nfps = 60").unwrap().record.fps, 60);
+        assert_eq!(parse("[record]\nfps = 1000").unwrap().record.fps, 30);
     }
 
     #[test]

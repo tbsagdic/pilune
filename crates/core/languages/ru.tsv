@@ -352,7 +352,6 @@ Customize style, size and display scope of the Alt+Tab window switcher	Вид, �
 Keyboard shortcuts	Сочетания клавиш
 Toggle global shortcuts for Pilune panels and block Win key in games	Общие сочетания для окон Pilune и отключение клавиши Win в играх
 Screenshots	Снимки экрана
-Choose capture tool, Print Screen behavior, shortcut and save folder	Инструмент, клавиша Print Screen, сочетание и папка
 Quick terminal	Быстрый терминал
 Configure shortcut, shell, font and height for the drop-down Terminal	Сочетание, оболочка, шрифт и высота выпадающего терминала
 Clock and world time	Часы и мировое время
@@ -4019,3 +4018,37 @@ Test speed	Измерить скорость
 Test again	Измерить снова
 Cannot reach {host}	Не удалось подключиться к {host}
 The server refused the test for now ({status})	Сервер пока отклонил тест ({status})
+Could not record this display	Не удалось записать этот экран
+No PC sound. Still recording	Нет звука ПК. Запись продолжается
+No microphone. Still recording	Нет микрофона. Запись продолжается
+The display changed or the disk is almost full. Recording stopped	Экран изменился или диск почти заполнен. Запись остановлена
+Recording saved 	Запись сохранена 
+Click to play, drag to another app	Нажмите для просмотра или перетащите в другое приложение
+Recording in	Запись через
+Recording paused	Запись на паузе
+Recording	Идёт запись
+Resume recording	Продолжить запись
+Stop and save	Остановить и сохранить
+Screen recording	Запись экрана
+60 is smoother for games and makes larger files	60 плавнее в играх, но файлы больше
+Default: Videos\\Pilune	По умолчанию: Видео\\Pilune
+Drag to select the area to record	Выделите область для записи
+Start recording	Начать запись
+PC sound	Звук ПК
+Microphone	Микрофон
+Pointer	Указатель
+screen recordings	записи экрана
+Recording cancelled	Запись отменена
+Record screen	Записать экран
+Screenshots and recording	Снимки и запись экрана
+Choose the capture tool, shortcuts, sound in recordings and save folders	Инструмент захвата, сочетания клавиш, звук в записях и папки
+Frames per second	Кадров в секунду
+Record PC sound	Записывать звук ПК
+Record microphone	Записывать микрофон
+Show the pointer in videos	Показывать указатель в видео
+Count down 3 seconds	Обратный отсчёт 3 секунды
+Recording shortcut	Сочетание клавиш для записи
+Video folder	Папка для видео
+Not enough free space to record	Недостаточно места для записи
+Cannot write to the video folder	Нет доступа на запись в папку для видео
+Record [screen]	Запись

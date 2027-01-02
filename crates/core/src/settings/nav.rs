@@ -282,11 +282,12 @@ impl Tab {
         },
         Capture {
             category: Category::Windows, area: Area::Screen, icon: "i-windows11",
-            name: || crate::t!("Chụp màn hình", "Screenshots"),
-            about: || crate::t!("Chọn công cụ chụp, phím Print Screen, phím tắt riêng và thư mục lưu ảnh", "Choose capture tool, Print Screen behavior, shortcut and save folder"),
+            name: || crate::t!("Chụp và quay màn hình", "Screenshots and recording"),
+            about: || crate::t!("Chọn công cụ chụp, phím tắt, âm thanh khi quay và thư mục lưu", "Choose the capture tool, shortcuts, sound in recordings and save folders"),
             parent: None, related: &[42],
             @fields
             screenshot { auto_name, folder, include_settings, print_screen, shortcut, tool }
+            record { countdown, folder, fps, microphone, pointer, shortcut, sound }
         },
         Terminal {
             category: Category::Windows, area: Area::Windows, icon: "i-windows11",

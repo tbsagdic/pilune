@@ -66,6 +66,8 @@ pub fn run(what: Sys) -> Result<()> {
         Sys::Sleep => return sleep(),
         Sys::Hibernate | Sys::SignOut | Sys::Restart | Sys::ShutDown => return power_action(what),
         Sys::Screenshot => "ms-screenclip:",
+        // Pilune does this itself.
+        Sys::Record => return Ok(()),
         Sys::Clipboard => return clipboard(),
         Sys::Settings => "ms-settings:",
         Sys::Discord => "discord://",

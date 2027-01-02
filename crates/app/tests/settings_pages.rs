@@ -45,7 +45,8 @@ fn common_queries_land_on_the_right_control() {
 fn original_literal_config_keys_remain_in_the_settings_view() {
     let before = "
         updates auto
-        screenshot tool shortcut print_screen folder auto_name
+        screenshot tool print_screen folder auto_name
+        record fps sound microphone pointer countdown folder
         dev_ports extra
         dock middle_click_closes labels magnify split_windows previews
         cleanup ignored project_days
@@ -85,6 +86,8 @@ fn original_literal_config_keys_remain_in_the_settings_view() {
         .collect();
     // One button writes `hidden_screens` and `other_screens` together.
     assert!(source.contains("Do::BarScreens("));
+    // One function draws the shortcuts of screenshots and of recordings.
+    for section in [r#""screenshot",&ch.shortcut"#, r#""record",&r.shortcut"#] { assert!(source.contains(section)); }
     for line in before.trim().lines() {
         let mut words = line.split_whitespace();
         let section = words.next().unwrap();

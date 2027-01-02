@@ -211,6 +211,7 @@ pub enum Event {
     Chat(crate::ask::Update),
     Mcp(u64, crate::settings::McpData),
     Snap(snap::SnapEvent),
+    Record(crate::record::Heard),
     Discord(crate::discord::Update),
     /// WinEvent MOVESIZESTART: shell should start move sampling (~30 ms).
     DrawerMoveBegin { window: crate::data::WindowId },
@@ -411,6 +412,8 @@ pub enum Hot {
     LockKey { num: bool, on: bool },
     /// Phím Print Screen hoặc phím chụp người dùng đặt.
     Snap,
+    /// Chooses what to record, or ends the recording.
+    Record,
     Chat,
     /// Go to one of Pilune's own workspaces, counted from 0.
     Workspace(usize),
@@ -492,6 +495,8 @@ pub enum Sys {
     Restart,
     ShutDown,
     Screenshot,
+    /// Record the screen with Pilune.
+    Record,
     /// Kho tạm của Windows, như `Win+V`.
     Clipboard,
     Settings,
@@ -761,6 +766,7 @@ pub enum Action {
     Layout(crate::layout::Do),
     Chat(crate::ask::Do),
     Snap(snap::Do),
+    Record(crate::record::Do),
 
     Set(Set),
     Awake(Awake),
@@ -1001,6 +1007,7 @@ pub enum Effect {
     Chat(Option<crate::ask::Request>),
     Prompt,
     Snap(snap::Ask),
+    Record(crate::record::Ask),
     /// Mở thư mục chứa file và chọn sẵn file đó.
     RevealFile(String),
     FetchLyrics(TrackKey),

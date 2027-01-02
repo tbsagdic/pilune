@@ -200,6 +200,7 @@ Trong **Cài đặt → Start và tìm kiếm**, chọn **Mở Start từ nút t
 - Mũi tên, khung, bút, chữ, số thứ tự, làm mờ ô vuông và bút dạ quang, có hoàn tác và làm lại.
 - Lấy chữ trong ảnh bằng OCR của Windows, hoặc chọn từng từ/dòng ngay trên ảnh chụp. Quét mã QR để chép nội dung hoặc mở liên kết `http`/`https` đã kiểm tra. Có thể bật đặt tên file theo nội dung.
 - Chụp màn hình HDR vẫn giữ độ sáng tự nhiên.
+- **Quay màn hình:** chọn một vùng, một cửa sổ hoặc cả màn hình rồi bấm **Quay**. Bật tắt tiếng máy, micro và con trỏ tuỳ ý. Pill hiện thời gian, có nút tạm dừng và dừng, quay xong thì kéo thẳng file MP4 từ pill. Quay 30 hoặc 60 khung hình mỗi giây bằng bộ mã hoá video của card đồ hoạ.
 - Lịch sử 20 ảnh gần nhất. Thu nhỏ hoặc đổi sang JPEG, PNG, không kèm dữ liệu GPS.
 
 #### File và tải xuống

@@ -520,7 +520,6 @@ Choose a location for weather, air and sun data.	Hava durumu, hava kalitesi ve g
 Choose a mail service	Bir posta servisi seç
 Choose apps and websites to block in Settings → Apps.	Engellenecek uygulama ve siteleri Ayarlar → Uygulamalar'dan seç.
 Choose areas	Alanları seç
-Choose capture tool, Print Screen behavior, shortcut and save folder	Yakalama aracını, Print Screen davranışını, kısayolu ve kayıt klasörünü seç
 Choose corner status icons and restore hidden tray icons	Köşedeki durum simgelerini seç ve gizlenen tepsi simgelerini geri getir
 Choose file	Dosya seç
 Choose floating Pill or Notch, position, how the panel opens and clipboard	Yüzen kapsül veya çentik görünümünü, konumu, panel açılışını ve panoyu seç
@@ -4019,3 +4018,37 @@ Test speed	Hızı ölç
 Test again	Yeniden ölç
 Cannot reach {host}	{host} adresine ulaşılamıyor
 The server refused the test for now ({status})	Sunucu testi şimdilik reddetti ({status})
+Could not record this display	Bu ekran kaydedilemedi
+No PC sound. Still recording	PC sesi yok. Kayıt sürüyor
+No microphone. Still recording	Mikrofon yok. Kayıt sürüyor
+The display changed or the disk is almost full. Recording stopped	Ekran değişti veya disk neredeyse dolu. Kayıt durdu
+Recording saved 	Kayıt kaydedildi 
+Click to play, drag to another app	Oynatmak için tıklayın, başka uygulamaya sürükleyin
+Recording in	Kayda kalan
+Recording paused	Kayıt duraklatıldı
+Recording	Kaydediliyor
+Resume recording	Kayda devam et
+Stop and save	Durdur ve kaydet
+Screen recording	Ekran kaydı
+60 is smoother for games and makes larger files	60 oyunlarda daha akıcıdır, dosyalar büyür
+Default: Videos\\Pilune	Varsayılan: Videolar\\Pilune
+Drag to select the area to record	Kaydedilecek alanı sürükleyerek seçin
+Start recording	Kaydı başlat
+PC sound	PC sesi
+Microphone	Mikrofon
+Pointer	İmleç
+screen recordings	ekran kayıtları
+Recording cancelled	Kayıt iptal edildi
+Record screen	Ekranı kaydet
+Screenshots and recording	Ekran görüntüsü ve kayıt
+Choose the capture tool, shortcuts, sound in recordings and save folders	Yakalama aracını, kısayolları, kayıt sesini ve klasörleri seçin
+Frames per second	Saniyedeki kare sayısı
+Record PC sound	PC sesini kaydet
+Record microphone	Mikrofonu kaydet
+Show the pointer in videos	Videolarda imleci göster
+Count down 3 seconds	3 saniye geri say
+Recording shortcut	Kayıt kısayolu
+Video folder	Video klasörü
+Not enough free space to record	Kayıt için yeterli boş alan yok
+Cannot write to the video folder	Video klasörüne yazılamıyor
+Record [screen]	Kaydet

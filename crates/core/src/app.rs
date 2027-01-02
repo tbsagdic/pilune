@@ -93,6 +93,10 @@ pub enum Pill {
     /// 5. Đã chép ảnh chụp màn hình. Bấm để mở lại phần vẽ từ bản lịch sử.
     Converted(String),
     SnapCopied(crate::snap::CopiedShot),
+    /// A screen recording counts down, runs or is paused.
+    Recording,
+    /// Its file is ready. Click to play it, or drag it out.
+    Recorded(DownloadDone),
     /// Đang tải file từ trình duyệt. Đứng sau tin quan trọng hơn, trước nhạc trong 5 giây đầu rồi nhường nhạc.
     Download(Vec<ActiveDownload>),
     /// Đang kéo file từ Explorer tới pill.
@@ -117,6 +121,8 @@ impl Pill {
                 | Pill::DownloadDone(_)
                 | Pill::Converted(_)
                 | Pill::SnapCopied(_)
+                | Pill::Recording
+                | Pill::Recorded(_)
         )
     }
 
@@ -423,6 +429,7 @@ pub struct App {
     /// Lời bài hát đang đệm trong RAM.
     pub lyrics: LyricsState,
     pub music_timer: crate::music_timer::MusicTimer,
+    pub record: crate::record::State,
     pub drawer: crate::drawer::State,
     /// Trạng thái bìa album động đang đệm trong RAM.
     pub artwork: ArtworkState,
@@ -690,6 +697,7 @@ impl App {
             layout: Default::default(),
             lyrics: LyricsState::default(),
             music_timer: Default::default(),
+            record: Default::default(),
             drawer: crate::drawer::State::default(),
             artwork: ArtworkState::default(),
             discord: Default::default(),
@@ -817,6 +825,7 @@ impl App {
             Msg::Event(Event::Suspended(on)) => {
                 self.state.suspended = true;
                 self.advance_timers(now, &mut fx);
+                if on { self.record_sleep(now, &mut fx); }
                 self.state.suspended = on;
             }
             Msg::Event(Event::Away(true)) => {
@@ -1062,9 +1071,9 @@ impl App {
                 .map(|at| (active_dl.as_slice(), at));
             self.state.pill.resolve(
                 now,
-                self.state.power_timer.map(|(plan, total)| Pill::PowerTimer {
+                self.record.is_on().then_some(Pill::Recording).or_else(|| self.state.power_timer.map(|(plan, total)| Pill::PowerTimer {
                     plan, total, warning: plan.at - self.unix() <= 60,
-                }),
+                })),
                 self.saved.timer.as_ref(),
                 crate::widget::days::pill_event(self),
                 dl,
@@ -1603,6 +1612,7 @@ impl App {
         self.coding_tick(now, fx);
         self.widgets_tick(now, fx);
         self.music_timer_tick(now, fx);
+        self.record_tick(now, fx);
         self.procs.tick(now);
         if let Some(tm) = &mut self.taskmgr {
             tm.tick(now);
@@ -1810,6 +1820,7 @@ impl App {
             self.sweep.expires,
             self.widgets_wake(now),
             self.music_timer_wake(now),
+            self.record_wake(now),
             self.procs.next_wake(),
             self.taskmgr.as_ref().and_then(|tm| tm.next_wake()),
         ]
@@ -2515,6 +2526,7 @@ impl App {
             | Event::DrawerDockedFullscreen { .. } => self.drawer_on_event(ev, fx),
             Event::Settings(data) => fx.extend(crate::settings::event(self, data)),
             Event::Snap(ev) => self.on_snap_event(now, ev, fx),
+            Event::Record(heard) => self.record_heard(now, heard, fx),
             Event::Copied(code, true) => {
                 let shown = self.state.pill.code() == Some(code.as_str());
                 if shown {
@@ -3151,8 +3163,8 @@ impl App {
             }
             Action::BarShow => (self.state.bar_near, self.bar_up) = (Some(mon), Some(mon)),
             Action::RevealDownload | Action::DismissDownload => {
-                if !matches!(self.pill, Pill::DownloadDone(_)) || !self.pill_visible_on(mon) { return; }
-                let Some(News::DownloadDone(done)) = self.state.pill.take_active() else { return };
+                if !matches!(self.pill, Pill::DownloadDone(_) | Pill::Recorded(_)) || !self.pill_visible_on(mon) { return; }
+                let Some(News::DownloadDone(done) | News::Recorded(done)) = self.state.pill.take_active() else { return };
                 if matches!(action, Action::RevealDownload) { fx.push(Effect::RevealFile(done.path)); }
             }
             Action::CancelPowerTimer => {
@@ -3179,7 +3191,7 @@ impl App {
                 let retry = matches!(&self.pill, Pill::Said(s)
                     if copy_failed(|vi, en| s == vi || s == en || s == crate::lang::label(vi, en)))
                     && self.state.pill.code().is_some();
-                if !self.panel_open() && (self.pill.is_news() || retry) && !matches!(self.pill, Pill::PowerTimer { .. }) && self.pill_visible_on(mon) {
+                if !self.panel_open() && (self.pill.is_news() || retry) && !matches!(self.pill, Pill::PowerTimer { .. } | Pill::Recording) && self.pill_visible_on(mon) {
                     // Mã còn trên pill tới khi chép xong, để bấm lại được nếu app khác đang giữ clipboard.
                     if let Some(code) = self.state.pill.code() {
                         fx.push(Effect::CopyText(code.into()));
@@ -3224,6 +3236,7 @@ impl App {
                                 self.set_open(Some(Open{monitor:mon,place:Place::Card(Card::Widget("calendar")),held:true}),fx);
                             }
                             News::Converted(_,path) => fx.push(Effect::RevealFile(path)),
+                            News::Recorded(file) => fx.push(Effect::OpenFile(file.path)),
                             News::SnapCopied(crate::snap::CopiedShot::Clip(..)) => {
                                 self.set_open(Some(Open { monitor: mon, place: Place::Panel(Page::Clips), held: true }), fx);
                             }
@@ -3805,6 +3818,7 @@ impl App {
                 self.set_open(None, fx);
                 fx.push(Effect::Snap(crate::snap::Ask::Start));
             }
+            Action::Hot(Hot::Record) => self.record_do(now, crate::record::Do::Toggle, fx),
             Action::Hot(Hot::TaskManager) => {
                 self.taskmgr_open(mon, None, fx);
             }
@@ -3946,6 +3960,7 @@ impl App {
                     fx.push(Effect::AppMedia(id.clone(), key));
                 }
             }
+            Action::Record(what) => self.record_do(now, what, fx),
             Action::MusicTimer(what) => self.set_music_timer(now, what),
             Action::Media(key) => {
                 fx.push(Effect::Media(key));

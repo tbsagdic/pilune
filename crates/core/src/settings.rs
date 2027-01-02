@@ -60,6 +60,7 @@ pub enum Tab {
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ShortcutRecording {
+    pub section: &'static str,
     modifiers: Vec<u16>,
     main: Option<(u16, String)>,
     invalid: bool,
@@ -417,7 +418,8 @@ pub enum Do {
     PreviewGlaze,
     FinishGlaze(bool),
     ReleaseNotes(bool),
-    RecordShortcut,
+    /// For this section of the config file.
+    RecordShortcut(&'static str),
     ShortcutKey { vk: u16, down: bool },
     CancelShortcut,
     McpRetry,
@@ -1072,10 +1074,10 @@ impl App {
                     cli_setup_maybe_check(self, self.config.chat.provider, fx);
                 }
             }
-            Do::RecordShortcut => {
+            Do::RecordShortcut(section) => {
                 if let Some(s) = &mut self.settings && s.tab == Tab::Capture {
                     s.editing = None;
-                    s.recording = Some(ShortcutRecording::default());
+                    s.recording = Some(ShortcutRecording { section, ..Default::default() });
                 }
             }
             Do::CancelShortcut => {}
@@ -1085,8 +1087,9 @@ impl App {
                 if vk == 0x1B {
                     s.recording = None;
                 } else if let Some(chord) = keys.key(vk, down) {
+                    let section = keys.section;
                     s.recording = None;
-                    self.settings_do(mon, Do::Put("screenshot".into(), "shortcut".into(), Value::Text(chord)), fx);
+                    self.settings_do(mon, Do::Put(section.into(), "shortcut".into(), Value::Text(chord)), fx);
                 }
             }
             Do::Close => self.settings = None,
@@ -2468,6 +2471,7 @@ impl App {
                     ("chat", "address") => c.chat.address.clone(),
                     ("screenshot", "shortcut") => c.screenshot.shortcut.clone(),
                     ("screenshot", "folder") => c.screenshot.folder.clone(),
+                    ("record", "folder") => c.record.folder.clone(),
                     ("downloads", "folder") => c.downloads.folder.clone(),
                     _ => {
                         let id = section.strip_prefix("plugin.").unwrap_or_default();
@@ -2943,7 +2947,7 @@ mod tests {
         run(&mut app, Do::Open(Tab::Capture));
         let key = |vk, down| Do::ShortcutKey { vk, down };
         for modifiers_first in [true, false] {
-            run(&mut app, Do::RecordShortcut);
+            run(&mut app, Do::RecordShortcut("screenshot"));
             for vk in [0x5B, 0xA0, 0x53, 0x53] {
                 assert!(run(&mut app, key(vk, true)).is_empty());
             }
@@ -2955,7 +2959,7 @@ mod tests {
             assert_eq!(crate::config::parse(&saved).unwrap().screenshot.shortcut, "Win+Shift+S");
             assert!(run(&mut app, key(0xA0, false)).is_empty());
         }
-        run(&mut app, Do::RecordShortcut);
+        run(&mut app, Do::RecordShortcut("screenshot"));
         for (vk, down) in [(0x53, true), (0x53, false), (0x5B, true), (0x20, true), (0x20, false), (0x5B, false)] {
             assert!(run(&mut app, key(vk, down)).is_empty());
         }
@@ -2963,11 +2967,17 @@ mod tests {
         assert!(run(&mut app, key(0x1B, true)).is_empty());
         assert!(run(&mut app, key(0x71, false)).is_empty());
         assert!(app.settings.as_ref().unwrap().recording.is_none());
-        run(&mut app, Do::RecordShortcut);
+        run(&mut app, Do::RecordShortcut("screenshot"));
         let fx = run(&mut app, Do::Put("screenshot".into(), "shortcut".into(), Value::Text(String::new())));
         let [Effect::EditConfig(edit)] = fx.as_slice() else { panic!("{fx:?}") };
         let saved = crate::config::edit("[screenshot]\nshortcut='F2'", edit).unwrap();
         assert!(crate::config::parse(&saved).unwrap().screenshot.shortcut.is_empty());
+        run(&mut app, Do::RecordShortcut("record"));
+        run(&mut app, key(0x78, true));
+        let fx = run(&mut app, key(0x78, false));
+        let [Effect::EditConfig(edit)] = fx.as_slice() else { panic!("{fx:?}") };
+        let saved = crate::config::parse(&crate::config::edit("", edit).unwrap()).unwrap();
+        assert_eq!((saved.record.shortcut.as_str(), saved.screenshot.shortcut.as_str()), ("F9", ""));
         assert!(app.settings.unwrap().recording.is_none());
     }
 

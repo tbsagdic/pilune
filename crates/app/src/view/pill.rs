@@ -241,7 +241,9 @@ fn pill_content(cx: &Cx) -> Node<Action> {
         Pill::Calendar(ev) => ("calendar", pill_calendar(cx, ev, show_wait, h), None, None),
         Pill::Headset(headset) => ("headset", pill_headset(cx, headset, h), None, None),
         Pill::Download(list) => ("download", pill_download(cx, list, show_wait, max_w, h), None, None),
-        Pill::DownloadDone(done) => ("download-done", pill_download_done(cx, done, show_wait, max_w, h), None, None),
+        Pill::DownloadDone(done) => ("download-done", pill_download_done(cx, done, t!("Đã tải xong ", "Downloaded "), show_wait, max_w, h), None, None),
+        Pill::Recorded(file) => ("recorded", pill_download_done(cx, file, t!("Đã lưu video ", "Recording saved "), show_wait, max_w, h), None, None),
+        Pill::Recording => ("recording", pill_recording(cx, show_wait, h), None, None),
         Pill::Converted(label) => ("converted",row([text(label.clone(),14.,600),icon("f-folder-open",16.),text(t!("Mở thư mục","Open folder"),13.,500)]).gap(8.).h(Len::Px(h)).pad(14.,0.,20.,0.),None,None),
         Pill::SnapCopied(shot) => ("snap-copied", pill_snap_copied(shot.thumb(), show_wait, h), None, None),
         Pill::DropFile => ("drop-file", pill_drop(cx, h), Some(DROP_PILL_W), None),
@@ -308,6 +310,7 @@ fn pill_content(cx: &Cx) -> Node<Action> {
     }
     let body = body.button("Pill", Action::PillClick).on(Gesture::Right, Action::Open(Place::Menu(Menu::Pill)));
     match pill {
+        Pill::Recorded(file) => body.drag_file(&file.path).tip(t!("Bấm để xem, kéo để đưa vào app khác", "Click to play, drag to another app")),
         Pill::SnapCopied(CopiedShot::History(path, _)) => body.drag_file(path).tip(t!("Bấm để vẽ lại", "Click to redraw")),
         Pill::SnapCopied(CopiedShot::Clip(id, _)) => super::coding::drag_clip(body, *id).tip(t!("Kho tạm", "Clipboard")),
         _ => body,
@@ -979,9 +982,8 @@ pub(super) fn pill_download(cx: &Cx, list: &[ActiveDownload], show_wait: bool, m
     .gap(9.0)
 }
 
-fn pill_download_done(cx: &Cx, done: &DownloadDone, show_wait: bool, max_w: f32, h: f32) -> Node<Action> {
+fn pill_download_done(cx: &Cx, done: &DownloadDone, prefix: &str, show_wait: bool, max_w: f32, h: f32) -> Node<Action> {
     let right_pad = if show_wait { 24.0 } else { 14.0 };
-    let prefix = t!("Đã tải xong ", "Downloaded ");
     let prefix_w = layout(cx.ink, &text::<Action>(prefix, 14.5, 600), f32::INFINITY, h).rect.w;
     let name_room = (max_w - 14.0 - right_pad - 16.0 - 18.0 - 56.0 - prefix_w).max(0.0);
     let shown = fit_middle_name(cx, &done.name, 14.5, 600, name_room, h);
@@ -999,6 +1001,37 @@ fn pill_download_done(cx: &Cx, done: &DownloadDone, show_wait: bool, max_w: f32,
     .h(Len::Px(h))
     .pad(14.0, 0.0, right_pad, 0.0)
     .gap(9.0)
+}
+
+fn pill_recording(cx: &Cx, show_wait: bool, h: f32) -> Node<Action> {
+    use pilune_core::record::{Do, State};
+    let side = h.min(28.);
+    let press = |image: &'static str, label: &'static str, what| {
+        row([icon(image, 14.).color(WHITE)]).size(side, side).center().radius(8.).hover(WHITE.alpha(0.14))
+            .button(label, Action::Record(what)).tip(label)
+    };
+    let dot = |color| Node::new(Kind::Space).size(9., 9.).bg(color).radius(4.5);
+    let mut items = match cx.app.record {
+        State::Soon { at, .. } => {
+            let left = at.saturating_sub(cx.app.now).div_ceil(1_000).max(1);
+            vec![dot(BAD), text(t!("Sắp quay", "Recording in"), 14.5, 600).color(WHITE), digits("record-in", &left.to_string(), 14.5, 650, BAD)]
+        }
+        state => {
+            let paused = matches!(state, State::On { paused: Some(_), .. });
+            let seconds = state.elapsed(cx.app.now) / 1_000;
+            let clock = if seconds < 3_600 { format!("{}:{:02}", seconds / 60, seconds % 60) }
+                else { format!("{}:{:02}:{:02}", seconds / 3_600, seconds / 60 % 60, seconds % 60) };
+            vec![
+                dot(if paused { MUTED } else { BAD }),
+                text(if paused { t!("Tạm dừng quay", "Recording paused") } else { t!("Đang quay", "Recording") }, 14.5, 600).color(WHITE),
+                digits("record-d", &clock, 14.5, 600, if paused { MUTED } else { WHITE }),
+                if paused { press("f-play", t!("Quay tiếp", "Resume recording"), Do::Pause) } else { press("f-pause", t!("Tạm dừng", "Pause"), Do::Pause) },
+            ]
+        }
+    };
+    let counting = matches!(cx.app.record, State::Soon { .. });
+    items.push(if counting { press("f-dismiss", t!("Thôi", "Cancel"), Do::Stop) } else { press("f-stop", t!("Dừng và lưu", "Stop and save"), Do::Stop) });
+    row(items).gap(8.).h(Len::Px(h)).pad(14., 0., if show_wait { 22. } else { 7. }, 0.).align(Align::Center)
 }
 
 fn pill_snap_copied(thumb: &Pic, show_wait: bool, h: f32) -> Node<Action> {

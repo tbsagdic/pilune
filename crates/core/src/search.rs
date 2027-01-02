@@ -53,6 +53,7 @@ pub enum Setting {
     Layouts,
     /// Mở công cụ chụp màn hình.
     Screenshot,
+    Record,
     /// Mở cửa sổ Trình quản lý tác vụ của Pilune.
     TaskManager,
     /// Mở file cấu hình.
@@ -87,6 +88,7 @@ pub static SETTINGS: crate::lang::Table<(Setting, &'static str, &'static str)> =
     (Setting::CleanRam, label("Dọn RAM", "Free up RAM"), "bo nho memory"),
     (Setting::Layouts, label("Bố cục cửa sổ", "Window layouts"), "xep cua so layout chia man hinh"),
     (Setting::Screenshot, label("Chụp màn hình", "Screenshot"), "chup man hinh screenshot snip chup anh"),
+    (Setting::Record, label("Quay màn hình", "Record screen"), "quay man hinh video screen recorder recording capture"),
     (Setting::TaskManager, label("Trình quản lý tác vụ", "Task manager"), "task manager tien trinh tac vu quan ly tac vu taskmgr"),
     (Setting::Pilune, label("Cài đặt Pilune", "Pilune settings"), "cau hinh config"),
 ]);

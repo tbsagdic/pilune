@@ -352,7 +352,6 @@ Customize style, size and display scope of the Alt+Tab window switcher	Alt+Tab �
 Keyboard shortcuts	キーボード ショートカット
 Toggle global shortcuts for Pilune panels and block Win key in games	Pilune のパネルを開く共通ショートカットやゲーム中の Win キーの無効化を設定します
 Screenshots	スクリーンショット
-Choose capture tool, Print Screen behavior, shortcut and save folder	キャプチャ ツール、Print Screen の動作、ショートカット、保存先を設定します
 Quick terminal	クイック ターミナル
 Configure shortcut, shell, font and height for the drop-down Terminal	ドロップダウン ターミナルのショートカット、シェル、フォント、高さを設定します
 Clock and world time	時計と世界の時刻
@@ -4019,3 +4018,37 @@ Test speed	速度を測定
 Test again	もう一度測定
 Cannot reach {host}	{host} に接続できません
 The server refused the test for now ({status})	サーバーが測定を受け付けていません（{status}）
+Could not record this display	この画面を録画できませんでした
+No PC sound. Still recording	PC の音声なしで録画を続けています
+No microphone. Still recording	マイクなしで録画を続けています
+The display changed or the disk is almost full. Recording stopped	画面が変わったか空き容量が少ないため、録画を終了しました
+Recording saved 	録画を保存しました 
+Click to play, drag to another app	クリックで再生、ほかのアプリへドラッグ
+Recording in	録画開始まで
+Recording paused	録画を一時停止中
+Recording	録画中
+Resume recording	録画を再開
+Stop and save	停止して保存
+Screen recording	画面録画
+60 is smoother for games and makes larger files	60 はゲームで滑らかになり、ファイルは大きくなります
+Default: Videos\\Pilune	既定: ビデオ\\Pilune
+Drag to select the area to record	ドラッグして録画する範囲を選択
+Start recording	録画を開始
+PC sound	PC の音声
+Microphone	マイク
+Pointer	ポインター
+screen recordings	画面録画
+Recording cancelled	録画をキャンセルしました
+Record screen	画面を録画
+Screenshots and recording	スクリーンショットと録画
+Choose the capture tool, shortcuts, sound in recordings and save folders	キャプチャツール、ショートカット、録画の音声、保存先を選択
+Frames per second	1 秒あたりのフレーム数
+Record PC sound	PC の音声を録音
+Record microphone	マイクを録音
+Show the pointer in videos	動画にポインターを表示
+Count down 3 seconds	3 秒カウントダウン
+Recording shortcut	録画のショートカット
+Video folder	動画の保存先
+Not enough free space to record	録画するための空き容量が足りません
+Cannot write to the video folder	動画の保存先に書き込めません
+Record [screen]	録画

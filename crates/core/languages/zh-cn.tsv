@@ -515,7 +515,6 @@ Choose a location for weather, air and sun data.	选择用于天气、空气质�
 Choose a mail service	选择邮件服务
 Choose apps and websites to block in Settings → Apps.	在“设置 → 应用”中选择要屏蔽的应用和网站。
 Choose areas	选择区域
-Choose capture tool, Print Screen behavior, shortcut and save folder	选择截图工具、Print Screen 行为、快捷键和保存文件夹
 Choose corner status icons and restore hidden tray icons	选择角落状态图标并恢复隐藏的托盘图标
 Choose file	选择文件
 Choose floating Pill or Notch, position, how the panel opens and clipboard	选择悬浮胶囊或刘海、位置、面板打开方式和剪贴板
@@ -4019,3 +4018,37 @@ Test speed	开始测速
 Test again	重新测速
 Cannot reach {host}	无法连接到 {host}
 The server refused the test for now ({status})	服务器暂时拒绝测速（{status}）
+Could not record this display	无法录制此屏幕
+No PC sound. Still recording	没有电脑声音，仍在录制
+No microphone. Still recording	没有麦克风，仍在录制
+The display changed or the disk is almost full. Recording stopped	屏幕已更改或磁盘快满了，录制已停止
+Recording saved 	已保存录像 
+Click to play, drag to another app	点击播放，可拖到其他应用
+Recording in	即将录制
+Recording paused	录制已暂停
+Recording	正在录制
+Resume recording	继续录制
+Stop and save	停止并保存
+Screen recording	屏幕录制
+60 is smoother for games and makes larger files	60 帧玩游戏更流畅，文件也更大
+Default: Videos\\Pilune	默认：视频\\Pilune
+Drag to select the area to record	拖动选择录制区域
+Start recording	开始录制
+PC sound	电脑声音
+Microphone	麦克风
+Pointer	指针
+screen recordings	屏幕录像
+Recording cancelled	已取消录制
+Record screen	录制屏幕
+Screenshots and recording	截图和录制
+Choose the capture tool, shortcuts, sound in recordings and save folders	选择截图工具、快捷键、录制声音和保存文件夹
+Frames per second	每秒帧数
+Record PC sound	录制电脑声音
+Record microphone	录制麦克风
+Show the pointer in videos	在视频中显示指针
+Count down 3 seconds	倒数 3 秒
+Recording shortcut	录制快捷键
+Video folder	视频文件夹
+Not enough free space to record	可用空间不足，无法录制
+Cannot write to the video folder	无法写入视频文件夹
+Record [screen]	录制

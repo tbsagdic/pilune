@@ -352,7 +352,6 @@ Customize style, size and display scope of the Alt+Tab window switcher	自訂 Al
 Keyboard shortcuts	鍵盤快速鍵
 Toggle global shortcuts for Pilune panels and block Win key in games	設定 Pilune 面板的全域快速鍵，以及遊戲中是否停用 Win 鍵
 Screenshots	螢幕擷取畫面
-Choose capture tool, Print Screen behavior, shortcut and save folder	選擇擷取工具、Print Screen 動作、快速鍵和儲存資料夾
 Quick terminal	快速終端機
 Configure shortcut, shell, font and height for the drop-down Terminal	設定下拉式終端機的快速鍵、殼層、字型和高度
 Clock and world time	時鐘與世界時間
@@ -4019,3 +4018,37 @@ Test speed	開始測速
 Test again	重新測速
 Cannot reach {host}	無法連線到 {host}
 The server refused the test for now ({status})	伺服器暫時拒絕測速（{status}）
+Could not record this display	無法錄製此螢幕
+No PC sound. Still recording	沒有電腦聲音，仍在錄製
+No microphone. Still recording	沒有麥克風，仍在錄製
+The display changed or the disk is almost full. Recording stopped	螢幕已變更或磁碟快滿了，錄製已停止
+Recording saved 	已儲存錄影 
+Click to play, drag to another app	點擊播放，可拖到其他應用程式
+Recording in	即將錄製
+Recording paused	錄製已暫停
+Recording	正在錄製
+Resume recording	繼續錄製
+Stop and save	停止並儲存
+Screen recording	螢幕錄影
+60 is smoother for games and makes larger files	60 張玩遊戲更流暢，檔案也更大
+Default: Videos\\Pilune	預設：影片\\Pilune
+Drag to select the area to record	拖曳選擇錄製範圍
+Start recording	開始錄製
+PC sound	電腦聲音
+Microphone	麥克風
+Pointer	游標
+screen recordings	螢幕錄影
+Recording cancelled	已取消錄製
+Record screen	錄製螢幕
+Screenshots and recording	螢幕擷取與錄影
+Choose the capture tool, shortcuts, sound in recordings and save folders	選擇擷取工具、快速鍵、錄影聲音和儲存資料夾
+Frames per second	每秒影格數
+Record PC sound	錄製電腦聲音
+Record microphone	錄製麥克風
+Show the pointer in videos	在影片中顯示游標
+Count down 3 seconds	倒數 3 秒
+Recording shortcut	錄製快速鍵
+Video folder	影片資料夾
+Not enough free space to record	可用空間不足，無法錄製
+Cannot write to the video folder	無法寫入影片資料夾
+Record [screen]	錄製

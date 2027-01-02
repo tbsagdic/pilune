@@ -5,6 +5,7 @@ pub mod image;
 pub mod naming;
 pub mod ocr;
 pub mod qr;
+pub mod record;
 pub mod store;
 
 pub use capture::{Backend, CapturedScreen, ExcludeGuard, capture_all, capture_window_wgc, process_memory_bytes, visible_windows};

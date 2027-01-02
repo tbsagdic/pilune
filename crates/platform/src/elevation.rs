@@ -160,6 +160,7 @@ const HOT: &[Hot] = &[
 ];
 fn hot_from(n: u8) -> Option<Hot> {
     Some(match n {
+        31 => Hot::Record,
         32..=40 => Hot::Number((n - 32).into()),
         41..=49 => Hot::NewWindow((n - 41).into()),
         50..=58 => Hot::Jump((n - 50).into()),
@@ -189,7 +190,7 @@ fn hot_code(h: Hot) -> Option<u8> {
 /// Without the user's own keys.
 const PLAIN: usize = 21;
 /// Keys that came later. A helper of an older version does not know them, so they are sent only when one of them is on.
-const LATER: usize = 2;
+const LATER: usize = 4;
 
 fn encode(w: Want) -> Vec<u8> {
     let sc = |s: Option<Shortcut>| {
@@ -225,8 +226,9 @@ fn encode(w: Want) -> Vec<u8> {
         w.workspaces_ctrl as u8,
         w.tiles as u8,
     ];
-    if w.tab_stays || w.alt_space {
-        all.extend([w.tab_stays as u8, w.alt_space as u8]);
+    if w.tab_stays || w.alt_space || w.record.is_some() {
+        let [r, held] = sc(w.record);
+        all.extend([w.tab_stays as u8, w.alt_space as u8, r, held]);
     }
     for own in w.own.0 {
         let [vk, held] = sc(own.map(|o| o.key));
@@ -275,7 +277,7 @@ fn decode(b: &[u8]) -> Option<Want> {
     let (b, rest) = b.split_at_checked(PLAIN)?;
     let (later, own) = if rest.len() > 2 * MAX { rest.split_at_checked(LATER)? } else { (&[0; LATER][..], rest) };
     let own = owns(own)?;
-    let &[stays, space] = later else { return None };
+    let &[stays, space, rk, rm] = later else { return None };
     let &[win, game, tab, a, b_, v, n, s, x, esc, volume, numbers, prtsc, terminal, sk, sm, ck, cm, spaces, spaces_ctrl, tiles] = b else {
         return None;
     };
@@ -305,6 +307,7 @@ fn decode(b: &[u8]) -> Option<Want> {
         prtsc: prtsc != 0,
         terminal: terminal.into(),
         snap: shortcut(sk, sm)?,
+        record: shortcut(rk, rm)?,
         chat: shortcut(ck, cm)?,
     })
 }
@@ -1112,6 +1115,7 @@ mod tests {
         };
         let all = [
             Packet::Want(want.into()),
+            Packet::Want(Want { record: pilune_core::snap::parse_shortcut("F9"), ..want }.into()),
             Packet::Front(123),
             Packet::Do(Ask::Close(456, 789)),
             Packet::Do(Ask::Zones(vec![2, 5, 8])),

@@ -352,7 +352,6 @@ Customize style, size and display scope of the Alt+Tab window switcher	Passe Sti
 Keyboard shortcuts	Tastenkombinationen
 Toggle global shortcuts for Pilune panels and block Win key in games	Schalte globale Tastenkombinationen für Pilune-Panels um und sperre die Win-Taste in Spielen
 Screenshots	Screenshots
-Choose capture tool, Print Screen behavior, shortcut and save folder	Wähle Aufnahmetool, Funktion der Druck-Taste, Tastenkombination und Speicherordner
 Quick terminal	Schnellterminal
 Configure shortcut, shell, font and height for the drop-down Terminal	Lege Tastenkombination, Shell, Schriftart und Höhe des ausklappbaren Terminals fest
 Clock and world time	Uhr und Weltzeit
@@ -4019,3 +4018,37 @@ Test speed	Geschwindigkeit testen
 Test again	Erneut testen
 Cannot reach {host}	{host} ist nicht erreichbar
 The server refused the test for now ({status})	Der Server lehnt den Test gerade ab ({status})
+Could not record this display	Dieser Bildschirm konnte nicht aufgenommen werden
+No PC sound. Still recording	Kein PC-Ton. Aufnahme läuft weiter
+No microphone. Still recording	Kein Mikrofon. Aufnahme läuft weiter
+The display changed or the disk is almost full. Recording stopped	Bildschirm geändert oder Datenträger fast voll. Aufnahme beendet
+Recording saved 	Aufnahme gespeichert 
+Click to play, drag to another app	Klicken zum Abspielen, in eine andere App ziehen
+Recording in	Aufnahme in
+Recording paused	Aufnahme pausiert
+Recording	Aufnahme läuft
+Resume recording	Aufnahme fortsetzen
+Stop and save	Beenden und speichern
+Screen recording	Bildschirmaufnahme
+60 is smoother for games and makes larger files	60 ist bei Spielen flüssiger, die Dateien werden größer
+Default: Videos\\Pilune	Standard: Videos\\Pilune
+Drag to select the area to record	Bereich für die Aufnahme aufziehen
+Start recording	Aufnahme starten
+PC sound	PC-Ton
+Microphone	Mikrofon
+Pointer	Mauszeiger
+screen recordings	Bildschirmaufnahmen
+Recording cancelled	Aufnahme abgebrochen
+Record screen	Bildschirm aufnehmen
+Screenshots and recording	Screenshots und Aufnahme
+Choose the capture tool, shortcuts, sound in recordings and save folders	Aufnahmetool, Tastenkürzel, Ton in Aufnahmen und Speicherordner wählen
+Frames per second	Bilder pro Sekunde
+Record PC sound	PC-Ton aufnehmen
+Record microphone	Mikrofon aufnehmen
+Show the pointer in videos	Mauszeiger im Video zeigen
+Count down 3 seconds	3 Sekunden herunterzählen
+Recording shortcut	Tastenkürzel für Aufnahme
+Video folder	Videoordner
+Not enough free space to record	Nicht genug Speicherplatz für die Aufnahme
+Cannot write to the video folder	Der Videoordner ist nicht beschreibbar
+Record [screen]	Video

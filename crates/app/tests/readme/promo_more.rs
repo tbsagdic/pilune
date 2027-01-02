@@ -3,7 +3,7 @@ use super::film::*;
 use super::promo::*;
 use super::*;
 use pilune::view::snap::{
-    Scan, alpha_blit, compose_editing, compose_frame, compose_selection, render_export, stamp_text,
+    Bar, Scan, alpha_blit, compose_editing, compose_frame, compose_selection, render_export, stamp_text,
 };
 use pilune_core::config::Edge;
 use pilune_core::data::{AgentState, Bitmap, Privacy};
@@ -147,7 +147,7 @@ pub(super) fn promo_snap(s: &Scene, pic: &dyn Fn(&str) -> Pic) {
         let k = 1. - (1. - f64::from(i) / 14.).powi(3);
         let at = |a: i32, b: i32| a + (f64::from(b - a) * k) as i32;
         sel.pointer_move(at(from.0, to.0), at(from.1, to.1));
-        save(&format!("v-snap-drag-{i:02}"), &compose_selection(&shots, &sel, s.ink, accent, full, K as f32));
+        save(&format!("v-snap-drag-{i:02}"), &compose_selection(&shots, &sel, s.ink, accent, full, K as f32, false));
     }
     assert!(sel.pointer_up(to.0, to.1));
     let region = sel.region.unwrap();
@@ -189,7 +189,7 @@ pub(super) fn promo_snap(s: &Scene, pic: &dyn Fn(&str) -> Pic) {
             selection: (i > 0).then(|| TextSelection { anchor: first, active: order[start + i - 1] }),
             full: full_text.clone(),
         };
-        save(&format!("v-snap-read-{i:02}"), &compose_frame(&shots, region, &cropped, &plain, None, s.ink, accent, full, z, true, Some((&scan, None))).0);
+        save(&format!("v-snap-read-{i:02}"), &compose_frame(&shots, region, &cropped, &plain, None, s.ink, accent, full, z, true, Bar::Scan(&scan, None)).0);
     }
 }
 

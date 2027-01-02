@@ -352,7 +352,6 @@ Customize style, size and display scope of the Alt+Tab window switcher	Styl, roz
 Keyboard shortcuts	Skróty klawiszowe
 Toggle global shortcuts for Pilune panels and block Win key in games	Włącz skróty do paneli Pilune i zablokuj klawisz Win w grach
 Screenshots	Zrzuty ekranu
-Choose capture tool, Print Screen behavior, shortcut and save folder	Wybierz narzędzie, działanie Print Screen, skrót i folder zapisu
 Quick terminal	Szybki terminal
 Configure shortcut, shell, font and height for the drop-down Terminal	Skrót, powłoka, czcionka i wysokość wysuwanego terminala
 Clock and world time	Zegar i czas na świecie
@@ -4019,3 +4018,37 @@ Test speed	Zmierz prędkość
 Test again	Zmierz ponownie
 Cannot reach {host}	Nie można połączyć się z {host}
 The server refused the test for now ({status})	Serwer na razie odrzucił test ({status})
+Could not record this display	Nie udało się nagrać tego ekranu
+No PC sound. Still recording	Brak dźwięku komputera. Nagrywanie trwa
+No microphone. Still recording	Brak mikrofonu. Nagrywanie trwa
+The display changed or the disk is almost full. Recording stopped	Zmienił się ekran lub dysk jest prawie pełny. Nagrywanie zakończone
+Recording saved 	Zapisano nagranie 
+Click to play, drag to another app	Kliknij, aby odtworzyć, lub przeciągnij do innej aplikacji
+Recording in	Nagranie za
+Recording paused	Nagrywanie wstrzymane
+Recording	Nagrywanie
+Resume recording	Wznów nagrywanie
+Stop and save	Zakończ i zapisz
+Screen recording	Nagrywanie ekranu
+60 is smoother for games and makes larger files	60 daje płynniejszy obraz w grach i większe pliki
+Default: Videos\\Pilune	Domyślnie: Wideo\\Pilune
+Drag to select the area to record	Przeciągnij, aby wybrać obszar nagrania
+Start recording	Rozpocznij nagrywanie
+PC sound	Dźwięk komputera
+Microphone	Mikrofon
+Pointer	Wskaźnik
+screen recordings	nagrania ekranu
+Recording cancelled	Anulowano nagrywanie
+Record screen	Nagraj ekran
+Screenshots and recording	Zrzuty i nagrywanie ekranu
+Choose the capture tool, shortcuts, sound in recordings and save folders	Wybierz narzędzie, skróty, dźwięk nagrań i foldery zapisu
+Frames per second	Klatki na sekundę
+Record PC sound	Nagrywaj dźwięk komputera
+Record microphone	Nagrywaj mikrofon
+Show the pointer in videos	Pokazuj wskaźnik w nagraniach
+Count down 3 seconds	Odliczaj 3 sekundy
+Recording shortcut	Skrót nagrywania
+Video folder	Folder nagrań
+Not enough free space to record	Za mało miejsca na nagranie
+Cannot write to the video folder	Nie można zapisać w folderze nagrań
+Record [screen]	Nagraj

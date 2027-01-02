@@ -49,6 +49,7 @@
 - Show a QR code for your Wi-Fi or hotspot password, so a phone can join without typing. Copied text and links have one in their preview too.
 - A reminder to unplug once the battery reaches 80, 90 or 100%. Off until you choose a level in the battery card.
 - Test the speed of your internet connection from the Network card. It uses speed.cloudflare.com and runs only when you press the button.
+- Record a display, a window or any area as an MP4 video, with the sound of the PC, your microphone and the pointer if you like. The pill shows the time and has pause and stop. Start it from the capture toolbar, by typing “record screen” in Start or with your own shortcut. Videos stay on your PC, in Videos\Pilune.
 - Set daily app limits in Screen time or its settings. The pill warns five minutes before time runs out, then offers 15 more minutes or the rest of the day. Apps stay open.
 
 ## 0.2.5 (2027-01-02)

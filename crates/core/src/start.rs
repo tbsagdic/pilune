@@ -578,6 +578,10 @@ impl App {
                         self.on_action(now, mon, Action::Sys(Sys::Screenshot), fx);
                         return;
                     }
+                    Setting::Record => {
+                        self.on_action(now, mon, Action::Sys(Sys::Record), fx);
+                        return;
+                    }
                     Setting::TaskManager => {
                         self.set_open(None, fx);
                         self.taskmgr_open(mon, None, fx);

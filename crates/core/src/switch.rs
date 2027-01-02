@@ -115,7 +115,8 @@ impl App {
             | Hot::LastWorkspace
             | Hot::Tile(_)
             | Hot::Own { .. }
-            | Hot::Snap => {}
+            | Hot::Snap
+            | Hot::Record => {}
         }
     }
 
