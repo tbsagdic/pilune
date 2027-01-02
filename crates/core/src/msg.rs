@@ -26,6 +26,7 @@ pub type Emit = Arc<dyn Fn(Event) + Send + Sync>;
 
 #[derive(Clone, Debug)]
 pub enum Event {
+    ModeSnapshot(Box<crate::modes::Snapshot>),
     PhotoPicked(crate::photo::Source),
     PhotoLoaded(u64, Option<Pic>),
     FocusMatch(crate::focus::Probe, String),
@@ -382,6 +383,7 @@ pub enum Sorted {
 /// Phím Pilune giành từ Windows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Hot {
+    Mode(usize),
     Terminal,
     /// Nhấn rồi thả phím Win, không kèm phím nào khác.
     Win,
@@ -576,6 +578,7 @@ pub enum BarTarget {
 /// Việc người dùng làm trên giao diện. Màn hình nằm trong [`Msg::Do`].
 #[derive(Clone, Debug, PartialEq)]
 pub enum Action {
+    ToggleMode(u32),
     Corner(usize),
     Blank(crate::config::BlankAction),
     Preset(crate::presets::Do),
@@ -904,6 +907,7 @@ pub enum Why {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Effect {
+    ReadMode(bool, Vec<WindowId>),
     PickPhoto(bool),
     LoadPhoto(u64, crate::photo::Source, usize, (u32,u32)),
     FocusRead(crate::focus::Probe, Vec<String>),

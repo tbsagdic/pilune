@@ -268,6 +268,11 @@ fn screen_name(monitor: usize) -> String {
 
 fn main(cx: &Cx) -> Vec<Node<Action>> {
     let mut rows = vec![top(cx)];
+    if !cx.app.config.modes.is_empty() {
+        rows.push(choices(cx, "control-modes", cx.app.config.modes.iter().map(|m| {
+            (m.glyph(), m.name.clone(), cx.app.active_mode() == Some(m.id), Action::ToggleMode(m.id))
+        }).collect()));
+    }
     rows.extend(quiet(cx));
     rows.extend(screens(cx));
     rows.push(volume(cx));

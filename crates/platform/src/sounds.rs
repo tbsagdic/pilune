@@ -113,7 +113,7 @@ impl Synth {
         Self { sound, rng: Rng(seed | 1), ears: [Ear::default(); 2], drops: [Drip::default(); 24], drift: [Drift { now: 0.5, goal: 0.5, left: 0 }; 3], at: 0 }
     }
 
-    pub fn next(&mut self) -> [f32; 2] {
+    pub fn next_frame(&mut self) -> [f32; 2] {
         self.at += 1;
         let noise = [self.rng.white(), self.rng.white()];
         let out = match self.sound {
@@ -276,7 +276,7 @@ impl Mixer {
             }
             self.gain = if self.gain < goal { (self.gain + FADE).min(goal) } else { (self.gain - FADE).max(goal) };
             *frame = match &mut self.synth {
-                Some(s) if self.gain > 0.0 || goal > 0.0 => s.next().map(|v| (v * self.gain).clamp(-1.0, 1.0)),
+                Some(s) if self.gain > 0.0 || goal > 0.0 => s.next_frame().map(|v| (v * self.gain).clamp(-1.0, 1.0)),
                 _ => [0.0; 2],
             };
         }
@@ -396,7 +396,7 @@ mod tests {
 
     fn samples(sound: Sound, seconds: usize) -> Vec<[f32; 2]> {
         let mut s = Synth::new(sound, 7);
-        (0..RATE as usize * seconds).map(|_| s.next()).collect()
+        (0..RATE as usize * seconds).map(|_| s.next_frame()).collect()
     }
 
     fn rms(list: &[[f32; 2]]) -> f32 {

@@ -237,6 +237,7 @@ pub static ROWS: &[Row] = &[
     Row { tab: Tab::Capture, title: || crate::t!("Đếm ngược 3 giây", "Count down 3 seconds"), terms: &["Đếm ngược 3 giây", "Count down 3 seconds", "countdown"], advanced: false }, // 228
     Row { tab: Tab::Capture, title: || crate::t!("Phím tắt quay màn hình", "Recording shortcut"), terms: &["Phím tắt quay màn hình", "Recording shortcut", "Win+Shift+R"], advanced: false }, // 229
     Row { tab: Tab::Capture, title: || crate::t!("Thư mục lưu video", "Video folder"), terms: &["Thư mục lưu video", "Video folder", "Videos\\Pilune"], advanced: false }, // 230
+    Row { tab: Tab::Focus, title: || crate::t!("Chế độ", "Modes"), terms: &["Chế độ", "Modes", "Chế độ làm việc", "Work mode", "Gaming mode", "Night mode"], advanced: false },
 ];
 pub fn row(id: usize) -> &'static Row { &ROWS[id-1] }
 

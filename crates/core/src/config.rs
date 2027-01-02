@@ -12,6 +12,7 @@ use crate::look::{Corners, Material, WALLPAPER_ID};
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Config {
+    pub modes: Vec<crate::modes::Mode>,
     pub bar: BarConfig,
     pub appearance: LookConfig,
     pub machine: MachineBar,
@@ -1927,6 +1928,7 @@ impl CleanConfig {
 /// Một thay đổi Pilune tự ghi vào file cấu hình. Phần còn lại của file, kể cả ghi chú, phải giữ nguyên.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Edit {
+    Modes(Vec<crate::modes::Mode>),
     Glaze(crate::glaze::Import),
     Change(page::Change, bool),
     Page(crate::settings::Tab, page::PageReset, bool),
@@ -2592,6 +2594,7 @@ pub fn parse(text: &str) -> Result<Config, String> {
             .unwrap_or(1);
         crate::tf!("dòng {line}: {}", "line {line}: {}", err.message())
     })?;
+    crate::modes::validate(&cfg.modes)?;
     let mut keys = std::collections::HashSet::new();
     cfg.mail.accounts.retain(|entry| keys.insert(crate::widget::mail::entry_key(entry)));
     let t = &cfg.terminal;
@@ -2808,6 +2811,15 @@ pub fn edit(text: &str, e: &Edit) -> Result<String, String> {
             let t = table_mut(&mut doc, "ram")?;
             set_value(t, "auto", toml_edit::Value::from(*on));
         }
+        Edit::Modes(list) => {
+            doc.remove("modes");
+            if !list.is_empty() {
+                #[derive(serde::Serialize)]
+                struct Modes<'a> { modes: &'a [crate::modes::Mode] }
+                let mut modes = toml_edit::ser::to_document(&Modes { modes: list }).map_err(|e| e.to_string())?;
+                doc["modes"] = modes.remove("modes").unwrap_or_default();
+            }
+        }
         Edit::Sites(list) => {
             let rows = list.iter().map(|s| {
                 let mut row = toml_edit::InlineTable::new();
@@ -2893,15 +2905,17 @@ fn strip_chat_access(doc: &mut toml_edit::DocumentMut) {
 }
 
 pub fn imported_chat_defaults(text: String) -> Result<String, String> {
-    let c = parse(&text)?.chat;
+    let parsed = parse(&text)?;
+    let c = parsed.chat;
     if !(c.read_files || c.use_web || c.codex_web || c.edit_files || c.run_commands)
-        && c.folder.is_empty() && c.mcp_profile.is_empty()
+        && c.folder.is_empty() && c.mcp_profile.is_empty() && parsed.modes.is_empty()
     {
         return Ok(text);
     }
     let mut doc = text.trim_start_matches('\u{feff}').parse::<toml_edit::DocumentMut>()
         .map_err(|_| crate::t!("Cấu hình không hợp lệ", "Settings are not valid").to_string())?;
     strip_chat_access(&mut doc);
+    doc.remove("modes"); // Imported files cannot schedule app launches.
     Ok(doc.to_string())
 }
 
@@ -2919,6 +2933,7 @@ pub fn export_portable(text: &str) -> Result<ExportReport, String> {
     })?;
     strip_chat_access(&mut doc);
     let mut stripped = Vec::new();
+    if doc.remove("modes").is_some() { stripped.push(crate::t!("Chế độ", "Modes").into()); }
 
     if let Some(t) = doc.get_mut("mail").and_then(as_table) {
         for key in ["microsoft_client_id", "google_client_id", "google_client_secret"] {

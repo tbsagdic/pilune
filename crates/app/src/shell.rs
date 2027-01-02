@@ -1280,6 +1280,7 @@ fn keys_want(config: &Config, hidden: bool) -> Want {
             .enabled
             .then(|| core_snap::parse_shortcut(&config.chat.shortcut))
             .flatten(),
+        modes: std::array::from_fn(|i| core_snap::parse_shortcut(&config.modes.get(i)?.shortcut)),
         snap: pilune_snap
             .then(|| core_snap::parse_shortcut(&config.screenshot.shortcut))
             .flatten(),
@@ -5056,6 +5057,15 @@ impl Shell {
             Effect::PreviewFile(id, path) => {
                 let ui = &self.app.shelf_ui;
                 if ui.turn == id && ui.preview.is_some() { self.src.shelf.preview(id, path); }
+            }
+            Effect::ReadMode(audio, ids) => {
+                let (arrange, emit) = (self.arrange.clone(), self.emit.clone());
+                let screens = self.app.monitors.iter().map(|m| (m.rect, m.scale)).collect();
+                Arrange::enqueue(&self.worker, move || {
+                    let mut snapshot = pilune_platform::control::mode_snapshot(audio);
+                    if !ids.is_empty() { snapshot.spots = arrange.read(&ids, &screens); }
+                    emit(Event::ModeSnapshot(Box::new(snapshot)));
+                });
             }
             Effect::Layout(what) => {
                 if self.src.spaces.is_some() && self.app.config.tiling.enabled && !matches!(what, layout::Ask::Read(_)) {

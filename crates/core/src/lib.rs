@@ -21,6 +21,7 @@ pub mod config;
 pub mod control;
 mod corners;
 pub mod presets;
+pub mod modes;
 pub mod binds;
 pub mod data;
 mod daylight;

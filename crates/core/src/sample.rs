@@ -100,6 +100,8 @@ pub fn app(pic: &dyn Fn(&str) -> Pic) -> App {
     let mut app = App::new(
         config,
         Saved {
+            active_mode: None,
+            mode_occurrence: None,
             sound_presets: vec![],
             quiet_until: None,
             photo: None,

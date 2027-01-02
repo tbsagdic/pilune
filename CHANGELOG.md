@@ -54,6 +54,7 @@
 - Choose folders for screenshots, videos, downloads, wallpapers, projects and cleanup in the Windows folder dialog instead of typing a path, and open them from Settings.
 - Sort files has a simpler page that shows what waits, how to sort and which files go where. Rules read from top to bottom in three steps. Folders made by the presets have English names in every language, unless the old folder is already there.
 - Set daily app limits in Screen time or its settings. The pill warns five minutes before time runs out, then offers 15 more minutes or the rest of the day. Apps stay open.
+- Create modes for work, gaming or night. Switch from Control Center, Start, a shortcut or a weekday schedule. Ending a mode keeps changes you made yourself.
 
 ## 0.2.5 (2027-01-02)
 

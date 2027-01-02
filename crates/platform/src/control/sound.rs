@@ -635,6 +635,23 @@ impl Drop for SessionList {
     }
 }
 
+pub(super) fn mode_sound() -> Option<pilune_core::presets::Preset> {
+    // SAFETY: The worker initializes COM and each interface stays on this thread.
+    unsafe {
+        let devices: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL).ok()?;
+        let read = |device: &IMMDevice| {
+            let ep: IAudioEndpointVolume = device.Activate(CLSCTX_ALL, None).ok()?;
+            Some(((ep.GetMasterVolumeLevelScalar().ok()? * 100.).round() as u8, ep.GetMute().ok()?.as_bool()))
+        };
+        let device = devices.GetDefaultAudioEndpoint(eRender, eConsole).ok()?;
+        let (level, muted) = read(&device)?;
+        Some(pilune_core::presets::Preset {
+            name: String::new(), device: String::new(), output: take(device.GetId().ok()?)?,
+            level, muted, mic: devices.GetDefaultAudioEndpoint(eCapture, eConsole).ok().and_then(|d| read(&d)),
+        })
+    }
+}
+
 fn apply_preset(p: &pilune_core::presets::Preset) -> Result<()> {
     let scalar = |v: u8| f32::from(v.min(100)) / 100.;
     // SAFETY: COM is initialized on this worker. Keep both endpoints alive for the entire operation.

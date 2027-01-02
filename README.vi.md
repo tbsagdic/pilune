@@ -166,6 +166,8 @@ Trong **Cài đặt → Start và tìm kiếm**, chọn **Mở Start từ nút t
 
 #### Control Center
 
+Trong **Cài đặt → Thông báo và tập trung → Tập trung và thời gian dùng → Chế độ**, chọn mẫu Làm việc, Chơi game, Ban đêm hoặc tự tạo. Bạn có thể đặt chế độ yên lặng, nền tối cho ứng dụng, nguồn, âm thanh, giữ máy thức, bố cục cửa sổ, tự ẩn thanh và các app cần mở. Mục nào không cần đổi thì giữ nguyên. Chọn chế độ trong Trung tâm điều khiển, tìm tên trong Start hoặc ghi phím tắt. Chọn lại để tắt. Bạn cũng có thể hẹn giờ bật và tắt theo ngày trong tuần. Pilune khôi phục các mục bạn chưa tự đổi và để các app đã mở tiếp tục chạy.
+
 <img src="docs/media/control.webp" width="100%" alt="Âm lượng, Wi-Fi, Bluetooth, âm thanh và màn hình">
 
 - **Wi-Fi:** quét, kết nối, ngắt, xem hoặc chép mật khẩu, cho điện thoại quét mã QR để vào mạng, cường độ sóng, kênh, tốc độ, địa chỉ IP và MAC.

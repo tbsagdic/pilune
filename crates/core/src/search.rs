@@ -11,6 +11,7 @@ use crate::windows_pages;
 /// Một dòng kết quả.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Found {
+    Mode { id: u32, title: String, current: String },
     /// Sự kiện lịch đọc từ câu gõ, luôn nằm dòng đầu.
     Event(When),
     /// Việc cần làm gõ bằng `việc …`, `nhớ …`, `todo …`.

@@ -425,6 +425,7 @@ pub struct App {
     pub new_todo: Option<u32>,
     pub todo_pin: Option<TodoPin>,
     todo_pin_screen: Option<String>,
+    pub modes: crate::modes::State,
     pub layout: crate::layout::State,
     /// Lời bài hát đang đệm trong RAM.
     pub lyrics: LyricsState,
@@ -694,6 +695,7 @@ impl App {
             new_todo: None,
             todo_pin: None,
             todo_pin_screen: None,
+            modes: Default::default(),
             layout: Default::default(),
             lyrics: LyricsState::default(),
             music_timer: Default::default(),
@@ -820,6 +822,8 @@ impl App {
             }
             Msg::Event(Event::Clock(c)) => {
                 self.on_clock(now, c, &mut fx);
+                self.resume_mode(&mut fx);
+                self.schedule_modes(&mut fx);
                 self.advance_timers(now, &mut fx);
             }
             Msg::Event(Event::Suspended(on)) => {
@@ -2084,6 +2088,7 @@ impl App {
         }
         self.folder.pinned_icons.retain(|path, _| cfg.apps.folders.contains(path));
         self.config = cfg;
+        self.schedule_modes(fx);
         if self.state.has_clock {
             self.follow_daylight(fx);
         }
@@ -2437,6 +2442,7 @@ impl App {
                     *preview = body;
                 }
             }
+            Event::ModeSnapshot(snapshot) => self.apply_mode(*snapshot, fx),
             Event::Spots(spots) => self.layout_read(now, spots, fx),
             Event::LyricsFailed(key) => {
                 if self.lyrics.pending.as_ref() == Some(&key) { self.lyrics.fail(key); }
@@ -3815,6 +3821,9 @@ impl App {
                     self.chat.act(a, fx)
                 }
             }
+            Action::Hot(Hot::Mode(index)) => {
+                if let Some(m) = self.config.modes.get(index) { self.toggle_mode(m.id, fx); }
+            }
             Action::Hot(Hot::Snap) => {
                 self.set_open(None, fx);
                 fx.push(Effect::Snap(crate::snap::Ask::Start));
@@ -3893,6 +3902,7 @@ impl App {
                 fx.push(Effect::Snap(crate::snap::Ask::Reopen(path)));
             }
             Action::Set(_) | Action::Awake(_) | Action::Quiet(_) | Action::Sys(_) | Action::Eject(_) => self.control_do(mon, action, fx),
+            Action::ToggleMode(id) => self.toggle_mode(id, fx),
             Action::Preset(what) => self.preset(what, fx),
             Action::Bt(what) => self.bt_do(now, what, fx),
             Action::Wifi(what) => self.wifi_do(what, fx),

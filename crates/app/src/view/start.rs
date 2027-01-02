@@ -666,7 +666,7 @@ fn result(cx: &Cx, i: usize, f: &Found, w: f32) -> Node<Action> {
             let title = power_title(f, plan.label());
             line(plain("f-power"), &title, &plan.time(&cx.app.clock, cx.app.unix(), &cx.app.config.clock))
         }
-        Found::Control { title, current, .. } => line(plain("f-settings"), title, current),
+        Found::Mode { title, current, .. } | Found::Control { title, current, .. } => line(plain("f-settings"), title, current),
         Found::Timer(n) => line(plain("f-timer"), &tf!("Hẹn giờ {n} phút", "{n} min timer"), t!("Bắt đầu ngay", "Start now")),
         Found::MusicTimer(n) => line(plain("f-timer"), &tf!("Tắt nhạc sau {n} phút", "Stop music in {n} min"), t!("Bắt đầu ngay", "Start now")),
         Found::Focus(n) => line(plain("f-weather-moon"), &tf!("Tập trung {n} phút", "Focus for {n} min"), t!("Bắt đầu ngay", "Start now")),
@@ -905,7 +905,7 @@ fn detail_pane(cx: &Cx, picked: usize, f: &Found) -> Node<Action> {
             actions.push(DetailAction { icon: "f-timer", label, key: Some(None), action: run_now });
             (detail_icon_box(icon("f-power", 30.0)), power_title(f, plan.label()), t!("Hẹn giờ", "Timer"))
         }
-        Found::Control { title, current, .. } => {
+        Found::Mode { title, current, .. } | Found::Control { title, current, .. } => {
             infos.push(current.clone());
             actions.push(DetailAction { icon: "f-checkmark-circle", label: t!("Áp dụng", "Apply"), key: Some(None), action: run_now });
             (detail_icon_box(icon("f-settings", 30.0)), title.clone(), t!("Trung tâm điều khiển", "Control Center"))

@@ -4068,3 +4068,10 @@ Folder name, e.g. Invoices	フォルダー名 (例: Invoices)
 2. Where to?	2. どこへ?
 3. Preview	3. プレビュー
 Leave blank for an automatic name	空欄なら自動で名前を付けます
+Modes	モード
+Gaming	ゲーム
+Time and shortcut	時間とショートカット
+Invalid time	時刻が無効です
+Start mode	モードを開始
+End mode	モードを終了
+Unavailable: {}	利用できません: {}

@@ -122,6 +122,7 @@ impl ShortcutRecording {
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Settings {
+    pub mode: Option<crate::modes::Mode>,
     /// The desktop widget whose look is being edited.
     pub desktop: Option<crate::widget::WidgetId>,
     pub glaze: Option<Option<crate::glaze::Import>>,
@@ -347,6 +348,7 @@ pub mod discord;
 /// Một ô gõ được.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Slot {
+    ModeName, ModeApps, ModeTime,
     FocusSite,
     FocusApp,
     PageName,
@@ -424,6 +426,7 @@ pub enum Do {
     PickFolder(&'static str, &'static str),
     /// Open the folder where the files of this section go.
     OpenFolder(&'static str),
+    Mode(crate::modes::EditMode),
     ShortcutKey { vk: u16, down: bool },
     CancelShortcut,
     McpRetry,
@@ -1081,6 +1084,7 @@ impl App {
                     cli_setup_maybe_check(self, self.config.chat.provider, fx);
                 }
             }
+            Do::Mode(edit) => self.edit_mode(edit, fx),
             Do::PickFolder(section, key) => fx.push(Effect::Settings(Ask::PickFolder(section, key))),
             Do::OpenFolder(section) => {
                 let c = &self.config;
@@ -1094,7 +1098,7 @@ impl App {
                 fx.push(Effect::Settings(Ask::OpenFolder(section, folder.trim().into())));
             }
             Do::RecordShortcut(section) => {
-                if let Some(s) = &mut self.settings && s.tab == Tab::Capture {
+                if let Some(s) = &mut self.settings && (s.tab == Tab::Capture || section == "mode" && s.mode.is_some()) {
                     s.editing = None;
                     s.recording = Some(ShortcutRecording { section, ..Default::default() });
                 }
@@ -1108,6 +1112,10 @@ impl App {
                 } else if let Some(chord) = keys.key(vk, down) {
                     let section = keys.section;
                     s.recording = None;
+                    if section == "mode" {
+                        if let Some(m) = &mut s.mode { m.shortcut = chord; }
+                        return;
+                    }
                     self.settings_do(mon, Do::Put(section.into(), "shortcut".into(), Value::Text(chord)), fx);
                 }
             }
@@ -1524,6 +1532,7 @@ impl App {
                         s.text.clear();
                         s.editing = None;
                     }
+                    Some(s) if s.mode.is_some() && s.tab == Tab::Focus => s.mode = None,
                     Some(s) if s.mcp_draft.add_open || s.mcp_import_open || s.mcp_remove_ask.is_some() => {
                         close_mcp_draft(s);
                         s.text.clear();
@@ -2445,6 +2454,9 @@ impl App {
     /// Chữ đang có của một ô. Khoá bí mật không bao giờ được đọc lại để hiện.
     fn text_of(&self, slot: &Slot) -> String {
         match slot {
+            Slot::ModeName => self.settings.as_ref().and_then(|s|s.mode.as_ref()).map(|m|m.name.clone()).unwrap_or_default(),
+            Slot::ModeTime => self.settings.as_ref().and_then(|s|s.mode.as_ref()?.schedule).map(|v|v.time()).unwrap_or_default(),
+            Slot::ModeApps => String::new(),
             Slot::PageName => self.page_name().to_owned(),
             Slot::ThemeSaveName => {
                 let n = self.custom_themes.len() + 1;
@@ -2660,6 +2672,7 @@ impl App {
         // "Tên địa chỉ": địa chỉ là từ cuối cùng.
         let pair = || text.rsplit_once(char::is_whitespace).map(|(a, b)| (a.trim().to_string(), b.to_string()));
         match slot {
+            Slot::ModeName | Slot::ModeTime | Slot::ModeApps => self.mode_text(slot, text),
             Slot::PageName => self.rename_page(text, fx),
             Slot::Text(section, key) if section.starts_with("plugin.") => {
                 if let Some(s) = &mut self.settings {

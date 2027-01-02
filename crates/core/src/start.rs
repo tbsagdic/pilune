@@ -481,6 +481,7 @@ impl App {
             }
             search::add_files(&mut found, self.start.files.clone());
             self.find_presets(&mut found);
+            self.find_modes(&mut found);
         }
         if self.config.chat.enabled && !self.start.query.trim().is_empty() {
             found.push(Found::Chat(self.start.query.trim().into()));
@@ -619,6 +620,7 @@ impl App {
                 self.state.power_timer = Some((plan, (plan.at - self.unix()) as u32));
             }
             Found::CancelPower(_) => self.on_action(now, mon, Action::CancelPowerTimer, fx),
+            Found::Mode { id, .. } => self.toggle_mode(id, fx),
             Found::Control { set, .. } => self.on_action(now, mon, Action::Set(set), fx),
             Found::MusicTimer(n) => self.set_music_timer(now, crate::music_timer::Do::Minutes(n)),
             Found::Timer(n) => self.on_action(now, mon, Action::StartTimer(TimerKind::Timer, n), fx),

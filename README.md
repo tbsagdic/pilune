@@ -166,6 +166,8 @@ In **Settings → Start and search**, enable **Open Start from its taskbar butto
 
 #### Control Center
 
+In **Settings → Notifications and focus → Focus and screen time → Modes**, start with Work, Gaming or Night, or create your own. Choose quiet mode, dark mode for apps, power, sound, stay awake, a window layout, bar auto-hide and apps to open. Leave any setting unchanged. Select a mode in Control Center, search its name in Start or record a shortcut. Select it again to end it. You can also choose weekdays and start and end times. Pilune restores settings you left alone and keeps opened apps running.
+
 <img src="docs/media/control.webp" width="100%" alt="Volume, Wi-Fi, Bluetooth, sound and displays">
 
 - **Wi-Fi:** scan, join, disconnect, show or copy the password, or let a phone join by scanning a QR code, signal, channel, speeds, IP and MAC addresses.

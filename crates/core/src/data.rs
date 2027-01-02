@@ -816,7 +816,8 @@ pub struct Display {
     pub brightness: Option<u8>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum PowerMode {
     Saver,
     Balanced,
@@ -1166,6 +1167,10 @@ pub struct CodeDay {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Saved {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mode_occurrence: Option<(u32,i64)>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub active_mode: Option<Box<crate::modes::Active>>,
     /// Do not disturb goes off at this time.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub quiet_until: Option<Unix>,

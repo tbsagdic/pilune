@@ -181,6 +181,7 @@ pub struct Want {
     pub volume: bool,
     pub numbers: bool,
     pub prtsc: bool,
+    pub modes: [Option<Shortcut>; pilune_core::modes::MAX],
     pub snap: Option<Shortcut>,
     pub record: Option<Shortcut>,
     pub chat: Option<Shortcut>,
@@ -223,6 +224,7 @@ impl Want {
             || self.prtsc
             || self.snap.is_some()
             || self.record.is_some()
+            || self.modes.iter().any(Option::is_some)
             || self.chat.is_some()
             || self.workspaces
             || self.own.0.iter().flatten().any(|o| !o.pass)
@@ -367,7 +369,7 @@ fn return_on_failure(hot: Hot) -> bool {
         Hot::VolumeUp | Hot::VolumeDown | Hot::VolumeMute | Hot::Clips | Hot::Notices | Hot::Search
             | Hot::Quick | Hot::TaskManager | Hot::Tray | Hot::Bar | Hot::Control | Hot::Number(_) | Hot::NewWindow(_) | Hot::AppMenu(_)
             | Hot::LastActive(_)
-            | Hot::Terminal | Hot::Snap | Hot::Record | Hot::Chat | Hot::Workspace(_) | Hot::ToWorkspace(_) | Hot::LastWorkspace | Hot::Tile(_) | Hot::Own { .. }
+            | Hot::Terminal | Hot::Mode(_) | Hot::Snap | Hot::Record | Hot::Chat | Hot::Workspace(_) | Hot::ToWorkspace(_) | Hot::LastWorkspace | Hot::Tile(_) | Hot::Own { .. }
     )
 }
 
@@ -531,7 +533,8 @@ impl Machine {
             };
         }
         // Phím người dùng tự đặt thắng phím có sẵn.
-        for (shortcut, hot) in [(self.want.snap, Hot::Snap), (self.want.record, Hot::Record), (self.want.chat, Hot::Chat)] {
+        for (shortcut, hot) in [(self.want.snap, Hot::Snap), (self.want.record, Hot::Record), (self.want.chat, Hot::Chat)].into_iter()
+            .chain(self.want.modes.iter().enumerate().map(|(i, &key)| (key, Hot::Mode(i)))) {
             if let Some(sc) = shortcut
                 && vk.0 == sc.vk
                 && mods == Mods::of(sc)
@@ -1582,6 +1585,7 @@ mod tests {
         volume: true,
         numbers: true,
         prtsc: false,
+        modes: [None; pilune_core::modes::MAX],
         snap: None,
         record: None,
         chat: None,
@@ -2473,6 +2477,18 @@ mod tests {
         assert_eq!((b.down(E), b.up(E)), (Out { hot: Some(leave), ..PASS }, PASS));
         b.down(VK_LCONTROL);
         assert_eq!(b.down(VK_H), PASS, "a shortcut of the app");
+    }
+
+    #[test]
+    fn mode_shortcut_is_optional() {
+        let mut want = Want::default();
+        assert!(!want.any());
+        want.modes[1] = pilune_core::snap::parse_shortcut("Ctrl+Shift+S");
+        assert!(want.any());
+        let mut board = Board::new(want);
+        board.down(VK_LCONTROL);
+        board.down(VK_LSHIFT);
+        assert_eq!(board.down(VIRTUAL_KEY(83)), block(Hot::Mode(1)));
     }
 
     #[test]

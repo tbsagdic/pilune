@@ -23,7 +23,7 @@ pub const POWER_KEYS: &[(u8, Sys)] = &[
 ];
 
 /// Giữ máy thức.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum Awake {
     #[default]
     Off,

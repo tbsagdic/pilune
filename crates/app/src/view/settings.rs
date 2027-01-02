@@ -22,6 +22,7 @@ use pilune_core::{settings::rows::row as spec, t};
 mod discord;
 mod mail;
 mod overview;
+mod modes;
 mod touchpad;
 use pilune_core::settings::mail::Step as MailStep;
 
@@ -3319,7 +3320,8 @@ fn coding_rows(cx: &Cx, s: &Settings) -> Vec<N> {
 }
 
 fn focus(cx: &Cx, s: &Settings) -> Vec<N> {
-    let mut out = vec![focus_rules(cx, s), screen_time_group(cx)];
+    let mut out = modes::groups(cx, s);
+    out.extend([focus_rules(cx, s), screen_time_group(cx)]);
     advanced(s, &mut out, || vec![group(t!("Thời gian", "Time"), coding_rows(cx, s))]);
     out
 }
@@ -6796,7 +6798,8 @@ fn navigation_and_search_targets_exist() {
     let ink = pilune_ui::Ink::new().unwrap();
     let app = pilune_core::sample::app(&|s| pilune_ui::sample_pic(&ink, s));
     let cx = Cx::new(&app, 0, &ink);
-    assert_eq!(ROWS.len(), 230);
+    assert_eq!(ROWS.len(), 231);
+    assert_eq!(search_index_hits(&cx, "work mode").first(), Some(&(Tab::Focus, "Chế độ".into())));
     const QUERIES: &[(&str, usize)] = &[
         ("doi ngon ngu", 175),
         ("phong thoai discord", 214),

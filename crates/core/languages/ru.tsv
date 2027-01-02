@@ -4068,3 +4068,10 @@ Folder name, e.g. Invoices	Имя папки, например Invoices
 2. Where to?	2. Куда?
 3. Preview	3. Предпросмотр
 Leave blank for an automatic name	Оставьте пустым, имя подберётся само
+Modes	Режимы
+Gaming	Игры
+Time and shortcut	Время и сочетание клавиш
+Invalid time	Неверное время
+Start mode	Включить режим
+End mode	Выключить режим
+Unavailable: {}	Недоступно: {}

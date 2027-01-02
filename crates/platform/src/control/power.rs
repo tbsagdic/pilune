@@ -141,7 +141,7 @@ fn windows_10_uses_native_power_toggles() {
     assert!(direct_toggles(Some(22000)));
 }
 
-fn read() -> Power {
+pub(super) fn read() -> Power {
     let direct = direct_toggles(crate::widgets::windows_build());
     Power {
         left: remaining(crate::status::has_battery()),

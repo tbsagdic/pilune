@@ -306,6 +306,7 @@ fn decode(b: &[u8]) -> Option<Want> {
         numbers: numbers != 0,
         prtsc: prtsc != 0,
         terminal: terminal.into(),
+        modes: Default::default(),
         snap: shortcut(sk, sm)?,
         record: shortcut(rk, rm)?,
         chat: shortcut(ck, cm)?,
