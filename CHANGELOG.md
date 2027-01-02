@@ -46,6 +46,7 @@
 - Choose whether music and videos keep an auto-hidden pill out, show it briefly when they change or never bring it out. Browser videos can stay off the pill. Thanks to damian5602 (#164) and swiftiecoder (#159).
 - Ignore the silent previews that browsers play when you hover over a video. Off by default, in Settings → Pill and panel → Music and lyrics. Thanks to damian5602 (#163).
 - Click an event in Calendar, Today or a reminder on the pill to read its description, place and meeting link. Thanks to damian5602 (#165).
+- File Explorer windows join their pinned icon when Windows gives the pin no shortcut target. Thanks to tbsagdic (#167).
 - A window that is maximized later, or right after the bar takes its space, no longer stays under the bar. Thanks to damian5602 (#166) and Zcfolas (#148).
 - AI usage works with just the ChatGPT or Antigravity app, without a command-line tool. With the Claude app, open Code in it once, then sign in once from Settings → AI usage and agents.
 - Ask AI works with the current Antigravity CLI again. Thanks to swiftiecoder (#160).
