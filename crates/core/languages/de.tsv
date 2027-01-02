@@ -3933,3 +3933,5 @@ Safe to remove {letter}	{letter} kann sicher entfernt werden
 {letter} is still in use	{letter} wird noch verwendet
 Sound presets	Klangprofile
 Audio device unavailable for {}	Audiogerät für {} nicht verfügbar
+Hide Pilune when sharing your screen	Pilune bei Bildschirmfreigabe ausblenden
+This also hides Pilune in screen recordings and screenshots.	Pilune ist dann auch in Bildschirmaufnahmen und Screenshots unsichtbar.

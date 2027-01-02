@@ -3933,3 +3933,5 @@ Safe to remove {letter}	Możesz bezpiecznie odłączyć {letter}
 {letter} is still in use	Dysk {letter} jest nadal używany
 Sound presets	Profile dźwięku
 Audio device unavailable for {}	Urządzenie audio dla {} jest niedostępne
+Hide Pilune when sharing your screen	Ukryj Pilune podczas udostępniania ekranu
+This also hides Pilune in screen recordings and screenshots.	Pilune będzie też ukryty na nagraniach i zrzutach ekranu.

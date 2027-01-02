@@ -424,6 +424,8 @@ Trên các icon của thanh:
 
 #### Riêng tư và khôi phục
 
+Trong Riêng tư và dữ liệu, ẩn Pilune khi chia sẻ, quay hoặc chụp màn hình bằng ứng dụng tuân theo cài đặt chụp của Windows.
+
 - Không gửi dữ liệu đo đạc, không cần tài khoản Pilune. Cài đặt → Hệ thống → Riêng tư và dữ liệu liệt kê mọi địa chỉ mà cấu hình hiện tại kết nối tới. Chi tiết trong [PRIVACY.md](PRIVACY.md).
 - Khoá và mật khẩu nằm trong Windows Credential Manager.
 - Quyền quản trị là tuỳ chọn. Một trợ thủ, đồng ý một lần, lo phím tắt trong app quyền cao và dọn RAM sâu hơn. Chi tiết trong [SECURITY.md](SECURITY.md).

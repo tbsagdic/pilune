@@ -424,6 +424,8 @@ On the icons of the bar:
 
 #### Privacy and recovery
 
+In Privacy and data, hide Pilune from screen shares, recordings and screenshots that respect Windows capture settings.
+
 - No telemetry and no Pilune account. Settings → System → Privacy and data lists every address your current setup contacts. Details in [PRIVACY.md](PRIVACY.md).
 - Keys and passwords live in Windows Credential Manager.
 - Administrator rights are optional. One helper, approved once, handles shortcuts in elevated apps and deeper RAM cleanup. Details in [SECURITY.md](SECURITY.md).

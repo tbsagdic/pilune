@@ -2683,6 +2683,7 @@ impl Shell {
     // ---- Dựng hình ----
 
     fn render(&mut self) {
+        self.ui.hide_from_capture(self.app.config.screenshot.hide_pilune);
         let _cost = crate::ram::cost("build");
         if self.src.hidden.as_ref().is_some_and(Hidden::stopped) {
             self.src.spaces = None;

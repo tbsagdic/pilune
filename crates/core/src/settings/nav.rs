@@ -421,6 +421,7 @@ impl Tab {
             parent: None, related: &[193, 80],
             @fields
             task_manager { history }
+            screenshot { hide_pilune }
         },
         Backup {
             category: Category::System, area: Area::None, icon: "k-settings",

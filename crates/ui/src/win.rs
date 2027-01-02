@@ -584,8 +584,11 @@ impl GlassBrush {
     }
 }
 
+mod privacy;
+
 /// Compositor, thiết bị vẽ D3D11 WARP và `Ink`; một cái dùng chung cho cả tiến trình.
 pub struct Ui {
+    capture: privacy::Capture,
     compositor: Compositor,
     painter: Rc<WarpPainter>,
     ink: Rc<Ink>,
@@ -722,6 +725,7 @@ impl Ui {
             reduced_motion: Cell::new(false),
             ui_scale: Cell::new(1.0),
             glass: RefCell::new(None),
+            capture: Default::default(),
             light: Cell::new(false),
             liquid: Cell::new(false),
             acrylic: Cell::new(false),
@@ -3774,6 +3778,7 @@ pub struct Win<A: Clone + PartialEq + 'static> {
 
 impl<A: Clone + PartialEq + 'static> Drop for Win<A> {
     fn drop(&mut self) {
+        self.inner.ui.capture.remove(self.inner.hwnd, self.inner.widget_art);
         HOSTS.with_borrow_mut(|h| h.retain(|w| *w != self.inner.hwnd));
         APP_DRAGS.with_borrow_mut(|m| m.remove(&(self.inner.hwnd.0 as isize)));
         DRAG_HOOKS.with_borrow_mut(|m| m.remove(&(self.inner.hwnd.0 as isize)));
@@ -4038,6 +4043,7 @@ impl<A: Clone + PartialEq + 'static> Win<A> {
         unsafe {
             SetWindowLongPtrW(hwnd, GWLP_USERDATA, raw as isize);
         }
+        inner.ui.capture.add(hwnd, inner.widget_art);
         HOSTS.with_borrow_mut(|h| h.push(hwnd));
         if framed {
             let (round, dark, frame) = (DWMWCP_ROUND, BOOL(1), MARGINS { cyTopHeight: 1, ..Default::default() });

@@ -3933,3 +3933,5 @@ Safe to remove {letter}	{letter} güvenle çıkarılabilir
 {letter} is still in use	{letter} hâlâ kullanımda
 Sound presets	Ses profilleri
 Audio device unavailable for {}	{} için ses aygıtı kullanılamıyor
+Hide Pilune when sharing your screen	Ekran paylaşırken Pilune’u gizle
+This also hides Pilune in screen recordings and screenshots.	Pilune ekran kayıtlarında ve ekran görüntülerinde de gizlenir.

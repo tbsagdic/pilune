@@ -3933,3 +3933,5 @@ Safe to remove {letter}	可以安全移除 {letter}
 {letter} is still in use	{letter} 仍在使用中
 Sound presets	声音预设
 Audio device unavailable for {}	{} 的音频设备不可用
+Hide Pilune when sharing your screen	共享屏幕时隐藏 Pilune
+This also hides Pilune in screen recordings and screenshots.	录屏和截图时也会隐藏 Pilune。

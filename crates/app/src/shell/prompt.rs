@@ -463,18 +463,7 @@ impl Prompt {
         true
     }
     fn draw(&mut self) {
-        // SAFETY: Chỉ thay đổi cửa sổ Nhắc lời của tiến trình.
-        if unsafe {
-            SetWindowDisplayAffinity(
-                self.win.hwnd(),
-                if self.book.share {
-                    WDA_NONE
-                } else {
-                    WDA_EXCLUDEFROMCAPTURE
-                },
-            )
-        }
-        .is_err()
+        if self.win.private_capture(!self.book.share).is_err()
             && !self.book.share
         {
             self.status = t!(

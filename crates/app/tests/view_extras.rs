@@ -24,3 +24,24 @@ fn sound_presets() {
         }
     }
 }
+
+#[test]
+fn privacy_switch() {
+    use pilune_core::settings::{Settings, Tab};
+    let ink = Ink::new().unwrap();
+    for mode in [Brightness::Light, Brightness::Dark] {
+        let mut app = sample::app(&|name| sample_pic(&ink, name));
+        app.on(1, Msg::Do(0, Action::Settings(Do::SetBrightness(mode))));
+        app.on(2, Msg::Do(0, Action::Settings(Do::SetMaterial(Material::Solid))));
+        assert!(!app.config.screenshot.hide_pilune);
+        app.config.screenshot.hide_pilune = true;
+        let frame = frames::settings(&Cx::new(&app, 0, &ink), &Settings { tab: Tab::Privacy, ..Settings::default() });
+        let mut node = frame.content;
+        node.fill = Some(frame.fill);
+        let laid = layout(&ink, &node, frame.rect.w, frame.rect.h);
+        if let Ok(dir) = std::env::var("PILUNE_OUT") {
+            std::fs::create_dir_all(&dir).unwrap();
+            save_png(&paint(&ink, &node, &laid, 1.), &std::path::Path::new(&dir).join(format!("privacy-{mode:?}.png"))).unwrap();
+        }
+    }
+}

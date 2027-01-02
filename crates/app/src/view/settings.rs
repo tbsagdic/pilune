@@ -5909,7 +5909,13 @@ fn connections(cx: &Cx) -> Vec<(String, String)> {
 fn privacy(cx: &Cx) -> Vec<N> {
     let c = &cx.app.config;
     let rows = connections(cx);
+    let hide = t!("Ẩn Pilune khi chia sẻ màn hình", "Hide Pilune when sharing your screen");
     vec![
+        group(t!("Màn hình", "Display"), vec![setting(
+            hide,
+            t!("Pilune cũng sẽ ẩn trong video quay màn hình và ảnh chụp màn hình.", "This also hides Pilune in screen recordings and screenshots."),
+            onoff(cx, hide, c.screenshot.hide_pilune, put("screenshot", "hide_pilune", Value::Bool(!c.screenshot.hide_pilune))),
+        )]),
         note(t!(
             "Pilune không có thống kê sử dụng và không gửi gì về cho người làm ra nó. Dưới đây là mọi nơi đang được hỏi, theo đúng những gì bạn đang bật.",
             "Pilune collects no usage statistics and sends nothing to its developers. These are all destinations for your current settings."

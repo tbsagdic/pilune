@@ -1734,6 +1734,7 @@ pub struct SnapConfig {
     /// Bật thì phím Print Screen mở chụp của Pilune qua hook đang có.
     pub print_screen: bool,
     pub include_settings: bool,
+    pub hide_pilune: bool,
     /// Phím tắt riêng để chụp, ví dụ `"Ctrl+Shift+S"`. Trống là tắt.
     pub shortcut: String,
     /// Thư mục lưu ảnh chụp. Trống là `Ảnh\Pilune`.
@@ -2349,6 +2350,7 @@ tool = \"pilune\"
 print_screen = false
 # Include the visible Pilune settings window in screenshots.
 include_settings = false
+hide_pilune = false
 # For example \"Ctrl+Shift+S\". Empty is off.
 shortcut = \"\"
 # Where screenshots go. Empty is Pictures\\Pilune.

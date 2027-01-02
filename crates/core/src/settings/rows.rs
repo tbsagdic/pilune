@@ -228,6 +228,7 @@ pub static ROWS: &[Row] = &[
     Row { tab: Tab::Pill, title: || crate::t!("Căn pill", "Pill alignment"), terms: &["Căn pill", "Pill alignment", "align pill"], advanced: false }, // 219
     Row { tab: Tab::Desktop, title: || crate::t!("Kéo tiện ích đến mọi nơi", "Drag widgets anywhere"), terms: &["Kéo tiện ích đến mọi nơi", "Drag widgets anywhere", "desktop widgets", "Drag widgets to the desktop", "Kéo tiện ích ra màn hình nền"], advanced: false }, // 220
     Row { tab: Tab::Desktop, title: || crate::t!("Đặt trên màn hình nền", "Put on desktop"), terms: &["Đặt trên màn hình nền", "Put on desktop", "gallery", "kính mờ", "frosted glass", "liquid glass", "tuỳ chỉnh tiện ích", "customize widgets", "tilt", "nghiêng"], advanced: false }, // 221
+    Row { tab: Tab::Privacy, title: || crate::t!("Ẩn Pilune khi chia sẻ màn hình", "Hide Pilune when sharing your screen"), terms: &["recording", "screenshots", "chia sẻ màn hình", "ghi màn hình"], advanced: false },
 ];
 pub fn row(id: usize) -> &'static Row { &ROWS[id-1] }
 

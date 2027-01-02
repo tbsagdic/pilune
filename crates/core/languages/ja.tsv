@@ -3933,3 +3933,5 @@ Safe to remove {letter}	{letter} を安全に取り外せます
 {letter} is still in use	{letter} はまだ使用中です
 Sound presets	サウンド設定
 Audio device unavailable for {}	{} のオーディオ機器を使えません
+Hide Pilune when sharing your screen	画面共有中に Pilune を隠す
+This also hides Pilune in screen recordings and screenshots.	画面録画やスクリーンショットにも Pilune が映りません。

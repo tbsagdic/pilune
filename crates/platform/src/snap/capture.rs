@@ -74,8 +74,11 @@ impl ExcludeGuard {
             let hwnd = HWND(id as _);
             // SAFETY: Chỉ áp dụng `WDA_EXCLUDEFROMCAPTURE` lên cửa sổ thuộc chính Pilune còn hợp lệ.
             unsafe {
+                let mut affinity = 0;
                 if IsWindow(Some(hwnd)).as_bool()
                     && IsWindowVisible(hwnd).as_bool()
+                    && windows::Win32::UI::WindowsAndMessaging::GetWindowDisplayAffinity(hwnd, &mut affinity).is_ok()
+                    && affinity == WDA_NONE.0
                     && SetWindowDisplayAffinity(hwnd, WDA_EXCLUDEFROMCAPTURE).is_ok()
                 {
                     hwnds.push(hwnd);
