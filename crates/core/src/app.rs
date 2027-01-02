@@ -3812,7 +3812,6 @@ impl App {
                 fx.push(Effect::Snap(crate::snap::Ask::Reopen(path)));
             }
             Action::Set(_) | Action::Awake(_) | Action::Sys(_) | Action::Eject(_) => self.control_do(mon, action, fx),
-            Action::Set(_) | Action::Awake(_) | Action::Sys(_) => self.control_do(mon, action, fx),
             Action::Preset(what) => self.preset(what, fx),
             Action::Bt(what) => self.bt_do(now, what, fx),
             Action::Wifi(what) => self.wifi_do(what, fx),
