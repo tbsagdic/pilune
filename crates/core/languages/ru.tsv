@@ -425,7 +425,7 @@ Pill / Notch shape	Форма: капсула или вырез
 Pill position	Положение капсулы
 Open panel on	Открывать окно
 Pill on opposite edge	Капсула у противоположного края
-Keep visible while music plays	Не скрывать, пока играет музыка
+Show pill during playback	Показывать капсулу при воспроизведении
 Show new alerts for	Показывать новые оповещения
 Clipboard history	Журнал буфера обмена
 Panel pages	Страницы окна
@@ -2561,7 +2561,9 @@ Always show	Всегда видна
 3 s	3 с
 5 s	5 с
 10 s	10 с
-Hide only when music stops	Скрывать, только когда музыка остановится
+Briefly uses the duration below	В режиме «На время» используется интервал ниже
+Briefly	На время
+Never	Никогда
 Then hide the pill	Затем скрыть капсулу
 Hide after	Скрывать через
 Separate for more lyric space	Отдельно, чтобы тексту песни хватило места
@@ -3965,8 +3967,6 @@ Waiting for a video on YouTube	Ожидание видео на YouTube
 Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	Откройте chrome://extensions или edge://extensions, включите режим разработчика и перетащите туда папку Pilune YouTube. Затем обновите вкладку YouTube.
 Now remove the Pilune extension in the browser	Теперь удалите расширение Pilune в браузере
 Could not set up the YouTube extension	Не удалось настроить расширение YouTube
-Show for a new song	Показывать при смене песни
-When off, music never brings the pill out	Если выключено, музыка никогда не показывает капсулу
 Videos on the pill	Видео на капсуле
 When off, browser videos only show in the music tile	Если выключено, видео из браузера видны только в плитке музыки
 Sleep timer	Таймер сна

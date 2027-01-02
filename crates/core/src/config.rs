@@ -1193,6 +1193,26 @@ fn default_notice_seconds() -> u8 {
     6
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MediaReveal {
+    #[default]
+    Always,
+    Peek,
+    Never,
+}
+
+fn media_reveal<'de, D: serde::Deserializer<'de>>(d: D) -> Result<MediaReveal, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Setting { Old(bool), Mode(MediaReveal) }
+    Ok(match Setting::deserialize(d)? {
+        Setting::Old(true) => MediaReveal::Always,
+        Setting::Old(false) => MediaReveal::Peek,
+        Setting::Mode(mode) => mode,
+    })
+}
+
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct PillConfig {
@@ -1215,12 +1235,9 @@ pub struct PillConfig {
     /// Pill tự ẩn thì thu vào mép sau chừng này giây.
     #[serde(default = "default_hide")]
     pub hide_after: u8,
-    /// Đang phát nhạc thì không thu vào.
-    #[serde(default = "default_true")]
-    pub stay_for_music: bool,
-    /// Without `stay_for_music`, a new song still brings it out for `hide_after`.
-    #[serde(default = "default_true")]
-    pub reveal_for_music: bool,
+    /// How playback can reveal an auto-hidden pill.
+    #[serde(default, deserialize_with = "media_reveal")]
+    pub stay_for_music: MediaReveal,
     /// Các ô trong bảng chính, theo thứ tự. Xem [`crate::app::App::tiles`].
     #[serde(default = "default_tiles")]
     pub tiles: Vec<String>,
@@ -1297,8 +1314,7 @@ impl Default for PillConfig {
             alignment: PillAlignment::Center,
             reserve_space: false,
             hide_after: default_hide(),
-            stay_for_music: true,
-            reveal_for_music: true,
+            stay_for_music: MediaReveal::Always,
             tiles: default_tiles(),
             name: String::new(),
             pages: vec![PillPage { id: "lyrics".into(), ..Default::default() }],
@@ -2332,10 +2348,8 @@ alignment = \"center\"
 reserve_space = false
 # Tuck it away after this many seconds, 2 to 60.
 hide_after = 5
-# Keep the pill visible while music plays.
+# Show on playback: true (always), false (peek on track changes), or \"never\".
 stay_for_music = true
-# When it may hide while music plays, show it for a moment when the song changes.
-reveal_for_music = true
 # Tiles in the main panel, in order. Besides widgets and plugins: music, agent, notifications, layouts.
 # A tile with nothing to show hides itself.
 tiles = [\"music\", \"weather\", \"timer\", \"focus\", \"todos\", \"notifications\", \"clipboard\", \"shelf\", \"calendar\"]
@@ -3233,6 +3247,15 @@ height = 38
     }
 
     #[test]
+    fn old_music_preferences_keep_their_meaning() {
+        for (value, mode) in [("true", MediaReveal::Always), ("false", MediaReveal::Peek), ("\"never\"", MediaReveal::Never)] {
+            let cfg = parse(&format!("[pill]\nstay_for_music = {value}")).unwrap();
+            assert_eq!(cfg.pill.stay_for_music, mode);
+        }
+        assert!(parse("[pill]\nstay_for_music = \"invalid\"").is_err());
+    }
+
+    #[test]
     fn the_pill_follows_the_bar_unless_it_has_its_own_edge() {
         let edges = |text: &str| parse(text).map(|c| (c.bar_below(), c.pill_below())).unwrap();
         assert_eq!(edges(""), (false, false));
@@ -3242,7 +3265,7 @@ height = 38
         assert_eq!(edges("[pill]\nedge = \"bottom\"\n"), (false, true));
         for text in ["", DEFAULT] {
             let pill = parse(text).unwrap().pill;
-            assert_eq!((pill.reserve_space, pill.hide_after, pill.stay_for_music), (false, 5, true));
+            assert_eq!((pill.reserve_space, pill.hide_after, pill.stay_for_music), (false, 5, MediaReveal::Always));
         }
     }
 

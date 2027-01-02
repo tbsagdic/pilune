@@ -70,7 +70,7 @@ Every animation below is Pilune drawing its own interface. Almost everything can
 - Shows which app is using the microphone or camera.
 - CPU, GPU, memory and disk numbers can stay away until they pass a limit you set.
 - Status icons for Wi-Fi, sound, battery, keyboard and notifications. Hide any of them, or put them in the order you like. Click the input language to switch it in every app. Vietnamese typing apps such as UniKey, EVKey and OpenKey stay on the bar with their own icon.
-- Auto-hide never, always, when a window is maximized or when one overlaps the bar. It can stay visible while music plays, or come back only when the song changes. Browser videos can stay off the pill. Right-click the bar to turn auto-hide on or off.
+- Auto-hide never, always, when a window is maximized or when one overlaps the bar. While music or a video plays, an auto-hidden pill can stay out, show briefly when it changes, or never come out on its own. Browser videos can stay off the pill. Right-click the bar to turn auto-hide on or off.
 - In fullscreen apps the bar hides completely, or appears after touching the edge for 0.3 s without taking input from a game.
 - Scroll over a playing app to change its volume, with Ctrl for brightness and Shift for 1 % steps. The wheel and the touchpad can each be reversed.
 - Wi-Fi, sound, battery and the clock can each open their own page. Turn it on in Settings.

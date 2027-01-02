@@ -179,7 +179,7 @@ impl Tab {
             about: || crate::t!("Chọn dáng Pill nổi hoặc Notch, vị trí, cách mở bảng và lịch sử chép", "Choose floating Pill or Notch, position, how the panel opens and clipboard"),
             parent: None, related: &[1, 73, 99],
             @fields
-            pill { alignment, edge, hide_after, open_by, panel_menu, reserve_space, reveal_for_music, shape, stay_for_music }
+            pill { alignment, edge, hide_after, open_by, panel_menu, reserve_space, shape, stay_for_music }
             clipboard { enabled }
         },
         Desktop {

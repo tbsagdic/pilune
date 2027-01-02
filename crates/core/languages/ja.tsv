@@ -425,7 +425,7 @@ Pill / Notch shape	ピル / ノッチの形状
 Pill position	ピルの位置
 Open panel on	パネルを開く操作
 Pill on opposite edge	反対側の端にピルを表示
-Keep visible while music plays	音楽の再生中は常に表示
+Show pill during playback	再生中にピルを表示
 Show new alerts for	新着通知の表示時間
 Clipboard history	クリップボードの履歴
 Panel pages	パネルのページ
@@ -2561,7 +2561,9 @@ Always show	常に表示
 3 s	3 秒
 5 s	5 秒
 10 s	10 秒
-Hide only when music stops	音楽が止まったときだけ隠す
+Briefly uses the duration below	「一時的」では下の表示時間を使います
+Briefly	一時的
+Never	表示しない
 Then hide the pill	その後ピルを隠す
 Hide after	非表示にするまでの時間
 Separate for more lyric space	ピルを分離して歌詞の表示領域を広げます
@@ -3965,8 +3967,6 @@ Waiting for a video on YouTube	YouTube の動画を待っています
 Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	chrome://extensions または edge://extensions を開き、デベロッパー モードをオンにして「Pilune YouTube」フォルダーをドロップします。その後 YouTube のタブを再読み込みしてください。
 Now remove the Pilune extension in the browser	続けてブラウザーの Pilune 拡張機能を削除してください
 Could not set up the YouTube extension	YouTube 拡張機能を設定できませんでした
-Show for a new song	曲が変わったら表示
-When off, music never brings the pill out	オフなら、音楽でピルは出てきません
 Videos on the pill	ピルに動画を表示
 When off, browser videos only show in the music tile	オフなら、ブラウザーの動画は音楽タイルにだけ出ます
 Sleep timer	スリープタイマー

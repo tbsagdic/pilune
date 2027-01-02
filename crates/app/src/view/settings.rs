@@ -3952,24 +3952,19 @@ fn pill(cx: &Cx, s: &Settings) -> Vec<N> {
     }
     if c.pill_hides() {
         let times = [after(t!("3 giây", "3 s"), 3), after(t!("5 giây", "5 s"), 5), after(t!("10 giây", "10 s"), 10)];
-        hiding.push(toggle(
-            cx,
-            t!("Luôn hiện khi đang phát nhạc", "Keep visible while music plays"),
-            t!("Pill chỉ thu vào mép khi nhạc dừng", "Hide only when music stops"),
-            c.pill.stay_for_music,
-            "pill",
-            "stay_for_music",
+        use pilune_core::config::MediaReveal;
+        let mode = c.pill.stay_for_music;
+        let title = t!("Hiện pill khi phát nội dung", "Show pill during playback");
+        let reveal = |label, value, setting| (label, mode == value, put("pill", "stay_for_music", setting));
+        hiding.push(setting(
+            title,
+            t!("Chế độ thoáng qua dùng thời gian bên dưới", "Briefly uses the duration below"),
+            segments(cx, title, &[
+                reveal(t!("Luôn", "Always"), MediaReveal::Always, Value::Bool(true)),
+                reveal(t!("Thoáng qua", "Briefly"), MediaReveal::Peek, Value::Bool(false)),
+                reveal(t!("Không bao giờ", "Never"), MediaReveal::Never, Value::Text("never".into())),
+            ]),
         ));
-        if !c.pill.stay_for_music {
-            hiding.push(toggle(
-                cx,
-                t!("Hiện ra khi đổi bài", "Show for a new song"),
-                t!("Tắt thì nhạc không làm pill hiện ra", "When off, music never brings the pill out"),
-                c.pill.reveal_for_music,
-                "pill",
-                "reveal_for_music",
-            ));
-        }
         hiding.push(setting(
             t!("Có tin mới thì hiện trong", "Show new alerts for"),
             t!("Rồi pill tự thu vào mép", "Then hide the pill"),

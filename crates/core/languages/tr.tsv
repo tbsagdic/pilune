@@ -1222,7 +1222,9 @@ Hide from bar	Çubuktan gizle
 Hide from tray	Tepsiden gizle
 Hide it	Gizle
 Hide labels if space is tight	Yer darsa etiketleri gizle
-Hide only when music stops	Yalnızca müzik durduğunda gizle
+Briefly uses the duration below	Kısa modda aşağıdaki süre kullanılır
+Briefly	Kısa
+Never	Asla
 Hide password	Parolayı gizle
 Hide pill temporarily	Kapsülü geçici olarak gizle
 Hide projects and recent files on Start home	Başlat ana sayfasında proje ve son dosyaları gizle
@@ -1396,7 +1398,7 @@ Keep 30 copies in RAM. Encrypt pinned items on this PC	RAM'de 30 öğe tut. Sabi
 Keep session when hidden	Gizliyken oturumu koru
 Keep the bar on at least one display	Çubuğu en az bir ekranda açık tut
 Keep these colors for later	Bu renkleri daha sonrası için sakla
-Keep visible while music plays	Müzik çalarken görünür tut
+Show pill during playback	Oynatma sırasında kapsülü göster
 Keep {} Hz? Revert in {left}s	{} Hz korunsun mu? {left} sn içinde geri dönülür
 Kept for 90 days, only on this PC	90 gün boyunca yalnızca bu bilgisayarda saklanır
 Kept {} in use or changed	Kullanımda veya değişmiş {} korundu
@@ -3965,8 +3967,6 @@ Waiting for a video on YouTube	YouTube’da bir video bekleniyor
 Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	chrome://extensions veya edge://extensions sayfasını açın, Geliştirici modunu açın ve Pilune YouTube klasörünü oraya bırakın. Ardından YouTube sekmesini yenileyin.
 Now remove the Pilune extension in the browser	Şimdi tarayıcıdaki Pilune uzantısını kaldırın
 Could not set up the YouTube extension	YouTube uzantısı kurulamadı
-Show for a new song	Yeni şarkıda göster
-When off, music never brings the pill out	Kapalıyken müzik kapsülü hiç ortaya çıkarmaz
 Videos on the pill	Videolar kapsülde
 When off, browser videos only show in the music tile	Kapalıyken tarayıcı videoları yalnızca müzik kutusunda görünür
 Sleep timer	Uyku zamanlayıcısı

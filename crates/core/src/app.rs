@@ -1251,6 +1251,7 @@ impl App {
 
     /// Pill tự ẩn thì hiện khi có thứ mới, khi đang được dùng, rồi tự thu vào mép cho khỏi che app.
     fn sync_tuck(&mut self, now: Ms) {
+        use crate::config::MediaReveal;
         let pill = &self.config.pill;
         let separate = (0..self.monitors.len()).any(|i| self.apart_on(i));
         let attached = (0..self.monitors.len()).any(|i| !self.apart_on(i));
@@ -1269,11 +1270,14 @@ impl App {
                     ..
                 })
             )
-            || (pill.stay_for_music && matches!(&self.media, Some(m) if m.playing && (self.config.music.videos_on_pill || !m.video)));
+            || (pill.stay_for_music == MediaReveal::Always && self.media.as_ref().is_some_and(|m| m.playing && (self.config.music.videos_on_pill || !m.video)));
         // Đổi dáng cũng hiện ra, để người dùng thấy dáng vừa chọn.
-        // When music may not bring it back, a new song and the date in between are one thing.
-        let quiet = !pill.stay_for_music && !pill.reveal_for_music && matches!(self.pill, Pill::Media(_));
-        let topic = Some((if quiet { Pill::Date.topic() } else { self.pill.topic() }, self.waiting, pill.shape));
+        // Ignore track changes and both playback transitions without hiding the player on manual reveal.
+        let topic = match (&self.pill, pill.stay_for_music) {
+            (Pill::Media(_), MediaReveal::Never) => Pill::Date.topic(),
+            _ => self.pill.topic(),
+        };
+        let topic = Some((topic, self.waiting, pill.shape));
         let fresh = std::mem::replace(&mut self.state.topic, topic) != topic;
         if used {
             (self.tucked, self.state.tuck_at) = (false, None);
@@ -7162,7 +7166,7 @@ mod tests {
         let mut app = mk_app();
         app.config.bar.position = Edge::Bottom;
         app.config.pill.edge = PillEdge::Top;
-        (app.config.pill.stay_for_music, app.config.pill.reveal_for_music) = (false, false);
+        app.config.pill.stay_for_music = crate::config::MediaReveal::Never;
         let media = |title: &str, video| Msg::Event(Event::Media(Some(Media { title: title.into(), video, ..mk_media(true) })));
         app.on(0, media("One", false));
         app.on(5_000, Msg::Event(Event::Wake));
@@ -7212,7 +7216,7 @@ mod tests {
         assert!(app.tucked, "nhạc dừng thì thu vào như thường");
 
         // Tắt trong Cài đặt: bài mới thì hiện ra, cùng bài mà app nhạc báo lại vị trí thì thôi.
-        app.config.pill.stay_for_music = false;
+        app.config.pill.stay_for_music = crate::config::MediaReveal::Peek;
         app.on(11_000, Msg::Event(Event::Media(Some(mk_media(true)))));
         assert!(!app.tucked);
         app.on(16_000, wake.clone());
@@ -7303,13 +7307,43 @@ mod tests {
     }
 
     #[test]
+    fn silent_media_reveal_keeps_tracks_available_and_alerts_working() {
+        use crate::config::{AutoHide, MediaReveal, PillEdge};
+        for edge in [PillEdge::Bar, PillEdge::Bottom] {
+            let mut app = mk_app();
+            app.config.bar.auto_hide = AutoHide::Always;
+            app.config.pill.edge = edge;
+            app.config.pill.stay_for_music = MediaReveal::Never;
+            app.on(0, Msg::Event(Event::Wake));
+            app.on(5_000, Msg::Event(Event::Wake));
+            assert!(app.tucked);
+            for i in 1..=4 {
+                let media = Media { title: format!("Clip {i}"), video: true, ..mk_media(true) };
+                app.on(5_000 + i, Msg::Event(Event::Media(Some(media.clone()))));
+                assert!(app.tucked);
+                assert_eq!(app.pill, Pill::Media(media));
+            }
+            app.on(6_000, Msg::Event(Event::Media(None)));
+            assert!(app.tucked);
+            app.on(7_000, Msg::Event(Event::Media(Some(mk_media(true)))));
+            app.on(7_100, Msg::Do(0, Action::PillEnter));
+            assert!(!app.tucked && matches!(app.pill, Pill::Media(_)));
+            app.on(7_200, Msg::Do(0, Action::PillLeave));
+            app.on(13_000, Msg::Event(Event::Wake));
+            assert!(app.tucked);
+            app.on(13_100, Msg::Event(Event::Notice(mk_notice(1, "Chat", "Sam", "Hi"))));
+            assert!(!app.tucked);
+        }
+    }
+
+    #[test]
     fn temporary_hide_survives_music_until_edge_reveal() {
         use crate::config::{Edge, PillEdge};
         for edge in [PillEdge::Bar, PillEdge::Bottom] {
             let mut app = mk_app();
             app.config.bar.position = Edge::Top;
             app.config.pill.edge = edge;
-            app.config.pill.stay_for_music = true;
+            app.config.pill.stay_for_music = crate::config::MediaReveal::Always;
             let config = app.config.clone();
             app.on(0, Msg::Event(Event::Media(Some(mk_media(true)))));
             app.on(10, Msg::Do(1, Action::Open(Place::Menu(Menu::Pill))));

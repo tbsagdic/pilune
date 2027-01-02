@@ -425,7 +425,7 @@ Pill / Notch shape	Bentuk Pill / Takik
 Pill position	Posisi Pill
 Open panel on	Buka panel saat
 Pill on opposite edge	Pill di tepi seberang
-Keep visible while music plays	Tetap tampil saat musik diputar
+Show pill during playback	Tampilkan pil saat pemutaran
 Show new alerts for	Durasi notifikasi baru
 Clipboard history	Riwayat papan klip
 Panel pages	Halaman panel
@@ -2561,7 +2561,9 @@ Always show	Selalu tampil
 3 s	3 dtk
 5 s	5 dtk
 10 s	10 dtk
-Hide only when music stops	Sembunyikan hanya saat musik berhenti
+Briefly uses the duration below	Mode singkat memakai durasi di bawah
+Briefly	Singkat
+Never	Tidak pernah
 Then hide the pill	Lalu sembunyikan Pill
 Hide after	Sembunyikan setelah
 Separate for more lyric space	Dipisah agar lirik lebih leluasa
@@ -3965,8 +3967,6 @@ Waiting for a video on YouTube	Menunggu video di YouTube
 Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	Buka chrome://extensions atau edge://extensions, aktifkan Mode developer, lalu seret folder Pilune YouTube ke sana. Setelah itu muat ulang tab YouTube.
 Now remove the Pilune extension in the browser	Sekarang hapus ekstensi Pilune di browser
 Could not set up the YouTube extension	Tidak dapat menyiapkan ekstensi YouTube
-Show for a new song	Tampilkan saat lagu berganti
-When off, music never brings the pill out	Jika mati, musik tidak pernah memunculkan Pill
 Videos on the pill	Video di Pill
 When off, browser videos only show in the music tile	Jika mati, video browser hanya tampil di ubin Musik
 Sleep timer	Timer tidur

@@ -70,7 +70,7 @@ Mọi đoạn động dưới đây là giao diện do chính Pilune vẽ ra. G�
 - Cho biết app nào đang dùng micro hoặc camera.
 - Số CPU, GPU, bộ nhớ và ổ đĩa có thể ẩn đi, chỉ hiện khi vượt mức bạn đặt.
 - Biểu tượng Wi-Fi, âm thanh, pin, bàn phím và thông báo. Ẩn cái nào cũng được, và xếp theo thứ tự bạn thích. Bấm vào ngôn ngữ nhập để đổi cho mọi app. Bộ gõ như UniKey, EVKey, OpenKey nằm sẵn trên thanh với icon gốc của nó.
-- Tự ẩn: không bao giờ, luôn luôn, khi có cửa sổ phóng to hoặc khi có cửa sổ đè lên. Có thể giữ thanh khi đang phát nhạc, hoặc chỉ hiện lại khi đổi bài. Video trong trình duyệt có thể không lên pill. Bấm chuột phải vào thanh để bật hoặc tắt tự ẩn.
+- Tự ẩn: không bao giờ, luôn luôn, khi có cửa sổ phóng to hoặc khi có cửa sổ đè lên. Khi phát nhạc hoặc video, pill tự ẩn có thể luôn hiện, hiện thoáng qua lúc đổi bài, hoặc không tự hiện. Video trong trình duyệt có thể không lên pill. Bấm chuột phải vào thanh để bật hoặc tắt tự ẩn.
 - Trong app toàn màn hình, thanh ẩn hẳn, hoặc hiện khi chạm mép 0,3 giây mà không cướp phím của game.
 - Lăn chuột trên app đang phát để chỉnh âm lượng, thêm Ctrl để chỉnh độ sáng, thêm Shift để đi từng 1 %. Con lăn và touchpad có thể đảo chiều riêng.
 - Wi-Fi, âm thanh, pin và ngày giờ có thể mở thẳng mục của mình. Bật trong Cài đặt.

@@ -46,7 +46,7 @@ pub static ROWS: &[Row] = &[
     Row { tab: Tab::Pill, title: || crate::t!("Vị trí pill", "Pill position"), terms: &["Vị trí pill", "Pill position"], advanced: false }, // 37
     Row { tab: Tab::Pill, title: || crate::t!("Mở bảng chính khi", "Open panel on"), terms: &["Mở bảng chính khi", "Open panel on"], advanced: false }, // 38
     Row { tab: Tab::Pill, title: || crate::t!("Khi pill nằm khác mép với thanh", "Pill on opposite edge"), terms: &["Khi pill nằm khác mép với thanh", "Pill on opposite edge"], advanced: false }, // 39
-    Row { tab: Tab::Pill, title: || crate::t!("Luôn hiện khi đang phát nhạc", "Keep visible while music plays"), terms: &["Luôn hiện khi đang phát nhạc", "Keep visible while music plays"], advanced: false }, // 40
+    Row { tab: Tab::Pill, title: || crate::t!("Hiện pill khi phát nội dung", "Show pill during playback"), terms: &["Luôn hiện khi đang phát nhạc", "Keep visible while music plays", "media", "video", "playback"], advanced: false }, // 40
     Row { tab: Tab::Pill, title: || crate::t!("Có tin mới thì hiện trong", "Show new alerts for"), terms: &["Có tin mới thì hiện trong", "Show new alerts for"], advanced: false }, // 41
     Row { tab: Tab::Pill, title: || crate::t!("Lịch sử chép", "Clipboard history"), terms: &["Lịch sử chép", "Clipboard history", "Lịch sử chép (Kho tạm)", "Kho tạm", "Clipboard", "clipboard history"], advanced: false }, // 42
     Row { tab: Tab::Tiles, title: || crate::t!("Các trang của bảng", "Panel pages"), terms: &["Các trang của bảng", "Panel pages", "Quản lý các trang của bảng (+ Lời bài hát)", "Panel pages (+ Lyrics)", "+ Thêm trang, + Lời bài hát, Đổi tên, Xoá", "+ Add page, + Lyrics, Rename, Delete"], advanced: false }, // 43

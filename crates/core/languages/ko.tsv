@@ -425,7 +425,7 @@ Pill / Notch shape	필 / 노치 모양
 Pill position	필 위치
 Open panel on	패널 열기 동작
 Pill on opposite edge	반대쪽 가장자리에 필 표시
-Keep visible while music plays	음악 재생 중 계속 표시
+Show pill during playback	재생 중 필 표시
 Show new alerts for	새 알림 표시 시간
 Clipboard history	클립보드 기록
 Panel pages	패널 페이지
@@ -2561,7 +2561,9 @@ Always show	항상 표시
 3 s	3초
 5 s	5초
 10 s	10초
-Hide only when music stops	음악이 멈출 때만 숨기기
+Briefly uses the duration below	잠시 표시할 때는 아래 설정한 시간을 사용합니다
+Briefly	잠시
+Never	안 함
 Then hide the pill	이후 필 숨기기
 Hide after	숨기기까지 걸리는 시간
 Separate for more lyric space	필을 분리해 가사 공간을 넓혀요
@@ -3965,8 +3967,6 @@ Waiting for a video on YouTube	YouTube 동영상을 기다리는 중
 Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	chrome://extensions 또는 edge://extensions를 열고 개발자 모드를 켠 뒤 Pilune YouTube 폴더를 끌어다 놓으세요. 그런 다음 YouTube 탭을 새로 고치세요.
 Now remove the Pilune extension in the browser	이제 브라우저에서 Pilune 확장 프로그램을 제거하세요
 Could not set up the YouTube extension	YouTube 확장 프로그램을 설정하지 못했습니다
-Show for a new song	새 곡이 나오면 표시
-When off, music never brings the pill out	끄면 음악 때문에 필이 나타나지 않습니다
 Videos on the pill	필에 동영상 표시
 When off, browser videos only show in the music tile	끄면 브라우저 동영상은 음악 타일에만 나타납니다
 Sleep timer	취침 타이머

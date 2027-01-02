@@ -425,7 +425,7 @@ Pill / Notch shape	動態膠囊 / 瀏海形狀
 Pill position	動態膠囊位置
 Open panel on	開啟面板的方式
 Pill on opposite edge	在對側邊緣顯示動態膠囊
-Keep visible while music plays	音樂播放時保持顯示
+Show pill during playback	播放時顯示膠囊
 Show new alerts for	新通知顯示時間
 Clipboard history	剪貼簿歷程記錄
 Panel pages	面板頁面
@@ -2561,7 +2561,9 @@ Always show	一律顯示
 3 s	3 秒
 5 s	5 秒
 10 s	10 秒
-Hide only when music stops	音樂停止時才隱藏
+Briefly uses the duration below	短暫顯示的時間由下方設定決定
+Briefly	短暫顯示
+Never	永不
 Then hide the pill	接著隱藏動態膠囊
 Hide after	自動隱藏前的時間
 Separate for more lyric space	分離後可顯示更多歌詞
@@ -3965,8 +3967,6 @@ Waiting for a video on YouTube	正在等待 YouTube 影片
 Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	開啟 chrome://extensions 或 edge://extensions，啟用開發人員模式，將 Pilune YouTube 資料夾拖進去，然後重新整理 YouTube 分頁。
 Now remove the Pilune extension in the browser	接著請在瀏覽器中移除 Pilune 擴充功能
 Could not set up the YouTube extension	無法設定 YouTube 擴充功能
-Show for a new song	換歌時顯示
-When off, music never brings the pill out	關閉後，音樂不會讓膠囊出現
 Videos on the pill	在膠囊上顯示影片
 When off, browser videos only show in the music tile	關閉後，瀏覽器影片只顯示在音樂磚中
 Sleep timer	睡眠定時器

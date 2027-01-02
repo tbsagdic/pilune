@@ -1217,7 +1217,9 @@ Hide from bar	从任务栏隐藏
 Hide from tray	从托盘隐藏
 Hide it	隐藏它
 Hide labels if space is tight	空间紧张时隐藏标签
-Hide only when music stops	仅在音乐停止时隐藏
+Briefly uses the duration below	短暂显示的时长由下方设置决定
+Briefly	短暂显示
+Never	从不
 Hide password	隐藏密码
 Hide pill temporarily	临时隐藏胶囊
 Hide projects and recent files on Start home	在开始菜单主页隐藏项目和最近文件
@@ -1391,7 +1393,7 @@ Keep 30 copies in RAM. Encrypt pinned items on this PC	在内存中保留 30 条
 Keep session when hidden	隐藏时保留会话
 Keep the bar on at least one display	请至少在一个显示器上保留任务栏
 Keep these colors for later	保留这些配色以便日后使用
-Keep visible while music plays	播放音乐时保持可见
+Show pill during playback	播放时显示胶囊
 Keep {} Hz? Revert in {left}s	保留 {} Hz 吗？{left} 秒后恢复
 Kept for 90 days, only on this PC	仅在此电脑上保留 90 天
 Kept {} in use or changed	已保留 {} 个正在使用或已更改的项目
@@ -3965,8 +3967,6 @@ Waiting for a video on YouTube	正在等待 YouTube 视频
 Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	打开 chrome://extensions 或 edge://extensions，开启开发者模式，把 Pilune YouTube 文件夹拖进去，然后刷新 YouTube 标签页。
 Now remove the Pilune extension in the browser	现在请在浏览器中移除 Pilune 扩展
 Could not set up the YouTube extension	无法设置 YouTube 扩展
-Show for a new song	换歌时显示
-When off, music never brings the pill out	关闭后，音乐不会让胶囊出现
 Videos on the pill	在胶囊上显示视频
 When off, browser videos only show in the music tile	关闭后，浏览器视频只显示在音乐磁贴中
 Sleep timer	睡眠定时器
