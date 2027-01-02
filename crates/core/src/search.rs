@@ -29,6 +29,8 @@ pub enum Found {
     Calc { value: String, input: String },
     /// Số phút.
     Timer(u32),
+    /// Stop the music after this many minutes.
+    MusicTimer(u32),
     Focus(u32),
     Control { set: Set, title: String, current: String },
     Power(PowerPlan),
@@ -550,6 +552,9 @@ fn commands(query: &str, ways: &[String], clock: &Clock, now: Unix, decimal: cha
             (["", "phut", "p", "m", "min", "minutes"].contains(&unit) && (1..=999).contains(&n)).then_some(Some(n))
         })
     };
+    if let Some(Some(n)) = minutes(&["tat nhac sau", "dung nhac sau", "stop music in", "pause music in", "sleep timer"]) {
+        out.push(Found::MusicTimer(n));
+    }
     if let Some(Some(n)) = minutes(&["hen gio", "timer"]) {
         out.push(Found::Timer(n));
     }
@@ -838,6 +843,9 @@ mod tests {
     fn commands_are_read_with_and_without_marks() {
         for q in ["hẹn giờ 10", "hen gio 10 phut", "timer 10", "tỉme 10"] {
             assert_eq!(find1(q), Found::Timer(10), "{q}");
+        }
+        for q in ["tắt nhạc sau 30 phút", "dừng nhạc sau 30", "stop music in 30 minutes", "sleep timer 30"] {
+            assert_eq!(find1(q), Found::MusicTimer(30), "{q}");
         }
         assert_eq!(find1("tập trung"), Found::Focus(25));
         assert_eq!(find1("fócu 40"), Found::Focus(40));

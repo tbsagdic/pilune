@@ -3993,3 +3993,14 @@ Waiting for a video on YouTube	正在等待 YouTube 视频
 Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	打开 chrome://extensions 或 edge://extensions，开启开发者模式，把 Pilune YouTube 文件夹拖进去，然后刷新 YouTube 标签页。
 Now remove the Pilune extension in the browser	现在请在浏览器中移除 Pilune 扩展
 Could not set up the YouTube extension	无法设置 YouTube 扩展
+Show for a new song	换歌时显示
+When off, music never brings the pill out	关闭后，音乐不会让胶囊出现
+Videos on the pill	在胶囊上显示视频
+When off, browser videos only show in the music tile	关闭后，浏览器视频只显示在音乐磁贴中
+Sleep timer	睡眠定时器
+End of song	播完这首
+Sleep timer stopped the music	睡眠定时器已停止音乐
+Stop music in {n} min	{n} 分钟后停止音乐
+Scan with a phone camera to join this network	用手机相机扫描即可加入此网络
+Scan with a phone camera	用手机相机扫描
+Show QR code	显示二维码

@@ -70,7 +70,7 @@ Mọi đoạn động dưới đây là giao diện do chính Pilune vẽ ra. G�
 - Cho biết app nào đang dùng micro hoặc camera.
 - Số CPU, GPU, bộ nhớ và ổ đĩa có thể ẩn đi, chỉ hiện khi vượt mức bạn đặt.
 - Biểu tượng Wi-Fi, âm thanh, pin, bàn phím và thông báo. Ẩn cái nào cũng được, và xếp theo thứ tự bạn thích. Bấm vào ngôn ngữ nhập để đổi cho mọi app. Bộ gõ như UniKey, EVKey, OpenKey nằm sẵn trên thanh với icon gốc của nó.
-- Tự ẩn: không bao giờ, luôn luôn, khi có cửa sổ phóng to hoặc khi có cửa sổ đè lên. Có thể giữ thanh khi đang phát nhạc. Bấm chuột phải vào thanh để bật hoặc tắt tự ẩn.
+- Tự ẩn: không bao giờ, luôn luôn, khi có cửa sổ phóng to hoặc khi có cửa sổ đè lên. Có thể giữ thanh khi đang phát nhạc, hoặc chỉ hiện lại khi đổi bài. Video trong trình duyệt có thể không lên pill. Bấm chuột phải vào thanh để bật hoặc tắt tự ẩn.
 - Trong app toàn màn hình, thanh ẩn hẳn, hoặc hiện khi chạm mép 0,3 giây mà không cướp phím của game.
 - Lăn chuột trên app đang phát để chỉnh âm lượng, thêm Ctrl để chỉnh độ sáng, thêm Shift để đi từng 1 %. Con lăn và touchpad có thể đảo chiều riêng.
 - Wi-Fi, âm thanh, pin và ngày giờ có thể mở thẳng mục của mình. Bật trong Cài đặt.
@@ -108,6 +108,7 @@ Mọi đoạn động dưới đây là giao diện do chính Pilune vẽ ra. G�
 - Khi bật lời bài hát, Pilune gửi tên bài, nghệ sĩ, album và thời lượng đến [Better Lyrics](https://docs.betterlyrics.org/) để tra trong bộ nhớ đệm. Nếu thiếu mốc từng từ hoặc cần đối chiếu xem có đúng bài không, Pilune gửi tên bài, nghệ sĩ và thời lượng đến LRCLIB. Pilune lưu thông tin bài hát và lời nếu có trong các tệp JSON không mã hóa tại `%LOCALAPPDATA%\Pilune\lyrics` (tối đa 32 MiB). Sau bảy ngày, Pilune ngừng dùng lời đã lưu. Kết quả trống chỉ được dùng trong 15 phút. Tệp vẫn còn cho đến khi bị ghi đè hoặc xóa.
 - Kéo để cuộn lời, theo lại bài hát, chép một dòng hoặc cả bài.
 - Lời chạy sớm hoặc muộn? Bấm chuột phải vào câu đang hát rồi chọn **Khớp lúc này**. Pilune nhớ độ lệch cho đúng bản thu đó.
+- Hẹn giờ tắt nhạc sau 15, 30, 60 phút hoặc khi hết bài, bằng nút đồng hồ ở trang lời bài hát hoặc gõ “tắt nhạc sau 30 phút” trong Start.
 - Hiện chữ gốc, phiên âm hoặc cả hai. Lời tiếng Trung và tiếng Hàn chưa có phiên âm được phiên âm ngay trên máy, bằng thư viện có sẵn của Windows.
 - Có thể bật bìa động của Apple Music, ba mức chất lượng, lưu sẵn trên máy.
 - Có thể bật hình trực tiếp của cửa sổ đang phát video ngay trong ô nhạc. Không ghi lại và không gửi đi đâu.
@@ -167,8 +168,8 @@ Trong **Cài đặt → Start và tìm kiếm**, chọn **Mở Start từ nút t
 
 <img src="docs/media/control.webp" width="100%" alt="Âm lượng, Wi-Fi, Bluetooth, âm thanh và màn hình">
 
-- **Wi-Fi:** quét, kết nối, ngắt, xem hoặc chép mật khẩu, cường độ sóng, kênh, tốc độ, địa chỉ IP và MAC.
-- **Điểm phát sóng di động:** bật và xem tên mạng cùng mật khẩu. Máy có modem 4G hoặc 5G còn có công tắc dữ liệu di động.
+- **Wi-Fi:** quét, kết nối, ngắt, xem hoặc chép mật khẩu, cho điện thoại quét mã QR để vào mạng, cường độ sóng, kênh, tốc độ, địa chỉ IP và MAC.
+- **Điểm phát sóng di động:** bật, xem tên mạng, mật khẩu và mã QR. Máy có modem 4G hoặc 5G còn có công tắc dữ liệu di động.
 - **Bluetooth:** quét, ghép đôi bằng mã hoặc PIN, kết nối, ngắt, quên thiết bị.
 - **Công tắc:** máy bay, yên lặng, ánh sáng đêm, nền tối.
 - **Giữ máy thức:** một giờ, tới khi bạn tắt, hoặc tới khi agent làm xong.
@@ -187,6 +188,7 @@ Trong **Cài đặt → Start và tìm kiếm**, chọn **Mở Start từ nút t
 - Bấm nút emoji cạnh ô tìm kiếm hoặc gõ `:` trước để tìm emoji. Enter gõ thẳng vào app mà không đổi kho tạm. Ctrl+Enter chỉ chép emoji hoặc mục đang chọn.
 - Kéo file đã chép, hoặc ảnh từ danh sách hay phần xem trước, sang ứng dụng khác hay thư mục. Ảnh ra dưới dạng PNG đúng kích thước gốc. Ảnh chụp vừa chép bay về pill, bạn có thể kéo ngay từ đó hoặc từ lịch sử ảnh chụp của Pilune.
 - Tìm, lọc theo loại, xem trước bằng phím cách, dán bằng phím 1–9. Ctrl+bấm hoặc Shift+bấm để chọn nhiều mục rồi xoá hoặc kéo ra cùng lúc. Tối đa 50 mục chữ đã ghim được lưu có mã hoá.
+- Hiện mã QR của chữ hoặc liên kết đã chép để mở trên điện thoại.
 - Sửa chữ trước khi dán: định dạng hoặc thu gọn JSON, Base64, mã hoá URL, bỏ khoảng trắng thừa, đổi hoa thường, sắp dòng, bỏ dòng trùng.
 
 #### Chụp màn hình và ảnh

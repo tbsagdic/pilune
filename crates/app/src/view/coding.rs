@@ -676,6 +676,17 @@ fn clip_preview_page(cx: &Cx, preview: &ClipPreview, max_h: f32) -> Node<Action>
                 .button(if pinned { t!("Bỏ ghim", "Unpin") } else { t!("Ghim", "Pin") }, Action::Clip(ClipDo::Pin(preview.id))),
         );
     }
+    // What the page shows now, as long as it fits in a code.
+    let shown = match (&preview.result, &preview.body) {
+        (Some((_, out)), _) => out.as_str(),
+        (None, Some(ClipBody::Text { text, cut: false })) => text,
+        _ => "",
+    };
+    let fits = !shown.trim().is_empty() && shown.len() <= pilune_core::qr::MAX_BYTES;
+    if fits {
+        let color = if preview.qr { cx.theme().accent } else { WHITE };
+        right_btns.push(super::icon_button("f-grid", 15.0, t!("Hiện mã QR", "Show QR code"), Action::Clip(ClipDo::Qr)).color(color));
+    }
     right_btns.push(
         row([icon("f-dismiss", 15.0).color(WHITE)])
             .size(28.0, 28.0)
@@ -733,7 +744,11 @@ fn clip_preview_page(cx: &Cx, preview: &ClipPreview, max_h: f32) -> Node<Action>
                 }
                 None => orig.as_str(),
             };
-            items.push(clip_text_box(shown_text, if *cut { 320.0 } else { 196.0 }));
+            items.push(match preview.qr.then(|| super::qr_code(shown_text, 236.0)).flatten() {
+                Some(code) => col([code, text(t!("Quét bằng camera điện thoại", "Scan with a phone camera"), 13.0, 500).color(MUTED)])
+                    .gap(8.0).align(Align::Center).pad(0.0, 4.0, 0.0, 4.0),
+                None => clip_text_box(shown_text, if *cut { 320.0 } else { 196.0 }),
+            });
             if !*cut {
                 items.push(text(t!("Biến đổi", "Transform"), 12.5, 600).color(MUTED).pad(0.0, 4.0, 0.0, 0.0));
                 items.push(clip_fix_grid(cx, preview.result.as_ref().map(|(f, _)| *f)));

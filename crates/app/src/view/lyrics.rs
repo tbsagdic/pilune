@@ -4,7 +4,8 @@ use super::{Cx, ellipsis, icon_button, small_button};
 use pilune_core::color::{MUTED, WHITE};
 use pilune_core::lyrics::{LyricDo as Do, Lyrics, Provider, guess_words, track_key};
 use pilune_core::msg::Action;
-use pilune_core::t;
+use pilune_core::music_timer::{Do as Timer, Ends};
+use pilune_core::{t, tf};
 use pilune_ui::layout;
 use pilune_ui::node::{
     Align, Gesture, Key, Kind, Len, Motion, Node, Sweep, TextStyle, col, icon, row, space, text,
@@ -43,11 +44,38 @@ fn header(cx: &Cx, w: f32) -> Node<Action> {
         }
         heading.push(text(label, 12., 600).color(MUTED).button(label, Action::Url(url.into())));
     }
+    if cx.app.media.is_some() || cx.app.music_timer.ends.is_some() { heading.push(timer_button(cx)); }
     let title = row(heading).gap(10.).size(w, HOME_HEADER_H).pad(20., 0., 20., 0.);
+    let mut parts = vec![title];
+    if cx.app.music_timer.open { parts.push(timer_choices(cx, w)); }
     if let Some(m) = &cx.app.media {
-        let tile = row([home_media(cx, m, true).grow()]).w(Len::Px(w)).pad(18., 0., 18., 0.);
-        col([title, tile])
-    } else { title }
+        parts.push(row([home_media(cx, m, true).grow()]).w(Len::Px(w)).pad(18., 0., 18., 0.));
+    }
+    col(parts)
+}
+
+/// A clock while nothing is set, otherwise when the music stops.
+fn timer_button(cx: &Cx) -> Node<Action> {
+    let name = t!("Hẹn giờ tắt nhạc", "Sleep timer");
+    let Some(ends) = cx.app.music_timer.ends else {
+        return icon_button("f-timer", 15., name, Action::MusicTimer(Timer::Open)).radius(14.);
+    };
+    let left = match ends {
+        Ends::Song => t!("Hết bài", "End of song").into(),
+        Ends::At(_) => { let n = cx.app.music_minutes_left().unwrap_or(0); tf!("{n} phút", "{n} min") },
+    };
+    let accent = cx.theme().accent_light;
+    row([icon("f-timer", 15.).color(accent), text(left, 13., 600).color(accent)]).gap(6.).center()
+        .h(Len::Px(28.)).pad(10., 0., 11., 0.).radius(14.).bg(accent.alpha(0.20)).hover(WHITE.alpha(0.10))
+        .button(name, Action::MusicTimer(Timer::Open))
+}
+
+fn timer_choices(cx: &Cx, w: f32) -> Node<Action> {
+    let chip = |label: String, what| small_button(label, Action::MusicTimer(what)).radius(14.);
+    let mut chips: Vec<_> = [15, 30, 60].map(|n| chip(tf!("{n} phút", "{n} min"), Timer::Minutes(n))).into();
+    if cx.app.song_can_end_music() { chips.push(chip(t!("Hết bài", "End of song").into(), Timer::Song)); }
+    if cx.app.music_timer.ends.is_some() { chips.push(chip(t!("Tắt", "Off").into(), Timer::Off)); }
+    row(chips).gap(6.).w(Len::Px(w)).pad(20., 0., 20., 10.)
 }
 
 fn status(message: &'static str, action: Option<(&'static str, Do)>) -> Node<Action> {

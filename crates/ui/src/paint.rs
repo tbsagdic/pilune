@@ -854,6 +854,31 @@ fn draw_shape(ink: &Ink, rt: &ID2D1RenderTarget, shape: &Shape, r: RectF, radius
     }
     match shape {
         Shape::Terminal(line) => line.draw(rt,r),
+        Shape::Qr(code) => {
+            let [white, black] = [pilune_core::color::WHITE, pilune_core::color::BLACK].map(|c| solid_brush(rt, c));
+            let (Some(white), Some(black)) = (white, black) else { return };
+            // Whole pixels per square keep the edges sharp. Readers want four squares of white around the code.
+            let n = f32::from(code.size);
+            let pitch = r.w.min(r.h) / (n + 8.0);
+            let pitch = if pitch >= 1.0 { pitch.floor() } else { pitch };
+            let [left, top] = [r.x + (r.w - n * pitch) * 0.5, r.y + (r.h - n * pitch) * 0.5].map(f32::round);
+            // SAFETY: The render target owns both live brushes.
+            unsafe { rt.FillRoundedRectangle(&d2d_rrect(r, radius), &white) };
+            for y in 0..code.size {
+                let mut x = 0;
+                while x < code.size {
+                    let from = x;
+                    while code.dark(x, y) { x += 1; }
+                    if x > from {
+                        let run = RectF { x: left + f32::from(from) * pitch, y: top + f32::from(y) * pitch,
+                            w: f32::from(x - from) * pitch, h: pitch };
+                        // SAFETY: The render target owns the live brush.
+                        unsafe { rt.FillRectangle(&d2d_rect(run), &black) };
+                    }
+                    x += 1;
+                }
+            }
+        }
         Shape::Dots { columns, total, elapsed, color, track, today } => {
             let cols = (*columns).max(1);
             let pitch = (r.w / f32::from(cols)).min(r.h / f32::from(total.div_ceil(cols).max(1)));

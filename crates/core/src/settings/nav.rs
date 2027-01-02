@@ -179,7 +179,7 @@ impl Tab {
             about: || crate::t!("Chọn dáng Pill nổi hoặc Notch, vị trí, cách mở bảng và lịch sử chép", "Choose floating Pill or Notch, position, how the panel opens and clipboard"),
             parent: None, related: &[1, 73, 99],
             @fields
-            pill { alignment, edge, hide_after, open_by, panel_menu, reserve_space, shape, stay_for_music }
+            pill { alignment, edge, hide_after, open_by, panel_menu, reserve_space, reveal_for_music, shape, stay_for_music }
             clipboard { enabled }
         },
         Desktop {
@@ -203,7 +203,7 @@ impl Tab {
             about: || crate::t!("Bật lời bài hát chạy theo nhạc, bìa album động và nền theo nhạc", "Turn on synced lyrics, animated cover art and album background"),
             parent: None, related: &[40, 43, 189],
             @fields
-            music { album_background, cover_quality, lyrics, lyrics_script, motion_cover, video_preview }
+            music { album_background, cover_quality, lyrics, lyrics_script, motion_cover, video_preview, videos_on_pill }
         },
         Look {
             category: Category::Appearance, area: Area::Screen, icon: "k-paint-brush",

@@ -422,6 +422,7 @@ pub struct App {
     pub layout: crate::layout::State,
     /// Lời bài hát đang đệm trong RAM.
     pub lyrics: LyricsState,
+    pub music_timer: crate::music_timer::MusicTimer,
     pub drawer: crate::drawer::State,
     /// Trạng thái bìa album động đang đệm trong RAM.
     pub artwork: ArtworkState,
@@ -688,6 +689,7 @@ impl App {
             todo_pin_screen: None,
             layout: Default::default(),
             lyrics: LyricsState::default(),
+            music_timer: Default::default(),
             drawer: crate::drawer::State::default(),
             artwork: ArtworkState::default(),
             discord: Default::default(),
@@ -891,7 +893,9 @@ impl App {
             }
             Msg::Event(Event::Media(media)) => {
                 // Hủy lệnh tua của bài cũ trước khi xét hạn gửi.
+                let before = self.media.clone();
                 self.on_media(now, media);
+                self.music_timer_song(now, before.as_ref(), &mut fx);
                 self.advance_timers(now, &mut fx);
             }
             Msg::Event(ev) => {
@@ -1064,7 +1068,7 @@ impl App {
                 self.saved.timer.as_ref(),
                 crate::widget::days::pill_event(self),
                 dl,
-                self.media.as_ref(),
+                self.media.as_ref().filter(|m| self.config.music.videos_on_pill || !m.video),
             )
         };
         // News that arrives under a resting pointer waits too, like news the pointer comes to.
@@ -1249,9 +1253,11 @@ impl App {
                     ..
                 })
             )
-            || (pill.stay_for_music && self.media.as_ref().is_some_and(|m| m.playing));
+            || (pill.stay_for_music && matches!(&self.media, Some(m) if m.playing && (self.config.music.videos_on_pill || !m.video)));
         // Đổi dáng cũng hiện ra, để người dùng thấy dáng vừa chọn.
-        let topic = Some((self.pill.topic(), self.waiting, pill.shape));
+        // When music may not bring it back, a new song and the date in between are one thing.
+        let quiet = !pill.stay_for_music && !pill.reveal_for_music && matches!(self.pill, Pill::Media(_));
+        let topic = Some((if quiet { Pill::Date.topic() } else { self.pill.topic() }, self.waiting, pill.shape));
         let fresh = std::mem::replace(&mut self.state.topic, topic) != topic;
         if used {
             (self.tucked, self.state.tuck_at) = (false, None);
@@ -1596,6 +1602,7 @@ impl App {
         self.control_tick(now, fx);
         self.coding_tick(now, fx);
         self.widgets_tick(now, fx);
+        self.music_timer_tick(now, fx);
         self.procs.tick(now);
         if let Some(tm) = &mut self.taskmgr {
             tm.tick(now);
@@ -1802,6 +1809,7 @@ impl App {
             self.sweep.until,
             self.sweep.expires,
             self.widgets_wake(now),
+            self.music_timer_wake(now),
             self.procs.next_wake(),
             self.taskmgr.as_ref().and_then(|tm| tm.next_wake()),
         ]
@@ -3937,6 +3945,7 @@ impl App {
                     fx.push(Effect::AppMedia(id.clone(), key));
                 }
             }
+            Action::MusicTimer(what) => self.set_music_timer(now, what),
             Action::Media(key) => {
                 fx.push(Effect::Media(key));
             }
@@ -7024,6 +7033,38 @@ mod tests {
         app.on(5_000, Msg::Event(Event::Media(Some(Media { can_seek: false, ..mk_media(true) }))));
         app.on(5_100, Msg::Do(0, Action::Seek(900)));
         assert!(!app.seeking());
+    }
+
+    #[test]
+    fn music_and_videos_bring_out_the_pill_only_when_allowed() {
+        use crate::config::{Edge, PillEdge};
+        let mut app = mk_app();
+        app.config.bar.position = Edge::Bottom;
+        app.config.pill.edge = PillEdge::Top;
+        (app.config.pill.stay_for_music, app.config.pill.reveal_for_music) = (false, false);
+        let media = |title: &str, video| Msg::Event(Event::Media(Some(Media { title: title.into(), video, ..mk_media(true) })));
+        app.on(0, media("One", false));
+        app.on(5_000, Msg::Event(Event::Wake));
+        assert!(app.tucked && matches!(app.pill, Pill::Media(_)));
+        // Neither the next song, nor a pause, nor the song after it.
+        for (at, msg) in [(6_000, media("Two", false)), (7_000, Msg::Event(Event::Media(None))), (8_000, media("Three", true))] {
+            app.on(at, msg);
+            assert!(app.tucked, "{at}");
+        }
+        app.on(9_000, Msg::Event(Event::Notice(mk_notice(1, "Discord", "Minh", "Chào bạn"))));
+        assert!(!app.tucked, "messages still do");
+
+        // Videos kept off the pill do not hold it either. Songs still do.
+        let mut app = mk_app();
+        app.config.bar.position = Edge::Bottom;
+        app.config.pill.edge = PillEdge::Top;
+        app.config.music.videos_on_pill = false;
+        app.on(0, Msg::Event(Event::Wake));
+        app.on(5_000, media("Clip", true));
+        assert!(app.media.is_some() && matches!(app.pill, Pill::Date) && app.tucked);
+        app.on(6_000, media("Song", false));
+        app.on(60_000, Msg::Event(Event::Wake));
+        assert!(!app.tucked && matches!(app.pill, Pill::Media(_)));
     }
 
     #[test]

@@ -309,6 +309,46 @@ fn held_lyric_and_seek_bar_belong_to_the_original_track() {
 }
 
 #[test]
+fn the_sleep_timer_opens_from_the_lyrics_page_and_shows_what_is_left() {
+    use pilune_core::{color::Color, music_timer::Do as Timer};
+    use pilune_ui::{hit, node::{Gesture, col}};
+    let ink = Ink::new().unwrap();
+    let mut app = sample::app(&|name| sample_pic(&ink, name));
+    let m = app.media.as_mut().unwrap();
+    (m.length, m.position, m.at, m.playing) = (57_000, 7_000, 0, true);
+    let key = track_key(m).unwrap();
+    app.lyrics.insert(key, Some(parse_lrc(SONG)));
+    let page = |app: &pilune_core::app::App, name: &str, light: bool| {
+        let mut n = view::lyrics(&Cx::new(app, 0, &ink), 438., 510.);
+        if light { pilune::frames::light_content(&mut n); }
+        let back = if light { Color::rgb(0xf4f0ee) } else { Color::rgb(0x1c1c20) };
+        let n = col([n]).bg(back);
+        let l = layout(&ink, &n, 438., 510.);
+        check_buttons(name, &n, &l);
+        if let Ok(out) = std::env::var("PILUNE_OUT") {
+            save_png(&paint(&ink, &n, &l, 1.5), &std::path::Path::new(&out).join(format!("{name}.png"))).unwrap();
+        }
+        let tree = hit::build(&n, &l, (0., 0.), &Default::default());
+        tree.targets.iter().filter_map(|t| match t.gesture(Gesture::Click) {
+            Some(Action::MusicTimer(what)) => Some(*what),
+            _ => None,
+        }).collect::<Vec<_>>()
+    };
+    assert_eq!(page(&app, "sleep-timer-closed", false), [Timer::Open]);
+    app.on(0, Msg::Do(0, Action::MusicTimer(Timer::Open)));
+    let choices = [Timer::Open, Timer::Minutes(15), Timer::Minutes(30), Timer::Minutes(60), Timer::Song];
+    assert_eq!(page(&app, "sleep-timer-dark", false), choices);
+    assert_eq!(page(&app, "sleep-timer-light", true), choices);
+    app.on(0, Msg::Do(0, Action::MusicTimer(Timer::Minutes(30))));
+    assert_eq!(page(&app, "sleep-timer-set", false), [Timer::Open]);
+    app.on(0, Msg::Do(0, Action::MusicTimer(Timer::Open)));
+    assert_eq!(page(&app, "sleep-timer-set-open", false).last(), Some(&Timer::Off));
+    // A live stream has no end to wait for.
+    app.media.as_mut().unwrap().length = 0;
+    assert!(!page(&app, "sleep-timer-stream", false).contains(&Timer::Song));
+}
+
+#[test]
 fn lyrics_entry_points_and_reduced_motion() {
     use pilune_ui::{hit, node::Gesture};
     let ink = Ink::new().unwrap();

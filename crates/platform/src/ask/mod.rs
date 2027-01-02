@@ -34,6 +34,10 @@ fn login() -> &'static str { t!("Hãy đăng nhập lại hoặc kiểm tra kho�
 fn quota_error() -> &'static str { t!("Đã hết hạn mức, bạn thử lại sau nhé.", "Usage limit reached. Try later") }
 fn failed() -> &'static str { t!("Không thể trả lời, hãy kiểm tra đăng nhập và cấu hình AI.", "Check your sign-in and AI settings") }
 fn long() -> &'static str { t!("Câu trả lời quá dài nên đã dừng.", "Reply too long. Stopped") }
+/// The agent written by `workspace::chat_agent`. It has no tools.
+const AGY_AGENT: &str = "pilune-chat";
+/// A second lock, for this run only: some people let agy run every tool without asking.
+const AGY_DENY: &str = r#"{"permissions":{"deny":["command(*)","read_file(*)","write_file(*)","mcp(*)","read_url(*)","execute_url(*)"]}}"#;
 fn agy_setup() -> &'static str {
     t!("Cài Antigravity CLI và đăng nhập bằng agy. Công cụ có thể lưu hội thoại.", "Install Antigravity CLI and sign in with agy. It may save chats.")
 }
@@ -89,8 +93,10 @@ impl Decoder {
             if data.starts_with('{') {
                 let v: Value = serde_json::from_str(data).map_err(|_| failed())?;
                 let kind = v["type"].as_str().unwrap_or("");
-                if self.source == Provider::Antigravity && v["event"] == "init"
-                    && !v["init"]["tools"].as_array().is_some_and(Vec::is_empty)
+                // `init.tools` names everything agy knows, not what this agent may use. What counts is that
+                // the agent without tools was loaded, and that no step ever runs a tool.
+                if self.source == Provider::Antigravity
+                    && (v["event"] == "init" && v["init"]["agent"] != AGY_AGENT || v["step_update"]["step_type"] == "tool")
                 {
                     return Err(failed());
                 }
@@ -503,7 +509,7 @@ fn cli_with(
                 "Answer only the last user message.",
             ],
         ),
-        Provider::Antigravity => ("agy", &["--input-format", "stream-json", "--output-format", "stream-json", "--agent", "pilune-chat"]),
+        Provider::Antigravity => ("agy", &["--input-format", "stream-json", "--output-format", "stream-json", "--agent", AGY_AGENT, "--settings", AGY_DENY]),
         Provider::Codex => (
             "codex",
             &[
@@ -951,7 +957,7 @@ fn ask_ai_antigravity_fake_cli() {
             std::process::exit(1);
         }
         for event in [
-            json!({"event":"init","init":{"tools":[]}}),
+            json!({"event":"init","init":{"agent":AGY_AGENT,"tools":["run_command","write_file"],"permission_mode":"always-proceed"}}),
             json!({"event":"step_update","step_update":{"step_type":"user_input","text_delta":"private"}}),
             json!({"event":"step_update","step_update":{"step_type":"agent_response","text_delta":"Xin "}}),
             json!({"event":"step_update","step_update":{"step_type":"agent_response","text_delta":"chào"}}),
@@ -962,8 +968,14 @@ fn ask_ai_antigravity_fake_cli() {
         return;
     }
     let c = ChatConfig { provider: Provider::Antigravity, ..Default::default() };
-    let mut d = Decoder { source: c.provider, ..Default::default() };
-    assert_eq!(d.feed(b"{\"event\":\"init\",\"init\":{\"tools\":[\"write_to_file\"]}}\n", &mut |_| panic!()), Err(failed()));
+    for bad in [
+        json!({"event":"init","init":{"tools":[]}}),
+        json!({"event":"init","init":{"agent":"another","tools":[]}}),
+        json!({"event":"step_update","step_update":{"step_type":"tool","state":"ACTIVE","tool_name":"run_command"}}),
+    ] {
+        let mut d = Decoder { source: c.provider, ..Default::default() };
+        assert_eq!(d.feed(format!("{bad}\n").as_bytes(), &mut |_| panic!()), Err(failed()));
+    }
     let mut d = Decoder { source: c.provider, ..Default::default() };
     let mut single = String::new();
     d.feed(b"{\"event\":\"result\",\"result\":{\"status\":\"SUCCESS\",\"response\":\"ok\"}}\n", &mut |s| single.push_str(s)).unwrap();
@@ -974,7 +986,8 @@ fn ask_ai_antigravity_fake_cli() {
         let mut parts = vec![];
         let result = cli_with(&c, &req, &AtomicBool::new(false), &mut |b| d.feed(b, &mut |s| parts.push(s.to_owned())), |source, tool, args| {
             assert_eq!(tool, "agy");
-            assert_eq!(args, ["--input-format", "stream-json", "--output-format", "stream-json", "--agent", "pilune-chat"]);
+            assert_eq!(args, ["--input-format", "stream-json", "--output-format", "stream-json", "--agent", "pilune-chat", "--settings", AGY_DENY]);
+            serde_json::from_str::<Value>(AGY_DENY).unwrap();
             if mode == "missing" { return Err(cli_tool_not_found(source)); }
             let mut cmd = Command::new(std::env::current_exe().unwrap());
             cmd.args(["--exact", "ask::ask_ai_antigravity_fake_cli", "--nocapture"])

@@ -41,7 +41,7 @@ Generated from `cargo metadata --format-version 1 --locked` for the whole worksp
 | Apache-2.0 | alacritty_terminal |
 | Apache-2.0 OR MIT | atomic-waker, concurrent-queue, equivalent, fastrand, indexmap, pin-project-lite, polling, vte |
 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | linux-raw-sys, rustix, rustix-openpty |
-| MIT | libsqlite3-sys, lru, redox_syscall, rsqlite-vfs, rusqlite, sqlite-wasm-rs, winnow, zmij |
+| MIT | libsqlite3-sys, lru, qrcodegen, redox_syscall, rsqlite-vfs, rusqlite, sqlite-wasm-rs, winnow, zmij |
 | MIT OR Apache-2.0 | arrayvec, base64, bitflags, cc, cfg-if, crossbeam-utils, errno, find-msvc-tools, futures-io, hashbrown, hashlink, hermit-abi, home, itoa, libc, lock_api, log, miow, parking_lot, parking_lot_core, piper, pkg-config, proc-macro2, quote, regex-automata, regex-syntax, roxmltree, scopeguard, serde, serde_core, serde_derive, serde_json, serde_spanned, shlex, signal-hook, signal-hook-registry, smallvec, syn, thiserror, thiserror-impl, toml_datetime, toml_edit, toml_parser, toml_writer, unicode-width, windows, windows-collections, windows-core, windows-future, windows-implement, windows-interface, windows-link, windows-numerics, windows-reference, windows-result, windows-strings, windows-sys, windows-targets, windows-threading, windows-time, windows_aarch64_gnullvm, windows_aarch64_msvc, windows_i686_gnu, windows_i686_gnullvm, windows_i686_msvc, windows_x86_64_gnu, windows_x86_64_gnullvm, windows_x86_64_msvc |
 | MIT OR Apache-2.0 OR Zlib | cursor-icon |
 | MIT/Apache-2.0 | fallible-iterator, fallible-streaming-iterator, g2gen, g2p, g2poly, vcpkg |

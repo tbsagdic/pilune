@@ -795,6 +795,8 @@ pub enum Action {
     /// Kéo tới chỗ này của bài đang phát, tính theo phần nghìn.
     Seek(u16),
     Lyric(crate::lyrics::LyricDo),
+    /// Stop the music after a while or with this song.
+    MusicTimer(crate::music_timer::Do),
     /// Chuột vào hoặc rời thanh tua.
     SeekNear(bool),
     TreePage(Option<String>),

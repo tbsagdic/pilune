@@ -3993,3 +3993,14 @@ Waiting for a video on YouTube	Wartet auf ein Video bei YouTube
 Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	Öffne chrome://extensions oder edge://extensions, schalte den Entwicklermodus ein und zieh den Ordner „Pilune YouTube“ dorthin. Lade danach den YouTube-Tab neu.
 Now remove the Pilune extension in the browser	Entferne jetzt die Pilune-Erweiterung im Browser
 Could not set up the YouTube extension	Die YouTube-Erweiterung konnte nicht eingerichtet werden
+Show for a new song	Bei neuem Titel zeigen
+When off, music never brings the pill out	Wenn aus, holt Musik die Kapsel nie hervor
+Videos on the pill	Videos auf der Kapsel
+When off, browser videos only show in the music tile	Wenn aus, erscheinen Browser-Videos nur in der Musik-Kachel
+Sleep timer	Einschlaf-Timer
+End of song	Ende des Titels
+Sleep timer stopped the music	Der Einschlaf-Timer hat die Musik gestoppt
+Stop music in {n} min	Musik in {n} Min. stoppen
+Scan with a phone camera to join this network	Mit der Handykamera scannen, um diesem Netzwerk beizutreten
+Scan with a phone camera	Mit der Handykamera scannen
+Show QR code	QR-Code zeigen

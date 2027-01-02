@@ -3921,6 +3921,16 @@ fn pill(cx: &Cx, s: &Settings) -> Vec<N> {
             "pill",
             "stay_for_music",
         ));
+        if !c.pill.stay_for_music {
+            hiding.push(toggle(
+                cx,
+                t!("Hiện ra khi đổi bài", "Show for a new song"),
+                t!("Tắt thì nhạc không làm pill hiện ra", "When off, music never brings the pill out"),
+                c.pill.reveal_for_music,
+                "pill",
+                "reveal_for_music",
+            ));
+        }
         hiding.push(setting(
             t!("Có tin mới thì hiện trong", "Show new alerts for"),
             t!("Rồi pill tự thu vào mép", "Then hide the pill"),
@@ -4033,6 +4043,12 @@ fn music(cx: &Cx, s: &Settings) -> Vec<N> {
                 t!("Xem trước video", "Video preview"),
                 t!("Hiện cả cửa sổ đang phát trong ô nhạc", "Show the entire playing window in the music tile"),
                 c.music.video_preview, "music", "video_preview",
+            ),
+            toggle(
+                cx,
+                t!("Hiện video trên pill", "Videos on the pill"),
+                t!("Tắt thì video trong trình duyệt chỉ có ở ô Nhạc", "When off, browser videos only show in the music tile"),
+                c.music.videos_on_pill, "music", "videos_on_pill",
             ),
             toggle(
                 cx,

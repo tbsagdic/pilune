@@ -58,10 +58,10 @@ fn original_literal_config_keys_remain_in_the_settings_view() {
         clipboard enabled
         calendar mode lunar chime week_start final_reminder early_reminder
         color accent follow_app
-        music motion_cover cover_quality lyrics album_background
+        music motion_cover cover_quality lyrics album_background videos_on_pill
         quick_commands commands
         keys volume ctrl_shift_esc block_win_in_games win_a win_b win_n win_s win_v win_x
-        pill hide_banners notice_icon notice_pop hide_after ignored_apps reserve_space shape notice_seconds stay_for_music edge open_by panel_menu download_notices steam_downloads epic_downloads cs2 league rustcord
+        pill hide_banners notice_icon notice_pop hide_after ignored_apps reserve_space shape notice_seconds stay_for_music reveal_for_music edge open_by panel_menu download_notices steam_downloads epic_downloads cs2 league rustcord
         permissions admin
         start alt_tab_this_screen alt_tab alt_tab_delay alt_tab_style alt_tab_titles alt_tab_hints pinned_only search_engines project_folders win_key from_button terminal web_search
         t3code enabled

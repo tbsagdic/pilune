@@ -667,6 +667,7 @@ fn result(cx: &Cx, i: usize, f: &Found, w: f32) -> Node<Action> {
         }
         Found::Control { title, current, .. } => line(plain("f-settings"), title, current),
         Found::Timer(n) => line(plain("f-timer"), &tf!("Hẹn giờ {n} phút", "{n} min timer"), t!("Bắt đầu ngay", "Start now")),
+        Found::MusicTimer(n) => line(plain("f-timer"), &tf!("Tắt nhạc sau {n} phút", "Stop music in {n} min"), t!("Bắt đầu ngay", "Start now")),
         Found::Focus(n) => line(plain("f-weather-moon"), &tf!("Tập trung {n} phút", "Focus for {n} min"), t!("Bắt đầu ngay", "Start now")),
         Found::Port(n) => line(plain("f-globe"), &format!("localhost:{n}"), t!("Mở trong trình duyệt", "Open in browser")),
         Found::Chat(q) => line(plain("k-bot-sparkle"), &tf!("Hỏi AI: {q}", "Ask AI: {q}"), t!("Trò chuyện", "Chat")),
@@ -912,6 +913,11 @@ fn detail_pane(cx: &Cx, picked: usize, f: &Found) -> Node<Action> {
             infos.push(t!("Bắt đầu ngay", "Start now").into());
             actions.push(DetailAction { icon: "f-play", label: t!("Bắt đầu", "Start"), key: Some(None), action: run_now });
             (detail_icon_box(icon("f-timer", 30.0)), tf!("Hẹn giờ {n} phút", "{n} min timer"), t!("Hẹn giờ", "Timer"))
+        }
+        Found::MusicTimer(n) => {
+            infos.push(t!("Bắt đầu ngay", "Start now").into());
+            actions.push(DetailAction { icon: "f-play", label: t!("Bắt đầu", "Start"), key: Some(None), action: run_now });
+            (detail_icon_box(icon("f-timer", 30.0)), tf!("Tắt nhạc sau {n} phút", "Stop music in {n} min"), t!("Hẹn giờ tắt nhạc", "Sleep timer"))
         }
         Found::Focus(n) => {
             infos.push(t!("Bắt đầu ngay", "Start now").into());

@@ -3993,3 +3993,14 @@ Waiting for a video on YouTube	Ожидание видео на YouTube
 Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	Откройте chrome://extensions или edge://extensions, включите режим разработчика и перетащите туда папку Pilune YouTube. Затем обновите вкладку YouTube.
 Now remove the Pilune extension in the browser	Теперь удалите расширение Pilune в браузере
 Could not set up the YouTube extension	Не удалось настроить расширение YouTube
+Show for a new song	Показывать при смене песни
+When off, music never brings the pill out	Если выключено, музыка никогда не показывает капсулу
+Videos on the pill	Видео на капсуле
+When off, browser videos only show in the music tile	Если выключено, видео из браузера видны только в плитке музыки
+Sleep timer	Таймер сна
+End of song	Конец песни
+Sleep timer stopped the music	Таймер сна остановил музыку
+Stop music in {n} min	Остановить музыку через {n} мин
+Scan with a phone camera to join this network	Наведите камеру телефона, чтобы подключиться к этой сети
+Scan with a phone camera	Наведите камеру телефона
+Show QR code	Показать QR-код

@@ -200,6 +200,8 @@ pub enum Shape {
     /// Viền chạy quanh nút, vẽ `value` phần chu vi, bắt đầu từ giữa cạnh trên. Hai đầu tròn như pill, trừ khi nút có
     /// [`Node::radius`].
     Edge { width: f32, value: f32, color: Color },
+    /// Black on white in every theme, with its white border, so that a phone can read it.
+    Qr(std::sync::Arc<pilune_core::qr::Qr>),
 }
 
 // Nội dung văn bản và ô nhập có thể là mã ghép đôi hoặc mật khẩu.
@@ -1027,7 +1029,7 @@ fn scale_fill(fill: Fill, k: f32) -> Fill {
 
 fn scale_shape(shape: Shape, k: f32) -> Shape {
     match shape {
-        Shape::Dots { .. } => shape,
+        Shape::Dots { .. } | Shape::Qr(_) => shape,
         Shape::Terminal(row) => Shape::Terminal(row),
         Shape::Ring { radius, width, value, color, track } => {
             Shape::Ring { radius: radius * k, width: width * k, value, color, track }

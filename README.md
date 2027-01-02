@@ -70,7 +70,7 @@ Every animation below is Pilune drawing its own interface. Almost everything can
 - Shows which app is using the microphone or camera.
 - CPU, GPU, memory and disk numbers can stay away until they pass a limit you set.
 - Status icons for Wi-Fi, sound, battery, keyboard and notifications. Hide any of them, or put them in the order you like. Click the input language to switch it in every app. Vietnamese typing apps such as UniKey, EVKey and OpenKey stay on the bar with their own icon.
-- Auto-hide never, always, when a window is maximized or when one overlaps the bar. It can stay visible while music plays. Right-click the bar to turn auto-hide on or off.
+- Auto-hide never, always, when a window is maximized or when one overlaps the bar. It can stay visible while music plays, or come back only when the song changes. Browser videos can stay off the pill. Right-click the bar to turn auto-hide on or off.
 - In fullscreen apps the bar hides completely, or appears after touching the edge for 0.3 s without taking input from a game.
 - Scroll over a playing app to change its volume, with Ctrl for brightness and Shift for 1 % steps. The wheel and the touchpad can each be reversed.
 - Wi-Fi, sound, battery and the clock can each open their own page. Turn it on in Settings.
@@ -108,6 +108,7 @@ Every animation below is Pilune drawing its own interface. Almost everything can
 - With lyrics enabled, Pilune asks [Better Lyrics](https://docs.betterlyrics.org/) for cached lyrics by title, artist, album and duration. LRCLIB receives title, artist and duration if word timing is unavailable or the answer has to be checked against a second source. Pilune stores the track details and any lyrics in plain JSON in `%LOCALAPPDATA%\Pilune\lyrics` (up to 32 MiB). It stops using cached lyrics after seven days and empty results after 15 minutes. Files remain until overwritten or deleted.
 - Drag to scroll the lyrics, follow again, copy a line or the whole song.
 - Lyrics running early or late? Right-click the line being sung and choose **Sync now**. Pilune remembers the timing for that recording.
+- Sleep timer: stop the music after 15, 30 or 60 minutes or at the end of the song, from the clock button on the lyrics page or by typing “stop music in 30 minutes” in Start.
 - Show the original script, a romanization or both. Chinese and Korean lyrics without a romanization get one on your PC, using a library that ships with Windows.
 - Optional animated covers from Apple Music, with three quality levels and a local cache.
 - Optional live picture of the browser or player window while a video plays, in the music tile. Nothing is recorded or sent.
@@ -167,8 +168,8 @@ In **Settings → Start and search**, enable **Open Start from its taskbar butto
 
 <img src="docs/media/control.webp" width="100%" alt="Volume, Wi-Fi, Bluetooth, sound and displays">
 
-- **Wi-Fi:** scan, join, disconnect, show or copy the password, signal, channel, speeds, IP and MAC addresses.
-- **Mobile hotspot:** turn it on and see its name and password. PCs with a 4G or 5G modem also get a mobile data switch.
+- **Wi-Fi:** scan, join, disconnect, show or copy the password, or let a phone join by scanning a QR code, signal, channel, speeds, IP and MAC addresses.
+- **Mobile hotspot:** turn it on and see its name, password and QR code. PCs with a 4G or 5G modem also get a mobile data switch.
 - **Bluetooth:** scan, pair with a code or PIN, connect, disconnect, forget.
 - **Switches:** airplane mode, quiet, night light, dark mode.
 - **Stay awake:** for an hour, until you turn it off, or until the coding agent finishes.
@@ -187,6 +188,7 @@ In **Settings → Start and search**, enable **Open Start from its taskbar butto
 - Use the emoji button by the search box or type `:` first to find an emoji. Enter types it without changing the clipboard. Ctrl+Enter copies the selected emoji or clipboard item without pasting.
 - Drag copied files, or an image from its row or preview, to another app or folder. Images arrive as a full-size PNG. A copied screenshot flies to the pill, where you can drag it straight away. Pilune screenshots are also draggable from screenshot history.
 - Search, filter by type, preview with Space, paste with 1–9. Ctrl+click or Shift+click picks several items to delete or drag out together. Up to 50 pinned text items are stored encrypted.
+- Show copied text or a link as a QR code to open it on a phone.
 - Fix text before pasting: format or minify JSON, Base64, URL encoding, trim, change case, sort lines, remove duplicates.
 
 #### Screenshots and images

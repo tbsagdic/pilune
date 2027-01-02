@@ -391,6 +391,7 @@ fn hotspot(cx: &Cx) -> Vec<Node<Action>> {
             small_button(label, Action::Set(Set::HotspotKey(c.key_request)))])];
         if let Some(secret) = &c.hotspot_key {
             fields.push(below(Node::new(Kind::Text(secret.0.clone(), TextStyle { lines: 4, ..TextStyle::new(14., 500) })), 6.));
+            fields.extend(join_code(ssid, &secret.0));
         }
         out.push(below(tile(fields), 10.));
     }
@@ -889,6 +890,7 @@ fn connected(cx: &Cx, w: &Wifi) -> Vec<Node<Action>> {
             .h(Len::Px(32.0))
             .gap(10.0),
         );
+        if let (KeyView::Shown(key), Some(name)) = (&ui.key, &w.name) { kids.extend(join_code(name, &key.0)); }
     }
     if let Some(ip) = &w.ip {
         let copy = super::icon_button("f-copy", 16.0, t!("Chép địa chỉ IP", "Copy IP address"), Action::Wifi(Do::Copy(t!("địa chỉ IP", "IP address"), ip.clone())));
@@ -908,6 +910,14 @@ fn connected(cx: &Cx, w: &Wifi) -> Vec<Node<Action>> {
         }
     }
     kids
+}
+
+/// A phone joins the network by scanning this. Only built while its password is on screen.
+fn join_code(name: &str, password: &str) -> Option<Node<Action>> {
+    let hint = TextStyle { lines: 4, line: 1.35, ..TextStyle::new(13.0, 500) };
+    let code = super::qr_code(&pilune_core::qr::wifi(name, password), 148.0)?;
+    Some(row([code, Node::new(Kind::Text(t!("Quét bằng camera điện thoại để vào mạng này", "Scan with a phone camera to join this network").into(), hint)).color(MUTED).grow()])
+        .gap(14.0).pad(0.0, 6.0, 0.0, 8.0))
 }
 
 fn details(a: &WifiAbout) -> Vec<Node<Action>> {

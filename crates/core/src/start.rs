@@ -616,6 +616,7 @@ impl App {
             }
             Found::CancelPower(_) => self.on_action(now, mon, Action::CancelPowerTimer, fx),
             Found::Control { set, .. } => self.on_action(now, mon, Action::Set(set), fx),
+            Found::MusicTimer(n) => self.set_music_timer(now, crate::music_timer::Do::Minutes(n)),
             Found::Timer(n) => self.on_action(now, mon, Action::StartTimer(TimerKind::Timer, n), fx),
             Found::Focus(n) => self.on_action(now, mon, Action::StartTimer(TimerKind::Focus, n), fx),
             Found::Port(n) => fx.push(Effect::OpenUrl(format!("http://localhost:{n}"))),

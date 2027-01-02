@@ -66,6 +66,8 @@ pub enum ClipDo {
     Drag(u32),
     ClosePreview,
     Zoom(i8),
+    /// Show the text as a QR code, or go back to the text.
+    Qr,
     Fix(Fix),
     FixReset,
     CopyResult,
@@ -95,6 +97,7 @@ pub struct ClipPreview {
     pub error: Option<String>,
     /// Mức phóng ảnh: 100, 150, 200, 300 (%).
     pub zoom: u16,
+    pub qr: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -548,6 +551,9 @@ impl App {
                     _ => {}
                 }
             }
+            ClipDo::Qr => {
+                if let Some(p) = &mut self.coding.clip_ui.preview { p.qr = !p.qr; }
+            }
             ClipDo::FixReset => {
                 if let Some(p) = &mut self.coding.clip_ui.preview {
                     p.result = None;
@@ -712,7 +718,7 @@ impl App {
             return;
         }
         self.coding.clip_ui.selected = Some(id);
-        self.coding.clip_ui.preview = Some(ClipPreview { id, body: None, result: None, error: None, zoom: 100 });
+        self.coding.clip_ui.preview = Some(ClipPreview { id, body: None, result: None, error: None, zoom: 100, qr: false });
         fx.push(Effect::ClipRead(id));
     }
 }

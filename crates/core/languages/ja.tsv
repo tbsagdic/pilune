@@ -3993,3 +3993,14 @@ Waiting for a video on YouTube	YouTube の動画を待っています
 Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	chrome://extensions または edge://extensions を開き、デベロッパー モードをオンにして「Pilune YouTube」フォルダーをドロップします。その後 YouTube のタブを再読み込みしてください。
 Now remove the Pilune extension in the browser	続けてブラウザーの Pilune 拡張機能を削除してください
 Could not set up the YouTube extension	YouTube 拡張機能を設定できませんでした
+Show for a new song	曲が変わったら表示
+When off, music never brings the pill out	オフなら、音楽でピルは出てきません
+Videos on the pill	ピルに動画を表示
+When off, browser videos only show in the music tile	オフなら、ブラウザーの動画は音楽タイルにだけ出ます
+Sleep timer	スリープタイマー
+End of song	曲の終わり
+Sleep timer stopped the music	スリープタイマーで音楽を停止しました
+Stop music in {n} min	{n}分後に音楽を停止
+Scan with a phone camera to join this network	スマホのカメラで読み取るとこのネットワークに接続できます
+Scan with a phone camera	スマホのカメラで読み取ってください
+Show QR code	QRコードを表示

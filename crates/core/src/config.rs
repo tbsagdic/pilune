@@ -871,6 +871,8 @@ pub struct MusicConfig {
     pub lyrics_script: LyricsScript,
     /// Show the window of the playing video in the music tile.
     pub video_preview: bool,
+    /// Videos in a browser show on the pill like songs. The music tile always has them.
+    pub videos_on_pill: bool,
     /// Hiện bìa album động từ Apple Music trong ô Nhạc.
     pub motion_cover: bool,
     #[serde(deserialize_with = "album_background")]
@@ -885,6 +887,7 @@ impl Default for MusicConfig {
             lyrics: true,
             lyrics_script: LyricsScript::Both,
             video_preview: false,
+            videos_on_pill: true,
             motion_cover: true,
             album_background: AlbumBackground::WholePanel,
             cover_quality: CoverQuality::Medium,
@@ -1205,6 +1208,9 @@ pub struct PillConfig {
     /// Đang phát nhạc thì không thu vào.
     #[serde(default = "default_true")]
     pub stay_for_music: bool,
+    /// Without `stay_for_music`, a new song still brings it out for `hide_after`.
+    #[serde(default = "default_true")]
+    pub reveal_for_music: bool,
     /// Các ô trong bảng chính, theo thứ tự. Xem [`crate::app::App::tiles`].
     #[serde(default = "default_tiles")]
     pub tiles: Vec<String>,
@@ -1282,6 +1288,7 @@ impl Default for PillConfig {
             reserve_space: false,
             hide_after: default_hide(),
             stay_for_music: true,
+            reveal_for_music: true,
             tiles: default_tiles(),
             name: String::new(),
             pages: vec![PillPage { id: "lyrics".into(), ..Default::default() }],
@@ -2200,6 +2207,8 @@ keys = []
 lyrics = true
 # Show original, romanized or both when romanization is available.
 lyrics_script = \"both\"
+# Show browser videos on the pill too. The music tile always has them.
+videos_on_pill = true
 # Moving album covers from Apple Music in the Music tile.
 motion_cover = true
 # Album cover as background: \"off\", \"around_tile\" or \"whole_panel\".
@@ -2249,6 +2258,8 @@ reserve_space = false
 hide_after = 5
 # Keep the pill visible while music plays.
 stay_for_music = true
+# When it may hide while music plays, show it for a moment when the song changes.
+reveal_for_music = true
 # Tiles in the main panel, in order. Besides widgets and plugins: music, agent, notifications, layouts.
 # A tile with nothing to show hides itself.
 tiles = [\"music\", \"weather\", \"timer\", \"focus\", \"todos\", \"notifications\", \"clipboard\", \"shelf\", \"calendar\"]
