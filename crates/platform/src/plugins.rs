@@ -59,6 +59,7 @@ macro_rules! bundled {
 
 /// Plugin kèm sẵn. Phần lớn cần khoá của người dùng, chưa điền thì không gửi gì ra mạng.
 pub const BUNDLED: &[(&str, &str)] = bundled![
+    "anilist",
     "formula-one",
     "football",
     "home-assistant",
@@ -1442,6 +1443,9 @@ fn fetch_with_timeout(req: &PreparedRequest, timeout: Duration) -> Result<Value,
         || req.url.starts_with("https://api.x.com/") && v["data"].is_null()
         || req.url.starts_with("https://api.coingecko.com/") && v[0].is_null()
     {
+        return Err(service_error(404, &v));
+    }
+    if req.url == "https://graphql.anilist.co" && v["data"]["MediaListCollection"].is_null() {
         return Err(service_error(404, &v));
     }
     if req.url.starts_with("https://api.linear.app/") && v["data"]["viewer"].is_null() {

@@ -1,0 +1,45 @@
+name = "Lịch chiếu cho AniList"
+description = "Tập sắp chiếu trong danh sách đang xem"
+group = "Giải trí"
+icon = "m-plugin-anilist"
+interval = 900
+guide = "https://anilist.co/"
+
+[[step]]
+text = "Nhập tên tài khoản có danh sách xem công khai."
+link = "https://anilist.co/"
+
+[[field]]
+key = "user"
+label = "Tên trên AniList"
+placeholder = "mintfox"
+help = "Chỉ đọc mục đang xem."
+
+[[request]]
+name = "watching"
+url = "https://graphql.anilist.co"
+method = "POST"
+headers = { Content-Type = "application/json" }
+body = '{"query":"query($name:String!){ MediaListCollection(userName:$name,type:ANIME,status:CURRENT){ lists { entries { media { id title { userPreferred } nextAiringEpisode { episode airingAt } } } } } }","variables":{"name":"{field.user}"}}'
+
+[bar]
+pieces = [{ text = "{episodes[0].left}", when = "{episodes[0].left}" }]
+
+[[card]]
+kind = "big_number"
+icon = "m-plugin-anilist"
+value = "{episodes[0].left}"
+note = "{episodes[0].name}"
+when = "{episodes[0].left}"
+
+[[card]]
+kind = "rows"
+repeat = "episodes"
+title = "{name}"
+subtitle = "{time}"
+value = "Tập {episode}"
+
+[[card]]
+kind = "note"
+text = "Chưa có lịch chiếu"
+when = "{episodes|count|map:0=1,*=}"

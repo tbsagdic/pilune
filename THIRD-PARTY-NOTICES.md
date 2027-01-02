@@ -354,6 +354,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Plugin logos (Home Assistant, Formula 1): Simple Icons 15.0.0 (CC0-1.0, https://github.com/simple-icons/simple-icons/tree/15.0.0). Trademarks belong to their owners.
+Plugin logos (Home Assistant, AniList, Formula 1): Simple Icons 15.0.0 (CC0-1.0, https://github.com/simple-icons/simple-icons/tree/15.0.0). Trademarks belong to their owners.
 
 Subscription logos: Simple Icons 15.0.0 (CC0-1.0, https://github.com/simple-icons/simple-icons/tree/15.0.0) and LobeHub Icons (MIT, https://github.com/lobehub/lobe-icons, compared with Simple Icons 16.41.0, with Pilune's own GitHub Copilot and Cursor shapes reused). Names and logos belong to their owners, only identify the service, and do not imply sponsorship.

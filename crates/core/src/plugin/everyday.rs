@@ -78,6 +78,19 @@ fn matches_today(data: &Value, now: Now) -> Value {
 }
 
 pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, now: Now) {
+    if id == "anilist" {
+        let lists = &root.get("watching").unwrap_or(&Value::Null)["data"]["MediaListCollection"]["lists"];
+        let mut upcoming = BTreeMap::new();
+        for entry in items(lists).iter().flat_map(|list| items(&list["entries"])) {
+            let media = &entry["media"];
+            let airing = &media["nextAiringEpisode"];
+            if let Some(ts) = airing["airingAt"].as_i64().filter(|t| *t > now.unix) {
+                upcoming.insert((ts, media["id"].as_i64()), json!({"name":media["title"]["userPreferred"],
+                    "episode":airing["episode"],"left":fmt::until(now.unix, ts),"time":local_time(ts, now)}));
+            }
+        }
+        root.insert("episodes".into(), upcoming.into_values().take(6).collect());
+    }
     if id == "formula-one" {
         let race = &root.get("weekend").unwrap_or(&Value::Null)["MRData"]["RaceTable"]["Races"][0];
         let next = [("FirstPractice","FP1"), ("SecondPractice","FP2"), ("ThirdPractice","FP3"),
@@ -176,6 +189,14 @@ mod tests {
         let face = spec.render(data.as_object().unwrap(), &cfg, now);
         assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == fmt::until(0, 36000)), "{face:?}");
         assert!(matches!(&face.card[0], Block::Hero(hero) if hero.unit == "Q"));
+    }
+
+    #[test]
+    fn anilist_fixture() {
+        let (spec, cfg, data, now) = fixture("anilist");
+        let face = spec.render(data.as_object().unwrap(), &cfg, now);
+        assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == fmt::until(0, 32400)), "{face:?}");
+        assert!(matches!(&face.card[1], Block::Lines(rows) if rows.len() == 3));
     }
 
     #[test]
