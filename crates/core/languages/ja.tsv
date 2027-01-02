@@ -261,7 +261,7 @@ Settings	設定
 Settings [button]	設定
 Photos	フォト
 Windows Security	Windows セキュリティ
-Clock	クロック
+Clock	時計
 Calendars to sync	同期するカレンダー
 Calendar	カレンダー
 Mail	メール
@@ -956,8 +956,8 @@ Slowest	最遅
 Jitter	ジッター
 Reading drives…	ドライブ情報を取得しています…
 free	空き
-Reading	読み取り
-Writing	書き込み
+Reading	読書
+Writing	書く
 Busy	使用中
 Clean up PC	PC をクリーンアップ
 Checking recycle bin…	ごみ箱を確認しています…
@@ -975,7 +975,7 @@ on battery	バッテリー駆動中
 full · plugged in	満充電 · 電源接続中
 Output	出力
 Output [sound]	出力
-Power	電力
+Power	電源
 Current	現在の容量
 Wear	劣化度
 Cycles	充電回数
@@ -1202,7 +1202,7 @@ No news from selected feeds	選択したフィードにニュースはありま�
 Could not load news ({err})	ニュースを読み込めませんでした（{err}）
 Offline · as of {at}	オフライン · {at} 時点
 As of {at}	{at} 時点
-Clear	快晴
+Clear	クリア
 Mostly clear	晴れ
 Cloudy	曇り
 Overcast	本曇り
@@ -4080,3 +4080,16 @@ Free [price]	無料
 {n} posts	{n}件の投稿
 Last 7 days: {total}	過去7日間: {total}
 {queries} queries · {blocked} blocked	{queries}件 · {blocked}件ブロック
+Clear [sky]	快晴
+Clear [look]	透明
+Background [processes]	バックグラウンド
+Clock [speed]	クロック
+Empty [action]	空にする
+Join [network]	接続
+Open [network]	オープン
+Power [watts]	電力
+Wallpaper [colors]	壁紙
+Start [menu]	スタート
+Input [watts]	入力
+Reading [disk]	読み取り
+Writing [disk]	書き込み

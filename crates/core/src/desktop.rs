@@ -83,7 +83,7 @@ impl Backing {
             Self::Acrylic => "Acrylic",
             Self::Theme => crate::t!("Theo chủ đề", "Theme"),
             Self::Solid => crate::t!("Màu đơn", "Solid"),
-            Self::Clear => crate::t!("Trong suốt", "Clear"),
+            Self::Clear => crate::t!("Trong suốt", "Clear", "look"),
         }
     }
 

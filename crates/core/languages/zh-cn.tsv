@@ -2134,7 +2134,7 @@ Read speed	读取速度
 Read timed out	读取超时
 Read usage when the card opens	打开卡片时读取用量
 Read {} · Write {}	读取 {} · 写入 {}
-Reading	正在读取
+Reading	阅读
 Reading batteries…	正在读取电池信息…
 Reading battery…	正在读取电池…
 Reading command…	正在读取命令…
@@ -2975,7 +2975,7 @@ World clock	世界时钟
 Write speed	写入速度
 Write tests for the cart	为购物车编写测试
 Write to disk now	立即写入磁盘
-Writing	写入
+Writing	写作
 Wrong Content-Range offset	Content-Range 偏移量错误
 Wrong amount of theme data	主题数据量错误
 Wrong file type	文件类型错误
@@ -4080,3 +4080,16 @@ Free [price]	免费
 {n} posts	{n} 条动态
 Last 7 days: {total}	最近 7 天：{total}
 {queries} queries · {blocked} blocked	{queries} 次查询 · 拦截 {blocked}
+Clear [sky]	晴朗
+Clear [look]	透明
+Background [processes]	后台
+Clock [speed]	频率
+Empty [action]	清空
+Join [network]	连接
+Open [network]	开放
+Power [watts]	功率
+Wallpaper [colors]	壁纸
+Start [menu]	开始
+Input [watts]	输入
+Reading [disk]	正在读取
+Writing [disk]	写入

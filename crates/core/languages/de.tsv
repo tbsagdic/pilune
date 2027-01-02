@@ -237,7 +237,7 @@ resolved URL does not match domain	aufgelöste URL stimmt nicht mit der Domain �
 [hidden]	[ausgeblendet]
 [URL]	[URL]
 Apps	Apps
-Background	Im Hintergrund
+Background	Hintergrund
 Month	Monat
 Submit the project report	Projektbericht abgeben
 Return library books	Bücher in die Bibliothek zurückbringen
@@ -975,7 +975,7 @@ on battery	Akkubetrieb
 full · plugged in	voll · Netzbetrieb
 Output	Ausgabe
 Output [sound]	Ausgabe
-Power	Leistung
+Power	Energie
 Current	Aktuelle Ladung
 Wear	Verschleiß
 Cycles	Ladezyklen
@@ -1202,7 +1202,7 @@ No news from selected feeds	Keine Meldungen aus den ausgewählten Feeds
 Could not load news ({err})	Nachrichten konnten nicht geladen werden ({err})
 Offline · as of {at}	Offline · Stand: {at}
 As of {at}	Stand: {at}
-Clear	Klar
+Clear	Leeren
 Mostly clear	Meist klar
 Cloudy	Bewölkt
 Overcast	Bedeckt
@@ -4080,3 +4080,16 @@ Free [price]	Kostenlos
 {n} posts	{n} Beiträge
 Last 7 days: {total}	Letzte 7 Tage: {total}
 {queries} queries · {blocked} blocked	{queries} Anfragen · {blocked} blockiert
+Clear [sky]	Klar
+Clear [look]	Transparent
+Background [processes]	Im Hintergrund
+Clock [speed]	Takt
+Empty [action]	Leeren
+Join [network]	Verbinden
+Open [network]	Offen
+Power [watts]	Leistung
+Wallpaper [colors]	Hintergrundbild
+Start [menu]	Start
+Input [watts]	Eingang
+Reading [disk]	Lesen
+Writing [disk]	Schreiben

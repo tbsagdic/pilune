@@ -154,7 +154,7 @@ No windows to save	Brak okien do zapisania
 Limit of 12 layouts. Remove one first.	Limit to 12 układów. Najpierw usuń jeden.
 Layout saved	Zapisano układ
 Layout {i}	Układ {i}
-Wallpaper	Z tapety
+Wallpaper	Tapeta
 Vivid wallpaper	Żywa tapeta
 Frosted glass	Matowe szkło
 Solid	Jednolity
@@ -956,8 +956,8 @@ Slowest	Najwolniej
 Jitter	Wahania
 Reading drives…	Odczytywanie dysków…
 free	wolne
-Reading	Odczyt
-Writing	Zapis
+Reading	Czytanie
+Writing	Pisanie
 Busy	Zajęty
 Clean up PC	Wyczyść komputer
 Checking recycle bin…	Sprawdzanie kosza…
@@ -975,7 +975,7 @@ on battery	na baterii
 full · plugged in	pełna · podłączona
 Output	Pobór
 Output [sound]	Wyjście
-Power	Moc
+Power	Zasilanie
 Current	Bieżący poziom
 Wear	Zużycie
 Cycles	Cykle
@@ -1202,7 +1202,7 @@ No news from selected feeds	Brak wiadomości z wybranych kanałów
 Could not load news ({err})	Nie udało się wczytać wiadomości ({err})
 Offline · as of {at}	Offline · stan na {at}
 As of {at}	Stan na {at}
-Clear	Bezchmurnie
+Clear	Wyczyść
 Mostly clear	Niewielkie chmury
 Cloudy	Dużo chmur
 Overcast	Pochmurno
@@ -4080,3 +4080,16 @@ Free [price]	Za darmo
 {n} posts	{n} wpisów
 Last 7 days: {total}	Ostatnie 7 dni: {total}
 {queries} queries · {blocked} blocked	{queries} zapytań · zablokowano {blocked}
+Clear [sky]	Bezchmurnie
+Clear [look]	Przezroczysty
+Background [processes]	W tle
+Clock [speed]	Taktowanie
+Empty [action]	Opróżnij
+Join [network]	Połącz
+Open [network]	Otwarta
+Power [watts]	Moc
+Wallpaper [colors]	Z tapety
+Start [menu]	Start
+Input [watts]	Wejście
+Reading [disk]	Odczyt
+Writing [disk]	Zapis

@@ -1026,7 +1026,7 @@ fn password(cx: &Cx, j: &Joining) -> Node<Action> {
         .hover(WHITE.alpha(0.1))
         .button(name, Action::Wifi(Do::Reveal));
     let field = row([field, eye]).h(Len::Px(34.0)).pad(11.0, 0.0, 3.0, 0.0).bg(BLACK.alpha(0.35)).radius(10.0).grow();
-    let join = row([text(t!("Nối", "Join"), 13.0, 600).color(BLACK)])
+    let join = row([text(t!("Nối", "Join", "network"), 13.0, 600).color(BLACK)])
         .h(Len::Px(34.0))
         .pad(15.0, 0.0, 15.0, 0.0)
         .center()

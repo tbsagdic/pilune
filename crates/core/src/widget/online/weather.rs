@@ -30,7 +30,7 @@ pub fn wmo_icon(code: u8, is_day: bool) -> &'static str {
 /// Mô tả ngắn bằng tiếng Việt cho mã WMO.
 pub fn wmo_label(code: u8) -> &'static str {
     match code {
-        0 => crate::t!("Trời quang", "Clear"),
+        0 => crate::t!("Trời quang", "Clear", "sky"),
         1 => crate::t!("Ít mây", "Mostly clear"),
         2 => crate::t!("Nhiều mây", "Cloudy"),
         3 => crate::t!("U ám", "Overcast"),

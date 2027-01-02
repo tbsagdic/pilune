@@ -237,7 +237,7 @@ resolved URL does not match domain	la URL resuelta no coincide con el dominio
 [hidden]	[oculto]
 [URL]	[URL]
 Apps	Aplicaciones
-Background	En segundo plano
+Background	Fondo
 Month	Mes
 Submit the project report	Entregar el informe del proyecto
 Return library books	Devolver los libros a la biblioteca
@@ -956,8 +956,8 @@ Slowest	Más lento
 Jitter	Variación
 Reading drives…	Leyendo unidades…
 free	libre
-Reading	Lectura
-Writing	Escritura
+Reading	Leer
+Writing	Escribir
 Busy	En uso
 Clean up PC	Limpiar equipo
 Checking recycle bin…	Comprobando la papelera…
@@ -975,7 +975,7 @@ on battery	con batería
 full · plugged in	carga completa · conectado
 Output	Salida
 Output [sound]	Salida
-Power	Potencia
+Power	Energía
 Current	Carga actual
 Wear	Desgaste
 Cycles	Ciclos
@@ -1202,7 +1202,7 @@ No news from selected feeds	No hay noticias de las fuentes seleccionadas
 Could not load news ({err})	No se pudieron cargar las noticias ({err})
 Offline · as of {at}	Sin conexión · datos de {at}
 As of {at}	Datos de {at}
-Clear	Despejado
+Clear	Borrar
 Mostly clear	Mayormente despejado
 Cloudy	Nuboso
 Overcast	Cubierto
@@ -4080,3 +4080,16 @@ Free [price]	Gratis
 {n} posts	{n} publicaciones
 Last 7 days: {total}	Últimos 7 días: {total}
 {queries} queries · {blocked} blocked	{queries} consultas · {blocked} bloqueadas
+Clear [sky]	Despejado
+Clear [look]	Transparente
+Background [processes]	En segundo plano
+Clock [speed]	Frecuencia
+Empty [action]	Vaciar
+Join [network]	Conectar
+Open [network]	Abierta
+Power [watts]	Potencia
+Wallpaper [colors]	Fondo de escritorio
+Start [menu]	Inicio
+Input [watts]	Entrada
+Reading [disk]	Lectura
+Writing [disk]	Escritura

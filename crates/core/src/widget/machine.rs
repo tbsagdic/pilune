@@ -821,8 +821,8 @@ fn disks_face(app: &App) -> Face {
 
     if let Some(a) = st.disk_activity {
         card.push(Block::Tiles(vec![
-            Tile::new(fmt_rate(a.read_bps), crate::t!("Đang đọc", "Reading")),
-            Tile::new(fmt_rate(a.write_bps), crate::t!("Đang ghi", "Writing")),
+            Tile::new(fmt_rate(a.read_bps), crate::t!("Đang đọc", "Reading", "disk")),
+            Tile::new(fmt_rate(a.write_bps), crate::t!("Đang ghi", "Writing", "disk")),
             Tile::new(format!("{}%", fmt_decimal1(f64::from(a.busy.clamp(0.0, 100.0)))), crate::t!("Đang bận", "Busy")),
         ]));
     }
@@ -865,7 +865,7 @@ fn bin_face(app: &App) -> Face {
         } else if confirming {
             crate::t!("Bấm lại để dọn", "Press again to empty")
         } else {
-            crate::t!("Dọn", "Empty")
+            crate::t!("Dọn", "Empty", "action")
         };
         let mut btn = Button::new(label, Action::Widget(super::Do::Machine(Do::EmptyBin)));
         if confirming {
@@ -928,11 +928,11 @@ fn battery_face(app: &App) -> Face {
     let mut tiles = Vec::new();
     if let Some(mw) = b.rate_mw {
         let label = if mw > 0 {
-            crate::t!("Đang vào", "Input")
+            crate::t!("Đang vào", "Input", "watts")
         } else if mw < 0 {
             crate::t!("Đang ra", "Output")
         } else {
-            crate::t!("Công suất", "Power")
+            crate::t!("Công suất", "Power", "watts")
         };
         tiles.push(Tile::new(format!("{} W", fmt_decimal1(f64::from(mw.unsigned_abs()) / 1_000.0)), label));
     }

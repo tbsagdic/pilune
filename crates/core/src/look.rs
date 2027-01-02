@@ -88,7 +88,7 @@ impl Material {
 
     pub fn name(self) -> &'static str {
         match self {
-            Self::Wallpaper => crate::t!("Theo hình nền", "Wallpaper"),
+            Self::Wallpaper => crate::t!("Theo hình nền", "Wallpaper", "colors"),
             Self::WallpaperVivid => crate::t!("Theo hình nền, đậm màu", "Vivid wallpaper"),
             Self::FrostedGlass => crate::t!("Kính mờ", "Frosted glass"),
             Self::Solid => crate::t!("Màu đơn", "Solid"),

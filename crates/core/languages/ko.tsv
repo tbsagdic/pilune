@@ -956,8 +956,8 @@ Slowest	가장 느림
 Jitter	지터
 Reading drives…	드라이브 정보를 읽고 있어요…
 free	여유
-Reading	읽기
-Writing	쓰기
+Reading	독서
+Writing	글쓰기
 Busy	사용 중
 Clean up PC	PC 정리
 Checking recycle bin…	휴지통 확인 중…
@@ -975,7 +975,7 @@ on battery	배터리 사용 중
 full · plugged in	완충 · 전원 연결됨
 Output	출력
 Output [sound]	출력
-Power	전력
+Power	전원
 Current	현재 용량
 Wear	마모율
 Cycles	충전 주기
@@ -1202,7 +1202,7 @@ No news from selected feeds	선택한 피드에 뉴스가 없어요
 Could not load news ({err})	뉴스를 불러오지 못했어요({err})
 Offline · as of {at}	오프라인 · {at} 기준
 As of {at}	{at} 기준
-Clear	맑음
+Clear	지우기
 Mostly clear	대체로 맑음
 Cloudy	구름 많음
 Overcast	흐림
@@ -4080,3 +4080,16 @@ Free [price]	무료
 {n} posts	게시물 {n}개
 Last 7 days: {total}	최근 7일: {total}
 {queries} queries · {blocked} blocked	요청 {queries}건 · 차단 {blocked}건
+Clear [sky]	맑음
+Clear [look]	투명
+Background [processes]	백그라운드
+Clock [speed]	클럭
+Empty [action]	비우기
+Join [network]	연결
+Open [network]	개방형
+Power [watts]	전력
+Wallpaper [colors]	배경 화면
+Start [menu]	시작
+Input [watts]	입력
+Reading [disk]	읽기
+Writing [disk]	쓰기

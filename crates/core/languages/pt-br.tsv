@@ -237,7 +237,7 @@ resolved URL does not match domain	a URL resolvida não corresponde ao domínio
 [hidden]	[oculto]
 [URL]	[URL]
 Apps	Aplicativos
-Background	Em segundo plano
+Background	Fundo
 Month	Mês
 Submit the project report	Entregar o relatório do projeto
 Return library books	Devolver os livros à biblioteca
@@ -956,8 +956,8 @@ Slowest	Mais lento
 Jitter	Variação
 Reading drives…	Lendo unidades…
 free	livre
-Reading	Leitura
-Writing	Gravação
+Reading	Ler
+Writing	Escrever
 Busy	Em uso
 Clean up PC	Limpar PC
 Checking recycle bin…	Verificando a Lixeira…
@@ -975,7 +975,7 @@ on battery	na bateria
 full · plugged in	carga completa · na tomada
 Output	Saída
 Output [sound]	Saída
-Power	Potência
+Power	Energia
 Current	Carga atual
 Wear	Desgaste
 Cycles	Ciclos
@@ -1202,7 +1202,7 @@ No news from selected feeds	Nenhuma notícia nos feeds selecionados
 Could not load news ({err})	Não foi possível carregar as notícias ({err})
 Offline · as of {at}	Offline · dados de {at}
 As of {at}	Dados de {at}
-Clear	Céu limpo
+Clear	Limpar
 Mostly clear	Predominantemente limpo
 Cloudy	Nublado
 Overcast	Encoberto
@@ -4080,3 +4080,16 @@ Free [price]	Grátis
 {n} posts	{n} publicações
 Last 7 days: {total}	Últimos 7 dias: {total}
 {queries} queries · {blocked} blocked	{queries} consultas · {blocked} bloqueadas
+Clear [sky]	Céu limpo
+Clear [look]	Transparente
+Background [processes]	Em segundo plano
+Clock [speed]	Frequência
+Empty [action]	Esvaziar
+Join [network]	Conectar
+Open [network]	Aberta
+Power [watts]	Potência
+Wallpaper [colors]	Papel de parede
+Start [menu]	Iniciar
+Input [watts]	Entrada
+Reading [disk]	Leitura
+Writing [disk]	Gravação

@@ -154,7 +154,7 @@ No windows to save	Nessuna finestra da salvare
 Limit of 12 layouts. Remove one first.	Limite di 12 layout. Rimuovine prima uno.
 Layout saved	Layout salvato
 Layout {i}	Layout {i}
-Wallpaper	Dallo sfondo
+Wallpaper	Sfondo
 Vivid wallpaper	Sfondo vivace
 Frosted glass	Vetro smerigliato
 Solid	Tinta unita
@@ -956,8 +956,8 @@ Slowest	Massimo
 Jitter	Jitter
 Reading drives…	Lettura delle unità…
 free	liberi
-Reading	Lettura
-Writing	Scrittura
+Reading	Leggere
+Writing	Scrivere
 Busy	Occupato
 Clean up PC	Pulisci PC
 Checking recycle bin…	Controllo del cestino…
@@ -975,7 +975,7 @@ on battery	a batteria
 full · plugged in	carica · collegato
 Output	In uscita
 Output [sound]	Uscita
-Power	Potenza
+Power	Alimentazione
 Current	Carica attuale
 Wear	Usura
 Cycles	Cicli
@@ -1202,7 +1202,7 @@ No news from selected feeds	Nessuna notizia dai feed scelti
 Could not load news ({err})	Impossibile caricare le notizie ({err})
 Offline · as of {at}	Offline · dati delle {at}
 As of {at}	Dati delle {at}
-Clear	Sereno
+Clear	Cancella
 Mostly clear	Quasi sereno
 Cloudy	Nuvoloso
 Overcast	Coperto
@@ -4080,3 +4080,16 @@ Free [price]	Gratis
 {n} posts	{n} post
 Last 7 days: {total}	Ultimi 7 giorni: {total}
 {queries} queries · {blocked} blocked	{queries} richieste · {blocked} bloccate
+Clear [sky]	Sereno
+Clear [look]	Trasparente
+Background [processes]	In background
+Clock [speed]	Frequenza
+Empty [action]	Svuota
+Join [network]	Connetti
+Open [network]	Aperta
+Power [watts]	Potenza
+Wallpaper [colors]	Dallo sfondo
+Start [menu]	Start
+Input [watts]	Ingresso
+Reading [disk]	Lettura
+Writing [disk]	Scrittura

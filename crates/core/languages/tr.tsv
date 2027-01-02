@@ -2140,7 +2140,7 @@ Read speed	Okuma hızı
 Read timed out	okuma zaman aşımına uğradı
 Read usage when the card opens	Kart açıldığında kullanımı oku
 Read {} · Write {}	Okuma {} · Yazma {}
-Reading	Okuyor
+Reading	Okuma
 Reading batteries…	Piller okunuyor…
 Reading battery…	Pil okunuyor…
 Reading command…	Komut okunuyor…
@@ -2980,7 +2980,7 @@ World clock	Dünya saati
 Write speed	Yazma hızı
 Write tests for the cart	Sepet için testleri yaz
 Write to disk now	Şimdi diske yaz
-Writing	Yazıyor
+Writing	Yazma
 Wrong Content-Range offset	Yanlış Content-Range konumu
 Wrong amount of theme data	Tema verisi eksik veya fazla
 Wrong file type	Yanlış dosya türü
@@ -4080,3 +4080,16 @@ Free [price]	Ücretsiz
 {n} posts	{n} gönderi
 Last 7 days: {total}	Son 7 gün: {total}
 {queries} queries · {blocked} blocked	{queries} sorgu · {blocked} engellendi
+Clear [sky]	Açık
+Clear [look]	Saydam
+Background [processes]	Arka planda
+Clock [speed]	Saat hızı
+Empty [action]	Boşalt
+Join [network]	Bağlan
+Open [network]	Açık
+Power [watts]	Güç
+Wallpaper [colors]	Duvar kağıdı
+Start [menu]	Başlat
+Input [watts]	Giriş
+Reading [disk]	Okuyor
+Writing [disk]	Yazıyor

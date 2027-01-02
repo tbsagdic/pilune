@@ -956,8 +956,8 @@ Slowest	最慢
 Jitter	抖動
 Reading drives…	正在讀取磁碟機…
 free	可用
-Reading	讀取
-Writing	寫入
+Reading	閱讀
+Writing	寫作
 Busy	忙碌
 Clean up PC	清理電腦
 Checking recycle bin…	正在檢查資源回收筒…
@@ -975,7 +975,7 @@ on battery	使用電池
 full · plugged in	已充飽 · 已接上電源
 Output	輸出
 Output [sound]	輸出
-Power	功率
+Power	電源
 Current	目前容量
 Wear	損耗率
 Cycles	循環次數
@@ -1202,7 +1202,7 @@ No news from selected feeds	所選來源沒有新聞
 Could not load news ({err})	無法載入新聞（{err}）
 Offline · as of {at}	離線 · 截至 {at}
 As of {at}	截至 {at}
-Clear	晴朗
+Clear	清除
 Mostly clear	大致晴朗
 Cloudy	多雲
 Overcast	陰天
@@ -4080,3 +4080,16 @@ Free [price]	免費
 {n} posts	{n} 則貼文
 Last 7 days: {total}	最近 7 天：{total}
 {queries} queries · {blocked} blocked	{queries} 次查詢 · 封鎖 {blocked}
+Clear [sky]	晴朗
+Clear [look]	透明
+Background [processes]	背景
+Clock [speed]	時脈
+Empty [action]	清空
+Join [network]	連線
+Open [network]	開放
+Power [watts]	功率
+Wallpaper [colors]	桌布
+Start [menu]	開始
+Input [watts]	輸入
+Reading [disk]	讀取
+Writing [disk]	寫入

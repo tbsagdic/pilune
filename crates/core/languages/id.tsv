@@ -1202,7 +1202,7 @@ No news from selected feeds	Tidak ada berita dari feed pilihan
 Could not load news ({err})	Berita tidak bisa dimuat ({err})
 Offline · as of {at}	Offline · per {at}
 As of {at}	Per {at}
-Clear	Cerah
+Clear	Hapus
 Mostly clear	Cerah berawan
 Cloudy	Berawan
 Overcast	Mendung
@@ -4080,3 +4080,16 @@ Free [price]	Gratis
 {n} posts	{n} postingan
 Last 7 days: {total}	7 hari terakhir: {total}
 {queries} queries · {blocked} blocked	{queries} kueri · {blocked} diblokir
+Clear [sky]	Cerah
+Clear [look]	Transparan
+Background [processes]	Latar belakang
+Clock [speed]	Kecepatan clock
+Empty [action]	Kosongkan
+Join [network]	Sambungkan
+Open [network]	Terbuka
+Power [watts]	Daya
+Wallpaper [colors]	Wallpaper
+Start [menu]	Start
+Input [watts]	Masuk
+Reading [disk]	Membaca
+Writing [disk]	Menulis

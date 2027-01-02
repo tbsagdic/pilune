@@ -154,7 +154,7 @@ No windows to save	Нет окон для сохранения
 Limit of 12 layouts. Remove one first.	Не больше 12 раскладок. Сначала удалите одну.
 Layout saved	Раскладка сохранена
 Layout {i}	Раскладка {i}
-Wallpaper	По обоям
+Wallpaper	Обои
 Vivid wallpaper	Яркие обои
 Frosted glass	Матовое стекло
 Solid	Сплошной цвет
@@ -957,7 +957,7 @@ Jitter	Разброс
 Reading drives…	Чтение дисков…
 free	свободно
 Reading	Чтение
-Writing	Запись
+Writing	Письмо
 Busy	Занят
 Clean up PC	Очистить ПК
 Checking recycle bin…	Проверка корзины…
@@ -975,7 +975,7 @@ on battery	от батареи
 full · plugged in	заряжена · от сети
 Output	Выход
 Output [sound]	Вывод
-Power	Мощность
+Power	Питание
 Current	Текущий заряд
 Wear	Износ
 Cycles	Циклы
@@ -1202,7 +1202,7 @@ No news from selected feeds	В выбранных лентах нет новос
 Could not load news ({err})	Не удалось загрузить новости ({err})
 Offline · as of {at}	Нет сети · данные на {at}
 As of {at}	Данные на {at}
-Clear	Ясно
+Clear	Очистить
 Mostly clear	Малооблачно
 Cloudy	Облачно
 Overcast	Пасмурно
@@ -1821,7 +1821,7 @@ today, same as yesterday	сегодня, как вчера
 Get notified when selected tools finish or need approval.	Оповещение, когда выбранный инструмент закончил или ждёт разрешения.
 No supported AI tools found	Поддерживаемые инструменты ИИ не найдены
 Pilune backs up the config and adds one line. Turn off to remove it	Pilune сохранит копию файла настроек и добавит одну строку. Выключите, чтобы её убрать
-Installed	Подключено
+Installed	Установлено
 Inactive	Не подключено
 just started	только что запущен
 Checking worktrees…	Проверка worktree…
@@ -4080,3 +4080,16 @@ Free [price]	Бесплатно
 {n} posts	{n} записей
 Last 7 days: {total}	За 7 дней: {total}
 {queries} queries · {blocked} blocked	{queries} запросов · заблокировано {blocked}
+Clear [sky]	Ясно
+Clear [look]	Прозрачный
+Background [processes]	В фоне
+Clock [speed]	Частота
+Empty [action]	Очистить
+Join [network]	Подключить
+Open [network]	Открытая
+Power [watts]	Мощность
+Wallpaper [colors]	По обоям
+Start [menu]	Пуск
+Input [watts]	Вход
+Reading [disk]	Чтение
+Writing [disk]	Запись
