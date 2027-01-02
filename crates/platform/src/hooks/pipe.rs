@@ -63,7 +63,7 @@ pub(crate) fn process_user(process: HANDLE) -> Result<String> {
     }
 }
 
-fn owner(file: &File) -> Result<String> {
+pub(crate) fn owner(file: &File) -> Result<String> {
     let mut sid = PSID::default();
     let mut sd = PSECURITY_DESCRIPTOR::default();
     // SAFETY: SID nằm trong sd, chỉ giải phóng sau khi sao chép chuỗi.
@@ -85,7 +85,7 @@ fn owner(file: &File) -> Result<String> {
     }
 }
 
-fn create(name: &str) -> Result<OwnedHandle> {
+fn create(name: &str, size: usize) -> Result<OwnedHandle> {
     let sid = user()?;
     let sddl = HSTRING::from(format!("O:{sid}D:P(A;;GA;;;{sid})"));
     let mut sd = PSECURITY_DESCRIPTOR::default();
@@ -108,7 +108,7 @@ fn create(name: &str) -> Result<OwnedHandle> {
             PIPE_TYPE_MESSAGE | PIPE_READMODE_MESSAGE | PIPE_REJECT_REMOTE_CLIENTS,
             1,
             0,
-            SIZE as u32,
+            size as u32,
             10,
             Some(&security),
         );
@@ -121,7 +121,7 @@ fn create(name: &str) -> Result<OwnedHandle> {
     }
 }
 
-pub(super) struct Server {
+pub(crate) struct Server {
     stop: Arc<OwnedHandle>,
     thread: Option<thread::JoinHandle<()>>,
 }
@@ -149,9 +149,17 @@ fn event() -> Result<OwnedHandle> {
 
 pub(super) fn listen(
     name: &str,
+    receive: impl FnMut(&[u8]) + Send + 'static,
+) -> Result<Server> {
+    listen_sized(name, SIZE, receive)
+}
+
+pub(crate) fn listen_sized(
+    name: &str,
+    size: usize,
     mut receive: impl FnMut(&[u8]) + Send + 'static,
 ) -> Result<Server> {
-    let pipe = create(name)?;
+    let pipe = create(name, size)?;
     let done = event()?;
     let stop = Arc::new(event()?);
     let quit = stop.clone();
@@ -160,7 +168,7 @@ pub(super) fn listen(
         .spawn(move || {
             let h = HANDLE(pipe.as_raw_handle());
             let handles = [HANDLE(quit.as_raw_handle()), HANDLE(done.as_raw_handle())];
-            let mut buf = [0; SIZE];
+            let mut buf = vec![0; size];
             // SAFETY: Giữ nguyên buf và OVERLAPPED đến khi Windows xác nhận hoàn tất, kể cả khi huỷ.
             unsafe {
                 while WaitForSingleObject(handles[0], 0) == WAIT_TIMEOUT {

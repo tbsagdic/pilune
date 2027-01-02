@@ -47,6 +47,7 @@ pub mod landing;
 pub mod lyrics;
 pub mod machine;
 pub mod media;
+pub mod youtube;
 pub mod notices;
 pub mod banners;
 pub mod peek;

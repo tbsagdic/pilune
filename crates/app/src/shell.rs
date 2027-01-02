@@ -116,6 +116,7 @@ const TIMER_BAR_NEAR: usize = 13;
 const TIMER_TASKBAR: usize = 14;
 const TIMER_VOICE_FLY: usize = 18;
 const TIMER_GLASS: usize = 19;
+const TIMER_VIDEO: usize = 23;
 const TIMER_SHOT_FLY: usize = 20;
 const TIMER_DRAG_CLEAN: usize = 21;
 const TIMER_WIDGET_DRAG: usize = 22;
@@ -221,6 +222,7 @@ enum Item {
     DrivesChanged,
     Stage(pilune_platform::desks::stage::Update),
     StageClick(usize, stage::Click),
+    Youtube(std::sync::Weak<AtomicBool>, Ms, Option<pilune_core::data::Pic>),
     PreparePage(MonitorId, usize),
     AdminSetup(bool, bool),
     AdminStatus(bool),
@@ -385,7 +387,14 @@ const JUMP_MS: Ms = 620;
 
 mod video;
 
+struct Youtube {
+    key: (u64, bool),
+    _pending: Arc<AtomicBool>,
+    _receiver: pilune_platform::youtube::Receiver,
+}
+
 struct Shell {
+    youtube: Option<Youtube>,
     taskbar_attempt: u8,
     taskbar_starting: bool,
     next_ram: Ms,
@@ -820,6 +829,7 @@ fn start(opt: Options) -> windows::core::Result<()> {
     let drawer = pilune_platform::drawer::Drawer::new(emit.clone(), files.local().to_path_buf());
     let window_apps = Arc::new(Mutex::new(HashMap::<WindowId, String>::new()));
     let mut shell = Shell {
+        youtube: None,
         taskbar_attempt: 0,
         taskbar_starting: false,
         focus_read: None,
@@ -1585,6 +1595,20 @@ impl Shell {
             if items.is_empty() {
                 break;
             }
+            // A frame does not invalidate the taskbars, desktop widgets or settings.
+            if let [Item::Youtube(source, at, frame)] = &mut items[..]
+                && let Some(pending) = source.upgrade()
+                && let Some(media) = &self.app.media
+                && pilune_core::lyrics::media_position(media, now()).abs_diff(*at) <= 180
+            {
+                pending.store(false, Ordering::Release);
+                if let Some(frame) = frame.take() && let Some(open) = &self.app.open {
+                    self.app.youtube_frame = Some(frame);
+                    self.timer(TIMER_VIDEO, Some(1000));
+                    self.render_pill(open.monitor);
+                }
+                continue;
+            }
             // Move the existing surface without rebuilding the bar or the widget on every mouse move.
             if items.iter().all(|item| matches!(item, Item::DesktopDrag(d) if !d.done)) {
                 if let Some(Item::DesktopDrag(drag)) = items.pop() {
@@ -1675,6 +1699,22 @@ impl Shell {
                         worker::aside(move || emit(Event::Sticks(pilune_platform::usb::list())));
                     }
                     Item::Msg(msg) => self.feed(msg, &mut effects),
+                    Item::Youtube(source, at, frame) => {
+                        if let Some(pending) = source.upgrade() {
+                            pending.store(false, Ordering::Release);
+                            if !self.app.seeking() && let Some(media) = self.app.media.as_mut() {
+                                let tick = now();
+                                if pilune_core::lyrics::media_position(media, tick).abs_diff(at) > 180 {
+                                    (media.position, media.at) = (at, tick);
+                                    self.feed(Msg::Event(Event::Wake), &mut effects);
+                                }
+                            }
+                            if frame.is_some() {
+                                self.app.youtube_frame = frame;
+                                self.timer(TIMER_VIDEO, Some(1000));
+                            }
+                        }
+                    }
                     Item::PreparePage(i, page) => self.prepare_page(i, page),
                     Item::Pick(Pick::Move { x, y, area }) => self.loupe(x, y, &area),
                     Item::Pick(Pick::Done(color)) => {
@@ -2767,7 +2807,31 @@ impl Shell {
         true
     }
 
+    fn sync_youtube(&mut self) {
+        let app = &self.app;
+        let video = matches!(app.open, Some(Open { place: Place::Panel(pilune_core::msg::Page::Home), .. }))
+            && app.tile_page("music") == Some(app.page_index());
+        let target = app.media.as_ref().filter(|m| m.playing && !app.away && app.config.music.video_preview
+            && (video || app.config.music.lyrics)).and_then(pilune_core::lyrics::track_key);
+        if self.youtube.as_ref().map(|s| s.key) == target.as_ref().map(|k| (k.id(), video)) { return; }
+        self.youtube = None;
+        self.app.youtube_frame = None;
+        self.timer(TIMER_VIDEO, None);
+        if let Some(track) = target {
+            let pending = Arc::new(AtomicBool::new(false));
+            let owner = Arc::downgrade(&pending);
+            let queue = self.queue.clone();
+            let receiver = pilune_platform::youtube::listen(&track.title, u64::from(track.duration_s) * 1000, video, move |at, frame| {
+                if let Some(flag) = owner.upgrade() && !flag.swap(true, Ordering::AcqRel) {
+                    queue.push(Item::Youtube(owner.clone(), at, frame));
+                }
+            });
+            self.youtube = receiver.map(|r| Youtube { key: (track.id(), video), _pending: pending, _receiver: r });
+        }
+    }
+
     fn render_once(&mut self) {
+        self.sync_youtube();
         self.set_fs_edge();
         self.watch_bar_edge();
         if self.stage.is_some() { self.render_stage(); }
@@ -5301,6 +5365,10 @@ impl Shell {
                 } else {
                     self.toggle_taskbar();
                 }
+            }
+            TIMER_VIDEO => {
+                self.timer(TIMER_VIDEO, None);
+                if self.app.youtube_frame.take().is_some() { self.render(); }
             }
             TIMER_GLASS => self.glass_tick(),
             TIMER_DISPLAY => {

@@ -4012,8 +4012,8 @@ fn music(cx: &Cx, s: &Settings) -> Vec<N> {
         vec![
             toggle(
                 cx,
-                t!("Xem trước video", "Video preview"),
-                t!("Hiện cả cửa sổ đang phát trong ô nhạc", "Show the entire playing window in the music tile"),
+                t!("Video trực tiếp", "Live video"),
+                t!("Tiện ích Chrome của Pilune gửi video YouTube và thời gian phát. Trình phát khác hiện cả cửa sổ.", "Pilune’s Chrome extension sends YouTube video and playback time. Other players show the whole window."),
                 c.music.video_preview, "music", "video_preview",
             ),
             toggle(

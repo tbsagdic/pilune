@@ -3843,8 +3843,8 @@ Add Clock, Weather and Music	時計、天気、音楽を追加
 Start background	スタートの背景
 Phone Link	スマートフォン連携
 Show recent phone notification titles in Start	最近のスマートフォン通知のタイトルをスタートに表示
-Video preview	動画のプレビュー
-Show the entire playing window in the music tile	音楽タイルに再生中のウィンドウ全体を表示
+Live video	ライブ映像
+Pilune’s Chrome extension sends YouTube video and playback time. Other players show the whole window.	Pilune の Chrome 拡張機能で YouTube の映像と再生位置を送信します。他のプレーヤーはウィンドウ全体を表示します。
 Show the secondary date on the bar and pill	バーとピルに第2の日付を表示
 Open the selected AI tool and sign in again	選択したAIツールを開いて再度ログインしてください
 Access denied. Check key permissions	アクセス拒否。キーの権限を確認してください

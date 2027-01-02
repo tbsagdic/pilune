@@ -359,6 +359,7 @@ pub struct App {
     pub tray_kill_confirm: Option<TrayId>,
     media_apps: Vec<(String, bool)>,
     pub media: Option<Media>,
+    pub youtube_frame: Option<Pic>,
     pub contexts: Contexts,
     pub trees: Trees,
     /// Đã lọc và xếp theo mục 4.3. `None` là không có nguồn.
@@ -633,6 +634,7 @@ impl App {
             tray_kill_confirm: None,
             media_apps: vec![],
             media: None,
+            youtube_frame: None,
             contexts: Contexts::new(),
             trees: Trees::default(),
             agents: None,

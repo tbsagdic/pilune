@@ -69,6 +69,20 @@ fn lyrics_sync_follows_playback_and_is_specific_to_one_recording() {
     assert_eq!(app.media.as_ref().unwrap().position, 10100);
     app.on(4, sync(id, None));
     assert!(app.saved.lyric_delays.is_empty());
+
+    // A shorter intro needs the opposite sign. Replaying the same title with
+    // a different duration must not inherit that correction.
+    app.media.as_mut().unwrap().position = 2000;
+    app.on(5, sync(id, Some(1)));
+    assert_eq!(app.lyric_delay(id), -1000);
+    assert_eq!(app.current_lyric(), Some("two"));
+    app.on(6, Msg::Do(0, Action::Lyric(Do::Seek(id, 2))));
+    assert_eq!(app.media.as_ref().unwrap().position, 5000);
+    let mut alternate = app.media.clone().unwrap();
+    alternate.length += 20_000;
+    let alternate_id = track_key(&alternate).unwrap().id();
+    assert_eq!(app.lyric_delay(alternate_id), 0);
+    assert_eq!(app.lyric_position(&alternate, alternate_id, 6), 5000);
 }
 
 #[test]

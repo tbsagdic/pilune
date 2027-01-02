@@ -1010,7 +1010,7 @@ fn video_preview_requires_an_unambiguous_playing_window() {
     app.apps = vec![AppEntry {
         id: "browser".into(), name: "Browser".into(), icon: None,
         windows: vec![AppWindow {
-            id: 123, title: "Window preview test - YouTube - Browser".into(), monitor: 0,
+            id: 123, title: "Window preview test - Player".into(), monitor: 0,
             minimized: false, active: false, attention: false, used: 1,
         }],
     }];
@@ -1026,6 +1026,18 @@ fn video_preview_requires_an_unambiguous_playing_window() {
     assert!(!shown(&app));
     app.config.music.video_preview = true;
     assert!(shown(&app));
+    app.apps[0].windows[0].title = "Window preview test - YouTube - Browser".into();
+    assert!(!shown(&app));
+    app.apps[0].windows[0].title = "WhatsApp".into();
+    let frame = Pic(Arc::new(Bitmap { w: 16, h: 9, px: vec![255; 16 * 9 * 4] }));
+    app.youtube_frame = Some(frame.clone());
+    let mut seen = false;
+    walk_nodes(&view::panel(&Cx::new(&app, 0, &ink), Page::Home), &mut |n| {
+        if let Kind::Pic(p) = &n.kind { seen |= Arc::ptr_eq(&p.0, &frame.0); }
+    });
+    assert!(seen);
+    app.youtube_frame = None;
+    app.apps[0].windows[0].title = "Window preview test - Player".into();
     app.media.as_mut().unwrap().video = false;
     assert!(!shown(&app));
     app.media.as_mut().unwrap().video = true;

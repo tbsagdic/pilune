@@ -3843,8 +3843,8 @@ Add Clock, Weather and Music	加入時鐘、天氣和音樂
 Start background	開始功能表背景
 Phone Link	手機連結
 Show recent phone notification titles in Start	在開始功能表中顯示最近的手機通知標題
-Video preview	影片預覽
-Show the entire playing window in the music tile	在音樂動態磚中顯示整個播放視窗
+Live video	即時影片
+Pilune’s Chrome extension sends YouTube video and playback time. Other players show the whole window.	Pilune Chrome 擴充功能會傳送 YouTube 畫面和播放位置。其他播放器顯示整個視窗。
 Show the secondary date on the bar and pill	在工作列和膠囊中顯示第二個日期
 Open the selected AI tool and sign in again	開啟所選 AI 工具並重新登入
 Access denied. Check key permissions	存取遭拒。請檢查金鑰權限

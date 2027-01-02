@@ -768,7 +768,7 @@ pub(crate) fn split_credit(title: &str) -> Option<(&str, &str)> {
 }
 
 // A channel can publish a song by a different artist. Preserve version tags like (Live).
-fn browser_song<'a>(artist: &'a str, title: &'a str) -> (&'a str, &'a str) {
+pub(crate) fn browser_song<'a>(artist: &'a str, title: &'a str) -> (&'a str, &'a str) {
     let Some((prefix, rest)) = split_credit(title) else {
         return (artist, title);
     };
