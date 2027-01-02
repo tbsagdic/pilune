@@ -132,7 +132,7 @@ fn settings_offer_the_new_choices() {
         app.config.dock.peek = true;
         app.config.music.video_preview = true;
         app.youtube.ready = mode == Brightness::Light;
-        let youtube = if app.youtube.ready { pilune_core::t!("Mở thư mục", "Open folder") } else { pilune_core::t!("Cài đặt", "Set up") };
+        let youtube = if app.youtube.ready { pilune_core::t!("Mở thư mục", "Open folder") } else { pilune_core::t!("Thiết lập", "Set up") };
         for (tab, name, wanted) in [
             (Tab::Bar, "bar", vec![pilune_core::t!("Hiện phần trăm trên thanh kéo", "Percentages on sliders")]),
             (Tab::Status, "status", vec![pilune_core::t!("Thứ tự trên thanh", "Order on the bar")]),

@@ -925,7 +925,7 @@ pub(super) fn home_media(cx: &Cx, media: &Media, lyrics: bool) -> Node<Action> {
         .pad(0.0, 0.0, 0.0, 6.0);
     if lyrics { return transport; }
     if cx.app.config.music.video_preview && media.playing && let Some(frame) = &cx.app.youtube.frame {
-        return col([row([pic(frame, 384., 216.).radius(14.)]).center(), transport]).gap(12.);
+        return col([pic(frame, PANEL_W - 36., (PANEL_W - 36.) * 9. / 16.).radius(14.), transport]).gap(12.);
     }
     // Windows draws the live picture itself. It has square corners, so it sits in a rounded black frame like a screen.
     if cx.app.config.music.video_preview && !cx.app.youtube_plays() && let Some((app, window)) = cx.app.video_window() {

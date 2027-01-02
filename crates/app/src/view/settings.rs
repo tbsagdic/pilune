@@ -4002,7 +4002,7 @@ fn youtube(cx: &Cx) -> Vec<N> {
     let set_up = |label| button(label, act(Do::Youtube(true)));
     if !cx.app.youtube.ready {
         let about = t!("Hiện đúng khung hình, kể cả khi thẻ bị che. Cần tiện ích trình duyệt", "Just the video, even behind other tabs. Needs a browser extension");
-        return vec![setting(title, about, set_up(t!("Cài đặt", "Set up")))];
+        return vec![setting(title, about, set_up(t!("Thiết lập", "Set up")))];
     }
     let state = if cx.app.youtube.track.is_some() { t!("Đã kết nối", "Connected") } else { t!("Chờ video đang phát trên YouTube", "Waiting for a video on YouTube") };
     let buttons = row([set_up(t!("Mở thư mục", "Open folder")), button(t!("Gỡ", "Remove"), act(Do::Youtube(false)))]).gap(8.0);
