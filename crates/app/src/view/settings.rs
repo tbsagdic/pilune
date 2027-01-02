@@ -3242,18 +3242,27 @@ fn apps(cx: &Cx, s: &Settings) -> Vec<N> {
 }
 /// What counts as time at the PC.
 fn screen_time_group(cx: &Cx) -> N {
+    use pilune_core::widget::machine::limits;
     let c = &cx.app.config;
-    group(
-        "",
-        vec![toggle(
+    let mut rows = vec![toggle(
             cx,
             t!("Đếm thời gian dùng máy", "Track PC use"),
             t!("Chỉ lưu tên app và số phút trên máy này", "Save only app names and minutes locally"),
             c.screen_time.enabled,
             "screen_time",
             "enabled",
-        )],
-    )
+        )];
+    if c.screen_time.enabled {
+        let saved = &cx.app.saved.widgets.machine;
+        let names: std::collections::BTreeSet<_> = saved.limits.keys()
+            .chain(saved.usage.iter().flat_map(|d| d.apps.iter().map(|a| &a.0))).collect();
+        for name in names {
+            let (value, controls) = limits::controls(cx.app, name);
+            let buttons = row(controls.into_iter().map(|b| button(&b.label, b.action)).collect::<Vec<_>>()).gap(4.);
+            rows.push(setting(name, &format!("{} · {value}", limits::label()), buttons));
+        }
+    }
+    group("", rows)
 }
 
 /// What counts as time spent coding.

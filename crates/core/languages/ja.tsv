@@ -4004,3 +4004,9 @@ Stop music in {n} min	{n}分後に音楽を停止
 Scan with a phone camera to join this network	スマホのカメラで読み取るとこのネットワークに接続できます
 Scan with a phone camera	スマホのカメラで読み取ってください
 Show QR code	QRコードを表示
+Daily limit	1日の上限
+No limit today	今日は制限なし
+15 more minutes	15分延長
+{name} · Time is up	{name} · 時間です
+{name} · 5 min left	{name} · あと5分
+Pick an app to set a daily limit	アプリを選んで1日の上限を設定

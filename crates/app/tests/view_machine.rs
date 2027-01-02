@@ -223,3 +223,21 @@ fn render_all_nine_machine_widgets_cleanly() {
         assert_eq!(laid.rect.w, 380.0);
     }
 }
+
+#[test]
+fn daily_limits_card() {
+    use pilune_core::look::Brightness;
+    let ink = Ink::new().unwrap();
+    let mut app = sample_app(&ink);
+    let name = "Visual Studio Code".to_string();
+    app.on(220_000, Msg::Do(0, Action::Open(Place::Card(Card::Widget("screen_time")))));
+    for op in [Do::SetLimit(name.clone(), 120), Do::EditLimit(name)] {
+        app.on(220_000, Msg::Do(0, Action::Widget(widget::Do::Machine(op))));
+    }
+    for (tag, brightness) in [("light", Brightness::Light), ("dark", Brightness::Dark)] {
+        app.config.appearance.brightness = brightness;
+        app.themes[0] = app.themes[0].clone().with(&app.look());
+        let cx = Cx::new(&app, 0, &ink);
+        look(&format!("daily-{tag}"), &ink, &view::card(&cx, &Card::Widget("screen_time")));
+    }
+}

@@ -4004,3 +4004,9 @@ Stop music in {n} min	{n}분 뒤 음악 멈추기
 Scan with a phone camera to join this network	휴대폰 카메라로 스캔하면 이 네트워크에 연결됩니다
 Scan with a phone camera	휴대폰 카메라로 스캔하세요
 Show QR code	QR 코드 표시
+Daily limit	일일 제한
+No limit today	오늘 제한 없음
+15 more minutes	15분 더
+{name} · Time is up	{name} · 시간 종료
+{name} · 5 min left	{name} · 5분 남음
+Pick an app to set a daily limit	앱을 선택해 일일 제한 설정

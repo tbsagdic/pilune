@@ -250,6 +250,7 @@ Mở Pilune lần nữa để vào Cài đặt hoặc quay lại trang đang xem
 
 - Tập trung 15, 25, 50 phút hoặc số phút tuỳ ý, gắn với một việc. Có thể bật nghỉ 5 phút, hoặc 15 phút sau bốn phiên.
 - Thu nhỏ app và trang web trong danh sách của bạn khi phiên đang chạy. Cho dùng lại năm phút ngay từ pill. Biểu đồ bảy ngày.
+- Đặt giới hạn mỗi ngày cho từng ứng dụng trong thẻ Thời gian dùng máy hoặc cài đặt. Pill nhắc trước 5 phút và khi hết giờ, cho thêm 15 phút hoặc bỏ giới hạn hôm nay. Ứng dụng vẫn mở.
 - Hẹn giờ, bấm giờ có vòng, đếm ngược tới một ngày, giờ thế giới, nhắc nghỉ mắt, thời gian dùng máy, và ngày, tháng, năm đã qua bao nhiêu.
 - **Âm thanh nền:** mưa, sóng biển, gió và ồn nâu, hồng, trắng, có âm lượng riêng. Tự tắt sau 15 đến 60 phút hoặc cùng phiên tập trung. Pilune tự tạo âm thanh ngay trên máy.
 - **Nhắc lời:** kịch bản cuộn dưới webcam, chỉnh tốc độ, có thể dừng khi bạn ngừng nói và ẩn khi chia sẻ màn hình.

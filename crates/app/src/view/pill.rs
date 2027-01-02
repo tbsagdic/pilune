@@ -153,6 +153,17 @@ fn pill_content(cx: &Cx) -> Node<Action> {
             ("volume", pill_meter(speaker_icon(*vol), level, h, show_wait), Some(226.0), None)
         }
         Pill::Brightness(level) => ("brightness", pill_meter("f-weather-sunny", *level, h, show_wait), Some(226.0), None),
+        Pill::Said(msg) if let Some((name, day)) = pilune_core::widget::machine::limits::prompt(cx.app, msg) => {
+            use pilune_core::widget::machine::{Do, limits};
+            let chip = |label, skip| action_chip(cx, label)
+                .button(label, limits::action(Do::Extend(name.into(), day, skip)));
+            let content = row([
+                ellipsis(msg, 13., 600).grow().color(WHITE),
+                chip(t!("Thêm 15 phút", "15 more minutes"), false),
+                chip(limits::skip_label(), true),
+            ]).gap(5.).size(max_w, h).pad(12., 0., if show_wait { 20. } else { 5. }, 0.).align(Align::Center);
+            ("daily-limit", content, Some(max_w), None)
+        }
         Pill::Said(msg)
             if cx
                 .app

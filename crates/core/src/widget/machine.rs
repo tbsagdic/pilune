@@ -196,6 +196,8 @@ pub struct AboutInfo {
 
 #[derive(Default)]
 pub struct State {
+    editing_limit: Option<String>,
+    limit_prompt: Option<(String, String, i64)>,
     pub net: Option<NetSample>,
     pub down_history: VecDeque<u64>,
     pub up_history: VecDeque<u64>,
@@ -243,6 +245,7 @@ pub struct UsageDay {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Kept {
+    pub limits: std::collections::BTreeMap<String, limits::Limit>,
     /// Tám ngày gần nhất, cũ nhất trước.
     pub usage: Vec<UsageDay>,
 }
@@ -278,6 +281,9 @@ pub enum Do {
     Run(usize),
     /// Trỏ hoặc bấm vào cột của một ngày (theo `day_number`) trong thẻ `thoi_gian_may`.
     PickUsageDay(i64),
+    EditLimit(String),
+    SetLimit(String, u32),
+    Extend(String, i64, bool),
 }
 
 /// Việc `platform` phải làm.
@@ -427,7 +433,11 @@ pub(crate) fn act(app: &mut App, now: Ms, what: Do, fx: &mut Vec<Effect>) {
             app.set_open(None, fx);
             fx.push(Effect::Widget(super::Ask::Machine(Ask::OpenDownloads)));
         }
+        Do::EditLimit(name) => app.widgets.machine.editing_limit = Some(name),
+        Do::SetLimit(name, minutes) => limits::set(app, name, minutes),
+        Do::Extend(name, day, skip) => limits::extend(app, name, day, skip),
         Do::PickUsageDay(day) => {
+            app.widgets.machine.editing_limit = None;
             let today = usage_today_num(app);
             app.widgets.machine.usage_picked = (day != today && day >= today - 6 && day <= today).then_some(day);
         }
@@ -464,14 +474,23 @@ pub(crate) fn count(app: &mut App, now: Ms) {
     let Some(today) = days.iter_mut().find(|d| d.day == day) else {
         return;
     };
-    match today.apps.iter_mut().find(|a| a.0 == name) {
-        Some(a) => a.1 = a.1.saturating_add(secs),
-        None => today.apps.push((name, secs)),
-    }
+    let used = match today.apps.iter_mut().find(|a| a.0 == name) {
+        Some(a) => {
+            a.1 = a.1.saturating_add(secs);
+            a.1
+        }
+        None => {
+            today.apps.push((name.clone(), secs));
+            secs
+        }
+    };
     today.apps.sort_by_key(|a| std::cmp::Reverse(a.1));
     today.hours[hour] = today.hours[hour].saturating_add(secs);
     app.unsaved = true;
+    limits::check(app, &name, day, used, now);
 }
+
+pub mod limits;
 
 /// Nhận icon đã nạp từ `catalog` cho các app đang hiện trong thẻ `thoi_gian_may`.
 pub(crate) fn on_icons(app: &mut App, list: &[(String, Pic)]) {
@@ -504,6 +523,7 @@ pub(crate) fn after(app: &mut App, fx: &mut Vec<Effect>) {
         app.widgets.machine.disk_busy = None;
     }
     if !is_open(app, "screen_time") {
+        app.widgets.machine.editing_limit = None;
         app.widgets.machine.usage_picked = None;
         app.widgets.machine.usage_icons.clear();
         app.widgets.machine.usage_asked.clear();
@@ -1211,6 +1231,18 @@ fn screen_time_face(app: &App) -> Face {
         .take(5)
         .map(|(name, secs)| {
             let mut line = Line::new(name, fmt_hm_secs(*secs)).track(Track::Side((*secs as f32 / top_max).clamp(0.0, 1.0)));
+            if app.config.screen_time.enabled {
+                line = line.action(limits::action(Do::EditLimit(name.clone())));
+                if let Some(limit) = app.saved.widgets.machine.limits.get(name) {
+                    let mins = limit.minutes_on(picked_day);
+                    if mins > 0 {
+                        line.value = format!("{} / {}", line.value, fmt_hm_mins(mins));
+                        line.track = Track::Under((*secs as f32 / (mins * 60) as f32).min(1.));
+                    } else {
+                        line.sub = limits::skip_label().into();
+                    }
+                }
+            }
             if let Some(icon) = usage_app_icon(app, name) {
                 line = line.mark(Glyph::Pic(icon));
             }
@@ -1228,6 +1260,9 @@ fn screen_time_face(app: &App) -> Face {
     lines.resize_with(rows, || Line::new("", ""));
     card.push(Block::Lines(lines));
 
+    if !apps.is_empty() && app.config.screen_time.enabled {
+        limits::editor(app, &mut card);
+    }
     let hours = selected.map_or([0; 24], |d| d.hours);
     let hour_max = hours.iter().copied().max().unwrap_or(0).max(60) as f32;
     card.push(Block::Section(crate::t!("Theo từng giờ", "By hour").into()));
@@ -1784,6 +1819,32 @@ mod tests {
         let dump = format!("{:?}", f.card);
         assert!(dump.contains("Windows 11 Pro"));
         assert!(dump.contains("26100"));
+    }
+
+    #[test]
+    fn daily_limits_warn_extend_skip_and_reset() {
+        use crate::app::Pill;
+        let mut app = app_with_bar(&[]);
+        let day = usage_today_num(&app);
+        let name = "Editor".to_owned();
+        app.on(0, Msg::Do(0, limits::action(Do::SetLimit(name.clone(), 10))));
+        app.on(0, Msg::Event(using("editor.exe", &name, "")));
+        for minute in 1..=25 {
+            app.on(minute * 60_000, Msg::Event(Event::Clock(clock(24, 10, minute as u8))));
+            match minute {
+                5 | 20 => assert!(matches!(&app.pill, Pill::Said(s) if s.contains("Editor") && s.contains('5'))),
+                10 | 25 => {
+                    let Pill::Said(msg) = &app.pill else { panic!("missing prompt") };
+                    assert_eq!(limits::prompt(&app, msg), Some(("Editor", day)));
+                    app.on(minute * 60_000, Msg::Do(0, limits::action(Do::Extend(name.clone(), day, minute == 25))));
+                    assert_eq!(app.saved.widgets.machine.limits[&name].minutes_on(day), if minute == 10 { 25 } else { 0 });
+                }
+                _ => assert!(!matches!(&app.pill, Pill::Said(s) if s.contains("Editor"))),
+            }
+        }
+        assert_eq!(app.saved.widgets.machine.limits[&name].minutes_on(day + 1), 10);
+        app.on(1_501_000, Msg::Do(0, limits::action(Do::SetLimit(name, 0))));
+        assert!(app.saved.widgets.machine.limits.is_empty());
     }
 
     #[test]

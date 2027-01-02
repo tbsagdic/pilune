@@ -1286,6 +1286,9 @@ impl Saved {
             }
         }
         self.code.sort_by_key(|d| d.day);
+        for (name, limit) in old.widgets.machine.limits {
+            self.widgets.machine.limits.entry(name).or_insert(limit);
+        }
         let usage = &mut self.widgets.machine.usage;
         for day in old.widgets.machine.usage {
             if let Some(d) = usage.iter_mut().find(|d| d.day == day.day) {

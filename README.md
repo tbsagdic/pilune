@@ -250,6 +250,7 @@ Launch Pilune again to open Settings or return to the page you were using.
 
 - Focus for 15, 25, 50 or any number of minutes, linked to a task. Optional breaks of 5 minutes, or 15 after four sessions.
 - Minimizes the apps and websites you list while a session runs. Five-minute exceptions from the pill. Seven-day chart.
+- Set daily app limits in Screen time or its settings. The pill warns five minutes before time runs out, then offers 15 more minutes or the rest of the day. Apps stay open.
 - Timer, stopwatch with laps, countdown to a date, world clock, eye break reminders, screen time, and how much of the day, month and year is gone.
 - **Background sounds:** rain, waves, wind, and brown, pink or white noise, with their own volume. They can stop after 15 to 60 minutes or with your focus session. Pilune makes them on your PC.
 - **Teleprompter:** a script under the webcam, with speed control, optional pause when you stop speaking, and hiding from screen sharing.
