@@ -1057,6 +1057,7 @@ fn ways(cx: &Cx, f: &Folder) -> N {
     let folder = s.selected;
     let used = preset_of(&f.rules);
     let (y, m, _) = today(cx);
+    let (last_y, last_m) = if m == 1 { (y - 1, 12) } else { (y, m - 1) };
     let card = |lead: Vec<N>, name: &str, sub: &str, on: bool, what: Do| {
         let mark = if on { icon("f-checkmark-circle", 16.).color(cx.theme().accent) } else { space().size(16., 16.) };
         col([
@@ -1079,7 +1080,7 @@ fn ways(cx: &Cx, f: &Folder) -> N {
     let cards = row([
         card(kinds.into(), t!("Theo loại", "By type"), "Documents, Images, Music…", used == Some(Preset::ByKind),
             Do::ApplyPreset { folder, preset: Preset::ByKind }),
-        card(months.into(), t!("Theo tháng", "By month"), &tf!("Mỗi tháng một thư mục, ví dụ {}", "One folder per month, e.g. {}", format!("{y}-{m:02}")),
+        card(months.into(), t!("Theo tháng", "By month"), &format!("{last_y}-{last_m:02}, {y}-{m:02}…"),
             used == Some(Preset::ByMonth), Do::ApplyPreset { folder, preset: Preset::ByMonth }),
         card(own.into(), t!("Theo ý bạn", "Your own rules"), t!("Chọn loại, tên hoặc trang tải", "Pick types, names or websites"),
             used.is_none() && !f.rules.is_empty(), Do::EditRule { folder, index: None }),

@@ -88,9 +88,9 @@ fn original_literal_config_keys_remain_in_the_settings_view() {
     // One function draws the shortcuts of screenshots and of recordings.
     for section in [r#""screenshot",&ch.shortcut"#, r#""record",&r.shortcut"#] { assert!(source.contains(section)); }
     // One function draws the rows that choose a folder.
-    let rows: Vec<&str> = source.split("folder_row(").skip(1).collect();
+    let rows: Vec<String> = source.split("folder_row(").skip(1).map(|r| r.chars().take(260).collect()).collect();
     for section in ["screenshot", "record", "wallpaper", "downloads", "chat"] {
-        assert!(rows.iter().any(|r| r[..r.len().min(260)].contains(&format!(r#","{section}""#))), "{section}.folder");
+        assert!(rows.iter().any(|r| r.contains(&format!(r#","{section}""#))), "{section}.folder");
     }
     for line in before.trim().lines() {
         let mut words = line.split_whitespace();

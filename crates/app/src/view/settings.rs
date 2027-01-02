@@ -6496,6 +6496,30 @@ fn ask_ai_pictures() {
 }
 
 #[test]
+fn capture_rows_show_the_folder_and_pictures() {
+    use pilune_ui::{Ink, layout, paint, sample_pic, save_png};
+    fn says(n: &N, want: &str) -> bool {
+        match &n.kind {
+            Kind::Text(s, _) => s == want,
+            Kind::Row(k) | Kind::Col(k) | Kind::Stack(k) => k.iter().any(|n| says(n, want)),
+            _ => false,
+        }
+    }
+    let ink = Ink::new().unwrap();
+    let mut app = pilune_core::sample::app(&|name| sample_pic(&ink, name));
+    app.config.screenshot.folder = r"D:\Pictures\Screenshots".into();
+    let page = |app: &_| col(capture(&Cx::new(app, 0, &ink), &Settings { tab: Tab::Capture, ..Default::default() }));
+    assert!(says(&page(&app), r"D:\Pictures\Screenshots") && says(&page(&app), "Win+Shift+S") && says(&page(&app), "Win+Shift+R"));
+    let Some(dir) = std::env::var_os("PILUNE_OUT").map(std::path::PathBuf::from) else { return };
+    for lang in ["de", "ru", "vi"] {
+        pilune_core::lang::set(lang);
+        let node = page(&app).pad(20., 16., 20., 0.).bg(Color::rgb(0x162035)).color(WHITE);
+        let laid = layout(&ink, &node, full_w() + 40., 1600.);
+        save_png(&paint(&ink, &node, &laid, 1.), &dir.join(format!("capture-{lang}.png"))).unwrap();
+    }
+}
+
+#[test]
 fn terminal_pictures() {
     use pilune_ui::{Ink, layout, paint, sample_pic, save_png};
     let Some(dir) = std::env::var_os("PILUNE_OUT") else { return };
