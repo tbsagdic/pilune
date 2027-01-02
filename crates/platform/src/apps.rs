@@ -861,14 +861,7 @@ impl Inner {
 
     /// Cửa sổ của một exe nhận về đúng app đang ghim trỏ tới exe đó, trừ khi chính exe cũng được ghim.
     fn rebuild_alias(&mut self) {
-        self.alias = unique_aliases(self.pinned.iter().filter_map(|id| {
-            if id.to_ascii_lowercase().ends_with(".exe") && looks_like_path(id) {
-                return Some((id.as_str(), id.as_str()));
-            }
-            let MetaState::Ready(entry) = self.meta.get(id)? else { return None };
-            let target = entry.target.as_ref()?;
-            (!self.pinned.contains(target)).then_some((target.as_str(), id.as_str()))
-        }));
+        self.alias = pinned_aliases(&self.pinned, &self.meta);
     }
 
     fn ensure_meta_batch(&mut self, items: Vec<(String, Option<String>, Option<HWND>)>) {
@@ -2334,6 +2327,25 @@ fn install_key(exe: &str) -> String {
         return root.join(name).to_string_lossy().to_lowercase();
     }
     exe.to_lowercase()
+}
+
+fn pinned_aliases(pins: &[String], meta: &HashMap<String, MetaState>) -> HashMap<String, String> {
+    // The shell pin can have no shortcut target. Match only the actual Windows binary,
+    // and let an explicit executable pin take precedence over its AppUserModelID.
+    let explorer = pins.iter().any(|id| id.eq_ignore_ascii_case("Microsoft.Windows.Explorer"))
+        .then(|| format!(r"{}\explorer.exe", windows_directory().trim_end_matches('\\')));
+    unique_aliases(pins.iter().filter_map(|id| {
+        if id.to_ascii_lowercase().ends_with(".exe") && looks_like_path(id) {
+            return Some((id.as_str(), id.as_str()));
+        }
+        if id.eq_ignore_ascii_case("Microsoft.Windows.Explorer") {
+            let path = explorer.as_deref()?;
+            return (!pins.iter().any(|pin| pin.eq_ignore_ascii_case(path))).then_some((path, id.as_str()));
+        }
+        let MetaState::Ready(entry) = meta.get(id)? else { return None };
+        let target = entry.target.as_ref()?;
+        (!pins.contains(target)).then_some((target.as_str(), id.as_str()))
+    }))
 }
 
 fn unique_aliases<'a>(pairs: impl IntoIterator<Item = (&'a str, &'a str)>) -> HashMap<String,String> {
@@ -4976,6 +4988,19 @@ mod profile_tests {
         }
         assert!(unique_aliases([(r"d:\chat\app-1.0\chat.exe", "one"),
             (r"d:\chat\chat.exe", "two")]).is_empty());
+    }
+
+    #[test]
+    fn explorer_pin_matches_the_system_path_without_shortcut_metadata() {
+        let pin = "Microsoft.Windows.Explorer".to_string();
+        let path = format!(r"{}\explorer.exe", windows_directory()).to_lowercase();
+        let meta = HashMap::new();
+        let aliases = pinned_aliases(std::slice::from_ref(&pin), &meta);
+        assert_eq!(aliases.get(&path), Some(&pin));
+        assert!(!aliases.contains_key(r"d:\other\explorer.exe"));
+        assert!(pinned_aliases(&[], &meta).is_empty());
+        let explicit = pinned_aliases(&[pin, path.clone()], &meta);
+        assert_eq!(explicit.get(&path), Some(&path));
     }
 
     #[test]
