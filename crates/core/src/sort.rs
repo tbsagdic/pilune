@@ -4347,7 +4347,7 @@ mod tests {
 
     #[test]
     fn a_new_rule_suggests_the_folder_of_its_types_and_a_preset_can_be_undone() {
-        let mut app = App::new(crate::data::Saved::default(), Config::default());
+        let mut app = App::new(Default::default(), Default::default());
         app.sort.config.folders = vec![folder(vec![])];
         let mut go = |app: &mut App, what: Do| { app.on(10, Msg::Do(0, Action::Sort(what))) };
         go(&mut app, Do::EditRule { folder: 0, index: None });
