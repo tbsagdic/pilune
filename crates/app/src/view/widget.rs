@@ -1042,3 +1042,16 @@ fn download_row(cx: &Cx, item: &DlItem) -> Node<Action> {
     .w(Len::Px(W))
     .key(Key::at("dl-item", &item.id), Motion::Slide)
 }
+
+#[test]
+fn touch_keyboard_is_a_direct_bar_button() {
+    use pilune_core::config::Edge;
+    let ink = pilune_ui::Ink::new().unwrap();
+    let mut app = pilune_core::app::App::new(Default::default(), Default::default());
+    for edge in [Edge::Left, Edge::Right, Edge::Top, Edge::Bottom] {
+        app.config.bar.position = edge;
+        let button = cluster(&Cx::new(&app, 0, &ink), "touch_keyboard").unwrap();
+        assert!(button.on.iter().any(|(gesture, action)| *gesture == Gesture::Click
+            && *action == Action::Widget(WidgetDo::Machine(pilune_core::widget::machine::Do::TouchKeyboard))));
+    }
+}
