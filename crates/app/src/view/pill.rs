@@ -790,17 +790,20 @@ fn pill_timer(cx: &Cx, timer: &Timer, h: f32) -> (Node<Action>, f32) {
     (content, frac)
 }
 
-fn pill_calendar(cx: &Cx, ev: &CalendarPill, show_wait: bool, h: f32) -> Node<Action> {
+pub(super) fn pill_calendar(cx: &Cx, ev: &CalendarPill, show_wait: bool, h: f32) -> Node<Action> {
     let link=pilune_core::widget::days::join_url(cx.app,ev);
     let diff = ev.starts_at.saturating_sub(cx.app.unix());
     let mins = ((diff + 59) / 60).clamp(1, 30);
     let right_pad = if show_wait { 22.0 } else { 14.0 };
     let label = row([
-        ellipsis(format!("{},", ev.title), 14.5, 600).color(WHITE).max_w(if link.is_some(){160.}else{250.}),
+        ellipsis(format!("{},", ev.title), 14.5, 600).color(WHITE).max_w(if link.is_some() { 137. } else if ev.details.is_some() { 227. } else { 250. }),
         text(tf!("{mins} phút nữa", "in {mins} min"), 14.5, 500).color(MUTED),
     ])
     .gap(4.0);
     let mut kids=vec![icon("f-calendar-ltr", 16.0).color(cx.theme().accent_light), label];
+    if let Some(key) = ev.details {
+        kids.push(super::widget::event_chevron(cx, key, true));
+    }
     if let Some(url)=link{
         let join=t!("Tham gia","Join");
         kids.push(action_chip(cx,join).h(Len::Px(28.)).button(join,Action::Url(url.into())));

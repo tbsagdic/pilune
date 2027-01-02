@@ -42,6 +42,7 @@ fn populated_app(ink: &Ink) -> App {
     let today = day_number(2026, 12, 25);
     let events = vec![
         CalendarEvent {
+            description: Default::default(),
             title: "Standup sáng".into(),
             source: "Công việc".into(),
             meeting: None,
@@ -55,6 +56,7 @@ fn populated_app(ink: &Ink) -> App {
             end_hm: (9, 45),
         },
         CalendarEvent {
+            description: "Agenda\nPlan for next week".into(),
             title: "Họp nhóm".into(),
             source: "Công việc".into(),
             meeting: Some("https://meet.google.com/demo".into()),
@@ -68,6 +70,7 @@ fn populated_app(ink: &Ink) -> App {
             end_hm: (15, 17),
         },
         CalendarEvent {
+            description: Default::default(),
             title: "Review thiết kế".into(),
             source: "Công việc".into(),
             meeting: None,
@@ -81,6 +84,7 @@ fn populated_app(ink: &Ink) -> App {
             end_hm: (17, 0),
         },
         CalendarEvent {
+            description: Default::default(),
             title: "Đi khám răng".into(),
             source: "Cá nhân".into(),
             meeting: None,
@@ -231,10 +235,96 @@ fn time_and_calendar_widgets_draw_cleanly() {
     // Tên sự kiện rất dài vẫn giữ được phần "12 phút nữa" trong giới hạn 440 px.
     app.config.pill.shape = Shape::Floating;
     app.pill = Pill::Calendar(pilune_core::app::CalendarPill {
+        details: None,
         title: "Họp tổng kết dự án quý 4 với toàn bộ nhóm sản phẩm và thiết kế".into(),
         starts_at: NOW + 12 * 60,
     });
     let cx_long = Cx::new(&app, 0, &ink);
     let p_long = look("pill-calendar-long", &ink, &view::pill(&cx_long));
     assert!(p_long.rect.w <= 440.0, "pill dài vượt 440 px: {}", p_long.rect.w);
+}
+
+#[test]
+fn calendar_and_reminder_toggle_details_without_stealing_join() {
+    use pilune_core::msg::{Page, Place};
+    use pilune_ui::{hit, node::Gesture};
+    let ink = Ink::new().unwrap();
+    let mut app = populated_app(&ink);
+    app.config.pill.tiles = vec!["calendar".into()];
+    let Pill::Calendar(ev) = &app.pill else { panic!() };
+    let key = ev.details.unwrap();
+    let toggle = |reminder| Action::EventDetails { key, reminder };
+    let join = Action::Url("https://meet.google.com/demo".into());
+    let check = |node: Node<Action>, action: Action, expanded| {
+        let laid = layout(&ink, &node, 1200., 1800.);
+        let mut desc = 0;
+        walk(&node, &laid, &mut |node, _| {
+            if matches!(&node.kind, Kind::Text(s, _) if s.contains("Plan for next week")) {
+                desc += 1;
+            }
+        });
+        assert_eq!(desc, usize::from(expanded));
+        let tree = hit::build(&node, &laid, (0., 0.), &Default::default());
+        for expected in [action, join.clone()] {
+            let r = tree.targets.iter().find(|t| t.gesture(Gesture::Click) == Some(&expected)).unwrap().rect;
+            let target = hit::at(&tree, r.x + r.w / 2., r.y + r.h / 2.).unwrap();
+            assert_eq!(target.gesture(Gesture::Click), Some(&expected));
+        }
+    };
+    let home = |a: &App| view::panel(&Cx::new(a, 0, &ink), Page::Home);
+    check(view::pill(&Cx::new(&app, 0, &ink)), toggle(true), false);
+    app.on(961_001, Msg::Do(0, toggle(true)));
+    assert!(matches!(app.open.as_ref().map(|o| &o.place), Some(Place::Panel(Page::Home))));
+    check(home(&app), toggle(true), true);
+    app.on(961_002, Msg::Do(0, toggle(true)));
+    check(home(&app), toggle(true), false);
+    app.on(961_003, Msg::Do(0, toggle(false)));
+    check(home(&app), toggle(false), true);
+    let card = Card::Widget(intern("calendar"));
+    app.on(961_004, Msg::Do(0, Action::Open(Place::Card(card.clone()))));
+    check(view::card(&Cx::new(&app, 0, &ink), &card), toggle(false), false);
+    app.on(961_005, Msg::Do(0, toggle(false)));
+    let expanded = view::card(&Cx::new(&app, 0, &ink), &card);
+    look("card-calendar-details", &ink, &expanded);
+    check(expanded, toggle(false), true);
+    app.on(961_006, Msg::Do(0, Action::Widget(Do::Time(time::Do::PickDay(2026, 12, 27)))));
+    let n = view::card(&Cx::new(&app, 0, &ink), &card);
+    let laid = layout(&ink, &n, 1200., 1800.);
+    walk(&n, &laid, &mut |n, _| assert!(!n.on.iter().any(|(_, a)| matches!(a, Action::EventDetails { .. }))));
+}
+
+#[test]
+fn long_caldav_reminders_scroll_with_the_title_at_the_bar() {
+    use pilune_core::{config::Edge, data::{MonitorInfo, Rect}, msg::Page};
+    use pilune_ui::{hit, node::{Gesture, Key}};
+    let ink = Ink::new().unwrap();
+    let mut app = base_app(&ink);
+    app.monitors = vec![MonitorInfo { rect: Rect { x: 0, y: 0, w: 1280, h: 430 }, scale: 1., hz: 60 }];
+    let today = day_number(2026, 12, 25);
+    let meeting = CalendarEvent {
+        title: "Meet".into(), source: "Office".into(), location: String::new(),
+        description: "A long agenda\n".repeat(50).into(), meeting: Some("https://meet.google.com/demo".into()),
+        start_day: today, end_day: today, all_day: false, start_unix: NOW + 600, end_unix: NOW + 2400,
+        start_hm: (14, 15), end_hm: (14, 45),
+    };
+    let key = meeting.detail_key().unwrap();
+    let toggle = Action::EventDetails { key, reminder: true };
+    app.on(1, Msg::Event(Event::Widget(Data::Time(time::Data::CalDav(vec![time::DavCalendar {
+        id: "work".into(), name: "Office".into(), error: None, events: vec![meeting],
+    }])))));
+    app.on(2, Msg::Do(0, toggle.clone()));
+    for edge in [Edge::Top, Edge::Bottom] {
+        app.config.bar.position = edge;
+        let n = view::panel(&Cx::new(&app, 0, &ink), Page::Home);
+        let l = layout(&ink, &n, 1200., 1800.);
+        assert!(l.rect.h <= 374.1);
+        let tree = hit::build(&n, &l, (0., 0.), &Default::default());
+        let title = tree.targets.iter().find(|t| t.gesture(Gesture::Click) == Some(&toggle)).unwrap().rect;
+        let scroll = tree.targets.iter().find(|t| t.scroll_key == Some(Key::at("reminder-details", key))).unwrap();
+        let r = scroll.rect;
+        assert!(scroll.scroll_max > 400.);
+        assert_eq!(hit::at_wheel(&tree, r.x + 45., r.y + 20.).unwrap().scroll_key, scroll.scroll_key);
+        let gap = if edge == Edge::Top { title.y } else { l.rect.h - title.y - title.h };
+        assert!(gap.abs() < 0.1, "{edge:?} gap {gap}");
+    }
 }

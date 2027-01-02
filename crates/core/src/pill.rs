@@ -9,6 +9,7 @@ use crate::data::{
 /// Sự kiện lịch sắp bắt đầu (trong vòng 30 phút) hiện trên pill ở mức ưu tiên ngang mục 6.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CalendarPill {
+    pub details: Option<u64>,
     pub title: String,
     pub starts_at: Unix,
 }

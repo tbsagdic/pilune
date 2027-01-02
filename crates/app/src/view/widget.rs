@@ -523,6 +523,52 @@ fn message_line(cx: &Cx, at: &str, l: &Line) -> Node<Action> {
         .on_hold(Action::NoticeHold(id))
 }
 
+pub(super) fn event_chevron(cx: &Cx, key: u64, reminder: bool) -> Node<Action> {
+    let open = cx.app.widgets.time.expanded_event == Some((key, reminder));
+    let up = open ^ (reminder && cx.below());
+    icon(if up { "f-chevron-up" } else { "f-chevron-down" }, 14.).color(MUTED)
+}
+
+pub(super) fn event_body(cx: &Cx, ev: &pilune_core::widget::ics::CalendarEvent, w: f32) -> Node<Action> {
+    let wrap = |s: &str, weight| {
+        Node::new(Kind::Text(s.into(), TextStyle { lines: 0, line: 1.35, ..TextStyle::new(13.5, weight) }))
+            .w(Len::Px(w - 24.))
+    };
+    let date = |day| {
+        let (y, m, d) = pilune_core::widget::time::date_of(day);
+        fmt::month_day_year(y, m, d)
+    };
+    let mut when = date(ev.start_day);
+    if ev.all_day {
+        if ev.end_day > ev.start_day + 1 {
+            when.push_str(&format!(" – {}", date(ev.end_day - 1)));
+        }
+        when.push_str(&format!(" · {}", t!("Cả ngày", "All day")));
+    } else {
+        when.push_str(&format!(" · {:02}:{:02}", ev.start_hm.0, ev.start_hm.1));
+        if ev.end_unix > ev.start_unix {
+            if ev.end_day != ev.start_day {
+                when.push_str(&format!(" – {} · ", date(ev.end_day)));
+            } else {
+                when.push('–');
+            }
+            when.push_str(&format!("{:02}:{:02}", ev.end_hm.0, ev.end_hm.1));
+        }
+    }
+    let mut rows = vec![wrap(&ev.title, 650), wrap(&when, 550).color(cx.theme().accent_light)];
+    let place = [ev.location.as_str(), ev.source.as_str()].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(" · ");
+    if !place.is_empty() {
+        rows.push(wrap(&place, 500).color(MUTED));
+    }
+    if !ev.description.is_empty() && *ev.description != ev.location {
+        rows.push(wrap(&ev.description, 500));
+    }
+    if let Some(link) = &ev.meeting && !ev.description.contains(link) && !ev.location.contains(link) {
+        rows.push(wrap(link, 500).color(MUTED));
+    }
+    col(rows).gap(5.).pad(12., 10., 12., 10.).w(Len::Px(w)).radius(11.).bg(WHITE.alpha(0.06))
+}
+
 fn line(cx: &Cx, at: &str, l: &Line) -> Node<Action> {
     let accent = cx.theme().accent;
     let mut kids = Vec::with_capacity(6);
@@ -537,6 +583,9 @@ fn line(cx: &Cx, at: &str, l: &Line) -> Node<Action> {
             )])
         };
         kids.push(row([dot]).size(28.0, 28.0).center().button(tf!("Xong {}", "Complete {}", l.title), action.clone()));
+    }
+    if let Some(Action::EventDetails { key, .. }) = &l.action {
+        kids.push(event_chevron(cx, *key, false));
     }
     if let Some(g) = &l.mark {
         kids.push(glyph(cx, g, 19.0));
@@ -603,6 +652,12 @@ fn line(cx: &Cx, at: &str, l: &Line) -> Node<Action> {
         if let Action::Snap(pilune_core::snap::Do::Reopen(path)) = a {
             body = body.drag_file(path);
         }
+    }
+    if let Some(Action::EventDetails { key, .. }) = &l.action
+        && cx.app.widgets.time.expanded_event == Some((*key, false))
+        && let Some(ev) = cx.app.calendar_detail(*key)
+    {
+        return col([body, event_body(cx, ev, W)]).gap(4.).pad(0., 0., 0., 6.);
     }
     match l.track {
         Track::Under(v) => {

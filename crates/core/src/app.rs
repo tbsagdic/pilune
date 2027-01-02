@@ -3191,6 +3191,22 @@ impl App {
                     self.state.pill.show_said(now, crate::t!("Đã huỷ", "Cancelled").into(), FEEDBACK_MS);
                 }
             }
+            Action::EventDetails { key, reminder } => {
+                let Some(event) = self.calendar_detail(key) else { return };
+                if reminder {
+                    if !matches!(&self.pill, Pill::Calendar(ev) if ev.details == Some(key)) { return; }
+                    if !self.panel_open() {
+                        self.select_page(0);
+                        self.on_action(now, mon, Action::Open(Place::Panel(Page::Home)), fx);
+                    }
+                } else if !self.panel_open() && !matches!(self.open, Some(Open { place: Place::Card(Card::Widget("calendar")), .. })) {
+                    let (y, m, d) = crate::widget::time::date_of(event.start_day);
+                    self.on_action(now, mon, Action::Open(Place::Card(Card::Widget("calendar"))), fx);
+                    self.widget_do(now, crate::widget::Do::Time(crate::widget::time::Do::PickDay(y, m, d)), fx);
+                }
+                let expanded = &mut self.widgets.time.expanded_event;
+                *expanded = (*expanded != Some((key, reminder))).then_some((key, reminder));
+            }
             Action::PillClick => {
                 self.state.hover_open = None;
                 self.state.hover_close = None;
@@ -4435,6 +4451,9 @@ impl App {
     }
 
     pub(crate) fn set_open(&mut self, next: Option<Open>, fx: &mut Vec<Effect>) {
+        if self.open.as_ref().map(|o| &o.place) != next.as_ref().map(|o| &o.place) {
+            self.widgets.time.expanded_event = None;
+        }
         self.bar_focus = None;
         self.start.sizing = None;
         self.folder.close();

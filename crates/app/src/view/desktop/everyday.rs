@@ -361,7 +361,11 @@ pub(super) fn body(cx: &Cx, id: WidgetId, size: Size, variant: u8) -> N {
                     let (_, m, d) = time::date_of(dn + offset);
                     let date = if offset == 0 { t!("Hôm nay", "Today").into() } else { pilune_core::fmt::month_day(m, d) };
                     let at = if e.all_day { date } else { format!("{date}  {}", app.config.clock.hm(e.start_hm.0, e.start_hm.1)) };
-                    next.push(col([ellipsis(at, 13., 600).color(accent), ellipsis(&e.title, 15., 600)]));
+                    let mut item = col([ellipsis(at, 13., 600).color(accent), ellipsis(&e.title, 15., 600)]);
+                    if let Some(key) = e.remote.and_then(|ev| ev.detail_key()) {
+                        item = item.hover(WHITE.alpha(0.08)).button(&e.title, Action::EventDetails { key, reminder: false });
+                    }
+                    next.push(item);
                     if next.len() == limit {
                         break;
                     }

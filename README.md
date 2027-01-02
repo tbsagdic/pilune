@@ -265,7 +265,7 @@ Launch Pilune again to open Settings or return to the page you were using.
 
 <img src="docs/media/planning.webp" width="100%" alt="Calendar, mail, subscriptions, to-do and notes">
 
-- The [CalDAV plugin](docs/plugins.md#caldav-in-the-calendar) syncs events into this calendar over HTTPS. Choose which calendars to read in the plugin or under **Calendar and reminders**.
+- The [CalDAV plugin](docs/plugins.md#caldav-in-the-calendar) syncs events into this calendar over HTTPS. Choose which calendars to read in the plugin or under **Calendar and reminders**. In Calendar, Today and pill reminders, click an event with a chevron to show or hide its description, location and meeting link. Join stays available separately.
 - **Calendar** from Google, Outlook or any ICS link, with optional Vietnamese lunar dates in Gregorian mode. Two reminders and a Join button for online meetings.
 - **Calendar systems:** Settings → Calendar and reminders → Calendar system offers **Gregorian** (default), **Jalali** (Solar Hijri) and **Hijri** (Islamic, Umm al-Qura). The month grid, the **Today** home tile and the dates on the bar follow it. **Keep Gregorian dates** shows both: Gregorian months, with the other date beneath each day.
 - **Today week strip:** with both dates on, each of the seven weekday columns shows its Gregorian day in the circle and the other day underneath. For example, December 30, 2026 shows `30` above `9` in Jalali and `21` in Hijri. The first day of a month there also shows the month number, such as `1/11`. Selecting a day shows the events for that same civil day.

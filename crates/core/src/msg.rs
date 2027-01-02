@@ -601,6 +601,7 @@ pub enum Action {
     /// Put the floating Discord item back on the bar.
     VoiceDock,
     PillClick,
+    EventDetails { key: u64, reminder: bool },
     RevealDownload,
     DismissDownload,
     Voice(crate::discord::Ask),

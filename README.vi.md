@@ -265,7 +265,7 @@ Mở Pilune lần nữa để vào Cài đặt hoặc quay lại trang đang xem
 
 <img src="docs/media/planning.webp" width="100%" alt="Lịch, thư, gói đăng ký, việc cần làm và ghi chú">
 
-- [Plugin CalDAV](docs/plugins.md#caldav-in-the-calendar) đồng bộ sự kiện vào lịch này qua HTTPS. Chọn lịch cần đọc trong plugin hoặc mục **Lịch và nhắc hẹn**.
+- [Plugin CalDAV](docs/plugins.md#caldav-in-the-calendar) đồng bộ sự kiện vào lịch này qua HTTPS. Chọn lịch cần đọc trong plugin hoặc mục **Lịch và nhắc hẹn**. Trong Lịch, Hôm nay và lời nhắc trên pill, bấm vào sự kiện có dấu mũi tên để mở hoặc thu gọn mô tả, địa điểm và liên kết họp. Nút Tham gia vẫn hoạt động riêng.
 - **Lịch** từ Google, Outlook hoặc bất kỳ liên kết ICS nào; có thể hiện ngày âm lịch Việt Nam khi dùng dương lịch. Hai lần nhắc và nút Tham gia cho cuộc họp trực tuyến.
 - **Hệ lịch:** vào Cài đặt → Lịch và nhắc hẹn → Hệ lịch để chọn **Dương lịch** (mặc định), **Jalali** (lịch Ba Tư theo mặt trời) hoặc **Hijri** (lịch Hồi giáo Umm al-Qura). Lưới tháng, ô **Hôm nay** và ngày trên thanh đều theo lựa chọn này. Bật **Kèm dương lịch** để thấy cả hai: tháng theo dương lịch, ngày của lịch kia nằm bên dưới.
 - **Dải tuần của ô Hôm nay:** khi hiện cả hai lịch, mỗi cột trong bảy ngày hiển thị ngày dương lịch trong vòng tròn và ngày của lịch kia bên dưới. Ví dụ, ngày 30 tháng 12 năm 2026 hiển thị `30` phía trên, phía dưới là `9` với Jalali hoặc `21` với Hijri. Ngày đầu tháng của lịch kia còn kèm số tháng, chẳng hạn `1/11`. Bấm một ngày để xem sự kiện của đúng ngày đó.

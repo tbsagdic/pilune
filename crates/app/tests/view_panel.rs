@@ -710,6 +710,7 @@ fn attach_sample_events(app: &mut App) {
         Msg::Event(Event::Widget(WData::Time(time::Data::Calendar {
             events: vec![
                 CalendarEvent {
+                    description: Default::default(),
                     title: "Standup sáng".into(),
                     source: "Công việc".into(),
                     meeting: None,
@@ -723,6 +724,7 @@ fn attach_sample_events(app: &mut App) {
                     end_hm: (10, 0),
                 },
                 CalendarEvent {
+                    description: Default::default(),
                     title: "Review cuối tuần".into(),
                     source: "Công việc".into(),
                     meeting: None,

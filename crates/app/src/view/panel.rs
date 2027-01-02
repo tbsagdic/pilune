@@ -441,6 +441,30 @@ pub(super) fn page_title(cx: &Cx, i: usize) -> String {
 }
 
 fn page_home(cx: &Cx, max_h: f32) -> Node<Action> {
+    let pilune_core::app::Pill::Calendar(ev) = &cx.app.pill else { return home_content(cx, max_h) };
+    let Some(key) = ev.details.filter(|_| cx.app.page_index() == 0) else { return home_content(cx, max_h) };
+    let (w, h) = (PANEL_W - 36., super::pill::pill_h(cx));
+    let title = super::pill::pill_calendar(cx, ev, false, h)
+        .size(w, h).align(Align::Center).bg(WHITE.alpha(0.08)).radius(15.)
+        .hover(WHITE.alpha(0.12)).button(&ev.title, Action::EventDetails { key, reminder: true });
+    let mut rows = vec![title];
+    let mut room = max_h - h - 6.;
+    if cx.app.widgets.time.expanded_event == Some((key, true))
+        && let Some(src) = cx.app.calendar_detail(key)
+    {
+        let details = super::widget::event_body(cx, src, w)
+            .max_h((room - home_header_h(cx) - 76.).clamp(48., 220.))
+            .scroll().key(Key::at("reminder-details", key), Motion::Slide);
+        room -= pilune_ui::layout(cx.ink, &details, w, f32::INFINITY).rect.h + 6.;
+        rows.push(details);
+    }
+    if cx.below() { rows.reverse(); }
+    let reminder = col(rows).gap(6.).pad(18., 0., 18., 0.);
+    let home = home_content(cx, room.max(0.));
+    col(if cx.below() { [home, reminder] } else { [reminder, home] }).gap(6.).w(Len::Px(PANEL_W))
+}
+
+fn home_content(cx: &Cx, max_h: f32) -> Node<Action> {
     let page = cx.app.page_index();
     let count = cx.app.config.pill.pages.len() + 1;
     if cx.app.extra_page().is_some_and(|p| p.app().is_some()) {
@@ -752,6 +776,10 @@ fn home_today(cx: &Cx) -> Node<Action> {
                     ellipsis(time_str, 13.0, 500).color(MUTED).w(Len::Px(if cx.app.config.clock.twelve_hour { 78. } else { 54. })),
                     ellipsis(&ev.title, 14.0, 600).color(WHITE).grow(),
                 ];
+                let details = ev.remote.and_then(|e| e.detail_key());
+                if let Some(key) = details {
+                    ev_kids.push(super::widget::event_chevron(cx, key, false));
+                }
                 if let Some(url)=&ev.meeting {
                     let label=t!("Tham gia","Join");
                     ev_kids.push(text(label,13.,600).color(cx.theme().accent_light).h(Len::Px(28.)).button(label,Action::Url(url.clone())));
@@ -769,14 +797,19 @@ fn home_today(cx: &Cx) -> Node<Action> {
                             ),
                     );
                 }
-                rows_ev.push(
-                    row(ev_kids)
-                        .h(Len::Px(38.0))
-                        .pad(12.0, 0.0, 8.0, 0.0)
-                        .gap(8.0)
-                        .bg(WHITE.alpha(0.06))
-                        .radius(11.0),
-                );
+                let mut item = row(ev_kids)
+                    .h(Len::Px(38.0))
+                    .pad(12.0, 0.0, 8.0, 0.0)
+                    .gap(8.0)
+                    .bg(WHITE.alpha(0.06))
+                    .radius(11.0);
+                if let Some(key) = details {
+                    item = item.hover(WHITE.alpha(0.12)).button(&ev.title, Action::EventDetails { key, reminder: false });
+                    if cx.app.widgets.time.expanded_event == Some((key, false)) && let Some(src) = ev.remote {
+                        item = col([item, super::widget::event_body(cx, src, PANEL_W - 36. - 28.)]).gap(4.);
+                    }
+                }
+                rows_ev.push(item);
             }
             kids.push(col(rows_ev).gap(6.0));
             if list.len() > 3 {

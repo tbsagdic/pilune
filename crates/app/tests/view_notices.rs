@@ -185,6 +185,7 @@ fn local_plugin_previews() {
         let cal = &mut app.widgets.time.caldav[i];
         cal.name = name.into();
         cal.events.push(CalendarEvent {
+            description: Default::default(),
             title: title.into(), source: name.into(), location: String::new(), meeting: None,
             all_day: false, start_day: day, end_day: day, start_unix: day * 86400 + i64::from(hour) * 3600,
             end_unix: day * 86400 + i64::from(hour + 1) * 3600, start_hm: (hour, 0), end_hm: (hour + 1, 0),
