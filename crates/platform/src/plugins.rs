@@ -59,6 +59,7 @@ macro_rules! bundled {
 
 /// Plugin kèm sẵn. Phần lớn cần khoá của người dùng, chưa điền thì không gửi gì ra mạng.
 pub const BUNDLED: &[(&str, &str)] = bundled![
+    "todoist",
     "chess",
     "anilist",
     "formula-one",
@@ -1430,6 +1431,9 @@ fn fetch_with_timeout(req: &PreparedRequest, timeout: Duration) -> Result<Value,
         redirects,
     )
     .map_err(connection_error)?;
+    if reply.status == 204 && req.no_redirect && req.method == "POST" {
+        return Ok(Value::Null);
+    }
     let parsed = if req.url.starts_with("https://lichess.org/api/games/user/") && reply.status == 200 {
         serde_json::Deserializer::from_slice(&reply.body).into_iter::<Value>().collect::<Result<Vec<_>, _>>().map(Value::Array)
     } else {

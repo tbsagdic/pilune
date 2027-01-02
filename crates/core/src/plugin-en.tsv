@@ -464,3 +464,11 @@ Tên người chơi	Player name
 Điền tên trên trang đã chọn.	Use the username on the selected site.
 Trang cờ vua	Chess site
 Nhập lichess hoặc chess.com.	Enter lichess or chess.com.
+việc hôm nay	tasks today
+Bấm để hoàn thành	Click to complete
+Việc hôm nay, bấm để hoàn thành	Today’s tasks, click to complete
+Kế hoạch	Planning
+Vào Cài đặt → Tích hợp → Nhà phát triển rồi chép khoá API.	Open Settings → Integrations → Developer and copy the API token.
+Bấm vào việc để hoàn thành cả các việc con.	Click a task to complete it and its subtasks.
+Khoá Todoist	Todoist token
+Khoá này cũng cho phép sửa việc.	This token can also edit tasks.

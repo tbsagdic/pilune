@@ -147,6 +147,7 @@ pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, now: Now) {
 
 pub(super) fn actions(id: &str, root: &Value, card: &mut [Block]) {
     let rows = match id {
+        "todoist" => &root["tasks"]["results"],
         "home-assistant" => &root["home"],
         _ => return,
     };
@@ -154,7 +155,7 @@ pub(super) fn actions(id: &str, root: &Value, card: &mut [Block]) {
     for block in card {
         if let Block::Lines(lines) = block {
             for (line, row) in lines.iter_mut().zip(rows) {
-                if let Some(key) = row["post"].as_str() {
+                if let Some(key) = row[if id == "todoist" { "id" } else { "post" }].as_str() {
                     line.action = Some(Action::PluginPost(intern(id), key.into()));
                 }
             }
@@ -180,6 +181,10 @@ impl Spec {
                 let origin = req.url.strip_suffix("/api/states").ok_or(invalid)?;
                 req.url = format!("{origin}/api/services/{domain}/toggle");
                 req.body = Some(json!({"entity_id":key}).to_string());
+            }
+            "todoist" if !key.is_empty() && key.bytes().all(|b| b.is_ascii_alphanumeric()) => {
+                let (base, _) = req.url.split_once("/filter?").ok_or(invalid)?;
+                req.url = format!("{base}/{key}/close");
             }
             _ => return Err(invalid.into()),
         }
@@ -240,6 +245,18 @@ mod tests {
         let other = spec.render(alt.as_object().unwrap(), &cfg, now);
         assert!(matches!(&other.card[0], Block::Hero(h) if h.value == "1501"));
         assert!(matches!(other.card.last(), Some(Block::Lines(rows)) if rows[0].value == "0–1"));
+    }
+
+    #[test]
+    fn todoist_fixture() {
+        let (spec, cfg, data, now) = fixture("todoist");
+        let face = spec.render(data.as_object().unwrap(), &cfg, now);
+        assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == "3"), "{face:?}");
+        assert!(spec.has_action(&face, "2"));
+        let post = spec.prepare_post("2", &cfg, &BTreeMap::new(), now).unwrap();
+        assert_eq!(post.url, "https://api.todoist.com/api/v1/tasks/2/close");
+        assert!(post.no_redirect && post.method == "POST");
+        assert!(spec.prepare_post("../other", &cfg, &BTreeMap::new(), now).is_err());
     }
 
     #[test]
