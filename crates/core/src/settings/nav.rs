@@ -412,7 +412,7 @@ impl Tab {
             about: || crate::t!("Chọn màn hình hiện thanh Pilune, tiện ích, ứng dụng và thông báo", "Choose which displays show the bar, widgets, open apps and notifications"),
             parent: None, related: &[1, 92, 70],
             @fields
-            bar { apps_per_screen, follow_display, hidden_clusters, hidden_screens, notices_on, other_screens, screen_edges }
+            bar { apps_per_screen, follow_display, hidden_clusters, hidden_screens, notices_on, other_screens, screen_edges, screen_corners }
         },
         Privacy {
             category: Category::System, area: Area::None, icon: "k-settings",

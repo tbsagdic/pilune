@@ -3935,3 +3935,9 @@ Sound presets	Ses profilleri
 Audio device unavailable for {}	{} için ses aygıtı kullanılamıyor
 Hide Pilune when sharing your screen	Ekran paylaşırken Pilune’u gizle
 This also hides Pilune in screen recordings and screenshots.	Pilune ekran kayıtlarında ve ekran görüntülerinde de gizlenir.
+Screen corners	Ekran köşeleri
+Top left	Sol üst
+Top right	Sağ üst
+Bottom left	Sol alt
+Bottom right	Sağ alt
+This corner is unavailable	Bu köşe kullanılamıyor

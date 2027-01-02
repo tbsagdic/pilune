@@ -62,6 +62,7 @@ pub struct Config {
 pub struct BarConfig {
     pub position: Edge,
     pub screen_edges: Vec<String>,
+    pub screen_corners: Vec<String>,
     pub width: u8,
     pub app_alignment: Option<AppAlignment>,
     /// Màn hình phụ cũng có thanh.
@@ -263,6 +264,7 @@ impl Default for BarConfig {
         Self {
             position: Edge::Top,
             screen_edges: vec![],
+            screen_corners: vec![],
             width: 52,
             app_alignment: None,
             other_screens: true,
@@ -1945,6 +1947,7 @@ pub const DEFAULT: &str = "\
 position = \"top\"
 # Optional display overrides by screen id or number, for example [\"2:right\"].
 screen_edges = []
+screen_corners = []
 # Side bar width, in px at 100%.
 width = 52
 # Optional alignment in the available space: start, center, end, or a percentage from 0 to 100.

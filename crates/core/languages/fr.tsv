@@ -3935,3 +3935,9 @@ Sound presets	Profils audio
 Audio device unavailable for {}	Périphérique audio indisponible pour {}
 Hide Pilune when sharing your screen	Masquer Pilune lors du partage d’écran
 This also hides Pilune in screen recordings and screenshots.	Pilune sera aussi masqué dans les enregistrements et captures d’écran.
+Screen corners	Coins de l’écran
+Top left	En haut à gauche
+Top right	En haut à droite
+Bottom left	En bas à gauche
+Bottom right	En bas à droite
+This corner is unavailable	Ce coin est indisponible

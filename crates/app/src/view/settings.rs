@@ -589,7 +589,7 @@ fn body(cx: &Cx, s: &Settings) -> Vec<N> {
         Tab::Memory => memory(cx, s),
         Tab::Sort => vec![],
         Tab::Language => vec![language_group(cx, s)],
-        Tab::Displays => vec![monitor_options(cx, s).unwrap_or_else(|| {
+        Tab::Displays => vec![corners(cx, s), monitor_options(cx, s).unwrap_or_else(|| {
             let msg = t!(
                 "Các tuỳ chọn cho nhiều màn hình sẽ hiện khi bạn nối thêm màn hình.",
                 "Options for multiple displays appear when you connect another screen."
@@ -913,6 +913,41 @@ fn admin_switch(cx: &Cx) -> N {
 
 fn onoff(cx: &Cx, name: &str, on: bool, a: Action) -> N {
     row([switch(cx, &format!("settings/{name}"), on)]).center().size(46.0, 30.0).radius(15.0).button(name, a).control(pilune_ui::node::Control::Toggle(on))
+}
+
+fn corners(cx: &Cx, s: &Settings) -> N {
+    use pilune_core::config::BlankAction;
+    let mon = s.display.min(cx.app.monitors.len().saturating_sub(1));
+    let selected = s.corner.min(3);
+    let current = cx.app.corner_action(mon, selected);
+    let accent = cx.theme().accent;
+    let labels = [t!("Trên trái", "Top left"), t!("Trên phải", "Top right"),
+        t!("Dưới trái", "Bottom left"), t!("Dưới phải", "Bottom right")];
+    let point = |index: usize| {
+        let a = cx.app.corner_action(mon, index);
+        let active = selected == index;
+        row([icon(blank_icon(a), 16.).color(if active { BLACK } else { WHITE })])
+            .size(34., 34.).center().radius(9.).bg(if active { accent } else { CHIP }).hover(HOVER)
+            .button(format!("{} · {}", labels[index], a.name()), act(Do::Corner(index)))
+    };
+    let screen = col([
+        row([point(0), blank(Len::Fill(1.), 1.), point(1)]),
+        row([text(tf!("Màn hình {}", "Display {}", mon + 1), 13., 600)]).h(Len::Px(26.)).center(),
+        row([point(2), blank(Len::Fill(1.), 1.), point(3)]),
+    ]).pad(6., 6., 6., 6.).w(Len::Px(186.)).bg(CHIP).radius(14.);
+    let mut items = vec![text(labels[selected], 14., 600)];
+    for a in BlankAction::ALL {
+        let choice = put("bar", "screen_corners", Value::List(cx.app.with_corner(mon, selected, a)));
+        let color = if a == current { accent } else { MUTED };
+        items.push(row([icon(blank_icon(a), 15.).color(color), ellipsis(a.name(), 13., 500).grow()])
+            .gap(10.).pad(10., 0., 10., 0.).h(Len::Px(32.)).radius(8.).hover(HOVER)
+            .bg(if a == current { accent.alpha(0.16) } else { WHITE.alpha(0.) }).button(a.name(), choice));
+    }
+    let mut rows = vec![line(vec![screen, col(items).gap(2.).grow()]).gap(20.).h(Len::Px(280.))];
+    if cx.app.corner_rect(mon, selected).is_none() {
+        rows.push(line(vec![words(t!("Góc này không khả dụng", "This corner is unavailable"), "")]).h(Len::Px(44.)));
+    }
+    group(t!("Góc màn hình", "Screen corners"), rows)
 }
 
 fn monitor_options(cx: &Cx, s: &Settings) -> Option<N> {

@@ -3051,9 +3051,17 @@ impl App {
             | Action::DrawerRestack => self.drawer_on_action(mon, action, fx),
             Action::AppPageSort(carried, step) => self.sort_app_page(carried, step, fx),
             Action::BlankBar(middle) => {
-                use crate::config::BlankAction;
                 let bar = &self.config.bar;
                 let action = if middle { bar.middle_click } else { bar.double_click };
+                self.on_action(now, mon, Action::Blank(action), fx);
+            }
+            Action::Corner(index) => {
+                if self.corner_rect(mon, index).is_some() {
+                    self.on_action(now, mon, Action::Blank(self.corner_action(mon, index)), fx);
+                }
+            }
+            Action::Blank(action) => {
+                use crate::config::BlankAction;
                 let next = match action {
                     BlankAction::None => return,
                     BlankAction::Desktop => Action::Widget(crate::widget::Do::Machine(crate::widget::machine::Do::ShowDesktop)),

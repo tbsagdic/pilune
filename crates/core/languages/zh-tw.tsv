@@ -3935,3 +3935,9 @@ Sound presets	音效預設
 Audio device unavailable for {}	{} 的音訊裝置無法使用
 Hide Pilune when sharing your screen	分享螢幕時隱藏 Pilune
 This also hides Pilune in screen recordings and screenshots.	螢幕錄影和截圖時也會隱藏 Pilune。
+Screen corners	螢幕角落
+Top left	左上角
+Top right	右上角
+Bottom left	左下角
+Bottom right	右下角
+This corner is unavailable	此角落無法使用

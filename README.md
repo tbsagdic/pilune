@@ -51,6 +51,8 @@ Every animation below is Pilune drawing its own interface. Almost everything can
 
 #### Bar
 
+Under Displays, choose an action for each corner. Hold the pointer there briefly to run it. Corners stay off in fullscreen and where displays meet.
+
 <img src="docs/media/bar.webp" width="100%" alt="Window previews, the app menu, the system tray and the quick menu">
 
 - Replaces the Windows taskbar on any edge, with a separate position for each display. Keep it on every display or only the ones you choose, such as just the second monitor. On shared edges, pause on the last two pixels before crossing to reveal a hidden bar. Each display can show only its own apps.

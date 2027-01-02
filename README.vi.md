@@ -51,6 +51,8 @@ Mọi đoạn động dưới đây là giao diện do chính Pilune vẽ ra. G�
 
 #### Thanh
 
+Trong phần Màn hình, chọn thao tác cho từng góc rồi giữ con trỏ ở đó một lát để chạy. Các góc tạm tắt khi toàn màn hình và tại nơi nối hai màn hình.
+
 <img src="docs/media/bar.webp" width="100%" alt="Xem trước cửa sổ, menu của app, khay hệ thống và menu nhanh">
 
 - Thay taskbar Windows ở bất kỳ mép nào, mỗi màn hình chọn một vị trí riêng. Hiện thanh trên mọi màn hình hoặc chỉ những màn hình bạn chọn, ví dụ chỉ màn hình phụ. Ở mép giáp màn hình khác, dừng chuột ở hai pixel cuối trước khi đi qua để gọi thanh đang ẩn. Mỗi màn hình có thể chỉ hiện app của mình.

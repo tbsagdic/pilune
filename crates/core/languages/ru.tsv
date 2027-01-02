@@ -3935,3 +3935,9 @@ Sound presets	Профили звука
 Audio device unavailable for {}	Аудиоустройство для {} недоступно
 Hide Pilune when sharing your screen	Скрывать Pilune при показе экрана
 This also hides Pilune in screen recordings and screenshots.	Pilune также не будет виден на записях и снимках экрана.
+Screen corners	Углы экрана
+Top left	Слева вверху
+Top right	Справа вверху
+Bottom left	Слева внизу
+Bottom right	Справа внизу
+This corner is unavailable	Этот угол недоступен

@@ -3935,3 +3935,9 @@ Sound presets	サウンド設定
 Audio device unavailable for {}	{} のオーディオ機器を使えません
 Hide Pilune when sharing your screen	画面共有中に Pilune を隠す
 This also hides Pilune in screen recordings and screenshots.	画面録画やスクリーンショットにも Pilune が映りません。
+Screen corners	画面の隅
+Top left	左上
+Top right	右上
+Bottom left	左下
+Bottom right	右下
+This corner is unavailable	この隅は使えません

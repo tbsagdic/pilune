@@ -204,6 +204,7 @@ mod term;
 mod diagnostics;
 mod float;
 mod desktop_widgets;
+mod corners;
 
 fn admin_update() -> &'static str {
     pilune_core::t!("Bấm để cập nhật trợ thủ quản trị", "Click to update the administrator helper")
@@ -403,6 +404,7 @@ struct Shell {
     /// Danh sách màn hình gốc theo DPI của Windows, trước khi nhân hệ số `[appearance] size`.
     raw_screens: Vec<Screen>,
     monitors: Vec<Monitor>,
+    corners: Vec<corners::Target>,
     stage: Option<Box<stage::Strip>>,
     pop: Win<Action>,
     pop_on: Option<MonitorId>,
@@ -830,6 +832,7 @@ fn start(opt: Options) -> windows::core::Result<()> {
         ui,
         raw_screens,
         monitors: Vec::new(),
+        corners: Vec::new(),
         stage: None,
         pop,
         pop_on: None,
@@ -2684,6 +2687,7 @@ impl Shell {
 
     fn render(&mut self) {
         self.ui.hide_from_capture(self.app.config.screenshot.hide_pilune);
+        self.sync_corners();
         let _cost = crate::ram::cost("build");
         if self.src.hidden.as_ref().is_some_and(Hidden::stopped) {
             self.src.spaces = None;

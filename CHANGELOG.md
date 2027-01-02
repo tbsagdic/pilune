@@ -11,6 +11,7 @@
 - Open and safely eject USB drives from Control Center.
 - Hold Shift when confirming Restart to open Windows recovery options.
 - Drop files on an app icon to open them, or hold over a window preview to drag into that window.
+- Under Displays, choose an action for each corner. Hold the pointer there briefly to run it. Corners stay off in fullscreen and where displays meet.
 - In Privacy and data, hide Pilune from screen shares, recordings and screenshots that respect Windows capture settings.
 - In Sound, save the current output, volume and microphone settings under a name. Apply them from Sound or search for the name in Start. A missing device shows an error.
 - See Home Assistant devices and switch lights on or off from the card.

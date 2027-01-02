@@ -215,6 +215,7 @@ pub struct Settings {
     pub language_menu: bool,
     /// Danh sách chọn việc khi bấm chỗ trống đang mở (`Some(false)` bấm đôi, `Some(true)` bấm giữa).
     pub blank_menu: Option<bool>,
+    pub corner: usize,
     pub pad_menu: Option<&'static str>,
     pub pad_preview: Option<&'static str>,
     /// Thông báo kết quả chép / dán mã chia sẻ chủ đề (`true` là lỗi).
@@ -542,6 +543,7 @@ pub enum Do {
     /// Mở/đóng danh sách chọn Ngôn ngữ.
     ToggleLanguageMenu,
     /// Mở/đóng danh sách chọn việc khi bấm chỗ trống (`false` bấm đôi, `true` bấm giữa).
+    Corner(usize),
     ToggleBlankMenu(bool),
     PadMenu(&'static str),
     PadPreview(Option<&'static str>),
@@ -2067,6 +2069,9 @@ impl App {
                 if let Some(s) = &mut self.settings {
                     s.pad_menu = (s.pad_menu != Some(key)).then_some(key);
                 }
+            }
+            Do::Corner(index) => {
+                if let Some(s) = &mut self.settings { s.corner = index.min(3); }
             }
             Do::ToggleBlankMenu(middle) => {
                 if let Some(s) = &mut self.settings {

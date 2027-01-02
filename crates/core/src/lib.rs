@@ -19,6 +19,7 @@ pub mod coding;
 pub mod color;
 pub mod config;
 pub mod control;
+mod corners;
 pub mod presets;
 pub mod binds;
 pub mod data;

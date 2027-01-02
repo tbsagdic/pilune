@@ -3935,3 +3935,9 @@ Sound presets	사운드 프리셋
 Audio device unavailable for {}	{} 오디오 장치를 사용할 수 없습니다
 Hide Pilune when sharing your screen	화면 공유 중 Pilune 숨기기
 This also hides Pilune in screen recordings and screenshots.	화면 녹화와 스크린샷에서도 Pilune을 숨깁니다.
+Screen corners	화면 모서리
+Top left	왼쪽 위
+Top right	오른쪽 위
+Bottom left	왼쪽 아래
+Bottom right	오른쪽 아래
+This corner is unavailable	이 모서리는 사용할 수 없습니다

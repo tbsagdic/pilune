@@ -3935,3 +3935,9 @@ Sound presets	Perfis de som
 Audio device unavailable for {}	Dispositivo de áudio indisponível para {}
 Hide Pilune when sharing your screen	Ocultar o Pilune ao compartilhar a tela
 This also hides Pilune in screen recordings and screenshots.	O Pilune também fica oculto em gravações e capturas de tela.
+Screen corners	Cantos da tela
+Top left	Superior esquerdo
+Top right	Superior direito
+Bottom left	Inferior esquerdo
+Bottom right	Inferior direito
+This corner is unavailable	Este canto está indisponível

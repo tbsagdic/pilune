@@ -3935,3 +3935,9 @@ Sound presets	Profile dźwięku
 Audio device unavailable for {}	Urządzenie audio dla {} jest niedostępne
 Hide Pilune when sharing your screen	Ukryj Pilune podczas udostępniania ekranu
 This also hides Pilune in screen recordings and screenshots.	Pilune będzie też ukryty na nagraniach i zrzutach ekranu.
+Screen corners	Rogi ekranu
+Top left	Lewy górny
+Top right	Prawy górny
+Bottom left	Lewy dolny
+Bottom right	Prawy dolny
+This corner is unavailable	Ten róg jest niedostępny
