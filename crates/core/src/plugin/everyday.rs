@@ -78,6 +78,19 @@ fn matches_today(data: &Value, now: Now) -> Value {
 }
 
 pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, now: Now) {
+    if id == "formula-one" {
+        let race = &root.get("weekend").unwrap_or(&Value::Null)["MRData"]["RaceTable"]["Races"][0];
+        let next = [("FirstPractice","FP1"), ("SecondPractice","FP2"), ("ThirdPractice","FP3"),
+            ("SprintQualifying","SQ"), ("SprintShootout","SQ"), ("Sprint","Sprint"), ("Qualifying","Q"), ("","GP")]
+            .into_iter().filter_map(|(key, name)| {
+                let s = if key.is_empty() { race } else { &race[key] };
+                let ts = parse_iso_unix(&format!("{}T{}", s["date"].as_str()?, s["time"].as_str()?))?;
+                (ts > now.unix).then_some((ts, name))
+            }).min_by_key(|s| s.0);
+        if let Some((ts, name)) = next {
+            root.insert("session".into(), json!({"name":name,"time":local_time(ts, now),"left":fmt::until(now.unix, ts)}));
+        }
+    }
     if id == "football" {
         let games = matches_today(root.get("schedule").unwrap_or(&Value::Null), now);
         root.insert("games".into(), games);
@@ -155,6 +168,14 @@ mod tests {
         assert!(read.url.contains("/competitions/PL/matches?dateFrom=2026-12-24"));
         let later = spec.render(data.as_object().unwrap(), &cfg, Now::utc(now.unix + 86400));
         assert!(later.card.len() > 1);
+    }
+
+    #[test]
+    fn formula_one_fixture() {
+        let (spec, cfg, data, now) = fixture("formula-one");
+        let face = spec.render(data.as_object().unwrap(), &cfg, now);
+        assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == fmt::until(0, 36000)), "{face:?}");
+        assert!(matches!(&face.card[0], Block::Hero(hero) if hero.unit == "Q"));
     }
 
     #[test]

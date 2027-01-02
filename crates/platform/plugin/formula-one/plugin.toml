@@ -1,0 +1,40 @@
+name = "Formula 1"
+description = "Đếm ngược đến phiên đua và bảng điểm tay đua"
+group = "Thể thao"
+icon = "m-plugin-f1"
+interval = 900
+guide = "https://github.com/jolpica/jolpica-f1/blob/main/TERMS.md"
+
+[[step]]
+text = "Bật để xem mùa hiện tại. Dữ liệu chỉ dùng phi thương mại."
+link = "https://github.com/jolpica/jolpica-f1/blob/main/TERMS.md"
+
+[[request]]
+name = "weekend"
+url = "https://api.jolpi.ca/ergast/f1/current/next/races/"
+
+[[request]]
+name = "drivers"
+url = "https://api.jolpi.ca/ergast/f1/current/driverstandings/?limit=5"
+
+[bar]
+pieces = [{ text = "{session.left}", when = "{session.left}" }]
+
+[[card]]
+kind = "big_number"
+icon = "m-plugin-f1"
+value = "{session.left}"
+unit = "{session.name}"
+note = "{weekend.MRData.RaceTable.Races[0].raceName} · {session.time}"
+when = "{session.left}"
+
+[[card]]
+kind = "rows"
+repeat = "drivers.MRData.StandingsTable.StandingsLists[0].DriverStandings"
+limit = 5
+title = "{position}  {Driver.givenName} {Driver.familyName}"
+value = "{points}"
+
+[[card]]
+kind = "note"
+text = "Jolpica-F1 · CC BY-NC-SA 4.0"
