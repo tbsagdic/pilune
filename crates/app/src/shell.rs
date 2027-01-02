@@ -1433,6 +1433,21 @@ fn bar_click_modifiers_only_apply_to_launchers() {
     assert_eq!(bar_click(Action::StartButton, true, true), Action::StartButton);
 }
 
+#[test]
+fn holding_a_file_over_a_window_activates_it_without_a_click() {
+    let ink = pilune_ui::Ink::new().unwrap();
+    let mut app = pilune_core::sample::app(&|name| pilune_ui::sample_pic(&ink, name));
+    let entry = app.apps.iter().find(|a| !a.windows.is_empty()).unwrap();
+    let id = entry.windows[0].id;
+    let hover = |action| Msg::Do(0, drag_target(Some(&action)));
+    assert_eq!(drag_target(Some(&Action::AppClick(entry.id.clone()))), Action::DragApp(entry.id.clone()));
+    app.on(1, hover(Action::WindowClick(id)));
+    assert!(!app.on(500, Msg::Event(Event::Wake)).contains(&Effect::Activate(id)));
+    assert!(app.on(501, Msg::Event(Event::Wake)).contains(&Effect::Activate(id)));
+    assert!(app.open.is_none());
+    assert_eq!(drag_target(None), Action::DragAway);
+}
+
 fn drag_target(click: Option<&Action>) -> Action {
     match click {
         Some(Action::AppClick(id)) => Action::DragApp(id.clone()),
