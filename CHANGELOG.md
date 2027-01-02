@@ -55,6 +55,8 @@
 - Sort files has a simpler page that shows what waits, how to sort and which files go where. Rules read from top to bottom in three steps. Folders made by the presets have English names in every language, unless the old folder is already there.
 - Set daily app limits in Screen time or its settings. The pill warns five minutes before time runs out, then offers 15 more minutes or the rest of the day. Apps stay open.
 - Create modes for work, gaming or night. Switch from Control Center, Start, a shortcut or a weekday schedule. Ending a mode keeps changes you made yourself.
+- Uninstall in Start opens the uninstaller of that app, or Steam for its games. Store apps ask first, and the Windows list opens when the match is unclear. Thanks to damian5602 (#162).
+- What's new and a ready update stay clickable, at the height of the pill, when hovering opens the panel. Thanks to damian5602 (#161).
 
 ## 0.2.5 (2027-01-02)
 
