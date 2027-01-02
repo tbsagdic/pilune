@@ -128,7 +128,7 @@ mod tests {
         app.on(11_000, Msg::Do(0, Action::Open(Place::Card(Card::Machine(Tab::Cpu)))));
         run(&mut app, 11..80, 5);
         assert_eq!(app.meters_on_bar().len(), 1);
-        app.on(80_000, Msg::Do(0, Action::Close));
+        app.on(80_000, Msg::Do(0, Action::Back));
         run(&mut app, 80..81, 5);
         assert!(app.meters_on_bar().is_empty());
         app.config.machine.only_high = false;

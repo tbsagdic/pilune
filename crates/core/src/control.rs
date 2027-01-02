@@ -597,7 +597,7 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::data::{Agent, AgentState, Bitmap, Clock, Pic, Tool};
+    use crate::data::{Agent, AgentState, Bitmap, Clock, Display, Pic, Tool};
     use crate::msg::Msg;
     use crate::sample;
 

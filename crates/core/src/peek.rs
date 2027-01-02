@@ -77,7 +77,7 @@ mod tests {
         assert_eq!(over(&mut app, 900, None), [None]);
         assert_eq!(over(&mut app, 910, Some(2)), [Some(2)], "no new wait");
         // A click that closes the previews ends it too.
-        assert_eq!(peeks(app.on(1_000, Msg::Do(0, Action::Close))), [None]);
+        assert_eq!(peeks(app.on(1_000, Msg::Do(0, Action::Back))), [None]);
         assert!(peeks(app.on(3_000, Msg::Event(Event::Wake))).is_empty());
     }
 
