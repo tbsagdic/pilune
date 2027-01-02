@@ -70,7 +70,7 @@ Mọi đoạn động dưới đây là giao diện do chính Pilune vẽ ra. G�
 - Lăn chuột trên app đang phát để chỉnh âm lượng, thêm Ctrl để chỉnh độ sáng, thêm Shift để đi từng 1 %.
 - Wi-Fi, âm thanh, pin và ngày giờ có thể mở thẳng mục của mình. Bật trong Cài đặt.
 - Bấm đúp hoặc bấm chuột giữa vào chỗ trống để hiện desktop, mở Tác vụ, tắt tiếng, chụp màn hình, mở Start hoặc ẩn thanh.
-- Đồng hồ 12 hoặc 24 giờ, có giây, thứ, âm lịch, nhiều kiểu ngày, một hoặc hai dòng.
+- Đồng hồ 12 hoặc 24 giờ, có giây, thứ, âm lịch, nhiều kiểu ngày, một hoặc hai dòng. Kiểu 12 hoặc 24 giờ cũng áp dụng cho tiện ích, lời nhắc và Cài đặt.
 - Nút lệnh của riêng bạn, dùng được đường dẫn dự án đang mở.
 - Không gian làm việc thử nghiệm, có thể tự xếp cửa sổ, đặt phím tắt riêng, và xem trước khi lấy cấu hình từ GlazeWM. Thanh cũng hiện được không gian làm việc của GlazeWM đang chạy. Mặc định tắt.
 - Stage (thử nghiệm) nhóm ứng dụng theo không gian làm việc và hiện cửa sổ đang chờ dưới dạng thẻ xem trước trực tiếp ở mép trái hoặc phải màn hình.

@@ -472,7 +472,7 @@ fn variant_face(cx: &Cx, id: WidgetId, size: Size, radius: f32, variant: u8) -> 
                     beside(if large { dial.shrink(1.2) } else { dial.shrink(0.9) })
                 }
                 2 => {
-                    let font = if large { 150. } else { 74. };
+                    let font = if small && app.config.clock.twelve_hour { 58. } else if large { 150. } else { 74. };
                     let line = |key: &str, s: &str, c| {
                         let mut n = super::digits(key, s, font, 700, c);
                         // Two rows of big digits sit close together.
@@ -485,7 +485,10 @@ fn variant_face(cx: &Cx, id: WidgetId, size: Size, radius: f32, variant: u8) -> 
                     };
                     let pair = [line("desktop-hour", &hour_text, WHITE), line("desktop-minute", &minute_text, accent)];
                     let pair = if small || large { col(pair).align(Align::Center) } else { row(pair).gap(18.) };
-                    inset(if small { pair } else { col([pair, caption(&app.bar_date())]).gap(8.).align(Align::Center) })
+                    let date = if let Some((_, period)) = now.split_once(' ') {
+                        if small { period.into() } else { format!("{period} · {}", app.bar_date()) }
+                    } else { app.bar_date() };
+                    inset(if small && !app.config.clock.twelve_hour { pair } else { col([pair, caption(&date)]).gap(8.).align(Align::Center) })
                 }
                 3 => {
                     let side = if large { 236. } else { 128. };
@@ -498,7 +501,7 @@ fn variant_face(cx: &Cx, id: WidgetId, size: Size, radius: f32, variant: u8) -> 
                     ).key(Key::of("desktop-minutes"), Motion::Value);
                     let inner = if small || large { side * 0.21 } else { side * 0.25 };
                     let inner = col([
-                        text(format!("{hour_text}:{minute_text}"), inner, 600).color(WHITE),
+                        text(app.config.clock.hm(hour, minute), if app.config.clock.twelve_hour { side * 0.16 } else { inner }, 600).color(WHITE),
                     ]).size(side, side).center();
                     let ring = stack([ring, inner]).size(side, side);
                     if small {

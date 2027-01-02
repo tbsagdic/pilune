@@ -81,7 +81,7 @@ pub(crate) fn clock_offset_secs(c: &Clock) -> i64 {
 }
 
 /// Chuỗi phụ cho dòng kết quả trong Start, ví dụ `"Thứ 6, 1/1 lúc 14:00–15:00"`.
-pub fn summary(when: &When, clock: &Clock) -> String {
+pub fn summary(when: &When, clock: &Clock, cfg: &crate::config::ClockConfig) -> String {
     let off = clock_offset_secs(clock);
     let local = when.start + off;
     let dn = local.div_euclid(86_400);
@@ -99,7 +99,9 @@ pub fn summary(when: &When, clock: &Clock) -> String {
         let h = rem / 3_600;
         let min = (rem % 3_600) / 60;
         let end = (h * 60 + min + i64::from(when.minutes)) % 1440;
-        crate::tf!("{date_part} lúc {h:02}:{min:02}–{:02}:{:02}", "{date_part} at {h:02}:{min:02}–{:02}:{:02}", end / 60, end % 60)
+        let start = cfg.hm(h as u8, min as u8);
+        let end = cfg.hm((end / 60) as u8, (end % 60) as u8);
+        crate::tf!("{date_part} lúc {start}–{end}", "{date_part} at {start}–{end}")
     }
 }
 
@@ -1208,9 +1210,12 @@ mod tests {
     #[test]
     fn summary_formats_start_subtitle_as_expected() {
         let w = When { title: "họp nhóm".into(), start: local_unix(2027, 1, 1, 14, 0), minutes: 60, all_day: false };
-        assert_eq!(summary(&w, &clock()), "Thứ 6, 1/1 lúc 14:00–15:00");
+        assert_eq!(summary(&w, &clock(), &Default::default()), "Thứ 6, 1/1 lúc 14:00–15:00");
+        let cfg = crate::config::ClockConfig { twelve_hour: true, ..Default::default() };
+        let late = When { start: local_unix(2027, 1, 1, 23, 30), ..w };
+        assert!(summary(&late, &clock(), &cfg).ends_with("11:30 CH–12:30 SA"));
         let all = When { title: "nghỉ lễ".into(), start: local_unix(2027, 1, 1, 0, 0), minutes: 0, all_day: true };
-        assert_eq!(summary(&all, &clock()), "Thứ 6, 1/1 · Cả ngày");
+        assert_eq!(summary(&all, &clock(), &Default::default()), "Thứ 6, 1/1 · Cả ngày");
     }
 
     #[test]
@@ -1342,6 +1347,6 @@ mod tests {
     #[test]
     fn preview_duration() {
         let w = parse("học 8h 30 phút", &clock()).unwrap();
-        assert!(summary(&w, &clock()).contains("08:00–08:30"));
+        assert!(summary(&w, &clock(), &Default::default()).contains("08:00–08:30"));
     }
 }

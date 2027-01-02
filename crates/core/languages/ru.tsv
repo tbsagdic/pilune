@@ -830,7 +830,7 @@ Update failed: {why}	Не удалось обновить: {why}
 Pilune {version} is ready. Click to update	Pilune {version} готов. Нажмите, чтобы обновить
 Release to put it on the bar	Отпустите, чтобы поместить на панель
 {date_part} · All day	{date_part} · Весь день
-{date_part} at {h:02}:{min:02}–{:02}:{:02}	{date_part}, {h:02}:{min:02}–{:02}:{:02}
+{date_part} at {start}–{end}	{date_part}, {start}–{end}
 Subscriptions	Подписки
 Check name and note. Never enter card numbers.	Проверьте название и заметку. Никогда не вводите номера карт.
 Enter a currency like VND, USD, EUR.	Введите валюту, например RUB, USD, EUR.
@@ -1023,8 +1023,8 @@ Windows, build {}	Windows, сборка {}
 {hours}h {rem_mins}m	{hours} ч {rem_mins} мин
 {hours}h	{hours} ч
 {rem_mins} min	{rem_mins} мин
-{hh:02}:{mm:02} today	{hh:02}:{mm:02} сегодня
-{hh:02}:{mm:02} yesterday	{hh:02}:{mm:02} вчера
+{time} today	{time} сегодня
+{time} yesterday	{time} вчера
 Pilune counts unread mail and fetches the sender, subject and date of up to 8 unread messages per account without marking them read.	Pilune считает непрочитанные письма и получает отправителя, тему и дату до 8 из них в каждом ящике, не отмечая их прочитанными.
 Enter only the email, IMAP host, optional port, security (STARTTLS or None) and sign-in name (user=name)	Введите только адрес почты, узел IMAP, при необходимости порт, защиту (STARTTLS или None) и имя для входа (user=name)
 Enter an email address	Введите адрес почты
@@ -1434,8 +1434,7 @@ Invalid JWT	Неверный JWT
 {line_count} lines	Строк: {line_count}
 Line {line}, column {col}	Строка {line}, столбец {col}
 \n… ({} more lines)	\n… (ещё строк: {})
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}
+{y:04}-{m:02}-{d:02} {time}	{y:04}-{m:02}-{d:02} {time}
 Local ({})	Местное ({})
 Expired · {dt}	Истёк · {dt}
 Expires {dt}	Истекает {dt}
@@ -1748,7 +1747,7 @@ Display {}	Экран {}
 No memory freed at {when}	{when}: память не освобождена
 Freed {freed} at {when}	{when}: освобождено {freed}
 Freed {freed} at {when}, {left} after 60 s	{when}: освобождено {freed}, через 60 с {left}
-Claude tokens since {hh}:{mm:02}	Токены Claude с {hh}:{mm:02}
+Claude tokens since {time}	Токены Claude с {time}
 {}B	{} млрд
 {}M	{} млн
 {}K	{} тыс.
@@ -3019,7 +3018,7 @@ Toggle startup with Windows	Автозапуск вместе с Windows
 Disable startup	Отключить автозапуск
 Enable startup	Включить автозапуск
 Remove from startup	Убрать из автозагрузки
-{wd}, {month} {day} {h:02}:{m:02}	{wd}, {day}.{month} {h:02}:{m:02}
+{wd}, {month} {day} {time}	{wd}, {day}.{month} {time}
 Peak {}	Пик {}
 Asleep at {tip_time}	Сон в {tip_time}
 Shutdown at {tip_time}	Выключен в {tip_time}

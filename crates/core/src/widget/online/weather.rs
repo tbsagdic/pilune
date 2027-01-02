@@ -101,9 +101,9 @@ pub fn local_day(unix: Unix, utc_offset: i32) -> i64 {
     (unix + i64::from(utc_offset)).div_euclid(86_400)
 }
 
-fn fmt_hm(unix: Unix, utc_offset: i32) -> String {
+fn fmt_hm(app: &App, unix: Unix, utc_offset: i32) -> String {
     let (h, m) = local_hm(unix, utc_offset);
-    format!("{h:02}:{m:02}")
+    app.config.clock.hm(h, m)
 }
 
 fn fmt_deg(v: f32) -> String {
@@ -144,7 +144,7 @@ pub fn day_title(day_unix: Unix, today_day: i64, utc_offset: i32) -> &'static st
 }
 
 fn read_note(app: &App, rep: &WeatherReport, city: Option<&str>) -> String {
-    let at = fmt::reset(&app.clock, rep.read_at);
+    let at = fmt::reset_time(&app.clock, &app.config.clock, rep.read_at);
     match (city, rep.stale) {
         (Some(place), true) => crate::tf!("{place} · mất mạng, đọc lúc {at}", "{place} · offline, as of {at}"),
         (Some(place), false) => crate::tf!("{place} · đọc lúc {at}", "{place} · as of {at}"),
@@ -153,12 +153,18 @@ fn read_note(app: &App, rep: &WeatherReport, city: Option<&str>) -> String {
     }
 }
 
+pub fn hour_label(app: &App, h: u8) -> String {
+    if app.config.clock.twelve_hour {
+        app.config.clock.hm(h, 0).replace(":00", "")
+    } else if crate::lang::code() == "tr" { format!("{h:02}:00") } else { format!("{h}h") }
+}
+
 /// `n` nhãn giờ rải đều từ điểm đầu tới điểm cuối, khớp với cách [`Chart::labels`] được đặt.
-fn hour_labels(len: usize, n: usize, hour: impl Fn(usize) -> u8) -> Vec<String> {
+fn hour_labels(app: &App, len: usize, n: usize, hour: impl Fn(usize) -> u8) -> Vec<String> {
     if n == 0 || len == 0 { return vec![]; }
     (0..n).map(|k| {
         let h = hour((k * (len - 1) + (n - 1) / 2) / (n - 1).max(1));
-        if crate::lang::code() == "tr" { format!("{h:02}:00") } else { format!("{h}h") }
+        hour_label(app, h)
     }).collect()
 }
 
@@ -265,8 +271,8 @@ pub fn weather_face(app: &App) -> Face {
 
     let mut card = vec![Block::Choices(tabs)];
     match tab {
-        0 => weather_now(&mut card, place, rep, fc),
-        1 => weather_hourly(&mut card, rep, fc),
+        0 => weather_now(app, &mut card, place, rep, fc),
+        1 => weather_hourly(app, &mut card, rep, fc),
         _ => weather_daily(&mut card, rep, fc),
     }
     card.push(Block::Note(read_note(app, rep, (tab != 0).then_some(place))));
@@ -274,7 +280,7 @@ pub fn weather_face(app: &App) -> Face {
     Face { chip, card }
 }
 
-fn weather_now(card: &mut Vec<Block>, place: &str, rep: &WeatherReport, fc: &Forecast) {
+fn weather_now(app: &App, card: &mut Vec<Block>, place: &str, rep: &WeatherReport, fc: &Forecast) {
     card.push(Block::Hero(
         Hero::new(fmt_deg(fc.temp), format!("{place} · {}", wmo_label(fc.code)))
             .mark(Mark::Glyph(Glyph::Icon(wmo_icon(fc.code, fc.is_day)))),
@@ -299,7 +305,7 @@ fn weather_now(card: &mut Vec<Block>, place: &str, rep: &WeatherReport, fc: &For
         .map(|(i, h)| {
             let (hour, _) = local_hm(h.time, rep.utc_offset);
             Cell {
-                top: if crate::lang::code() == "tr" { format!("{hour:02}:00") } else { format!("{hour}h") },
+                top: hour_label(app, hour),
                 mark: Some(Glyph::Icon(wmo_icon(h.code, h.is_day))),
                 bottom: fmt_deg(h.temp),
                 on: i == 0,
@@ -324,7 +330,7 @@ fn weather_now(card: &mut Vec<Block>, place: &str, rep: &WeatherReport, fc: &For
     ]));
 }
 
-fn weather_hourly(card: &mut Vec<Block>, rep: &WeatherReport, fc: &Forecast) {
+fn weather_hourly(app: &App, card: &mut Vec<Block>, rep: &WeatherReport, fc: &Forecast) {
     let hours: Vec<_> = fc.hourly.iter().take(24).collect();
     if hours.is_empty() {
         card.push(Block::Note(crate::t!("Chưa có dự báo từng giờ.", "No hourly forecast").into()));
@@ -333,7 +339,7 @@ fn weather_hourly(card: &mut Vec<Block>, rep: &WeatherReport, fc: &Forecast) {
     let temps: Vec<f32> = hours.iter().map(|h| h.temp).collect();
     let min_t = temps.iter().copied().fold(f32::INFINITY, f32::min);
     let max_t = temps.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-    let labels = hour_labels(hours.len(), 5, |i| local_hm(hours[i].time, rep.utc_offset).0);
+    let labels = hour_labels(app, hours.len(), 5, |i| local_hm(hours[i].time, rep.utc_offset).0);
 
     card.push(Block::Section(crate::tf!("Nhiệt độ 24 giờ · {} – {}", "24 hr temperature · {} – {}", fmt_deg(min_t), fmt_deg(max_t))));
     card.push(Block::Chart(Chart {
@@ -404,14 +410,14 @@ pub fn air_face(app: &App) -> Face {
         Block::Lines(air_pollutants(air)),
     ];
 
-    let at = fmt::reset(&app.clock, rep.read_at);
+    let at = fmt::reset_time(&app.clock, &app.config.clock, rep.read_at);
     if !air.hourly.is_empty() {
         let slice = &air.hourly[..air.hourly.len().min(12)];
         let max_v = slice.iter().map(|&(_, v)| v).max().unwrap_or(50);
         let min_v = slice.iter().map(|&(_, v)| v).min().unwrap_or(0);
         let scale = f32::from(max_v.max(120));
         let points = slice.iter().map(|&(_, v)| f32::from(v) / scale).collect();
-        let labels = hour_labels(slice.len(), 4, |i| local_hm(slice[i].0, rep.utc_offset).0);
+        let labels = hour_labels(app, slice.len(), 4, |i| local_hm(slice[i].0, rep.utc_offset).0);
         card.push(Block::Section(crate::tf!("12 giờ tới · {min_v} – {max_v}", "Next 12 hr · {min_v} – {max_v}")));
         card.push(Block::Chart(Chart { points, bars: true, labels, picked: None, actions: None }));
     }
@@ -478,7 +484,7 @@ pub fn sun_face(app: &App) -> Face {
         (now - today.sunrise) as f32 / (today.sunset - today.sunrise).max(1) as f32
     };
 
-    let next_hm = fmt_hm(next_at, rep.utc_offset);
+    let next_hm = fmt_hm(app, next_at, rep.utc_offset);
     let chip = vec![Bit::Glyph(Glyph::Icon(icon)), Bit::Text(label.into(), Tone::Muted), Bit::Number(next_hm.clone())];
 
     let day_len = (today.sunset - today.sunrise).max(0);
@@ -489,7 +495,7 @@ pub fn sun_face(app: &App) -> Face {
         label.into()
     };
 
-    let mut lines = vec![Line::new(crate::t!("Đỉnh trưa", "Solar noon"), fmt_hm((today.sunrise + today.sunset) / 2, rep.utc_offset))];
+    let mut lines = vec![Line::new(crate::t!("Đỉnh trưa", "Solar noon"), fmt_hm(app, (today.sunrise + today.sunset) / 2, rep.utc_offset))];
     if let Some(tmr) = tomorrow {
         let diff = (tmr.sunset - tmr.sunrise) - day_len;
         let cmp = if diff.abs() < 5 {
@@ -507,8 +513,8 @@ pub fn sun_face(app: &App) -> Face {
     let card = vec![
         Block::Hero(Hero::new(next_hm, until_text).mark(Mark::Arc(progress))),
         Block::Tiles(vec![
-            Tile::new(fmt_hm(today.sunrise, rep.utc_offset), crate::t!("Mọc", "Rise")),
-            Tile::new(fmt_hm(today.sunset, rep.utc_offset), crate::t!("Lặn", "Set")),
+            Tile::new(fmt_hm(app, today.sunrise, rep.utc_offset), crate::t!("Mọc", "Rise")),
+            Tile::new(fmt_hm(app, today.sunset, rep.utc_offset), crate::t!("Lặn", "Set")),
             Tile::new(day_text, crate::t!("Ban ngày", "Daylight")),
         ]),
         Block::Lines(lines),

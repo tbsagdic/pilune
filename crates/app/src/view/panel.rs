@@ -718,10 +718,10 @@ fn home_today(cx: &Cx) -> Node<Action> {
                 let time_str = if ev.all_day {
                     t!("Cả ngày", "All day").to_string()
                 } else {
-                    format!("{:02}:{:02}", ev.start_hm.0, ev.start_hm.1)
+                    cx.app.config.clock.hm(ev.start_hm.0, ev.start_hm.1)
                 };
                 let mut ev_kids = vec![
-                    ellipsis(time_str, 13.0, 500).color(MUTED).w(Len::Px(54.0)),
+                    ellipsis(time_str, 13.0, 500).color(MUTED).w(Len::Px(if cx.app.config.clock.twelve_hour { 78. } else { 54. })),
                     ellipsis(&ev.title, 14.0, 600).color(WHITE).grow(),
                 ];
                 if let Some(url)=&ev.meeting {
@@ -792,7 +792,7 @@ pub(super) fn home_header(cx: &Cx) -> Node<Action> {
     if cx.app.page_index() > 0 {
         return row([
             ellipsis(page_title(cx, cx.app.page_index()), 19.0, 650).color(WHITE).grow(),
-            text(format!("{:02}:{:02}", c.hour, c.minute), 17.0, 600).color(MUTED),
+            text(cx.app.config.clock.hm(c.hour, c.minute), 17.0, 600).color(MUTED),
         ]).align(Align::Center).pad(20.0, 0.0, 20.0, 0.0).gap(12.0)
             .size(PANEL_W, home_header_h(cx));
     }
@@ -833,7 +833,7 @@ pub(super) fn home_header(cx: &Cx) -> Node<Action> {
     };
     let clock = digits_styled(
         "home-clock",
-        &format!("{:02}:{:02}", c.hour, c.minute),
+        &cx.app.config.clock.hm(c.hour, c.minute),
         clock_style,
         WHITE,
     );
@@ -1255,7 +1255,7 @@ fn tile_quota(cx: &Cx, wide: bool) -> Node<Action> {
             && let Some(at) = w.resets_at
         {
             kids.push(
-                text(tf!("làm mới lúc {}", "resets at {}", fmt::reset(&cx.app.clock, at)), 14.0, 500)
+                text(tf!("làm mới lúc {}", "resets at {}", fmt::reset_time(&cx.app.clock, &cx.app.config.clock, at)), 14.0, 500)
                     .color(MUTED),
             );
         }
@@ -1692,7 +1692,7 @@ fn page_timer(cx: &Cx, kind: TimerKind, max_h: f32) -> Node<Action> {
         };
         let center_text = col([
             digits_styled("timer-big", &fmt_mmss(left), big_style, WHITE),
-            text(tf!("xong lúc {}", "ends at {}", fmt::reset(&cx.app.clock, timer.ends_at)), 13.0, 500)
+            text(tf!("xong lúc {}", "ends at {}", fmt::reset_time(&cx.app.clock, &cx.app.config.clock, timer.ends_at)), 13.0, 500)
                 .color(MUTED),
         ])
         .gap(2.0)

@@ -43,19 +43,18 @@ fn clock_offset_secs(c: &Clock) -> i64 {
     if (-12 * 3_600..=14 * 3_600).contains(&diff) { diff } else { 7 * 3_600 }
 }
 
-fn format_local_time(ts: Unix, offset_secs: i64, show_date: bool) -> String {
+fn format_local_time(ts: Unix, offset_secs: i64, show_date: bool, cfg: &pilune_core::config::ClockConfig) -> String {
     let local = ts.saturating_add(offset_secs);
     let dn = local.div_euclid(86_400);
     let rem = local.rem_euclid(86_400);
-    let h = rem / 3_600;
-    let m = (rem % 3_600) / 60;
+    let time = cfg.hm((rem / 3_600) as u8, (rem % 3_600 / 60) as u8);
     if show_date {
         let (_, mon, day) = date_of(dn);
         let month = fmt::month(mon);
         let wd = fmt::weekday(pilune_core::widget::time::weekday_of(dn));
-        tf!("{day:02}/{mon:02} {h:02}:{m:02}", "{wd}, {month} {day} {h:02}:{m:02}")
+        tf!("{day:02}/{mon:02} {time}", "{wd}, {month} {day} {time}")
     } else {
-        format!("{h:02}:{m:02}")
+        time
     }
 }
 
@@ -338,12 +337,13 @@ pub(super) fn history_page(cx: &Cx, tm: &TaskMgrState, content_w: f32, win_h: f3
         &slice,
         selected.ts,
         offset,
+        &cx.app.config.clock,
         inner_w,
         chart_h,
     );
 
     // Bảng 5 app dùng nhiều nhất tại thời điểm đang chọn.
-    let top_panel = history_top_panel(accent, tm, selected, offset, inner_w, top_h);
+    let top_panel = history_top_panel(accent, tm, selected, offset, &cx.app.config.clock, inner_w, top_h);
 
     col([top_bar, cards_row, chart, top_panel])
         .gap(10.0)
@@ -360,6 +360,7 @@ fn history_interactive_chart(
     slice: &[&HistoryRecord],
     selected_ts: Unix,
     offset_secs: i64,
+    cfg: &pilune_core::config::ClockConfig,
     w: f32,
     h: f32,
 ) -> N {
@@ -432,7 +433,7 @@ fn history_interactive_chart(
                     .justify(Align::Center),
             );
         }
-        let tip_time = format_local_time(picked.ts, offset_secs, show_date);
+        let tip_time = format_local_time(picked.ts, offset_secs, show_date, cfg);
         let tip = match picked.kind {
             SampleKind::Sleep => tf!("Máy ngủ lúc {tip_time}", "Asleep at {tip_time}"),
             SampleKind::Shutdown => tf!("Tắt máy lúc {tip_time}", "Shutdown at {tip_time}"),
@@ -486,9 +487,9 @@ fn history_interactive_chart(
     .h(Len::Px(head_h))
     .pad(10.0, 2.0, 10.0, 0.0);
 
-    let t_start = format_local_time(slice.first().unwrap().ts, offset_secs, show_date);
-    let t_mid = format_local_time(slice[slice.len() / 2].ts, offset_secs, show_date);
-    let t_end = format_local_time(slice.last().unwrap().ts, offset_secs, show_date);
+    let t_start = format_local_time(slice.first().unwrap().ts, offset_secs, show_date, cfg);
+    let t_mid = format_local_time(slice[slice.len() / 2].ts, offset_secs, show_date, cfg);
+    let t_end = format_local_time(slice.last().unwrap().ts, offset_secs, show_date, cfg);
     let axis_row = row([
         text(t_start, 11.0, 500).color(MUTED),
         space(),
@@ -511,10 +512,11 @@ fn history_top_panel(
     tm: &TaskMgrState,
     rec: &HistoryRecord,
     offset_secs: i64,
+    cfg: &pilune_core::config::ClockConfig,
     w: f32,
     h: f32,
 ) -> N {
-    let time_s = format_local_time(rec.ts, offset_secs, true);
+    let time_s = format_local_time(rec.ts, offset_secs, true, cfg);
     if rec.kind != SampleKind::Normal {
         let (ic, c, title, desc) = match rec.kind {
             SampleKind::Sleep => (

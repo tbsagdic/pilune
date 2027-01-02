@@ -1753,7 +1753,7 @@ fn mail_face(app: &App) -> Face {
             let lines: Vec<Line> = all_msgs
                 .into_iter()
                 .map(|(b, m)| {
-                    let time = if m.date > 0 { fmt::reset(&app.clock, m.date) } else { String::new() };
+                    let time = if m.date > 0 { fmt::reset_time(&app.clock, &app.config.clock, m.date) } else { String::new() };
                     let line = Line::new(&m.from, time).under(&m.subject).tone(Tone::Muted);
                     match b.webmail.as_ref().filter(|url| is_web_url(url)) {
                         Some(url) => line.action(Action::Url(url.clone())),

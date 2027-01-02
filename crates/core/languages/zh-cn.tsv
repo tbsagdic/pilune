@@ -536,7 +536,7 @@ Claude Code, Codex, Antigravity or T3 Code queries its provider	Claude Code、Co
 Claude and GPT	Claude 与 GPT
 Claude and GPT · 5h	Claude 与 GPT · 5小时
 Claude and GPT · week	Claude 与 GPT · 本周
-Claude tokens since {hh}:{mm:02}	自 {hh}:{mm:02} 起的 Claude token 数
+Claude tokens since {time}	自 {time} 起的 Claude token 数
 Claude tokens today	今日 Claude token 数
 Clean now	立即清理
 Clean up PC	清理电脑
@@ -3280,7 +3280,7 @@ yields to the active timer	让位于当前计时器
 {count} selected	已选 {count} 项
 {count} tests failed	{count} 项测试失败
 {cycles} cycles	{cycles} 次循环
-{date_part} at {h:02}:{min:02}–{:02}:{:02}	{date_part} {h:02}:{min:02}–{:02}:{:02}
+{date_part} at {start}–{end}	{date_part} {start}–{end}
 {date_part} · All day	{date_part} · 全天
 {day_prefix}, {month_name}, year {} · day {}	{day_prefix}，{month_name}，第 {} 年 · 第 {} 天
 {days}d	{days}天
@@ -3294,8 +3294,8 @@ yields to the active timer	让位于当前计时器
 {fname} · {moved} files moved	{fname} · 已移动 {moved} 个文件
 {from_text} · base 16 px	{from_text} · 基准 16 px
 {held} widgets already in the pill are hidden here.	此处隐藏了 {held} 个已在胶囊中的小组件。
-{hh:02}:{mm:02} today	今天 {hh:02}:{mm:02}
-{hh:02}:{mm:02} yesterday	昨天 {hh:02}:{mm:02}
+{time} today	今天 {time}
+{time} yesterday	昨天 {time}
 {hidden} hidden windows	{hidden} 个隐藏窗口
 {hours}h	{hours}小时
 {hours}h {rem_mins}m	{hours}小时 {rem_mins}分钟
@@ -3356,13 +3356,12 @@ yields to the active timer	让位于当前计时器
 {sm}/{sd}/{sy} · lunar {1}/{0}	{sy}/{sm}/{sd} · 农历 {1}/{0}
 {today} local commits today	今日 {today} 次本地提交
 {waiting} pending	{waiting} 项待处理
-{wd}, {month} {day} {h:02}:{m:02}	{month}{day}日 {wd} {h:02}:{m:02}
+{wd}, {month} {day} {time}	{month}{day}日 {wd} {time}
 {weekday}, {month} {d}, {y} · {count}	{y}年{month}{d}日 {weekday} · {count}
 {who} reported at {at}	{who} 于 {at} 报告
 {w}, {m}/{d} · in {n}d	{w}，{m}/{d} · {n} 天后
 {w}, {m}/{d} · tomorrow	{w}，{m}/{d} · 明天
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}
+{y:04}-{m:02}-{d:02} {time}	{y:04}-{m:02}-{d:02} {time}
 {} (copy)	{}（副本）
 {} (lookup…)	{}（查找中…）
 {} (theme)	{}（主题）

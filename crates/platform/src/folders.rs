@@ -23,17 +23,17 @@ pub fn pinned_icon(path: &str) -> Option<Pic> {
     crate::shelf::shell_icon(path)
 }
 
-fn modified(time: u64) -> String {
+fn modified(time: u64) -> Option<(String, u8, u8)> {
     let ft = FILETIME { dwLowDateTime: time as u32, dwHighDateTime: (time >> 32) as u32 };
     let mut local = FILETIME::default();
     let mut st = SYSTEMTIME::default();
     // SAFETY: All pointers refer to live local structures.
     unsafe {
         if FileTimeToLocalFileTime(&ft, &mut local).is_err() || FileTimeToSystemTime(&local, &mut st).is_err() {
-            return String::new();
+            return None;
         }
     }
-    format!("{:02}/{:02}/{:04} {:02}:{:02}", st.wDay, st.wMonth, st.wYear, st.wHour, st.wMinute)
+    Some((format!("{:02}/{:02}/{:04}", st.wDay, st.wMonth, st.wYear), st.wHour as u8, st.wMinute as u8))
 }
 
 pub fn read(path: &str, active: impl Fn() -> bool) -> Option<Vec<Entry>> {

@@ -830,7 +830,7 @@ Update failed: {why}	Falha na atualização: {why}
 Pilune {version} is ready. Click to update	Pilune {version} pronto. Clique para atualizar
 Release to put it on the bar	Solte para colocar na barra
 {date_part} · All day	{date_part} · Dia inteiro
-{date_part} at {h:02}:{min:02}–{:02}:{:02}	{date_part} das {h:02}:{min:02} às {:02}:{:02}
+{date_part} at {start}–{end}	{date_part} das {start} às {end}
 Subscriptions	Assinaturas
 Check name and note. Never enter card numbers.	Confira o nome e a observação. Nunca informe números de cartão.
 Enter a currency like VND, USD, EUR.	Informe uma moeda como VND, USD ou EUR.
@@ -1023,8 +1023,8 @@ Windows, build {}	Windows, compilação {}
 {hours}h {rem_mins}m	{hours} h {rem_mins} min
 {hours}h	{hours} h
 {rem_mins} min	{rem_mins} min
-{hh:02}:{mm:02} today	hoje às {hh:02}:{mm:02}
-{hh:02}:{mm:02} yesterday	ontem às {hh:02}:{mm:02}
+{time} today	hoje às {time}
+{time} yesterday	ontem às {time}
 Pilune counts unread mail and fetches the sender, subject and date of up to 8 unread messages per account without marking them read.	O Pilune conta os emails não lidos e obtém o remetente, o assunto e a data de até 8 mensagens não lidas por conta, sem marcá-las como lidas.
 Enter only the email, IMAP host, optional port, security (STARTTLS or None) and sign-in name (user=name)	Informe apenas o email, o servidor IMAP, a porta opcional, a segurança (STARTTLS ou None) e o nome de entrada (user=name)
 Enter an email address	Digite um endereço de email
@@ -1434,8 +1434,7 @@ Invalid JWT	JWT inválido
 {line_count} lines	Linhas: {line_count}
 Line {line}, column {col}	Linha {line}, coluna {col}
 \n… ({} more lines)	\n… (linhas adicionais: {})
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}
+{y:04}-{m:02}-{d:02} {time}	{y:04}-{m:02}-{d:02} {time}
 Local ({})	Local ({})
 Expired · {dt}	Expirou em {dt}
 Expires {dt}	Expira em {dt}
@@ -1748,7 +1747,7 @@ Display {}	Tela {}
 No memory freed at {when}	Nenhuma memória liberada às {when}
 Freed {freed} at {when}	Memória liberada às {when}: {freed}
 Freed {freed} at {when}, {left} after 60 s	Memória liberada às {when}: {freed}, após 60 s: {left}
-Claude tokens since {hh}:{mm:02}	Tokens do Claude desde as {hh}:{mm:02}
+Claude tokens since {time}	Tokens do Claude desde as {time}
 {}B	{} bi
 {}M	{} mi
 {}K	{} mil
@@ -3019,7 +3018,7 @@ Toggle startup with Windows	Alternar inicialização com o Windows
 Disable startup	Desabilitar inicialização
 Enable startup	Habilitar inicialização
 Remove from startup	Remover da inicialização
-{wd}, {month} {day} {h:02}:{m:02}	{wd}, {day} de {month} {h:02}:{m:02}
+{wd}, {month} {day} {time}	{wd}, {day} de {month} {time}
 Peak {}	Pico: {}
 Asleep at {tip_time}	Em suspensão às {tip_time}
 Shutdown at {tip_time}	Desligado às {tip_time}

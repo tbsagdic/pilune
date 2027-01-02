@@ -410,13 +410,13 @@ fn split_timestamp(ms: i64, offset_secs: i64) -> (i32, u8, u8, u8, u8, u8, u16) 
     ((y), m, d, (sod / 3_600) as u8, ((sod % 3_600) / 60) as u8, (sod % 60) as u8, sub_ms)
 }
 
-fn format_local_dt(ms: i64, offset_secs: i64) -> String {
+fn format_local_dt(app: &App, ms: i64, offset_secs: i64) -> String {
     let (y, m, d, hh, mm, ss, sub) = split_timestamp(ms, offset_secs);
-    if sub == 0 {
-        crate::tf!("{d:02}/{m:02}/{y:04} {hh:02}:{mm:02}:{ss:02}", "{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}")
-    } else {
-        crate::tf!("{d:02}/{m:02}/{y:04} {hh:02}:{mm:02}:{ss:02}.{sub:03}", "{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}")
+    let mut time = app.config.clock.time(hh, mm, Some(ss));
+    if sub != 0 {
+        time.insert_str(8, &format!(".{sub:03}"));
     }
+    crate::tf!("{d:02}/{m:02}/{y:04} {time}", "{y:04}-{m:02}-{d:02} {time}")
 }
 
 fn format_utc_iso(ms: i64) -> String {
@@ -575,7 +575,7 @@ fn unix_blocks(app: &App, input: &str, card: &mut Vec<Block>) {
 
     let s_txt = secs.to_string();
     let ms_txt = ms.to_string();
-    let local_txt = format_local_dt(ms, offset);
+    let local_txt = format_local_dt(app, ms, offset);
     let utc_txt = format_utc_iso(ms);
     let local_label = crate::tf!("Giờ máy ({})", "Local ({})", format_offset(offset));
 
@@ -818,7 +818,7 @@ fn jwt_blocks(app: &App, input: &str, card: &mut Vec<Block>) {
     match decode_jwt(input) {
         Ok((header, payload, exp)) => {
             let exp_note = exp.map(|ts| {
-                let dt = format_local_dt(ts.saturating_mul(1_000), local_offset_secs(&app.clock));
+                let dt = format_local_dt(app, ts.saturating_mul(1_000), local_offset_secs(&app.clock));
                 if app.clock.unix > 0 && ts < app.unix() {
                     crate::tf!("Đã hết hạn · {dt}", "Expired · {dt}")
                 } else {

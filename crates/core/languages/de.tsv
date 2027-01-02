@@ -830,7 +830,7 @@ Update failed: {why}	Update fehlgeschlagen: {why}
 Pilune {version} is ready. Click to update	Pilune {version} ist bereit. Klicke zum Aktualisieren
 Release to put it on the bar	Loslassen, um das Element auf der Leiste zu platzieren
 {date_part} · All day	{date_part} · Ganztägig
-{date_part} at {h:02}:{min:02}–{:02}:{:02}	{date_part} von {h:02}:{min:02} bis {:02}:{:02} Uhr
+{date_part} at {start}–{end}	{date_part} von {start} bis {end} Uhr
 Subscriptions	Abonnements
 Check name and note. Never enter card numbers.	Prüfe Name und Notiz. Gib niemals Kartennummern ein.
 Enter a currency like VND, USD, EUR.	Gib eine Währung wie VND, USD oder EUR ein.
@@ -1023,8 +1023,8 @@ Windows, build {}	Windows, Build {}
 {hours}h {rem_mins}m	{hours} Std. {rem_mins} Min.
 {hours}h	{hours} Std.
 {rem_mins} min	{rem_mins} Min.
-{hh:02}:{mm:02} today	heute um {hh:02}:{mm:02} Uhr
-{hh:02}:{mm:02} yesterday	gestern um {hh:02}:{mm:02} Uhr
+{time} today	heute um {time} Uhr
+{time} yesterday	gestern um {time} Uhr
 Pilune counts unread mail and fetches the sender, subject and date of up to 8 unread messages per account without marking them read.	Pilune zählt ungelesene E-Mails und ruft für bis zu 8 ungelesene Nachrichten pro Konto Absender, Betreff und Datum ab, ohne sie als gelesen zu markieren.
 Enter only the email, IMAP host, optional port, security (STARTTLS or None) and sign-in name (user=name)	Gib nur E-Mail-Adresse, IMAP-Server, optionalen Port, Sicherheit (STARTTLS oder None) und Anmeldenamen (user=name) ein
 Enter an email address	E-Mail-Adresse eingeben
@@ -1434,8 +1434,7 @@ Invalid JWT	Ungültiges JWT
 {line_count} lines	Zeilen: {line_count}
 Line {line}, column {col}	Zeile {line}, Spalte {col}
 \n… ({} more lines)	\n… (weitere Zeilen: {})
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}
+{y:04}-{m:02}-{d:02} {time}	{y:04}-{m:02}-{d:02} {time}
 Local ({})	Lokal ({})
 Expired · {dt}	Abgelaufen am {dt}
 Expires {dt}	Läuft am {dt} ab
@@ -1748,7 +1747,7 @@ Display {}	Bildschirm {}
 No memory freed at {when}	Kein Arbeitsspeicher freigegeben um {when}
 Freed {freed} at {when}	{freed} freigegeben um {when}
 Freed {freed} at {when}, {left} after 60 s	{freed} freigegeben um {when}, {left} nach 60 s
-Claude tokens since {hh}:{mm:02}	Claude-Token seit {hh}:{mm:02}
+Claude tokens since {time}	Claude-Token seit {time}
 {}B	{} Mrd.
 {}M	{} Mio.
 {}K	{} Tsd.
@@ -3019,7 +3018,7 @@ Toggle startup with Windows	Start mit Windows umschalten
 Disable startup	Autostart deaktivieren
 Enable startup	Autostart aktivieren
 Remove from startup	Aus Autostart entfernen
-{wd}, {month} {day} {h:02}:{m:02}	{wd}, {day}. {month} {h:02}:{m:02}
+{wd}, {month} {day} {time}	{wd}, {day}. {month} {time}
 Peak {}	Spitze {}
 Asleep at {tip_time}	Energiesparmodus um {tip_time}
 Shutdown at {tip_time}	Heruntergefahren um {tip_time}

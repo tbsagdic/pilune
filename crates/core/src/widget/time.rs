@@ -1075,7 +1075,7 @@ fn world_clocks(app: &App) -> Face {
         })
         .collect();
 
-    let time_text = |t: Option<(u8, u8)>| t.map_or("—".into(), |(h, m)| format!("{h:02}:{m:02}"));
+    let time_text = |t: Option<(u8, u8)>| t.map_or("—".into(), |(h, m)| app.config.clock.hm(h, m));
     let chip = vec![Bit::Text(entries[0].0.into(), Tone::Plain), Bit::Number(time_text(entries[0].1))];
     let sel = entries[picked].1;
 

@@ -1604,11 +1604,7 @@ impl App {
     pub fn bar_time(&self) -> String {
         let c = self.clock;
         let cfg = &self.config.clock;
-        let hour = if cfg.twelve_hour { (c.hour + 11) % 12 + 1 } else { c.hour };
-        let mut time = format!("{hour:02}:{:02}", c.minute);
-        if cfg.seconds { time.push_str(&format!(":{:02}", self.unix().rem_euclid(60))); }
-        if cfg.twelve_hour { time.push_str(if c.hour < 12 { crate::t!(" SA", " AM") } else { crate::t!(" CH", " PM") }); }
-        time
+        cfg.time(c.hour, c.minute, cfg.seconds.then(|| self.unix().rem_euclid(60) as u8))
     }
 
     /// Today in the calendar shown instead of the Gregorian one, or beside it when `both`.

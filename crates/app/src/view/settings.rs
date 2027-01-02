@@ -1295,7 +1295,7 @@ fn model(cx: &Cx, s: &Settings) -> N {
         let n = if shared { n.sort(settings::code(settings::PILL_ID), Some(|id, step| act(Do::Sort { id, step, bar: false }))) } else { n };
         row([n]).size(w, 54.0).center()
     };
-    let time = format!("{:02}:{:02}", cx.app.clock.hour, cx.app.clock.minute);
+    let time = cx.app.config.clock.hm(cx.app.clock.hour, cx.app.clock.minute);
     let corner_slot = if status_in_corner {
         let on = s.picked == Some(settings::STATUS_ID);
         let carried = cx.app.sorting.as_ref().is_some_and(|x| x.id == settings::STATUS_ID);
@@ -2308,7 +2308,7 @@ fn auto_dark_rows(cx: &Cx) -> Vec<N> {
         };
         setting(title, "", row([
             step("−", t!("Sớm hơn", "Earlier"), (now + 23) % 24),
-            row([text(format!("{now:02}:00"), 13.5, 600)]).w(Len::Px(56.0)).center(),
+            row([text(cx.app.config.clock.hm(now, 0), 13.5, 600)]).w(Len::Px(if cx.app.config.clock.twelve_hour { 80. } else { 56. })).center(),
             step("+", t!("Muộn hơn", "Later"), (now + 1) % 24),
         ]).gap(4.0))
     };
@@ -5718,7 +5718,7 @@ fn world_rows(cx: &Cx, s: &Settings) -> Vec<N> {
         .iter()
         .map(|name| {
             let sub = match city_now(cx.app, name) {
-                Some(((h, m), about)) => format!("{h:02}:{m:02} · {about}"),
+                Some(((h, m), about)) => format!("{} · {about}", cx.app.config.clock.hm(h, m)),
                 None => t!("Không rõ múi giờ, bỏ đi rồi chọn lại", "Unknown zone. Remove and reselect").into(),
             };
             (name.clone(), sub, act(Do::Remove("world_clock".into(), "places".into(), name.clone())))
@@ -5735,7 +5735,7 @@ fn world_rows(cx: &Cx, s: &Settings) -> Vec<N> {
     }
     pick.extend(hits.into_iter().map(|city| {
         let ((h, m), about) = city_now(cx.app, city.name).unwrap_or_default();
-        let time = col([text(format!("{h:02}:{m:02}"), 14.0, 600), ellipsis(about, 13.0, 500).color(MUTED)]).align(Align::End);
+        let time = col([text(cx.app.config.clock.hm(h, m), 14.0, 600), ellipsis(about, 13.0, 500).color(MUTED)]).align(Align::End);
         line(vec![words(zones::display_name(city.name), city.place), time])
             .h(Len::Px(52.0))
             .radius(10.0)
@@ -6121,7 +6121,7 @@ fn update_row(app: &pilune_core::app::App) -> N {
         None => t!("Chưa kiểm tra", "Not checked yet").into(),
     };
     let status = if let Some(at) = app.update_retry.filter(|&at| at > now) {
-        let time = pilune_core::fmt::reset(&app.clock, at.saturating_add(59));
+        let time = pilune_core::fmt::reset_time(&app.clock, &app.config.clock, at.saturating_add(59));
         tf!("GitHub giới hạn yêu cầu. Thử lại lúc {time}", "GitHub rate limit. Try again at {time}")
     } else {
         app.update.text()

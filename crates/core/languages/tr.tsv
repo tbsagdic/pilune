@@ -541,7 +541,7 @@ Claude Code, Codex, Antigravity or T3 Code queries its provider	Claude Code, Cod
 Claude and GPT	Claude ve GPT
 Claude and GPT · 5h	Claude ve GPT · 5 sa
 Claude and GPT · week	Claude ve GPT · hafta
-Claude tokens since {hh}:{mm:02}	{hh}:{mm:02} itibarıyla Claude jetonları
+Claude tokens since {time}	{time} itibarıyla Claude jetonları
 Claude tokens today	Bugünkü Claude jetonları
 Clean now	Şimdi temizle
 Clean up PC	PC'yi temizle
@@ -3285,7 +3285,7 @@ yields to the active timer	etkin zamanlayıcıya yer verir
 {count} selected	{count} seçildi
 {count} tests failed	{count} test başarısız
 {cycles} cycles	{cycles} döngü
-{date_part} at {h:02}:{min:02}–{:02}:{:02}	{date_part} {h:02}:{min:02}–{:02}:{:02}
+{date_part} at {start}–{end}	{date_part} {start}–{end}
 {date_part} · All day	{date_part} · Tüm gün
 {day_prefix}, {month_name}, year {} · day {}	{day_prefix}, {month_name}, {} yılı · {} günü
 {days}d	{days} gün
@@ -3299,8 +3299,8 @@ yields to the active timer	etkin zamanlayıcıya yer verir
 {fname} · {moved} files moved	{fname} · {moved} dosya taşındı
 {from_text} · base 16 px	{from_text} · taban 16 px
 {held} widgets already in the pill are hidden here.	Kapsülde zaten bulunan {held} bileşen burada gizlendi.
-{hh:02}:{mm:02} today	bugün {hh:02}:{mm:02}
-{hh:02}:{mm:02} yesterday	dün {hh:02}:{mm:02}
+{time} today	bugün {time}
+{time} yesterday	dün {time}
 {hidden} hidden windows	{hidden} gizli pencere
 {hours}h	{hours} sa
 {hours}h {rem_mins}m	{hours} sa {rem_mins} dk
@@ -3361,13 +3361,12 @@ yields to the active timer	etkin zamanlayıcıya yer verir
 {sm}/{sd}/{sy} · lunar {1}/{0}	{sd}/{sm}/{sy} · ay takvimi {0}/{1}
 {today} local commits today	bugün {today} yerel commit
 {waiting} pending	{waiting} bekliyor
-{wd}, {month} {day} {h:02}:{m:02}	{wd}, {day} {month} {h:02}:{m:02}
+{wd}, {month} {day} {time}	{wd}, {day} {month} {time}
 {weekday}, {month} {d}, {y} · {count}	{weekday}, {d} {month} {y} · {count}
 {who} reported at {at}	{who}, {at} saatinde bildirdi
 {w}, {m}/{d} · in {n}d	{w}, {d}/{m} · {n} gün sonra
 {w}, {m}/{d} · tomorrow	{w}, {d}/{m} · yarın
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}	{d:02}.{m:02}.{y:04} {hh:02}:{mm:02}:{ss:02}
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}	{d:02}.{m:02}.{y:04} {hh:02}:{mm:02}:{ss:02}.{sub:03}
+{y:04}-{m:02}-{d:02} {time}	{d:02}.{m:02}.{y:04} {time}
 {} (copy)	{} (kopya)
 {} (lookup…)	{} (sorgulanıyor…)
 {} (theme)	{} (tema)

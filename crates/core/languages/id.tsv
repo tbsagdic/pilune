@@ -830,7 +830,7 @@ Update failed: {why}	Pembaruan gagal: {why}
 Pilune {version} is ready. Click to update	Pilune {version} siap. Klik untuk memperbarui
 Release to put it on the bar	Lepaskan untuk menaruhnya di bilah
 {date_part} · All day	{date_part} · Sepanjang hari
-{date_part} at {h:02}:{min:02}–{:02}:{:02}	{date_part} pukul {h:02}:{min:02}–{:02}:{:02}
+{date_part} at {start}–{end}	{date_part} pukul {start}–{end}
 Subscriptions	Langganan
 Check name and note. Never enter card numbers.	Periksa nama dan catatan. Jangan pernah memasukkan nomor kartu.
 Enter a currency like VND, USD, EUR.	Masukkan mata uang seperti IDR, USD, EUR.
@@ -1023,8 +1023,8 @@ Windows, build {}	Windows, build {}
 {hours}h {rem_mins}m	{hours} j {rem_mins} m
 {hours}h	{hours} jam
 {rem_mins} min	{rem_mins} mnt
-{hh:02}:{mm:02} today	{hh:02}:{mm:02} hari ini
-{hh:02}:{mm:02} yesterday	{hh:02}:{mm:02} kemarin
+{time} today	{time} hari ini
+{time} yesterday	{time} kemarin
 Pilune counts unread mail and fetches the sender, subject and date of up to 8 unread messages per account without marking them read.	Pilune menghitung email belum dibaca dan mengambil pengirim, subjek, serta tanggal hingga 8 pesan belum dibaca per akun tanpa menandainya sudah dibaca.
 Enter only the email, IMAP host, optional port, security (STARTTLS or None) and sign-in name (user=name)	Masukkan hanya email, host IMAP, port opsional, keamanan (STARTTLS atau None), dan nama masuk (user=name)
 Enter an email address	Masukkan alamat email
@@ -1434,8 +1434,7 @@ Invalid JWT	JWT tidak valid
 {line_count} lines	{line_count} baris
 Line {line}, column {col}	Baris {line}, kolom {col}
 \n… ({} more lines)	\n… ({} baris lagi)
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}
+{y:04}-{m:02}-{d:02} {time}	{y:04}-{m:02}-{d:02} {time}
 Local ({})	Lokal ({})
 Expired · {dt}	Kedaluwarsa · {dt}
 Expires {dt}	Berakhir {dt}
@@ -1748,7 +1747,7 @@ Display {}	Layar {}
 No memory freed at {when}	Tidak ada memori yang dikosongkan pada {when}
 Freed {freed} at {when}	{freed} dikosongkan pada {when}
 Freed {freed} at {when}, {left} after 60 s	{freed} dikosongkan pada {when}, {left} setelah 60 dtk
-Claude tokens since {hh}:{mm:02}	Token Claude sejak {hh}:{mm:02}
+Claude tokens since {time}	Token Claude sejak {time}
 {}B	{} M
 {}M	{} jt
 {}K	{} rb
@@ -3019,7 +3018,7 @@ Toggle startup with Windows	Alihkan mulai bersama Windows
 Disable startup	Matikan startup
 Enable startup	Aktifkan startup
 Remove from startup	Hapus dari startup
-{wd}, {month} {day} {h:02}:{m:02}	{wd}, {day}/{month} {h:02}:{m:02}
+{wd}, {month} {day} {time}	{wd}, {day}/{month} {time}
 Peak {}	Puncak {}
 Asleep at {tip_time}	Tidur pukul {tip_time}
 Shutdown at {tip_time}	Mati pukul {tip_time}

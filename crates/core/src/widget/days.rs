@@ -210,7 +210,7 @@ fn calendar(app: &App) -> Face {
         } else {
             vec![
                 Bit::Text(ev.title, Tone::Plain),
-                Bit::Text(format!("{:02}:{:02}", ev.start_hm.0, ev.start_hm.1), Tone::Muted),
+                Bit::Text(app.config.clock.hm(ev.start_hm.0, ev.start_hm.1), Tone::Muted),
             ]
         }
     } else if show_lunar {
@@ -288,9 +288,9 @@ fn calendar(app: &App) -> Face {
         let time_val = if ev.all_day {
             crate::t!("Cả ngày", "All day").to_string()
         } else if ev.end_unix > ev.start_unix {
-            format!("{:02}:{:02}–{:02}:{:02}", ev.start_hm.0, ev.start_hm.1, ev.end_hm.0, ev.end_hm.1)
+            format!("{}–{}", app.config.clock.hm(ev.start_hm.0, ev.start_hm.1), app.config.clock.hm(ev.end_hm.0, ev.end_hm.1))
         } else {
-            format!("{:02}:{:02}", ev.start_hm.0, ev.start_hm.1)
+            app.config.clock.hm(ev.start_hm.0, ev.start_hm.1)
         };
         let mut line = Line::new(&ev.title, time_val);
         let show_source = multi_source && !ev.source.is_empty();

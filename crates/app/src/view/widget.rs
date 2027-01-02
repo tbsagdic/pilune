@@ -226,7 +226,7 @@ pub(super) fn card(cx: &Cx, id: WidgetId) -> Vec<Node<Action>> {
         }
         Some(PluginState::Ok(at)) => {
             out.push(gap(12.0));
-            out.push(note(tf!("Đọc lúc {}", "As of {}", fmt::reset(&cx.app.clock, *at))));
+            out.push(note(tf!("Đọc lúc {}", "As of {}", fmt::reset_time(&cx.app.clock, &cx.app.config.clock, *at))));
         }
         _ => {}
     }

@@ -830,7 +830,7 @@ Update failed: {why}	更新できませんでした：{why}
 Pilune {version} is ready. Click to update	Pilune {version} の準備ができました。クリックして更新
 Release to put it on the bar	離すとバーに追加します
 {date_part} · All day	{date_part} · 終日
-{date_part} at {h:02}:{min:02}–{:02}:{:02}	{date_part} {h:02}:{min:02}～{:02}:{:02}
+{date_part} at {start}–{end}	{date_part} {start}～{end}
 Subscriptions	サブスクリプション
 Check name and note. Never enter card numbers.	名前とメモを確認してください。カード番号は絶対に入力しないでください。
 Enter a currency like VND, USD, EUR.	VND、USD、EUR などの通貨コードを入力してください。
@@ -1023,8 +1023,8 @@ Windows, build {}	Windows、ビルド {}
 {hours}h {rem_mins}m	{hours} 時間 {rem_mins} 分
 {hours}h	{hours} 時間
 {rem_mins} min	{rem_mins} 分
-{hh:02}:{mm:02} today	今日 {hh:02}:{mm:02}
-{hh:02}:{mm:02} yesterday	昨日 {hh:02}:{mm:02}
+{time} today	今日 {time}
+{time} yesterday	昨日 {time}
 Pilune counts unread mail and fetches the sender, subject and date of up to 8 unread messages per account without marking them read.	Pilune は未読数を確認し、アカウントごとに最大 8 件の未読メールの差出人、件名、日付を取得します。メールは未読のままです。
 Enter only the email, IMAP host, optional port, security (STARTTLS or None) and sign-in name (user=name)	メール アドレス、IMAP ホスト、ポート（任意）、セキュリティ（STARTTLS または None）、サインイン名（user=name）のみ入力してください
 Enter an email address	メール アドレスを入力してください
@@ -1434,8 +1434,7 @@ Invalid JWT	JWT が無効です
 {line_count} lines	{line_count} 行
 Line {line}, column {col}	{line} 行 {col} 列目
 \n… ({} more lines)	\n…（ほか {} 行）
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}
+{y:04}-{m:02}-{d:02} {time}	{y:04}-{m:02}-{d:02} {time}
 Local ({})	現地時刻（{}）
 Expired · {dt}	期限切れ · {dt}
 Expires {dt}	有効期限 {dt}
@@ -1748,7 +1747,7 @@ Display {}	ディスプレイ {}
 No memory freed at {when}	{when} に解放できたメモリはありません
 Freed {freed} at {when}	{when} に {freed} を解放しました
 Freed {freed} at {when}, {left} after 60 s	{when} に {freed} を解放、60 秒後の空き {left}
-Claude tokens since {hh}:{mm:02}	{hh}:{mm:02} 以降の Claude トークン数
+Claude tokens since {time}	{time} 以降の Claude トークン数
 {}B	{}B
 {}M	{}M
 {}K	{}K
@@ -3019,7 +3018,7 @@ Toggle startup with Windows	Windows 起動時の自動実行を切り替え
 Disable startup	自動起動を無効化
 Enable startup	自動起動を有効化
 Remove from startup	スタートアップから削除
-{wd}, {month} {day} {h:02}:{m:02}	{month}{day}日（{wd}）{h:02}:{m:02}
+{wd}, {month} {day} {time}	{month}{day}日（{wd}）{time}
 Peak {}	ピーク {}
 Asleep at {tip_time}	{tip_time} にスリープ
 Shutdown at {tip_time}	{tip_time} にシャットダウン

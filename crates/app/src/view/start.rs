@@ -626,7 +626,7 @@ fn result(cx: &Cx, i: usize, f: &Found, w: f32) -> Node<Action> {
     let plain = |name: &'static str| icon(name, 25.0);
     let line = |image, name: &str, sub: &str| Line { image, name: name.into(), sub: sub.into() };
     let l = match f {
-        Found::Event(w) => line(icon("k-calendar", 25.0), &w.title, &pilune_core::when::summary(w, &cx.app.clock)),
+        Found::Event(w) => line(icon("k-calendar", 25.0), &w.title, &pilune_core::when::summary(w, &cx.app.clock, &cx.app.config.clock)),
         Found::Todo(text) => line(plain("f-checkmark-circle"), text, t!("Việc cần làm", "To-do")),
         Found::App(id) => {
             let kind = if id.starts_with("steam:") { t!("Trò chơi Steam", "Steam game") } else { t!("Ứng dụng", "Apps") };
@@ -663,7 +663,7 @@ fn result(cx: &Cx, i: usize, f: &Found, w: f32) -> Node<Action> {
         Found::Calc { value, input } => line(plain("f-calculator"), value, input),
         Found::Power(plan) | Found::CancelPower(plan) => {
             let title = power_title(f, plan.label());
-            line(plain("f-power"), &title, &plan.time(&cx.app.clock, cx.app.unix()))
+            line(plain("f-power"), &title, &plan.time(&cx.app.clock, cx.app.unix(), &cx.app.config.clock))
         }
         Found::Control { title, current, .. } => line(plain("f-settings"), title, current),
         Found::Timer(n) => line(plain("f-timer"), &tf!("Hẹn giờ {n} phút", "{n} min timer"), t!("Bắt đầu ngay", "Start now")),
@@ -898,7 +898,7 @@ fn detail_pane(cx: &Cx, picked: usize, f: &Found) -> Node<Action> {
             (detail_icon_box(icon("f-calculator", 30.0)), value.clone(), t!("Phép tính", "Calculator"))
         }
         Found::Power(plan) | Found::CancelPower(plan) => {
-            infos.push(plan.time(&cx.app.clock, cx.app.unix()));
+            infos.push(plan.time(&cx.app.clock, cx.app.unix(), &cx.app.config.clock));
             let label = if matches!(f, Found::CancelPower(_)) { t!("Huỷ", "Cancel") } else { t!("Bắt đầu", "Start") };
             actions.push(DetailAction { icon: "f-timer", label, key: Some(None), action: run_now });
             (detail_icon_box(icon("f-power", 30.0)), power_title(f, plan.label()), t!("Hẹn giờ", "Timer"))
@@ -924,7 +924,7 @@ fn detail_pane(cx: &Cx, picked: usize, f: &Found) -> Node<Action> {
             (detail_icon_box(icon("f-globe", 30.0)), format!("localhost:{n}"), t!("Cổng nội bộ", "Local port"))
         }
         Found::Event(w) => {
-            infos.push(pilune_core::when::summary(w, &cx.app.clock));
+            infos.push(pilune_core::when::summary(w, &cx.app.clock, &cx.app.config.clock));
             actions.push(DetailAction { icon: "f-add", label: t!("Thêm", "Add"), key: Some(None), action: run_now });
             (detail_icon_box(icon("k-calendar", 32.0)), w.title.clone(), t!("Sự kiện lịch", "Calendar event"))
         }

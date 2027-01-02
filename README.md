@@ -70,7 +70,7 @@ Every animation below is Pilune drawing its own interface. Almost everything can
 - Scroll over a playing app to change its volume, with Ctrl for brightness and Shift for 1 % steps.
 - Wi-Fi, sound, battery and the clock can each open their own page. Turn it on in Settings.
 - Double-click or middle-click empty space to show the desktop, open Task manager, mute, take a screenshot, open Start or hide the bar.
-- Clock with 12 or 24 hours, seconds, weekday, lunar date, several date formats, on one line or two.
+- Clock with 12 or 24 hours, seconds, weekday, lunar date, several date formats, on one line or two. The 12 or 24 hour choice also applies to widgets, reminders and Settings.
 - Your own command buttons, with the open project folder as a variable.
 - Experimental workspaces with optional tiling and your own shortcuts, and a preview before taking over GlazeWM settings. The bar can also list the workspaces of a running GlazeWM. Off by default.
 - Experimental Stage groups apps into workspaces and shows waiting windows as live cards on either screen edge.

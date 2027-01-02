@@ -830,7 +830,7 @@ Update failed: {why}	Aggiornamento non riuscito: {why}
 Pilune {version} is ready. Click to update	Pilune {version} è pronto. Fai clic per aggiornare
 Release to put it on the bar	Rilascia per metterlo sulla barra
 {date_part} · All day	{date_part} · Tutto il giorno
-{date_part} at {h:02}:{min:02}–{:02}:{:02}	{date_part}, {h:02}:{min:02}–{:02}:{:02}
+{date_part} at {start}–{end}	{date_part}, {start}–{end}
 Subscriptions	Abbonamenti
 Check name and note. Never enter card numbers.	Controlla nome e nota. Non inserire mai numeri di carta.
 Enter a currency like VND, USD, EUR.	Inserisci una valuta come EUR, USD, VND.
@@ -1023,8 +1023,8 @@ Windows, build {}	Windows, build {}
 {hours}h {rem_mins}m	{hours} h {rem_mins} min
 {hours}h	{hours} h
 {rem_mins} min	{rem_mins} min
-{hh:02}:{mm:02} today	{hh:02}:{mm:02} oggi
-{hh:02}:{mm:02} yesterday	{hh:02}:{mm:02} ieri
+{time} today	{time} oggi
+{time} yesterday	{time} ieri
 Pilune counts unread mail and fetches the sender, subject and date of up to 8 unread messages per account without marking them read.	Pilune conta la posta non letta e scarica mittente, oggetto e data di un massimo di 8 messaggi non letti per account senza segnarli come letti.
 Enter only the email, IMAP host, optional port, security (STARTTLS or None) and sign-in name (user=name)	Inserisci solo email, host IMAP, porta facoltativa, sicurezza (STARTTLS o None) e nome di accesso (user=name)
 Enter an email address	Inserisci un indirizzo email
@@ -1434,8 +1434,7 @@ Invalid JWT	JWT non valido
 {line_count} lines	{line_count} righe
 Line {line}, column {col}	Riga {line}, colonna {col}
 \n… ({} more lines)	\n… (altre {} righe)
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}
+{y:04}-{m:02}-{d:02} {time}	{y:04}-{m:02}-{d:02} {time}
 Local ({})	Locale ({})
 Expired · {dt}	Scaduto · {dt}
 Expires {dt}	Scade {dt}
@@ -1748,7 +1747,7 @@ Display {}	Schermo {}
 No memory freed at {when}	Nessuna memoria liberata alle {when}
 Freed {freed} at {when}	Liberati {freed} alle {when}
 Freed {freed} at {when}, {left} after 60 s	Liberati {freed} alle {when}, {left} dopo 60 s
-Claude tokens since {hh}:{mm:02}	Token Claude dalle {hh}:{mm:02}
+Claude tokens since {time}	Token Claude dalle {time}
 {}B	{} mld
 {}M	{} mln
 {}K	{}K
@@ -3019,7 +3018,7 @@ Toggle startup with Windows	Attiva o disattiva l'avvio con Windows
 Disable startup	Disattiva avvio
 Enable startup	Attiva avvio
 Remove from startup	Rimuovi dall'avvio
-{wd}, {month} {day} {h:02}:{m:02}	{wd} {day}/{month} {h:02}:{m:02}
+{wd}, {month} {day} {time}	{wd} {day}/{month} {time}
 Peak {}	Picco {}
 Asleep at {tip_time}	In sospensione alle {tip_time}
 Shutdown at {tip_time}	Spento alle {tip_time}

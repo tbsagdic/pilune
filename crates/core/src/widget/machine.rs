@@ -1076,7 +1076,7 @@ fn uptime_face(app: &App) -> Face {
     let mut lines = Vec::new();
     if app.clock.year > 0 {
         let boot = app.unix().saturating_sub(info.uptime_secs as Unix);
-        lines.push(Line::new(crate::t!("Bật lúc", "Started at"), fmt_started_at(&app.clock, boot)));
+        lines.push(Line::new(crate::t!("Bật lúc", "Started at"), fmt_started_at(&app.clock, boot, &app.config.clock)));
     }
     if !info.windows_name.is_empty() || !info.windows_build.is_empty() {
         let win = match (info.windows_name.is_empty(), info.windows_build.is_empty()) {
@@ -1319,7 +1319,7 @@ fn fmt_uptime(secs: u64) -> String {
     }
 }
 
-fn fmt_started_at(now: &Clock, boot: Unix) -> String {
+fn fmt_started_at(now: &Clock, boot: Unix, cfg: &crate::config::ClockConfig) -> String {
     const MINUTE: i64 = 60;
     const HOUR: i64 = 3_600;
     const DAY: i64 = 86_400;
@@ -1328,17 +1328,16 @@ fn fmt_started_at(now: &Clock, boot: Unix) -> String {
     let rel = boot.saturating_sub(midnight);
     let day_diff = rel.div_euclid(DAY);
     let sec = rel.rem_euclid(DAY);
-    let hh = sec / HOUR;
-    let mm = (sec % HOUR) / MINUTE;
+    let time = cfg.hm((sec / HOUR) as u8, (sec % HOUR / MINUTE) as u8);
     if day_diff == 0 {
-        crate::tf!("{hh:02}:{mm:02} hôm nay", "{hh:02}:{mm:02} today")
+        crate::tf!("{time} hôm nay", "{time} today")
     } else if day_diff == -1 {
-        crate::tf!("{hh:02}:{mm:02} hôm qua", "{hh:02}:{mm:02} yesterday")
+        crate::tf!("{time} hôm qua", "{time} yesterday")
     } else {
         let day = day_number(now.year, now.month, now.day) + day_diff;
         let (_, m, d) = date_of(day);
         let weekday = fmt::weekday(weekday_of(day));
-        crate::t!(format!("{hh:02}:{mm:02} {weekday}, {d}/{m}"), format!("{hh:02}:{mm:02} {}", fmt::with_weekday(weekday, &fmt::month_day(m, d))))
+        crate::t!(format!("{time} {weekday}, {d}/{m}"), format!("{time} {}", fmt::with_weekday(weekday, &fmt::month_day(m, d))))
     }
 }
 

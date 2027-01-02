@@ -830,7 +830,7 @@ Update failed: {why}	更新失敗：{why}
 Pilune {version} is ready. Click to update	Pilune {version} 已就緒。按一下即可更新
 Release to put it on the bar	放開即可加入工具列
 {date_part} · All day	{date_part} · 全天
-{date_part} at {h:02}:{min:02}–{:02}:{:02}	{date_part} {h:02}:{min:02}–{:02}:{:02}
+{date_part} at {start}–{end}	{date_part} {start}–{end}
 Subscriptions	訂閱
 Check name and note. Never enter card numbers.	請檢查名稱和備註。切勿輸入信用卡號。
 Enter a currency like VND, USD, EUR.	請輸入貨幣代碼，例如 VND、USD、EUR。
@@ -1023,8 +1023,8 @@ Windows, build {}	Windows，組建 {}
 {hours}h {rem_mins}m	{hours} 小時 {rem_mins} 分
 {hours}h	{hours} 小時
 {rem_mins} min	{rem_mins} 分鐘
-{hh:02}:{mm:02} today	今天 {hh:02}:{mm:02}
-{hh:02}:{mm:02} yesterday	昨天 {hh:02}:{mm:02}
+{time} today	今天 {time}
+{time} yesterday	昨天 {time}
 Pilune counts unread mail and fetches the sender, subject and date of up to 8 unread messages per account without marking them read.	Pilune 會統計未讀郵件數，並從每個帳戶取得最多 8 封未讀郵件的寄件者、主旨和日期，不會將郵件標示為已讀。
 Enter only the email, IMAP host, optional port, security (STARTTLS or None) and sign-in name (user=name)	只需輸入電子郵件地址、IMAP 主機、連接埠（選填）、安全性（STARTTLS 或 None）和登入名稱（user=name）
 Enter an email address	請輸入電子郵件地址
@@ -1434,8 +1434,7 @@ Invalid JWT	JWT 無效
 {line_count} lines	{line_count} 行
 Line {line}, column {col}	第 {line} 行第 {col} 欄
 \n… ({} more lines)	\n…（還有 {} 行）
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}
+{y:04}-{m:02}-{d:02} {time}	{y:04}-{m:02}-{d:02} {time}
 Local ({})	當地時間（{}）
 Expired · {dt}	已過期 · {dt}
 Expires {dt}	到期時間：{dt}
@@ -1748,7 +1747,7 @@ Display {}	顯示器 {}
 No memory freed at {when}	{when} 未釋放任何記憶體
 Freed {freed} at {when}	{when} 已釋放 {freed}
 Freed {freed} at {when}, {left} after 60 s	{when} 已釋放 {freed}，60 秒後剩餘 {left}
-Claude tokens since {hh}:{mm:02}	自 {hh}:{mm:02} 起的 Claude 詞元用量
+Claude tokens since {time}	自 {time} 起的 Claude 詞元用量
 {}B	{}B
 {}M	{}M
 {}K	{}K
@@ -3019,7 +3018,7 @@ Toggle startup with Windows	切換是否隨 Windows 啟動
 Disable startup	停用自動啟動
 Enable startup	啟用自動啟動
 Remove from startup	從啟動清單移除
-{wd}, {month} {day} {h:02}:{m:02}	{month}{day}日（{wd}）{h:02}:{m:02}
+{wd}, {month} {day} {time}	{month}{day}日（{wd}）{time}
 Peak {}	峰值 {}
 Asleep at {tip_time}	{tip_time} 進入睡眠
 Shutdown at {tip_time}	{tip_time} 關機

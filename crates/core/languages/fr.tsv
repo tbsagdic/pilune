@@ -830,7 +830,7 @@ Update failed: {why}	Échec de la mise à jour : {why}
 Pilune {version} is ready. Click to update	Pilune {version} est prêt. Cliquez pour mettre à jour
 Release to put it on the bar	Relâchez pour placer sur la barre
 {date_part} · All day	{date_part} · Toute la journée
-{date_part} at {h:02}:{min:02}–{:02}:{:02}	{date_part} de {h:02}:{min:02} à {:02}:{:02}
+{date_part} at {start}–{end}	{date_part} de {start} à {end}
 Subscriptions	Abonnements
 Check name and note. Never enter card numbers.	Vérifiez le nom et la note. Ne saisissez jamais de numéro de carte.
 Enter a currency like VND, USD, EUR.	Indiquez une devise comme VND, USD ou EUR.
@@ -1023,8 +1023,8 @@ Windows, build {}	Windows, build {}
 {hours}h {rem_mins}m	{hours} h {rem_mins} min
 {hours}h	{hours} h
 {rem_mins} min	{rem_mins} min
-{hh:02}:{mm:02} today	aujourd’hui à {hh:02}:{mm:02}
-{hh:02}:{mm:02} yesterday	hier à {hh:02}:{mm:02}
+{time} today	aujourd’hui à {time}
+{time} yesterday	hier à {time}
 Pilune counts unread mail and fetches the sender, subject and date of up to 8 unread messages per account without marking them read.	Pilune compte les messages non lus et récupère l’expéditeur, l’objet et la date de 8 messages non lus au maximum par compte, sans les marquer comme lus.
 Enter only the email, IMAP host, optional port, security (STARTTLS or None) and sign-in name (user=name)	Saisissez uniquement l’adresse e-mail, le serveur IMAP, le port facultatif, la sécurité (STARTTLS ou None) et l’identifiant (user=name)
 Enter an email address	Saisissez une adresse e-mail
@@ -1434,8 +1434,7 @@ Invalid JWT	JWT incorrect
 {line_count} lines	Lignes : {line_count}
 Line {line}, column {col}	Ligne {line}, colonne {col}
 \n… ({} more lines)	\n… (lignes supplémentaires : {})
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}
+{y:04}-{m:02}-{d:02} {time}	{y:04}-{m:02}-{d:02} {time}
 Local ({})	Heure locale ({})
 Expired · {dt}	Expiré le {dt}
 Expires {dt}	Expire le {dt}
@@ -1748,7 +1747,7 @@ Display {}	Écran {}
 No memory freed at {when}	Aucune mémoire libérée à {when}
 Freed {freed} at {when}	Mémoire libérée à {when} : {freed}
 Freed {freed} at {when}, {left} after 60 s	Mémoire libérée à {when} : {freed}, puis {left} après 60 s
-Claude tokens since {hh}:{mm:02}	Jetons Claude depuis {hh}:{mm:02}
+Claude tokens since {time}	Jetons Claude depuis {time}
 {}B	{} Md
 {}M	{} M
 {}K	{} k
@@ -3019,7 +3018,7 @@ Toggle startup with Windows	Activer ou désactiver le lancement avec Windows
 Disable startup	Désactiver au démarrage
 Enable startup	Activer au démarrage
 Remove from startup	Retirer du démarrage
-{wd}, {month} {day} {h:02}:{m:02}	{wd} {day} {month} à {h:02}:{m:02}
+{wd}, {month} {day} {time}	{wd} {day} {month} à {time}
 Peak {}	Pic : {}
 Asleep at {tip_time}	En veille à {tip_time}
 Shutdown at {tip_time}	Arrêt à {tip_time}

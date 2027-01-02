@@ -830,7 +830,7 @@ Update failed: {why}	업데이트 실패: {why}
 Pilune {version} is ready. Click to update	Pilune {version} 준비 완료. 클릭하여 업데이트
 Release to put it on the bar	놓으면 바에 추가돼요
 {date_part} · All day	{date_part} · 하루 종일
-{date_part} at {h:02}:{min:02}–{:02}:{:02}	{date_part} {h:02}:{min:02}~{:02}:{:02}
+{date_part} at {start}–{end}	{date_part} {start}~{end}
 Subscriptions	구독
 Check name and note. Never enter card numbers.	이름과 메모를 확인하세요. 카드 번호는 절대 입력하지 마세요.
 Enter a currency like VND, USD, EUR.	VND, USD, EUR 등의 통화 코드를 입력하세요.
@@ -1023,8 +1023,8 @@ Windows, build {}	Windows, 빌드 {}
 {hours}h {rem_mins}m	{hours}시간 {rem_mins}분
 {hours}h	{hours}시간
 {rem_mins} min	{rem_mins}분
-{hh:02}:{mm:02} today	오늘 {hh:02}:{mm:02}
-{hh:02}:{mm:02} yesterday	어제 {hh:02}:{mm:02}
+{time} today	오늘 {time}
+{time} yesterday	어제 {time}
 Pilune counts unread mail and fetches the sender, subject and date of up to 8 unread messages per account without marking them read.	Pilune은 읽지 않은 메일 수를 확인하고 계정당 최대 8개의 읽지 않은 메일에서 보낸 사람, 제목, 날짜를 가져와요. 읽음으로 표시하지 않아요.
 Enter only the email, IMAP host, optional port, security (STARTTLS or None) and sign-in name (user=name)	메일 주소, IMAP 호스트, 포트(선택 사항), 보안(STARTTLS 또는 None), 로그인 이름(user=name)만 입력하세요
 Enter an email address	메일 주소를 입력하세요
@@ -1434,8 +1434,7 @@ Invalid JWT	JWT가 올바르지 않아요
 {line_count} lines	{line_count}줄
 Line {line}, column {col}	{line}행 {col}열
 \n… ({} more lines)	\n…({}줄 더 있음)
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}
-{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}	{y:04}-{m:02}-{d:02} {hh:02}:{mm:02}:{ss:02}.{sub:03}
+{y:04}-{m:02}-{d:02} {time}	{y:04}-{m:02}-{d:02} {time}
 Local ({})	현지 시간({})
 Expired · {dt}	만료됨 · {dt}
 Expires {dt}	만료일 {dt}
@@ -1748,7 +1747,7 @@ Display {}	디스플레이 {}
 No memory freed at {when}	{when}에 확보한 메모리 없음
 Freed {freed} at {when}	{when}에 {freed} 확보
 Freed {freed} at {when}, {left} after 60 s	{when}에 {freed} 확보, 60초 후 {left} 남음
-Claude tokens since {hh}:{mm:02}	{hh}:{mm:02} 이후 Claude 토큰
+Claude tokens since {time}	{time} 이후 Claude 토큰
 {}B	{}B
 {}M	{}M
 {}K	{}K
@@ -3019,7 +3018,7 @@ Toggle startup with Windows	Windows 시작 시 실행 전환
 Disable startup	자동 시작 끄기
 Enable startup	자동 시작 켜기
 Remove from startup	시작프로그램에서 제거
-{wd}, {month} {day} {h:02}:{m:02}	{month} {day}일 {wd} {h:02}:{m:02}
+{wd}, {month} {day} {time}	{month} {day}일 {wd} {time}
 Peak {}	최고 {}
 Asleep at {tip_time}	{tip_time}에 절전
 Shutdown at {tip_time}	{tip_time}에 종료

@@ -498,7 +498,7 @@ impl PowerPlan {
         }
     }
 
-    pub fn time(self, clock: &Clock, now: Unix) -> String {
+    pub fn time(self, clock: &Clock, now: Unix, cfg: &crate::config::ClockConfig) -> String {
         let offset = when::clock_offset_secs(clock);
         let local = self.at + offset;
         let day = if local.div_euclid(86400) > (now + offset).div_euclid(86400) {
@@ -506,7 +506,7 @@ impl PowerPlan {
         } else {
             t!("Hôm nay", "Today")
         };
-        format!("{day} · {:02}:{:02}:{:02}", local / 3600 % 24, local / 60 % 60, local % 60)
+        format!("{day} · {}", cfg.time((local / 3600 % 24) as u8, (local / 60 % 60) as u8, Some((local % 60) as u8)))
     }
 }
 

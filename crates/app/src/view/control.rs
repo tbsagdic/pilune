@@ -477,7 +477,7 @@ fn awake_state(cx: &Cx) -> (bool, String) {
     match cx.app.control.awake {
         Awake::Off => (false, t!("Đang tắt", "Off").into()),
         Awake::Agents => (true, t!("Tới khi agent xong", "Until agent finishes").into()),
-        Awake::Until(at) => (true, tf!("Tới {}", "Until {}", fmt::reset(&cx.app.clock, at))),
+        Awake::Until(at) => (true, tf!("Tới {}", "Until {}", fmt::reset_time(&cx.app.clock, &cx.app.config.clock, at))),
         Awake::Always => (true, t!("Tới khi tắt", "Until disabled").into()),
     }
 }
@@ -1279,7 +1279,7 @@ fn awake(cx: &Cx) -> Vec<Node<Action>> {
         rows.push(("f-bot", t!("Tới khi agent xong", "Until agent finishes").into(), now == Awake::Agents, Action::Awake(Awake::Agents)));
     }
     let until = match now {
-        Awake::Until(at) => tf!("Tới {}", "Until {}", fmt::reset(&cx.app.clock, at)),
+        Awake::Until(at) => tf!("Tới {}", "Until {}", fmt::reset_time(&cx.app.clock, &cx.app.config.clock, at)),
         _ => t!("1 giờ", "1 hour").into(),
     };
     rows.push(("f-timer", until, matches!(now, Awake::Until(_)), Action::Awake(Awake::Until(hour))));
