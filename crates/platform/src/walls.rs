@@ -527,7 +527,7 @@ fn match_path_id(path: &Path, cache_dir: &Path, known: &HashMap<String, Entry>) 
     (path.parent().is_some_and(|p| paths_eq(p, cache_dir)) && (stem.starts_with("art-") || stem.starts_with("wh-"))).then_some(stem)
 }
 
-fn resolve_mine_dir(folder: &str) -> Option<PathBuf> {
+pub(crate) fn resolve_mine_dir(folder: &str) -> Option<PathBuf> {
     if !folder.trim().is_empty() { return Some(PathBuf::from(folder.trim())); }
     // SAFETY: `SHGetKnownFolderPath` cấp phát chuỗi UTF-16 qua CoTaskMem, giải phóng ngay sau khi sao chép.
     unsafe {

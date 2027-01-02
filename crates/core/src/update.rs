@@ -81,6 +81,11 @@ pub fn newer(version: &str, than: &str) -> bool {
     matches!((numbers(version), numbers(than)), (Some(a), Some(b)) if a > b)
 }
 
+/// An empty or odd version has not.
+pub fn reached(version: &str, other: &str) -> bool {
+    matches!((numbers(version), numbers(other)), (Some(a), Some(b)) if a >= b)
+}
+
 /// Đọc câu trả lời của [`LATEST`]. Chỉ nhận bộ cài nằm trong đúng kho của Pilune và có mã kiểm tra.
 pub fn parse(json: &[u8]) -> Option<Release> {
     let v: serde_json::Value = serde_json::from_slice(json).ok()?;
@@ -99,6 +104,8 @@ mod tests {
 
     #[test]
     fn versions_compare_as_numbers() {
+        assert!(reached("0.2.6", "0.2.6") && reached("0.10.0", "0.2.6"));
+        assert!(!reached("", "0.2.6") && !reached("0.2.5", "0.2.6"));
         assert!(newer("0.10.0", "0.9.9"));
         assert!(newer("v1.0.0", "0.9.9"));
         for not in ["0.1.0", "0.0.9", "0.2.0-beta", "0.2", "0.2.0.1", "", "+1.0.0"] {

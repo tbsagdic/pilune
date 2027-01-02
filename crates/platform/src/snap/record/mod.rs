@@ -120,7 +120,7 @@ impl Drop for Recording {
 
 /// Reserves a new file, which also shows that the folder can be written to.
 fn new_file(folder: &str) -> std::io::Result<PathBuf> {
-    let dir = super::store::save_dir(folder, &windows::Win32::UI::Shell::FOLDERID_Videos, "Videos");
+    let dir = super::store::video_dir(folder);
     std::fs::create_dir_all(&dir)?;
     let stamp = super::local_stamp_now();
     let mut names = std::iter::once(format!("pilune-{stamp}.mp4")).chain((2..100).map(|n| format!("pilune-{stamp}-{n}.mp4")));

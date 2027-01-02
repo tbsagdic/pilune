@@ -420,6 +420,10 @@ pub enum Do {
     ReleaseNotes(bool),
     /// For this section of the config file.
     RecordShortcut(&'static str),
+    /// Choose the folder of this setting in the dialog of Windows.
+    PickFolder(&'static str, &'static str),
+    /// Open the folder where the files of this section go.
+    OpenFolder(&'static str),
     ShortcutKey { vk: u16, down: bool },
     CancelShortcut,
     McpRetry,
@@ -635,6 +639,9 @@ pub enum Account {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Ask {
     PreviewGlaze,
+    PickFolder(&'static str, &'static str),
+    /// The section and its folder, empty for the usual one.
+    OpenFolder(&'static str, String),
     Mcp(u64, McpJob),
     Reset(bool),
     Mail(u64, mail::Job),
@@ -1073,6 +1080,18 @@ impl App {
                 if tab == Tab::Chat {
                     cli_setup_maybe_check(self, self.config.chat.provider, fx);
                 }
+            }
+            Do::PickFolder(section, key) => fx.push(Effect::Settings(Ask::PickFolder(section, key))),
+            Do::OpenFolder(section) => {
+                let c = &self.config;
+                let folder = match section {
+                    "screenshot" => &c.screenshot.folder,
+                    "record" => &c.record.folder,
+                    "downloads" => &c.downloads.folder,
+                    "wallpaper" => &c.wallpaper.folder,
+                    _ => &c.chat.folder,
+                };
+                fx.push(Effect::Settings(Ask::OpenFolder(section, folder.trim().into())));
             }
             Do::RecordShortcut(section) => {
                 if let Some(s) = &mut self.settings && s.tab == Tab::Capture {
@@ -2449,9 +2468,7 @@ impl App {
                     ("start", "web_search") => c.start.web_search.clone(),
                     ("terminal", "shortcut") => c.terminal.shortcut.clone(),
                     ("terminal", "font") => c.terminal.font.clone(),
-                    ("wallpaper", "folder") => c.wallpaper.folder.clone(),
                     ("chat", "shortcut") => c.chat.shortcut.clone(),
-                    ("chat", "folder") => c.chat.folder.clone(),
                     ("chat", "mcp_profile") => c.chat.mcp_profile.clone(),
                     ("mcp", "name") => self.settings.as_ref().map(|s| s.mcp_draft.name.clone()).unwrap_or_default(),
                     ("mcp", "endpoint") => self.settings.as_ref().map(|s| s.mcp_draft.endpoint.clone()).unwrap_or_default(),
@@ -2470,9 +2487,6 @@ impl App {
                     ("chat", "command_code_model") => c.chat.command_code_model.clone(),
                     ("chat", "address") => c.chat.address.clone(),
                     ("screenshot", "shortcut") => c.screenshot.shortcut.clone(),
-                    ("screenshot", "folder") => c.screenshot.folder.clone(),
-                    ("record", "folder") => c.record.folder.clone(),
-                    ("downloads", "folder") => c.downloads.folder.clone(),
                     _ => {
                         let id = section.strip_prefix("plugin.").unwrap_or_default();
                         let field = |p: &crate::widget::Plugin| {
@@ -2631,6 +2645,14 @@ impl App {
             ("quick_commands", "commands") => c.quick_commands.commands.clone(),
             ("world_clock", "places") => c.world_clock.places.clone(),
             _ => vec![],
+        }
+    }
+
+    /// The dialog of Windows returned this folder.
+    pub(crate) fn folder_picked(&mut self, section: &str, key: &str, path: String, fx: &mut Vec<Effect>) {
+        match key {
+            "folder" => self.settings_do(0, Do::Put(section.into(), key.into(), Value::Text(path)), fx),
+            _ => self.typed(Slot::Append(section.into(), key.into()), &path, fx),
         }
     }
 

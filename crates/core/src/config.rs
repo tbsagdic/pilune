@@ -765,7 +765,7 @@ pub enum WorkspaceKeys {
 
 impl Default for DockConfig {
     fn default() -> Self {
-        Self { magnify: Magnify::Large, previews: true, peek: false, middle_click_closes: false, click_minimizes: false, labels: false, split_windows: false, workspaces: false, workspace_source: WorkspaceSource::Auto, workspace_keys: WorkspaceKeys::Off, workspace_primary_only: false, workspace_other_screens: true, workspace_toggle: false, stage: false, stage_right: false, stage_desktop: true, workspace_names: vec![], workspace_keep: vec![], workspace_displays: vec![], browser_profiles: true }
+        Self { magnify: Magnify::Large, previews: true, peek: true, middle_click_closes: false, click_minimizes: false, labels: false, split_windows: false, workspaces: false, workspace_source: WorkspaceSource::Auto, workspace_keys: WorkspaceKeys::Off, workspace_primary_only: false, workspace_other_screens: true, workspace_toggle: false, stage: false, stage_right: false, stage_desktop: true, workspace_names: vec![], workspace_keep: vec![], workspace_displays: vec![], browser_profiles: true }
     }
 }
 
@@ -1778,7 +1778,7 @@ pub enum SnapTool {
 }
 
 /// Chụp màn hình tích hợp trong Pilune.
-#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct SnapConfig {
     pub auto_name: bool,
@@ -1788,10 +1788,41 @@ pub struct SnapConfig {
     pub print_screen: bool,
     pub include_settings: bool,
     pub hide_pilune: bool,
-    /// Phím tắt riêng để chụp, ví dụ `"Ctrl+Shift+S"`. Trống là tắt.
+    /// The key of the Windows tool by default. Empty is off.
     pub shortcut: String,
-    /// Thư mục lưu ảnh chụp. Trống là `Ảnh\Pilune`.
+    /// Empty is Pictures\\Pilune.
     pub folder: String,
+}
+
+impl Default for SnapConfig {
+    fn default() -> Self {
+        Self {
+            auto_name: false,
+            tool: SnapTool::Pilune,
+            print_screen: true,
+            include_settings: false,
+            hide_pilune: false,
+            shortcut: "Win+Shift+S".into(),
+            folder: String::new(),
+        }
+    }
+}
+
+impl SnapConfig {
+    /// Files from before 0.2.6 name the old defaults, which left both keys to Windows. Returns what to write.
+    pub fn take_keys(&mut self, print_screen_free: bool) -> Vec<(&'static str, Value)> {
+        let usual = Self::default();
+        let mut out = vec![];
+        if self.shortcut.is_empty() {
+            self.shortcut = usual.shortcut;
+            out.push(("shortcut", Value::Text(self.shortcut.clone())));
+        }
+        if !self.print_screen && print_screen_free {
+            self.print_screen = true;
+            out.push(("print_screen", Value::Bool(true)));
+        }
+        out
+    }
 }
 
 /// Screen recording.
@@ -1821,7 +1852,7 @@ impl RecordConfig {
 
 impl Default for RecordConfig {
     fn default() -> Self {
-        Self { fps: 30, sound: true, microphone: false, pointer: true, countdown: true, shortcut: String::new(), folder: String::new() }
+        Self { fps: 30, sound: true, microphone: false, pointer: true, countdown: true, shortcut: "Win+Shift+R".into(), folder: String::new() }
     }
 }
 
@@ -2178,7 +2209,7 @@ magnify = \"large\"
 # Rest the pointer on an app to see its windows.
 previews = true
 # Rest the pointer on a preview to see the whole window in its place.
-peek = false
+peek = true
 # Enable experimental workspaces. This may hide windows.
 workspaces = false
 # Who manages them: \"auto\" (suspend while GlazeWM runs), \"pilune\" or \"glazewm\".
@@ -2458,12 +2489,12 @@ command_code_model = \"\"
 # \"pilune\" or \"windows\".
 tool = \"pilune\"
 # Print Screen opens Pilune's screenshot tool.
-print_screen = false
+print_screen = true
 # Include the visible Pilune settings window in screenshots.
 include_settings = false
 hide_pilune = false
-# For example \"Ctrl+Shift+S\". Empty is off.
-shortcut = \"\"
+# Opens the screenshot tool. Empty leaves Win+Shift+S to Windows.
+shortcut = \"Win+Shift+S\"
 # Where screenshots go. Empty is Pictures\\Pilune.
 folder = \"\"
 
@@ -2477,8 +2508,8 @@ microphone = false
 pointer = true
 # Three seconds to get ready.
 countdown = true
-# Starts and ends a recording, for example \"Ctrl+Shift+R\". Empty is off.
-shortcut = \"\"
+# Starts and ends a recording. Empty leaves Win+Shift+R to Windows.
+shortcut = \"Win+Shift+R\"
 # Where videos go. Empty is Videos\\Pilune.
 folder = \"\"
 
@@ -3243,10 +3274,11 @@ height = 38
     fn screenshot_defaults_and_preserves_old_configs() {
         let def = Config::default();
         assert_eq!(def.screenshot.tool, SnapTool::Pilune);
-        assert!(!def.screenshot.print_screen);
+        assert!(def.screenshot.print_screen);
         assert!(!def.screenshot.include_settings);
         assert!(parse("[screenshot]\ninclude_settings = true").unwrap().screenshot.include_settings);
-        assert!(def.screenshot.shortcut.is_empty() && def.screenshot.folder.is_empty());
+        assert_eq!(def.screenshot.shortcut, "Win+Shift+S");
+        assert!(def.screenshot.folder.is_empty());
         assert_eq!(parse("").unwrap().screenshot, def.screenshot);
         assert_eq!(parse(DEFAULT).unwrap().screenshot, def.screenshot);
         assert!(DEFAULT.contains("[screenshot]"));
@@ -3255,6 +3287,22 @@ height = 38
         assert!(custom.screenshot.print_screen);
         assert_eq!(custom.screenshot.shortcut, "Ctrl+Shift+S");
         assert_eq!(custom.screenshot.folder, "D:\\Anh");
+    }
+
+    #[test]
+    fn old_files_take_the_capture_keys_once_and_keep_what_was_chosen() {
+        let old = "[screenshot]\ntool = \"pilune\"\nprint_screen = false\nshortcut = \"\"\n";
+        let mut c = parse(old).unwrap().screenshot;
+        let mut text = old.to_string();
+        for (key, value) in c.take_keys(true) {
+            text = edit(&text, &Edit::Put("screenshot".into(), key.into(), value)).unwrap();
+        }
+        assert_eq!(parse(&text).unwrap().screenshot, c);
+        assert!(c.print_screen && c.shortcut == "Win+Shift+S");
+        assert!(c.take_keys(true).is_empty());
+        // Another capture tool has Print Screen, and the shortcut was chosen.
+        let mut own = parse("[screenshot]\nprint_screen = false\nshortcut = \"Ctrl+Shift+S\"").unwrap().screenshot;
+        assert!(own.take_keys(false).is_empty() && !own.print_screen && own.shortcut == "Ctrl+Shift+S");
     }
 
     #[test]

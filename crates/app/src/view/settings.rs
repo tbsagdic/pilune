@@ -54,7 +54,7 @@ fn picked(cx: &Cx, s: &Settings) -> Option<WidgetId> {
     s.picked.filter(|&id| cx.app.zone_of(id).is_some() || cx.app.saved.desktop.contains_key(id))
 }
 
-fn full_w() -> f32 {
+pub(super) fn full_w() -> f32 {
     (page_w() - PAD * 2.0).min(MAX_W)
 }
 
@@ -850,7 +850,7 @@ fn wrapped_row(cx: &Cx, items: Vec<N>, width: f32) -> N {
     col(rows.into_iter().map(|r| row(r).gap(8.)).collect::<Vec<_>>()).gap(8.)
 }
 
-fn group(name: &str, rows: Vec<N>) -> N {
+pub(super) fn group(name: &str, rows: Vec<N>) -> N {
     let boxed = col(rows).pad(0.0, 5.0, 0.0, 5.0).bg(TILE).radius(15.0).w(Len::Px(full_w()));
     let mut kids = vec![];
     if !name.is_empty() {
@@ -860,13 +860,13 @@ fn group(name: &str, rows: Vec<N>) -> N {
     col(kids).pad(0.0, 0.0, 0.0, 20.0)
 }
 
-fn note(s: impl Into<String>) -> N {
+pub(super) fn note(s: impl Into<String>) -> N {
     let style = TextStyle { lines: 6, line: 1.4, ..TextStyle::new(13.0, 500) };
     Node::new(Kind::Text(s.into(), style)).color(MUTED).w(Len::Px(full_w() - 8.0)).pad(4.0, 0.0, 4.0, 0.0)
 }
 
 /// Ghi chú nằm trong ô, thẳng hàng với tên cài đặt.
-fn card_note(s: impl Into<String>) -> N {
+pub(super) fn card_note(s: impl Into<String>) -> N {
     note(s).w(Len::Px(full_w())).pad(15.0, 2.0, 15.0, 10.0)
 }
 
@@ -882,7 +882,7 @@ fn line(kids: Vec<N>) -> N {
     row(kids).gap(12.0).pad(15.0, 7.0, 13.0, 7.0).w(Len::Px(full_w()))
 }
 
-fn setting(name: &str, sub: &str, right: N) -> N {
+pub(super) fn setting(name: &str, sub: &str, right: N) -> N {
     let h = if sub.is_empty() { 44.0 } else { 54.0 };
     line(vec![words(name, sub), right]).h(Len::Px(h))
 }
@@ -911,7 +911,7 @@ fn admin_switch(cx: &Cx) -> N {
     )
 }
 
-fn onoff(cx: &Cx, name: &str, on: bool, a: Action) -> N {
+pub(super) fn onoff(cx: &Cx, name: &str, on: bool, a: Action) -> N {
     row([switch(cx, &format!("settings/{name}"), on)]).center().size(46.0, 30.0).radius(15.0).button(name, a).control(pilune_ui::node::Control::Toggle(on))
 }
 
@@ -1164,9 +1164,30 @@ fn editable(cx: &Cx, s: &Settings, name: &str, value: &str, hint: &str, slot: Sl
     setting(name, shown, button(t!("Sửa", "Edit"), act(Do::Edit(Some(slot)))))
 }
 
+/// A folder, chosen in the dialog of Windows. `usual` says where files go until one is chosen.
+fn folder_row(name: &str, value: &str, usual: &str, section: &'static str) -> N {
+    let mut buttons = vec![];
+    // A chat without a folder uses a new temporary one each time.
+    if section != "chat" || !value.is_empty() {
+        buttons.push(button(t!("Mở", "Open"), act(Do::OpenFolder(section))));
+    }
+    if !value.is_empty() {
+        buttons.push(button(t!("Mặc định", "Default"), choose(section, "folder", "")));
+    }
+    buttons.push(button(t!("Chọn…", "Choose…"), act(Do::PickFolder(section, "folder"))));
+    let shown = if value.is_empty() { usual } else { value };
+    setting(name, shown, row(buttons).gap(6.0)).tip(shown)
+}
+
 /// Danh sách có nút bỏ từng dòng và một dòng để thêm.
 fn list(cx: &Cx, s: &Settings, items: &[(String, String, Action)], add: &str, hint: &str, slot: Slot) -> Vec<N> {
-    let mut rows: Vec<N> = items
+    let mut rows = list_rows(items);
+    rows.push(if s.editing.as_ref() == Some(&slot) { typing(cx, s, hint, false) } else { add_row(add, act(Do::Edit(Some(slot)))) });
+    rows
+}
+
+fn list_rows(items: &[(String, String, Action)]) -> Vec<N> {
+    items
         .iter()
         .map(|(name, sub, remove)| {
             let drop = row([icon("f-dismiss", 12.0).color(MUTED)])
@@ -1177,31 +1198,33 @@ fn list(cx: &Cx, s: &Settings, items: &[(String, String, Action)], add: &str, hi
                 .button(tf!("Bỏ {name}", "Remove {name}"), remove.clone());
             setting(name, sub, drop)
         })
-        .collect();
-    if s.editing.as_ref() == Some(&slot) {
-        rows.push(typing(cx, s, hint, false));
-    } else {
-        let plus = row([icon("f-add", 14.0), text(add, 13.0, 600)]).gap(8.0);
-        rows.push(
-            row([plus])
-                .h(Len::Px(40.0))
-                .pad(15.0, 0.0, 15.0, 0.0)
-                .w(Len::Px(full_w()))
-                .radius(10.0)
-                .hover(HOVER)
-                .button(add, act(Do::Edit(Some(slot)))),
-        );
-    }
-    rows
+        .collect()
+}
+
+pub(super) fn add_row(add: &str, action: Action) -> N {
+    row([row([icon("f-add", 14.0), text(add, 13.0, 600)]).gap(8.0)])
+        .h(Len::Px(40.0))
+        .pad(15.0, 0.0, 15.0, 0.0)
+        .w(Len::Px(full_w()))
+        .radius(10.0)
+        .hover(HOVER)
+        .button(add, action)
+}
+
+fn plain_items(items: &[String], section: &str, key: &str) -> Vec<(String, String, Action)> {
+    items.iter().map(|x| (x.clone(), String::new(), act(Do::Remove(section.into(), key.into(), x.clone())))).collect()
 }
 
 /// Danh sách chữ nằm thẳng trong file cấu hình.
 fn plain_list(cx: &Cx, s: &Settings, items: &[String], section: &str, key: &str, add: &str, hint: &str) -> Vec<N> {
-    let rows: Vec<_> = items
-        .iter()
-        .map(|x| (x.clone(), String::new(), act(Do::Remove(section.into(), key.into(), x.clone()))))
-        .collect();
-    list(cx, s, &rows, add, hint, Slot::Append(section.into(), key.into()))
+    list(cx, s, &plain_items(items, section, key), add, hint, Slot::Append(section.into(), key.into()))
+}
+
+/// The same for folders, which the dialog of Windows adds.
+fn folder_list(items: &[String], section: &'static str, key: &'static str) -> Vec<N> {
+    let mut rows = list_rows(&plain_items(items, section, key));
+    rows.push(add_row(t!("Thêm thư mục", "Add folder"), act(Do::PickFolder(section, key))));
+    rows
 }
 
 fn cluster_icon(cx: &Cx, id: &str, size: f32) -> N {
@@ -1490,7 +1513,7 @@ fn widget_options(cx: &Cx, s: &Settings, id: WidgetId) -> Vec<N> {
             let levels = levels.each_ref().map(|(name, on, action)| (name.as_str(), *on, action.clone()));
             vec![group("", vec![setting(charge::label(), "", segments(cx, charge::label(), &levels))])]
         }
-        "cleanup" => vec![sweep_group(cx), kept_folders(cx, s)],
+        "cleanup" => vec![sweep_group(cx), kept_folders(cx)],
         "calendar" => calendar(cx, s),
         "world_clock" => vec![group(t!("Giờ thế giới", "World clock"), world_rows(cx, s))],
         "weather" | "air_quality" | "sun" => vec![group(t!("Thời tiết", "Weather"), weather_rows(cx, s))],
@@ -3435,13 +3458,11 @@ fn wall_store(cx: &Cx, s: &Settings) -> N {
     }
     let mut out = vec![row([tabs]).pad(15.0, 9.0, 15.0, 12.0), col(kids).gap(GAP).pad(15.0, 0.0, 15.0, 10.0)];
     match s.wall {
-        WallTab::Mine => out.push(editable(
-            cx,
-            s,
+        WallTab::Mine => out.push(folder_row(
             t!("Thư mục ảnh của tôi", "My pictures folder"),
             &cx.app.config.wallpaper.folder,
             t!("Thư mục Ảnh của Windows", "Windows Pictures"),
-            Slot::Text("wallpaper".into(), "folder".into()),
+            "wallpaper",
         )),
         tab if s.wall_start => out.push(note(library::wall_source(cx, tab))),
         tab => out.push(setting(library::wall_source(cx, tab).as_str(), "", button(t!("Đổi ngẫu nhiên", "Shuffle"), wall(Action::WallRandom)))),
@@ -4232,13 +4253,11 @@ fn downloads(cx: &Cx, s: &Settings) -> Vec<N> {
     let c = &cx.app.config;
     let mut out = vec![group(
         "",
-        vec![editable(
-            cx,
-            s,
+        vec![folder_row(
             t!("Thư mục lưu file tải bằng Pilune", "Pilune download folder"),
             &c.downloads.folder,
             t!("Mặc định: thư mục Tải xuống của Windows", "Default: Windows Downloads"),
-            Slot::Text("downloads".into(), "folder".into()),
+            "downloads",
         )],
     )];
 
@@ -4950,15 +4969,7 @@ fn start(cx: &Cx, s: &Settings) -> Vec<N> {
             ),
             group(
                 t!("Thư mục dự án", "Project folders"),
-                plain_list(
-                    cx,
-                    s,
-                    &c.project_folders,
-                    "start",
-                    "project_folders",
-                    t!("Thêm thư mục", "Add folder"),
-                    t!("Đường dẫn thư mục chứa các repo", "Folder containing repos"),
-                ),
+                folder_list(&c.project_folders, "start", "project_folders"),
             ),
             note(t!(
                 "Để trống thì Pilune tự tìm dự án từ lịch sử của VS Code và T3 Code.",
@@ -5012,13 +5023,11 @@ fn capture(cx: &Cx, s: &Settings) -> Vec<N> {
             ),
             capture_shortcut(s, (spec(109).title)(), "screenshot", &ch.shortcut),
             toggle(cx, (spec(209).title)(), "", ch.include_settings, "screenshot", "include_settings"),
-            editable(
-                cx,
-                s,
+            folder_row(
                 t!("Thư mục lưu ảnh", "Save folder"),
                 &ch.folder,
-                t!("Mặc định: Ảnh\\Pilune", "Default: Pictures\\Pilune"),
-                Slot::Text("screenshot".into(), "folder".into()),
+                t!("Mặc định: Pictures\\Pilune", "Default: Pictures\\Pilune"),
+                "screenshot",
             ),
         ],
     )];
@@ -5036,13 +5045,11 @@ fn capture(cx: &Cx, s: &Settings) -> Vec<N> {
         toggle(cx, (spec(227).title)(), "", r.pointer, "record", "pointer"),
         toggle(cx, (spec(228).title)(), "", r.countdown, "record", "countdown"),
         capture_shortcut(s, (spec(229).title)(), "record", &r.shortcut),
-        editable(
-            cx,
-            s,
+        folder_row(
             (spec(230).title)(),
             &r.folder,
-            t!("Mặc định: Video\\Pilune", "Default: Videos\\Pilune"),
-            Slot::Text("record".into(), "folder".into()),
+            t!("Mặc định: Videos\\Pilune", "Default: Videos\\Pilune"),
+            "record",
         ),
     ]));
 
@@ -5630,7 +5637,7 @@ fn chat(cx: &Cx, s: &Settings) -> Vec<N> {
             toggle(cx, (spec(202).title)(), t!("Từ khoá và đường dẫn có thể được gửi ra ngoài.", "Searches and URLs may be shared externally."), chat.use_web, "chat", "use_web"),
             toggle(cx, (spec(203).title)(), t!("Claude có thể ghi đè tệp mà không hỏi lại.", "Claude can overwrite files without asking."), chat.edit_files, "chat", "edit_files"),
             toggle(cx, (spec(204).title)(), t!("Lệnh có mọi quyền của bạn, kể cả khi tắt các mục trên.", "Commands have your full access, even with the switches above off."), chat.run_commands, "chat", "run_commands"),
-            field((spec(205).title)(), &chat.folder, t!("Để trống để dùng thư mục tạm", "Blank for a temporary folder"), "folder"),
+            folder_row((spec(205).title)(), &chat.folder, t!("Mặc định: một thư mục tạm", "Default: a temporary folder"), "chat"),
             card_note(t!("Thư mục chỉ là nơi bắt đầu, không giới hạn quyền truy cập.", "The working folder does not limit access.")),
         ]));
         out.push(group((spec(206).title)(), chat_mcp_rows(cx, s, chat)));
@@ -5928,11 +5935,11 @@ fn sweep_group(cx: &Cx) -> N {
 }
 
 /// Folders the clean up leaves alone.
-fn kept_folders(cx: &Cx, s: &Settings) -> N {
+fn kept_folders(cx: &Cx) -> N {
     let sweep = &cx.app.config.cleanup;
     group(
         t!("Không dọn các thư mục này", "Exclude these folders"),
-        plain_list(cx, s, &sweep.ignored, "cleanup", "ignored", t!("Thêm thư mục", "Add folder"), t!("Đường dẫn đầy đủ", "Full path")),
+        folder_list(&sweep.ignored, "cleanup", "ignored"),
     )
 }
 
@@ -5981,7 +5988,7 @@ fn memory(cx: &Cx, s: &Settings) -> Vec<N> {
         super::cards::zones().map(|(z, name, about)| setting(name, about, onoff(cx, name, c.zones.contains(&(z as u8)), Action::ZoneToggle(z))));
     let mut out = vec![
         sweep_group(cx),
-        kept_folders(cx, s),
+        kept_folders(cx),
         ram_group(cx),
     ];
     advanced(s, &mut out, || {

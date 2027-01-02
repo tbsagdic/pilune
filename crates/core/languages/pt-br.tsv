@@ -551,8 +551,6 @@ Entire standby list	Toda a lista de espera
 Modified list	Lista de páginas modificadas
 Exclude these apps	Ignorar estes apps
 Folders to sort	Pastas a organizar
-Sorting rules	Regras de organização
-Rule presets	Regras predefinidas
 Skip file patterns	Padrões de arquivos a ignorar
 Pilune download folder	Pasta de downloads do Pilune
 Use hyperdownload	Usar hyperdownload
@@ -2666,7 +2664,6 @@ Use {} for the search term	Use {} para o termo de pesquisa
 Pinned folders	Pastas fixadas
 Open in File Explorer	Abrir no Explorador de Arquivos
 Add folder	Adicionar pasta
-Folder containing repos	Pasta com repositórios
 Leave blank to find projects from VS Code and T3 Code history.	Deixe em branco para buscar projetos no histórico do VS Code e do T3 Code.
 Press a shortcut	Pressione um atalho
 Record	Gravar
@@ -2736,7 +2733,6 @@ Claude Code permissions	Permissões do Claude Code
 Claude may receive file contents.	O Claude pode receber o conteúdo dos arquivos.
 Claude can overwrite files without asking.	O Claude pode sobrescrever arquivos sem pedir permissão.
 Commands have your full access, even with the switches above off.	Os comandos têm todas as suas permissões, mesmo com as opções acima desativadas.
-Blank for a temporary folder	Em branco para usar uma pasta temporária
 The working folder does not limit access.	A pasta de trabalho não limita o acesso.
 Sign in with gh first	Entre com gh primeiro
 Name and URL, e.g. api https://…	Nome e URL, ex.: api https://…
@@ -2772,7 +2768,6 @@ City or country, e.g. Paris, Germany	Cidade ou país, ex.: Paris, Alemanha
 Not found. Try a large city in the same zone or a country.	Nenhum resultado. Tente uma cidade grande no mesmo fuso ou um país.
 Cache, temp files, old builds	Cache, arquivos temporários e builds antigas
 Days without Git changes	Dias sem alterações no Git
-Full path	Caminho completo
 Always skip areas that may cause lag	Sempre ignorar áreas que podem causar lentidão
 Auto-clean	Limpeza automática
 Areas	Áreas
@@ -2894,12 +2889,8 @@ Auto-sort new files	Organizar novos arquivos automaticamente
 Working…	Processando…
 Skip this file	Ignorar este arquivo
 Make rule from file	Criar regra a partir do arquivo
-Top rules run first	As regras de cima são aplicadas primeiro
 Presets	Predefinições
 By type	Por tipo
-Sort into 6 folders by type	Organizar em 6 pastas por tipo
-One folder per month, e.g. 2026-12	Uma pasta por mês, ex.: 2026-12
-Clear rules for this folder	Limpar regras desta pasta
 Exclude	Ignorar
 E.g. *.bak	Ex.: *.bak
 Rule name	Nome da regra
@@ -2907,14 +2898,11 @@ Match all	Atender a todas
 Match any	Atender a uma
 Remove condition	Remover condição
 Open file	Abrir arquivo
-Change condition	Alterar condição
-Change operator	Alterar operador
 Days	Dias
 Domain	Domínio
 Phrase	Frase
 Add condition	Adicionar condição
 Destination	Destino
-Name or path	Nome ou caminho
 Pick folder	Escolher pasta
 Delete rule	Excluir regra
 Choose a folder with +, then add a sorting rule.	Escolha uma pasta com + e adicione uma regra de organização.
@@ -4052,3 +4040,31 @@ Video folder	Pasta de vídeos
 Not enough free space to record	Espaço insuficiente para gravar
 Cannot write to the video folder	Não é possível gravar na pasta de vídeos
 Record [screen]	Gravar
+Choose…	Escolher…
+Default: a temporary folder	Padrão: uma pasta temporária
+How to sort	Como organizar
+{n} files are waiting	{n} arquivos aguardando
+You can undo it afterwards	Dá para desfazer depois
+Finished downloads go straight to the folders below	Os downloads concluídos vão direto para as pastas abaixo
+One folder per month, e.g. {}	Uma pasta por mês, ex.: {}
+Your own rules	Suas próprias regras
+Pick types, names or websites	Escolha tipos, nomes ou sites
+Edit rule {}	Editar regra {}
+Add rule	Adicionar regra
+Rules at the top go first. Drag to reorder. Files that fit no rule stay where they are.	As regras de cima vêm primeiro. Arraste para reordenar. Arquivos sem regra ficam onde estão.
+What goes where	O que vai para onde
+Open rules file	Abrir arquivo de regras
+Remove {} from the list	Remover {} da lista
+All but these	Todos menos estes
+Days, e.g. 30	Dias, ex.: 30
+E.g. 10 MB	Ex.: 10 MB
+Website, e.g. github.com	Site, ex.: github.com
+E.g. invoice, report	Ex.: fatura, relatório
+Edit rule	Editar regra
+1. Which files?	1. Quais arquivos?
+Folder name, e.g. Invoices	Nome da pasta, ex.: Invoices
++ Year	+ Ano
++ Month	+ Mês
+2. Where to?	2. Para onde?
+3. Preview	3. Prévia
+Leave blank for an automatic name	Deixe em branco para um nome automático

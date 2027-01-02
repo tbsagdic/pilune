@@ -551,8 +551,6 @@ Entire standby list	Seluruh daftar siaga
 Modified list	Daftar yang diubah
 Exclude these apps	Kecualikan aplikasi ini
 Folders to sort	Folder yang ditata
-Sorting rules	Aturan penataan
-Rule presets	Aturan bawaan
 Skip file patterns	Pola file yang dilewati
 Pilune download folder	Folder unduhan Pilune
 Use hyperdownload	Gunakan hyperdownload
@@ -2666,7 +2664,6 @@ Use {} for the search term	Gunakan {} untuk istilah pencarian
 Pinned folders	Folder yang disematkan
 Open in File Explorer	Buka di File Explorer
 Add folder	Tambah folder
-Folder containing repos	Folder berisi repo
 Leave blank to find projects from VS Code and T3 Code history.	Kosongkan untuk mencari proyek dari riwayat VS Code dan T3 Code.
 Press a shortcut	Tekan pintasan
 Record	Rekam
@@ -2736,7 +2733,6 @@ Claude Code permissions	Izin Claude Code
 Claude may receive file contents.	Claude bisa menerima isi file.
 Claude can overwrite files without asking.	Claude bisa menimpa file tanpa bertanya.
 Commands have your full access, even with the switches above off.	Perintah punya akses penuh Anda, meski sakelar di atas mati.
-Blank for a temporary folder	Kosong untuk folder sementara
 The working folder does not limit access.	Folder kerja tidak membatasi akses.
 Sign in with gh first	Masuk dengan gh dulu
 Name and URL, e.g. api https://…	Nama dan URL, mis. api https://…
@@ -2772,7 +2768,6 @@ City or country, e.g. Paris, Germany	Kota atau negara, mis. Paris, Jerman
 Not found. Try a large city in the same zone or a country.	Tidak ditemukan. Coba kota besar di zona yang sama atau negara.
 Cache, temp files, old builds	Cache, file sementara, build lama
 Days without Git changes	Hari tanpa perubahan Git
-Full path	Jalur lengkap
 Always skip areas that may cause lag	Selalu lewati area yang bisa memperlambat
 Auto-clean	Bersih otomatis
 Areas	Area
@@ -2894,12 +2889,8 @@ Auto-sort new files	Sortir file baru otomatis
 Working…	Memproses…
 Skip this file	Lewati file ini
 Make rule from file	Buat aturan dari file
-Top rules run first	Aturan teratas dijalankan dulu
 Presets	Prasetel
 By type	Per jenis
-Sort into 6 folders by type	Sortir ke 6 folder menurut jenis
-One folder per month, e.g. 2026-12	Satu folder per bulan, mis. 2026-12
-Clear rules for this folder	Hapus aturan folder ini
 Exclude	Kecualikan
 E.g. *.bak	Mis. *.bak
 Rule name	Nama aturan
@@ -2907,14 +2898,11 @@ Match all	Cocok semua
 Match any	Cocok salah satu
 Remove condition	Hapus syarat
 Open file	Buka file
-Change condition	Ubah syarat
-Change operator	Ubah operator
 Days	Hari
 Domain	Domain
 Phrase	Frasa
 Add condition	Tambah syarat
 Destination	Tujuan
-Name or path	Nama atau jalur
 Pick folder	Pilih folder
 Delete rule	Hapus aturan
 Choose a folder with +, then add a sorting rule.	Pilih folder dengan +, lalu tambahkan aturan sortir.
@@ -4052,3 +4040,31 @@ Video folder	Folder video
 Not enough free space to record	Ruang kosong tidak cukup untuk merekam
 Cannot write to the video folder	Tidak dapat menulis ke folder video
 Record [screen]	Rekam
+Choose…	Pilih…
+Default: a temporary folder	Default: folder sementara
+How to sort	Cara mengurutkan
+{n} files are waiting	{n} file menunggu
+You can undo it afterwards	Bisa dibatalkan setelahnya
+Finished downloads go straight to the folders below	Unduhan yang selesai langsung masuk ke folder di bawah
+One folder per month, e.g. {}	Satu folder per bulan, mis. {}
+Your own rules	Aturan Anda sendiri
+Pick types, names or websites	Pilih jenis, nama, atau situs web
+Edit rule {}	Edit aturan {}
+Add rule	Tambah aturan
+Rules at the top go first. Drag to reorder. Files that fit no rule stay where they are.	Aturan teratas didahulukan. Seret untuk mengurutkan. File tanpa aturan tetap di tempatnya.
+What goes where	File mana ke mana
+Open rules file	Buka file aturan
+Remove {} from the list	Hapus {} dari daftar
+All but these	Semua kecuali ini
+Days, e.g. 30	Hari, mis. 30
+E.g. 10 MB	Mis. 10 MB
+Website, e.g. github.com	Situs web, mis. github.com
+E.g. invoice, report	Mis. faktur, laporan
+Edit rule	Edit aturan
+1. Which files?	1. File yang mana?
+Folder name, e.g. Invoices	Nama folder, mis. Invoices
++ Year	+ Tahun
++ Month	+ Bulan
+2. Where to?	2. Ke mana?
+3. Preview	3. Pratinjau
+Leave blank for an automatic name	Kosongkan untuk nama otomatis

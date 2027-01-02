@@ -195,12 +195,12 @@ Trong **Cài đặt → Start và tìm kiếm**, chọn **Mở Start từ nút t
 
 <img src="docs/media/screenshots.webp" width="100%" alt="Chọn một vùng rồi vẽ lên">
 
-- Ghi phím tắt trong Cài đặt hoặc xóa để tắt. Bạn cũng có thể chụp cả cửa sổ Cài đặt Pilune đang hiện.
-- Dùng Print Screen, phím tắt riêng hoặc nút bấm. Kéo một vùng, bấm một cửa sổ hoặc chụp cả màn hình.
+- Bấm Win+Shift+S hoặc Print Screen. Kéo một vùng, bấm một cửa sổ hoặc chụp cả màn hình.
+- Đổi phím tắt hoặc trả phím cho Windows trong Cài đặt → Start, cửa sổ và phím → Chụp màn hình. Bạn cũng có thể chụp cả cửa sổ Cài đặt Pilune đang hiện.
 - Mũi tên, khung, bút, chữ, số thứ tự, làm mờ ô vuông và bút dạ quang, có hoàn tác và làm lại.
 - Lấy chữ trong ảnh bằng OCR của Windows, hoặc chọn từng từ/dòng ngay trên ảnh chụp. Quét mã QR để chép nội dung hoặc mở liên kết `http`/`https` đã kiểm tra. Có thể bật đặt tên file theo nội dung.
 - Chụp màn hình HDR vẫn giữ độ sáng tự nhiên.
-- **Quay màn hình:** chọn một vùng, một cửa sổ hoặc cả màn hình rồi bấm **Quay**. Bật tắt tiếng máy, micro và con trỏ tuỳ ý. Pill hiện thời gian, có nút tạm dừng và dừng, quay xong thì kéo thẳng file MP4 từ pill. Quay 30 hoặc 60 khung hình mỗi giây bằng bộ mã hoá video của card đồ hoạ.
+- **Quay màn hình:** chọn một vùng, một cửa sổ hoặc cả màn hình rồi bấm **Quay**, hoặc bấm Win+Shift+R. Bật tắt tiếng máy, micro và con trỏ tuỳ ý. Pill hiện thời gian, có nút tạm dừng và dừng, quay xong thì kéo thẳng file MP4 từ pill. Quay 30 hoặc 60 khung hình mỗi giây bằng bộ mã hoá video của card đồ hoạ.
 - Lịch sử 20 ảnh gần nhất. Thu nhỏ hoặc đổi sang JPEG, PNG, không kèm dữ liệu GPS.
 
 #### File và tải xuống
@@ -208,7 +208,7 @@ Trong **Cài đặt → Start và tìm kiếm**, chọn **Mở Start từ nút t
 <img src="docs/media/files.webp" width="100%" alt="Sắp xếp thư mục Tải xuống và theo dõi lượt tải">
 
 - **Kệ file:** thả file vào pill rồi kéo ra sau, từng file hoặc nhiều file cùng lúc. Nhấn phím cách để xem nhanh ảnh, văn bản, PDF và video. Chỉ lưu đường dẫn, file bị đổi tên hay chuyển chỗ vẫn tìm được.
-- **Sắp xếp file:** luật theo loại, tên, tuổi, dung lượng và trang đã tải file về. Có mẫu theo loại hoặc theo tháng. Xem trước khi chuyển, tự xếp file mới, hoàn tác, và khôi phục nếu lần trước bị ngắt giữa chừng.
+- **Sắp xếp file:** xem file nào đang chờ, chọn xếp theo loại hoặc theo tháng, và đọc ngay file nào sẽ vào đâu. Thêm luật riêng theo loại, tên, tuổi, dung lượng và trang đã tải file về. Xem trước khi chuyển, tự xếp file mới, hoàn tác, và khôi phục nếu lần trước bị ngắt giữa chừng.
 - **Tải xuống:** nhiều kết nối cho mỗi file, tạm dừng và nối tiếp. Liên kết magnet và torrent chuyển cho hyperdownload khi app đó đang chạy. Lượt tải của trình duyệt hiện trên pill: tải xong thì bấm để mở, hoặc tìm năm file gần nhất trong Kho tạm.
 - Mở pill để xem các lượt tải trên trang chính. Có sẵn cả Steam và Epic Games, tắt riêng từng nguồn trong **Cài đặt → Plugin và dịch vụ**. Hai nguồn này chỉ hiện trên pill và cần bật **Báo tải file trên pill**.
 
@@ -417,7 +417,8 @@ Dịch vụ nào hỗ trợ thì có đăng nhập qua trình duyệt, hoặc d�
 | Alt+Tab | Chuyển cửa sổ |
 | Alt+C | Hỏi AI |
 | Ctrl+Shift+Esc | Trình quản lý tác vụ |
-| Print Screen | Chụp màn hình |
+| Win+Shift+S, Print Screen | Chụp màn hình |
+| Win+Shift+R | Quay màn hình |
 | Phím âm lượng | Âm lượng trên pill |
 
 Phím nào cũng trả lại cho Windows được trong Cài đặt → Start, cửa sổ và phím → Phím tắt. Có thể chặn riêng phím Windows trong game toàn màn hình.

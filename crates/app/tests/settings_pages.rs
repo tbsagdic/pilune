@@ -45,8 +45,8 @@ fn common_queries_land_on_the_right_control() {
 fn original_literal_config_keys_remain_in_the_settings_view() {
     let before = "
         updates auto
-        screenshot tool print_screen folder auto_name
-        record fps sound microphone pointer countdown folder
+        screenshot tool print_screen auto_name
+        record fps sound microphone pointer countdown
         dev_ports extra
         dock middle_click_closes labels magnify split_windows previews
         cleanup ignored project_days
@@ -55,7 +55,6 @@ fn original_literal_config_keys_remain_in_the_settings_view() {
         appearance font_weight motion size language motion_speed
         world_clock places
         github enabled
-        wallpaper folder
         clipboard enabled
         calendar mode lunar chime week_start final_reminder early_reminder
         color accent follow_app
@@ -67,7 +66,7 @@ fn original_literal_config_keys_remain_in_the_settings_view() {
         start alt_tab_this_screen alt_tab alt_tab_delay alt_tab_style alt_tab_titles alt_tab_hints pinned_only search_engines project_folders win_key from_button terminal web_search
         t3code enabled
         task_manager history
-        downloads use_hyperdownload folder
+        downloads use_hyperdownload
         terminal enabled height font font_size shortcut admin shell
         bar apps_per_screen desktop_corner locked wheel notices_on fullscreen reveal_delay slide auto_hide position
         coding_time apps enabled
@@ -88,6 +87,11 @@ fn original_literal_config_keys_remain_in_the_settings_view() {
     assert!(source.contains("Do::BarScreens("));
     // One function draws the shortcuts of screenshots and of recordings.
     for section in [r#""screenshot",&ch.shortcut"#, r#""record",&r.shortcut"#] { assert!(source.contains(section)); }
+    // One function draws the rows that choose a folder.
+    let rows: Vec<&str> = source.split("folder_row(").skip(1).collect();
+    for section in ["screenshot", "record", "wallpaper", "downloads", "chat"] {
+        assert!(rows.iter().any(|r| r[..r.len().min(260)].contains(&format!(r#","{section}""#))), "{section}.folder");
+    }
     for line in before.trim().lines() {
         let mut words = line.split_whitespace();
         let section = words.next().unwrap();

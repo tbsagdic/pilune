@@ -138,6 +138,19 @@ impl Kind {
         }
     }
 
+    /// The name of its folder on disk, in English whatever language Pilune speaks.
+    pub const fn folder(self) -> &'static str {
+        match self {
+            Kind::Document => "Documents",
+            Kind::Image => "Images",
+            Kind::Video => "Video",
+            Kind::Music => "Music",
+            Kind::Archive => "Archives",
+            Kind::Installer => "Installers",
+            Kind::Code => "Code",
+        }
+    }
+
     pub const fn extensions(self) -> &'static [&'static str] {
         match self {
             Kind::Document => &[
@@ -662,9 +675,18 @@ impl RuleEditor {
             any: false,
             conds: vec![CondDraft::new_default()],
             trash: false,
-            dest: String::new(),
+            dest: Kind::Document.folder().into(),
             turn: 1,
             error: None,
+        }
+    }
+
+    /// The folder of a new rule follows the chosen file types until the user names one.
+    fn suggest_folder(&mut self) {
+        if self.index.is_none() && (self.dest.is_empty() || Kind::ALL.iter().any(|k| k.folder() == self.dest)) {
+            let kinds = self.conds.iter().find(|c| c.field == CondField::Kind && c.op == CondOp::Is);
+            self.dest = kinds.and_then(|c| c.kinds.first()).map_or("", |k| k.folder()).into();
+            self.turn = self.turn.wrapping_add(1);
         }
     }
 
@@ -685,7 +707,7 @@ impl RuleEditor {
                     preserved: None,
                 }],
                 trash: false,
-                dest: kind.label().into(),
+                dest: kind.folder().into(),
                 turn: 1,
                 error: None,
             }
@@ -724,7 +746,7 @@ impl RuleEditor {
                     preserved: None,
                 }],
                 trash: false,
-                dest: "Khác".into(),
+                dest: "Other".into(),
                 turn: 1,
                 error: None,
             }
@@ -755,9 +777,10 @@ impl RuleEditor {
             }
         };
         let name = if self.name.trim().is_empty() {
-            match &to {
-                To::Folder(d) => d.clone(),
-                To::Trash => crate::t!("Thùng rác", "Recycle bin").into(),
+            match (&when[..], &to) {
+                ([Cond::Kind(kinds)], _) => kinds.iter().map(|k| k.label()).collect::<Vec<_>>().join(", "),
+                (_, To::Folder(d)) => d.clone(),
+                (_, To::Trash) => crate::t!("Thùng rác", "Recycle bin").into(),
             }
         } else {
             self.name.trim().to_string()
@@ -862,6 +885,8 @@ pub enum Do {
     ToggleRule { folder: usize, index: usize },
     ApplyPreset { folder: usize, preset: Preset },
     ResetRules(usize),
+    /// Bring back the rules from before the last preset, reset or deleted rule.
+    RestoreRules,
     SetIgnore(Vec<String>),
     EditRule { folder: usize, index: Option<usize> },
     CloseEditor,
@@ -987,6 +1012,8 @@ pub struct State {
     pub rule_ids: Vec<u64>,
     pub next_rule_id: u64,
     pub rule_sorting: Option<RuleSorting>,
+    /// The rules of a folder before a preset, a reset or a deleted rule replaced them.
+    pub rules_before: Option<(usize, Vec<Rule>)>,
     pub ignore_draft: String,
     pub ignore_turn: u32,
     pub active_condition: usize,
@@ -1009,9 +1036,33 @@ pub fn preset_by_kind() -> Vec<Rule> {
         on: true,
         any: false,
         when: vec![Cond::Kind(vec![kind])],
-        to: To::Folder(kind.label().into()),
+        to: To::Folder(kind.folder().into()),
     })
     .collect()
+}
+
+/// The preset these rules come from. Switching a rule off or moving it does not change that.
+pub fn preset_of(rules: &[Rule]) -> Option<Preset> {
+    [Preset::ByKind, Preset::ByMonth].into_iter().find(|p| {
+        let usual = preset_rules(*p);
+        usual.len() == rules.len() && usual.iter().all(|u| rules.iter().any(|r| r.when == u.when && r.to == u.to))
+    })
+}
+
+/// Presets used to name folders in the language of Pilune. Those names become English,
+/// except for a folder that is on disk already, so its files stay together.
+pub fn english_folders(folders: &mut [Folder], exists: impl Fn(&str) -> bool) {
+    for f in folders {
+        for r in &mut f.rules {
+            if let ([Cond::Kind(kinds)], To::Folder(to)) = (&r.when[..], &mut r.to)
+                && let [kind] = kinds[..]
+                && to == kind.label()
+                && !exists(&format!("{}\\{to}", normalize_path(&f.path)))
+            {
+                *to = kind.folder().into();
+            }
+        }
+    }
 }
 
 pub fn preset_by_month() -> Vec<Rule> {
@@ -1182,6 +1233,11 @@ fn expand_placeholders(seg: &str, (y, m, d): (i32, u8, u8)) -> String {
 }
 
 /// Chuẩn hoá và kiểm tra chuỗi `To::Folder` (tương đối hoặc tuyệt đối).
+/// The folder of a rule as it reads on this day, such as `Documents\\2027-01`.
+pub fn dest_example(raw: &str, date: (i32, u8, u8)) -> String {
+    expand_placeholders(raw, date).replace('/', "\\")
+}
+
 pub fn validate_dest_template(raw: &str) -> Result<String, String> {
     match parse_dest(raw)? {
         DestKind::Relative(segs) => Ok(segs.join("\\")),
@@ -2427,6 +2483,12 @@ pub fn rule_summary(rule: &Rule) -> String {
     if rule.when.is_empty() {
         return crate::t!("Mọi file còn lại", "All other files").into();
     }
+    // The name of such a rule says the type already.
+    if let [Cond::Kind(kinds)] = &rule.when[..]
+        && let [kind] = kinds[..]
+    {
+        return format!("{}…", kind.extensions()[..6].join(", "));
+    }
     let sep = if rule.any { crate::t!(" hoặc ", " or ") } else { " · " };
     let parts: Vec<String> = rule.when.iter().map(cond_summary).collect();
     parts.join(sep)
@@ -3242,6 +3304,7 @@ impl App {
                 if idx >= self.sort.config.folders.len() {
                     return;
                 }
+                self.sort.rules_before = None;
                 let removed = self.sort.config.folders.remove(idx);
                 self.sort.notices.remove(&removed.path);
                 self.sort.folder_counts.retain(|k, _| !k.eq_ignore_ascii_case(&removed.path));
@@ -3299,6 +3362,7 @@ impl App {
                 if index >= f.rules.len() {
                     return;
                 }
+                self.sort.rules_before = Some((folder, f.rules.clone()));
                 f.rules.remove(index);
                 if folder == self.sort.selected {
                     if index < self.sort.rule_ids.len() {
@@ -3343,30 +3407,12 @@ impl App {
                     self.sort_scan(fx);
                 }
             }
-            Do::ApplyPreset { folder, preset } => {
-                let Some(f) = self.sort.config.folders.get_mut(folder) else { return };
-                f.rules = preset_rules(preset);
-                if folder == self.sort.selected {
-                    self.sort.editor = None;
-                    self.sort.rule_ids.clear();
-                    self.sort.sync_rule_ids();
-                }
-                fx.push(Effect::Sort(Ask::SaveConfig(self.sort.config.clone())));
-                if folder == self.sort.selected && self.sort.plan.is_some() {
-                    self.sort_scan(fx);
-                }
-            }
-            Do::ResetRules(folder) => {
-                let Some(f) = self.sort.config.folders.get_mut(folder) else { return };
-                f.rules.clear();
-                if folder == self.sort.selected {
-                    self.sort.editor = None;
-                    self.sort.rule_ids.clear();
-                    self.sort.sync_rule_ids();
-                }
-                fx.push(Effect::Sort(Ask::SaveConfig(self.sort.config.clone())));
-                if folder == self.sort.selected && self.sort.plan.is_some() {
-                    self.sort_scan(fx);
+            Do::ApplyPreset { folder, preset } => self.replace_rules(folder, preset_rules(preset), fx),
+            Do::ResetRules(folder) => self.replace_rules(folder, vec![], fx),
+            Do::RestoreRules => {
+                if let Some((folder, rules)) = self.sort.rules_before.take() {
+                    self.replace_rules(folder, rules, fx);
+                    self.sort.rules_before = None;
                 }
             }
             Do::SetIgnore(ignore) => {
@@ -3417,6 +3463,7 @@ impl App {
             Do::EditorCondField(idx, field) => {
                 if let Some(ed) = &mut self.sort.editor
                     && let Some(c) = ed.conds.get_mut(idx)
+                    && c.field != field
                 {
                     c.field = field;
                     self.sort.active_condition = idx;
@@ -3425,6 +3472,7 @@ impl App {
                     c.kinds = if field == CondField::Kind { vec![Kind::Document] } else { vec![] };
                     ed.turn = ed.turn.wrapping_add(1);
                     ed.error = None;
+                    ed.suggest_folder();
                 }
             }
             Do::EditorCondOp(idx, op) => {
@@ -3455,6 +3503,7 @@ impl App {
                         c.kinds.push(kind);
                     }
                     ed.error = None;
+                    ed.suggest_folder();
                 }
             }
             Do::EditorDestTrash(trash) => {
@@ -3523,6 +3572,20 @@ impl App {
                     }
                 }
             }
+        }
+    }
+
+    fn replace_rules(&mut self, folder: usize, rules: Vec<Rule>, fx: &mut Vec<Effect>) {
+        let Some(f) = self.sort.config.folders.get_mut(folder) else { return };
+        self.sort.rules_before = Some((folder, std::mem::replace(&mut f.rules, rules)));
+        if folder == self.sort.selected {
+            self.sort.editor = None;
+            self.sort.rule_ids.clear();
+            self.sort.sync_rule_ids();
+        }
+        fx.push(Effect::Sort(Ask::SaveConfig(self.sort.config.clone())));
+        if folder == self.sort.selected && self.sort.plan.is_some() {
+            self.sort_scan(fx);
         }
     }
 
@@ -3933,7 +3996,7 @@ mod tests {
             now_unix: NOW,
         });
         let dest = |name: &str| p.items.iter().find(|i| i.source == name).map(|i| i.to.as_str());
-        assert_eq!(dest("bao-cao.pdf"), Some(r"C:\Users\demo\Downloads\Tài liệu\bao-cao 2.pdf"));
+        assert_eq!(dest("bao-cao.pdf"), Some(r"C:\Users\demo\Downloads\Documents\bao-cao 2.pdf"));
         // IMG_2041.MOV trùng ở đích -> cả JPG và MOV cùng nhận số 2 và cùng vào Ảnh.
         assert_eq!(dest("IMG_2041.JPG"), Some(r"C:\Users\demo\Downloads\Ảnh\IMG_2041 2.JPG"));
         assert_eq!(dest("IMG_2041.MOV"), Some(r"C:\Users\demo\Downloads\Ảnh\IMG_2041 2.MOV"));
@@ -4261,6 +4324,49 @@ mod tests {
         assert_eq!(p.items.len(), 10_000);
         assert!(p.skipped.is_empty());
         assert!(p.unmatched.is_empty());
+    }
+
+    #[test]
+    fn presets_name_folders_in_english_and_old_names_move_when_nothing_is_there() {
+        for rule in preset_by_kind() {
+            assert!(matches!(&rule.to, To::Folder(to) if to.is_ascii()), "{rule:?}");
+        }
+        let mut f = folder(preset_by_kind());
+        assert_eq!(preset_of(&f.rules), Some(Preset::ByKind));
+        assert_eq!(preset_of(&preset_by_month()), Some(Preset::ByMonth));
+        for (rule, old) in f.rules.iter_mut().zip(["Tài liệu", "Ảnh", "Video", "Nhạc", "File nén", "Bộ cài"]) {
+            rule.to = To::Folder(old.into());
+        }
+        f.rules.push(Rule { to: To::Folder("Tài liệu".into()), ..f.rules[1].clone() });
+        english_folders(std::slice::from_mut(&mut f), |path| path.ends_with("Ảnh"));
+        let names: Vec<_> = f.rules.iter().map(|r| match &r.to { To::Folder(to) => to.as_str(), To::Trash => "" }).collect();
+        // The folder for pictures holds files already, and the last rule is the user's own.
+        assert_eq!(names, ["Documents", "Ảnh", "Video", "Music", "Archives", "Installers", "Tài liệu"]);
+        assert_eq!(preset_of(&f.rules), None);
+    }
+
+    #[test]
+    fn a_new_rule_suggests_the_folder_of_its_types_and_a_preset_can_be_undone() {
+        let mut app = App::new(crate::data::Saved::default(), Config::default());
+        app.sort.config.folders = vec![folder(vec![])];
+        let mut go = |app: &mut App, what: Do| { app.on(10, Msg::Do(0, Action::Sort(what))) };
+        go(&mut app, Do::EditRule { folder: 0, index: None });
+        let dest = |app: &App| app.sort.editor.as_ref().unwrap().dest.clone();
+        assert_eq!(dest(&app), "Documents");
+        go(&mut app, Do::EditorCondToggleKind(0, Kind::Music));
+        go(&mut app, Do::EditorCondToggleKind(0, Kind::Document));
+        assert_eq!(dest(&app), "Music");
+        go(&mut app, Do::EditorDestText("Songs".into()));
+        go(&mut app, Do::EditorCondToggleKind(0, Kind::Video));
+        assert_eq!(dest(&app), "Songs");
+        go(&mut app, Do::EditorSave);
+        let own = app.sort.config.folders[0].rules.clone();
+        assert_eq!((own.len(), own[0].name.as_str()), (1, "Nhạc, Video"));
+        go(&mut app, Do::ApplyPreset { folder: 0, preset: Preset::ByMonth });
+        assert_eq!(app.sort.config.folders[0].rules, preset_by_month());
+        let fx = go(&mut app, Do::RestoreRules);
+        assert_eq!(app.sort.config.folders[0].rules, own);
+        assert!(fx.iter().any(|e| matches!(e, Effect::Sort(Ask::SaveConfig(_)))) && app.sort.rules_before.is_none());
     }
 
     #[test]

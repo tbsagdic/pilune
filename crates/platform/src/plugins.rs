@@ -476,6 +476,8 @@ impl Plugins {
             | Ask::PasteThemeCode
             | Ask::ListCliModels(_)
             | Ask::PreviewGlaze
+            | Ask::PickFolder(..)
+            | Ask::OpenFolder(..)
             | Ask::CliSetup(..) => {}
         }
     }

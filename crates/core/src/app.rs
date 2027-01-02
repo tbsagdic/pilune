@@ -2429,6 +2429,7 @@ impl App {
                 }
             }
             Event::PinFolders(paths) => self.pin_folders(paths, fx),
+            Event::FolderPicked(section, key, path) => self.folder_picked(section, key, path, fx),
             Event::FolderRead(seq, entries) => self.folder.finish(seq, entries),
             Event::Shelf(list, changes) => self.update_shelf(list, changes, fx),
             Event::FilePreview(id, body) => {

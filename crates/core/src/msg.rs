@@ -186,6 +186,8 @@ pub enum Event {
     FolderIcon(Pic),
     PinnedFolderIcon(String, Pic),
     PinFolders(Vec<String>),
+    /// The section and key of a setting, and the folder chosen for it.
+    FolderPicked(&'static str, &'static str, String),
     FolderRead(u64, Option<Vec<crate::folders::Entry>>),
     /// Danh sách file đang nằm trên Kệ file.
     Shelf(Vec<ShelfItem>, Vec<(String, String)>),

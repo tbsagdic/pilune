@@ -551,8 +551,6 @@ Entire standby list	Gesamte Standbyliste
 Modified list	Liste geänderter Seiten
 Exclude these apps	Diese Apps ausschließen
 Folders to sort	Zu sortierende Ordner
-Sorting rules	Sortierregeln
-Rule presets	Regelvorlagen
 Skip file patterns	Zu überspringende Dateimuster
 Pilune download folder	Pilune-Downloadordner
 Use hyperdownload	hyperdownload verwenden
@@ -2666,7 +2664,6 @@ Use {} for the search term	{} steht für den Suchbegriff
 Pinned folders	Angeheftete Ordner
 Open in File Explorer	Im Datei-Explorer öffnen
 Add folder	Ordner hinzufügen
-Folder containing repos	Ordner mit Repos
 Leave blank to find projects from VS Code and T3 Code history.	Leer lassen, um Projekte aus dem Verlauf von VS Code und T3 Code zu finden.
 Press a shortcut	Tastenkombination drücken
 Record	Aufzeichnen
@@ -2736,7 +2733,6 @@ Claude Code permissions	Berechtigungen für Claude Code
 Claude may receive file contents.	Claude kann Dateiinhalte erhalten.
 Claude can overwrite files without asking.	Claude kann Dateien ohne Rückfrage überschreiben.
 Commands have your full access, even with the switches above off.	Befehle haben deine vollen Zugriffsrechte, auch wenn die Schalter oben aus sind.
-Blank for a temporary folder	Leer für einen temporären Ordner
 The working folder does not limit access.	Der Arbeitsordner schränkt den Zugriff nicht ein.
 Sign in with gh first	Melde dich zuerst mit gh an
 Name and URL, e.g. api https://…	Name und URL, z. B. api https://…
@@ -2772,7 +2768,6 @@ City or country, e.g. Paris, Germany	Stadt oder Land, z. B. Paris, Deutschland
 Not found. Try a large city in the same zone or a country.	Nicht gefunden. Versuche eine Großstadt in derselben Zeitzone oder ein Land.
 Cache, temp files, old builds	Cache, temporäre Dateien, alte Builds
 Days without Git changes	Tage ohne Git-Änderungen
-Full path	Vollständiger Pfad
 Always skip areas that may cause lag	Bereiche, die Verzögerungen verursachen können, immer überspringen
 Auto-clean	Autom. bereinigen
 Areas	Bereiche
@@ -2894,12 +2889,8 @@ Auto-sort new files	Neue Dateien automatisch sortieren
 Working…	Wird ausgeführt…
 Skip this file	Diese Datei überspringen
 Make rule from file	Regel aus Datei erstellen
-Top rules run first	Obere Regeln gelten zuerst
 Presets	Vorlagen
 By type	Nach Typ
-Sort into 6 folders by type	Nach Typ in 6 Ordner sortieren
-One folder per month, e.g. 2026-12	Ein Ordner pro Monat, z. B. 2026-12
-Clear rules for this folder	Regeln für diesen Ordner löschen
 Exclude	Ausschließen
 E.g. *.bak	Z. B. *.bak
 Rule name	Regelname
@@ -2907,14 +2898,11 @@ Match all	Alle erfüllt
 Match any	Eine erfüllt
 Remove condition	Bedingung entfernen
 Open file	Datei öffnen
-Change condition	Bedingung ändern
-Change operator	Operator ändern
 Days	Tage
 Domain	Domain
 Phrase	Wortfolge
 Add condition	Bedingung hinzufügen
 Destination	Ziel
-Name or path	Name oder Pfad
 Pick folder	Ordner wählen
 Delete rule	Regel löschen
 Choose a folder with +, then add a sorting rule.	Wähle mit + einen Ordner und füge dann eine Sortierregel hinzu.
@@ -4052,3 +4040,31 @@ Video folder	Videoordner
 Not enough free space to record	Nicht genug Speicherplatz für die Aufnahme
 Cannot write to the video folder	Der Videoordner ist nicht beschreibbar
 Record [screen]	Video
+Choose…	Wählen…
+Default: a temporary folder	Standard: ein temporärer Ordner
+How to sort	Sortierweise
+{n} files are waiting	{n} Dateien warten
+You can undo it afterwards	Lässt sich danach rückgängig machen
+Finished downloads go straight to the folders below	Fertige Downloads kommen direkt in die Ordner unten
+One folder per month, e.g. {}	Ein Ordner pro Monat, z. B. {}
+Your own rules	Eigene Regeln
+Pick types, names or websites	Typen, Namen oder Websites wählen
+Edit rule {}	Regel {} bearbeiten
+Add rule	Regel hinzufügen
+Rules at the top go first. Drag to reorder. Files that fit no rule stay where they are.	Obere Regeln gelten zuerst. Zum Umordnen ziehen. Dateien ohne passende Regel bleiben, wo sie sind.
+What goes where	Was wohin kommt
+Open rules file	Regeldatei öffnen
+Remove {} from the list	{} aus der Liste entfernen
+All but these	Alle außer diesen
+Days, e.g. 30	Tage, z. B. 30
+E.g. 10 MB	Z. B. 10 MB
+Website, e.g. github.com	Website, z. B. github.com
+E.g. invoice, report	Z. B. Rechnung, Bericht
+Edit rule	Regel bearbeiten
+1. Which files?	1. Welche Dateien?
+Folder name, e.g. Invoices	Ordnername, z. B. Invoices
++ Year	+ Jahr
++ Month	+ Monat
+2. Where to?	2. Wohin?
+3. Preview	3. Vorschau
+Leave blank for an automatic name	Leer lassen für einen automatischen Namen

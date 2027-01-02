@@ -30,7 +30,7 @@
 - Watch the YouTube video you are playing in the music tile, even when its tab is hidden. Needs an optional extension for Chrome or Edge, set up in Settings → Pill and panel → Music and lyrics. Thanks to tbsagdic (#158).
 - Play rain, waves, wind or noise while you work or fall asleep, with its own volume and a time to stop.
 - See what you are tracking in Toggl Track and today's total.
-- Rest on a window preview to see the whole window in its own place. Turn this on in Settings.
+- Rest on a window preview to see the whole window in its own place.
 - Turn on quiet mode for an hour, until this evening, until tomorrow morning or until you turn it off. The bell on the bar is crossed out meanwhile.
 - Put the status icons in the order you like.
 - CPU, GPU, memory and disk numbers can appear only while they are high.
@@ -49,7 +49,10 @@
 - Show a QR code for your Wi-Fi or hotspot password, so a phone can join without typing. Copied text and links have one in their preview too.
 - A reminder to unplug once the battery reaches 80, 90 or 100%. Off until you choose a level in the battery card.
 - Test the speed of your internet connection from the Network card. It uses speed.cloudflare.com and runs only when you press the button.
-- Record a display, a window or any area as an MP4 video, with the sound of the PC, your microphone and the pointer if you like. The pill shows the time and has pause and stop. Start it from the capture toolbar, by typing “record screen” in Start or with your own shortcut. Videos stay on your PC, in Videos\Pilune.
+- Record a display, a window or any area as an MP4 video, with the sound of the PC, your microphone and the pointer if you like. The pill shows the time and has pause and stop. Start it from the capture toolbar, by typing “record screen” in Start or with Win+Shift+R. Videos stay on your PC, in Videos\Pilune.
+- Win+Shift+S and Print Screen now open Pilune's capture tool. Print Screen stays as it is if you had switched it off for the Windows tool. To give the keys back, choose Windows in Settings → Start, windows and keys → Screenshots.
+- Choose folders for screenshots, videos, downloads, wallpapers, projects and cleanup in the Windows folder dialog instead of typing a path, and open them from Settings.
+- Sort files has a simpler page that shows what waits, how to sort and which files go where. Rules read from top to bottom in three steps. Folders made by the presets have English names in every language, unless the old folder is already there.
 - Set daily app limits in Screen time or its settings. The pill warns five minutes before time runs out, then offers 15 more minutes or the rest of the day. Apps stay open.
 
 ## 0.2.5 (2027-01-02)

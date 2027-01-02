@@ -551,8 +551,6 @@ Entire standby list	Intero elenco standby
 Modified list	Elenco modificate
 Exclude these apps	Escludi queste app
 Folders to sort	Cartelle da ordinare
-Sorting rules	Regole di ordinamento
-Rule presets	Regole predefinite
 Skip file patterns	Salta file per modello
 Pilune download folder	Cartella download di Pilune
 Use hyperdownload	Usa hyperdownload
@@ -2666,7 +2664,6 @@ Use {} for the search term	Usa {} per il termine di ricerca
 Pinned folders	Cartelle aggiunte
 Open in File Explorer	Apri in Esplora file
 Add folder	Aggiungi cartella
-Folder containing repos	Cartella con i repository
 Leave blank to find projects from VS Code and T3 Code history.	Lascia vuoto per trovare i progetti dalla cronologia di VS Code e T3 Code.
 Press a shortcut	Premi una scelta rapida
 Record	Registra
@@ -2736,7 +2733,6 @@ Claude Code permissions	Autorizzazioni di Claude Code
 Claude may receive file contents.	Claude può ricevere il contenuto dei file.
 Claude can overwrite files without asking.	Claude può sovrascrivere i file senza chiedere.
 Commands have your full access, even with the switches above off.	I comandi hanno il tuo accesso completo, anche con gli interruttori sopra disattivati.
-Blank for a temporary folder	Vuoto per una cartella temporanea
 The working folder does not limit access.	La cartella di lavoro non limita l'accesso.
 Sign in with gh first	Prima accedi con gh
 Name and URL, e.g. api https://…	Nome e URL, es. api https://…
@@ -2772,7 +2768,6 @@ City or country, e.g. Paris, Germany	Città o paese, es. Parigi, Germania
 Not found. Try a large city in the same zone or a country.	Non trovata. Prova una grande città dello stesso fuso o un paese.
 Cache, temp files, old builds	Cache, file temporanei, vecchie build
 Days without Git changes	Giorni senza modifiche Git
-Full path	Percorso completo
 Always skip areas that may cause lag	Salta sempre le aree che possono rallentare
 Auto-clean	Pulizia automatica
 Areas	Aree
@@ -2894,12 +2889,8 @@ Auto-sort new files	Ordina i nuovi file in automatico
 Working…	In corso…
 Skip this file	Salta questo file
 Make rule from file	Crea regola dal file
-Top rules run first	Le regole in alto valgono per prime
 Presets	Predefinite
 By type	Per tipo
-Sort into 6 folders by type	Ordina in 6 cartelle per tipo
-One folder per month, e.g. 2026-12	Una cartella al mese, es. 2026-12
-Clear rules for this folder	Cancella le regole di questa cartella
 Exclude	Escludi
 E.g. *.bak	Es. *.bak
 Rule name	Nome regola
@@ -2907,14 +2898,11 @@ Match all	Tutte
 Match any	Almeno una
 Remove condition	Togli condizione
 Open file	Apri file
-Change condition	Cambia condizione
-Change operator	Cambia operatore
 Days	Giorni
 Domain	Dominio
 Phrase	Parola o frase
 Add condition	Aggiungi condizione
 Destination	Destinazione
-Name or path	Nome o percorso
 Pick folder	Scegli cartella
 Delete rule	Elimina regola
 Choose a folder with +, then add a sorting rule.	Scegli una cartella con +, poi aggiungi una regola.
@@ -4052,3 +4040,31 @@ Video folder	Cartella dei video
 Not enough free space to record	Spazio insufficiente per registrare
 Cannot write to the video folder	Impossibile scrivere nella cartella dei video
 Record [screen]	Registra
+Choose…	Scegli…
+Default: a temporary folder	Predefinita: una cartella temporanea
+How to sort	Come ordinare
+{n} files are waiting	{n} file in attesa
+You can undo it afterwards	Poi si può annullare
+Finished downloads go straight to the folders below	I download completati vanno subito nelle cartelle qui sotto
+One folder per month, e.g. {}	Una cartella al mese, es. {}
+Your own rules	Regole personali
+Pick types, names or websites	Scegli tipi, nomi o siti
+Edit rule {}	Modifica la regola {}
+Add rule	Aggiungi regola
+Rules at the top go first. Drag to reorder. Files that fit no rule stay where they are.	Le regole in alto vengono prima. Trascina per riordinare. I file senza regola restano dove sono.
+What goes where	Cosa va dove
+Open rules file	Apri il file delle regole
+Remove {} from the list	Rimuovi {} dall'elenco
+All but these	Tutti tranne questi
+Days, e.g. 30	Giorni, es. 30
+E.g. 10 MB	Es. 10 MB
+Website, e.g. github.com	Sito web, es. github.com
+E.g. invoice, report	Es. fattura, relazione
+Edit rule	Modifica regola
+1. Which files?	1. Quali file?
+Folder name, e.g. Invoices	Nome cartella, es. Invoices
++ Year	+ Anno
++ Month	+ Mese
+2. Where to?	2. Dove?
+3. Preview	3. Anteprima
+Leave blank for an automatic name	Lascia vuoto per un nome automatico

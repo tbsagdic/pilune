@@ -457,10 +457,8 @@ Celsius	Santigrat
 Center on bar	Çubuk ortasında
 Centimeter	Santimetre
 Change	Değiştir
-Change condition	Koşulu değiştir
 Change icon	Simgeyi değiştir
 Change location	Konumu değiştir
-Change operator	Operatörü değiştir
 Change the wallpaper	Duvar kağıdını değiştir
 Change wallpaper on each display	Her ekranda duvar kağıdını değiştir
 Changed from default	Varsayılandan değiştirildi
@@ -554,7 +552,6 @@ Clear	Temizle
 Clear all	Tümünü temizle
 Clear cache	Önbelleği temizle
 Clear history	Geçmişi temizle
-Clear rules for this folder	Bu klasörün kurallarını temizle
 Clear search	Aramayı temizle
 Clear task history	Görev geçmişini temizle
 Click	Tıklama
@@ -1110,7 +1107,6 @@ Focus timer	Odak zamanlayıcısı
 Fog	Sisli
 Folder	Klasör
 File	Dosya
-Folder containing repos	Depoları içeren klasör
 Folder missing	Klasör eksik
 Folder must be on a local drive	Klasör yerel bir sürücüde olmalıdır
 Folder {name}	Klasör: {name}
@@ -1148,7 +1144,6 @@ Frosted glass resumes when you return to this PC	Bu bilgisayara döndüğünde b
 Full	Dolu
 Full HTTPS URL including path	Yol dahil tam HTTPS URL
 Full moon	Dolunay
-Full path	Tam yol
 Fullscreen	Tam ekran
 FxSound: on	FxSound: açık
 Game Bar	Game Bar
@@ -1665,7 +1660,6 @@ Name does not match	Ad eşleşmiyor
 Name ends with {joined}	Ad şununla biter: {joined}
 Name from content	İçerikten adlandır
 Name is {joined}	Ad şudur: {joined}
-Name or path	Ad veya yol
 Name screenshots automatically	Ekran görüntülerini otomatik adlandır
 Name starts with {joined}	Ad şununla başlar: {joined}
 Name this layout to save window positions	Pencere konumlarını kaydetmek için bu düzene ad ver
@@ -1852,7 +1846,6 @@ On black	Siyah üzerinde
 On white	Beyaz üzerinde
 On-Screen Keyboard	Ekran Klavyesi
 On-screen keyboard	Ekran klavyesi
-One folder per month, e.g. 2026-12	Her ay için bir klasör, örn. 2026-12
 One icon per window	Her pencereye bir simge
 One large, two small	Bir büyük, iki küçük
 Online	Çevrimiçi
@@ -2283,7 +2276,6 @@ Row {} · {}	Satır {} · {}
 Rule \"{}\"	\"{}\" kuralı
 Rule disabled	Kural devre dışı
 Rule name	Kural adı
-Rule presets	Hazır kurallar
 Rules	Kurallar
 Run	Çalıştır
 Run as administrator	Yönetici olarak çalıştır
@@ -2522,12 +2514,10 @@ Sort already undone	Sıralama zaten geri alındı
 Sort by rule	Kurala göre sırala
 Sort by {label}	Sırala: {label}
 Sort files	Dosya sırala
-Sort into 6 folders by type	Türe göre 6 klasöre ayır
 Sort lines	Satırları sırala
 Sort {run_id} missing	{run_id} sıralaması bulunamadı
 Sorted {count} files to {dest} · Undo	{count} dosya {dest} konumuna sıralandı · Geri al
 Sorted {count} files · Undo	{count} dosya sıralandı · Geri al
-Sorting rules	Sıralama kuralları
 Sound	Ses
 Sound (Control Panel)	Ses (Denetim Masası)
 Source	Kaynak
@@ -2712,7 +2702,6 @@ Tools	Araçlar
 Top	Üst
 Top 5 {} at {time_s}{span_note}	{time_s} saatinde ilk 5 {}{span_note}
 Top color	Üst renk
-Top rules run first	Üstteki kurallar önce çalışır
 Top users	En çok kullananlar
 Torrent too large	torrent dosyası çok büyük
 Total read {} · write {}	Toplam okuma {} · yazma {}
@@ -3483,7 +3472,6 @@ Claude can overwrite files without asking.	Claude sormadan dosyaların üzerine 
 Run commands	Komut çalıştır
 Commands have your full access, even with the switches above off.	Üstteki seçenekler kapalı olsa bile komutlar tüm yetkilerinize sahiptir.
 Working folder	Çalışma klasörü
-Blank for a temporary folder	Geçici klasör için boş bırakın
 Claude Code permissions	Claude Code izinleri
 The working folder does not limit access.	Çalışma klasörü erişimi sınırlamaz.
 Choose an existing local folder without links.	Bağlantı içermeyen mevcut bir yerel klasör seçin.
@@ -4052,3 +4040,31 @@ Video folder	Video klasörü
 Not enough free space to record	Kayıt için yeterli boş alan yok
 Cannot write to the video folder	Video klasörüne yazılamıyor
 Record [screen]	Kaydet
+Choose…	Seç…
+Default: a temporary folder	Varsayılan: geçici bir klasör
+How to sort	Düzenleme şekli
+{n} files are waiting	{n} dosya bekliyor
+You can undo it afterwards	Sonradan geri alınabilir
+Finished downloads go straight to the folders below	Biten indirmeler doğrudan aşağıdaki klasörlere gider
+One folder per month, e.g. {}	Her ay için bir klasör, ör. {}
+Your own rules	Kendi kurallarınız
+Pick types, names or websites	Tür, ad veya site seçin
+Edit rule {}	{} kuralını düzenle
+Add rule	Kural ekle
+Rules at the top go first. Drag to reorder. Files that fit no rule stay where they are.	Üstteki kurallar önce uygulanır. Sıralamak için sürükleyin. Kurala uymayan dosyalar yerinde kalır.
+What goes where	Ne nereye gider
+Open rules file	Kural dosyasını aç
+Remove {} from the list	{} öğesini listeden çıkar
+All but these	Bunlar hariç hepsi
+Days, e.g. 30	Gün, ör. 30
+E.g. 10 MB	Ör. 10 MB
+Website, e.g. github.com	Site, ör. github.com
+E.g. invoice, report	Ör. fatura, rapor
+Edit rule	Kuralı düzenle
+1. Which files?	1. Hangi dosyalar?
+Folder name, e.g. Invoices	Klasör adı, ör. Invoices
++ Year	+ Yıl
++ Month	+ Ay
+2. Where to?	2. Nereye?
+3. Preview	3. Önizleme
+Leave blank for an automatic name	Otomatik ad için boş bırakın

@@ -195,20 +195,20 @@ In **Settings → Start and search**, enable **Open Start from its taskbar butto
 
 <img src="docs/media/screenshots.webp" width="100%" alt="Selecting an area and drawing on it">
 
-- Record a shortcut in Settings or clear it to disable it. You can also include the visible Pilune settings window in captures.
-- Print Screen, a shortcut of your own, or a button. Drag an area, click a window or take the full screen.
+- Press Win+Shift+S or Print Screen. Drag an area, click a window or take the full screen.
+- Pick another shortcut, or give the keys back to Windows, in Settings → Start, windows and keys → Screenshots. You can also include the visible Pilune settings window in captures.
 - Arrow, rectangle, pen, text, numbers, mosaic and highlighter, with undo and redo.
 - Get text from the image with Windows OCR, or select individual words and lines right on the capture. Scan QR codes to copy their contents or open validated `http`/`https` links. Name the file from its content, if you turn that on.
 - HDR screens are captured with natural brightness.
 - History of the last 20. Resize or convert to JPEG or PNG, without GPS metadata.
-- **Screen recording:** pick an area, a window or a whole display and choose **Record**. Include the sound of the PC, your microphone and the pointer as you like. The pill shows the time, pauses and stops, and you can drag the finished MP4 straight from it. It records 30 or 60 frames per second with the video encoder of your graphics card.
+- **Screen recording:** pick an area, a window or a whole display and choose **Record**, or press Win+Shift+R. Include the sound of the PC, your microphone and the pointer as you like. The pill shows the time, pauses and stops, and you can drag the finished MP4 straight from it. It records 30 or 60 frames per second with the video encoder of your graphics card.
 
 #### Files and downloads
 
 <img src="docs/media/files.webp" width="100%" alt="Sorting the Downloads folder and following downloads">
 
 - **File shelf:** drop files on the pill and drag them out later, one or several at once. Press Space to preview pictures, text, PDF and video. Only paths are kept, and a file you rename or move is still found.
-- **Sort files:** rules by type, name, age, size and the site a file came from. Presets by type or month. Preview before moving, watch a folder, undo, and recover if a run was interrupted.
+- **Sort files:** see what waits, pick by type or by month, and read which files go where. Add your own rules by type, name, age, size and the site a file came from. Preview before moving, sort new files at once, undo, and recover if a run was interrupted.
 - **Downloads:** several connections per file, pause and resume. Magnet and torrent links go to hyperdownload when it is running. Browser downloads show on the pill: click a finished one to open it, or find the last five in the Clipboard panel.
 - Expand the pill to see active downloads on its home page. Steam and Epic Games are included. Turn either one off in **Settings → Plugins and services**. These two local integrations only use the pill and need **Downloads on pill**.
 
@@ -417,7 +417,8 @@ Services that support it offer browser sign-in or reuse the official command-lin
 | Alt+Tab | Switch windows |
 | Alt+C | Ask AI |
 | Ctrl+Shift+Esc | Task manager |
-| Print Screen | Screenshot |
+| Win+Shift+S, Print Screen | Screenshot |
+| Win+Shift+R | Record the screen |
 | Volume keys | Volume on the pill |
 
 Each one can be given back to Windows in Settings → Start, windows and keys → Keyboard shortcuts. The Windows key alone can be blocked in fullscreen games.

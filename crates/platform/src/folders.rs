@@ -15,6 +15,30 @@ pub fn pick() -> Option<String> {
     crate::sort::pick_folder_dialog(pilune_core::t!("Thêm thư mục", "Add folder"))
 }
 
+/// A folder for a setting.
+pub fn choose() -> Option<String> {
+    crate::sort::pick_folder_dialog(pilune_core::t!("Chọn thư mục", "Choose folder"))
+}
+
+/// Opens where the files of a setting go. An empty folder means the usual one.
+pub fn open(section: &str, folder: &str) {
+    let path = match section {
+        "screenshot" => crate::snap::store::resolve_save_dir(folder),
+        "record" => crate::snap::store::video_dir(folder),
+        "wallpaper" => crate::walls::resolve_mine_dir(folder).unwrap_or_default(),
+        _ if !folder.is_empty() => folder.into(),
+        "downloads" => crate::downloads::downloads_folder().unwrap_or_default(),
+        _ => return,
+    };
+    // The folder for screenshots and videos appears with the first file.
+    if matches!(section, "screenshot" | "record") {
+        let _ = std::fs::create_dir_all(&path);
+    }
+    if path.is_absolute() && path.is_dir() {
+        crate::desktop::open_file(&path);
+    }
+}
+
 pub fn pinned_icon(path: &str) -> Option<Pic> {
     let attrs = Path::new(path).symlink_metadata().ok()?.file_attributes();
     if crate::sort::is_cloud_only(attrs) || attrs & FILE_ATTRIBUTE_REPARSE_POINT.0 != 0 {

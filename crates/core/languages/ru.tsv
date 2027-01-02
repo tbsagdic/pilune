@@ -551,8 +551,6 @@ Entire standby list	Весь ждущий список
 Modified list	Изменённые страницы
 Exclude these apps	Исключить эти приложения
 Folders to sort	Папки для сортировки
-Sorting rules	Правила сортировки
-Rule presets	Готовые правила
 Skip file patterns	Пропускать файлы по шаблону
 Pilune download folder	Папка загрузок Pilune
 Use hyperdownload	Использовать hyperdownload
@@ -2666,7 +2664,6 @@ Use {} for the search term	{} заменяет поисковый запрос
 Pinned folders	Закреплённые папки
 Open in File Explorer	Открыть в Проводнике
 Add folder	Добавить папку
-Folder containing repos	Папка с репозиториями
 Leave blank to find projects from VS Code and T3 Code history.	Оставьте пустым, чтобы искать проекты в истории VS Code и T3 Code.
 Press a shortcut	Нажмите сочетание
 Record	Записать
@@ -2736,7 +2733,6 @@ Claude Code permissions	Права Claude Code
 Claude may receive file contents.	Claude может получить содержимое файлов.
 Claude can overwrite files without asking.	Claude может перезаписывать файлы без вопросов.
 Commands have your full access, even with the switches above off.	У команд полный доступ от вашего имени, даже если всё выше выключено.
-Blank for a temporary folder	Пусто: временная папка
 The working folder does not limit access.	Рабочая папка не ограничивает доступ.
 Sign in with gh first	Сначала войдите через gh
 Name and URL, e.g. api https://…	Имя и адрес, например api https://…
@@ -2772,7 +2768,6 @@ City or country, e.g. Paris, Germany	Город или страна, напри�
 Not found. Try a large city in the same zone or a country.	Не найдено. Введите крупный город того же пояса или страну.
 Cache, temp files, old builds	Кэш, временные файлы, старые сборки
 Days without Git changes	Дней без изменений Git
-Full path	Полный путь
 Always skip areas that may cause lag	Всегда пропускать области, которые могут замедлить ПК
 Auto-clean	Автоочистка
 Areas	Области
@@ -2894,12 +2889,8 @@ Auto-sort new files	Сортировать новые файлы автомат�
 Working…	Обработка…
 Skip this file	Пропустить файл
 Make rule from file	Создать правило из файла
-Top rules run first	Верхние правила срабатывают первыми
 Presets	Готовые наборы
 By type	По типу
-Sort into 6 folders by type	Разложить по типу в 6 папок
-One folder per month, e.g. 2026-12	По папке на месяц, например 2026-12
-Clear rules for this folder	Удалить правила этой папки
 Exclude	Не трогать
 E.g. *.bak	Например, *.bak
 Rule name	Название правила
@@ -2907,14 +2898,11 @@ Match all	Все условия
 Match any	Любое условие
 Remove condition	Убрать условие
 Open file	Открыть файл
-Change condition	Сменить условие
-Change operator	Сменить сравнение
 Days	Дни
 Domain	Домен
 Phrase	Слово или фраза
 Add condition	Добавить условие
 Destination	Куда
-Name or path	Имя или путь
 Pick folder	Выбрать папку
 Delete rule	Удалить правило
 Choose a folder with +, then add a sorting rule.	Выберите папку через +, затем добавьте правило.
@@ -4052,3 +4040,31 @@ Video folder	Папка для видео
 Not enough free space to record	Недостаточно места для записи
 Cannot write to the video folder	Нет доступа на запись в папку для видео
 Record [screen]	Запись
+Choose…	Выбрать…
+Default: a temporary folder	По умолчанию: временная папка
+How to sort	Как раскладывать
+{n} files are waiting	Ждут файлов: {n}
+You can undo it afterwards	Потом можно отменить
+Finished downloads go straight to the folders below	Готовые загрузки сразу попадают в папки ниже
+One folder per month, e.g. {}	Папка на каждый месяц, например {}
+Your own rules	Свои правила
+Pick types, names or websites	Выберите типы, имена или сайты
+Edit rule {}	Изменить правило {}
+Add rule	Добавить правило
+Rules at the top go first. Drag to reorder. Files that fit no rule stay where they are.	Сначала действуют верхние правила. Порядок меняется перетаскиванием. Файлы без правила остаются на месте.
+What goes where	Что и куда
+Open rules file	Открыть файл правил
+Remove {} from the list	Убрать {} из списка
+All but these	Все, кроме этих
+Days, e.g. 30	Дней, например 30
+E.g. 10 MB	Например 10 MB
+Website, e.g. github.com	Сайт, например github.com
+E.g. invoice, report	Например счёт, отчёт
+Edit rule	Изменить правило
+1. Which files?	1. Какие файлы?
+Folder name, e.g. Invoices	Имя папки, например Invoices
++ Year	+ Год
++ Month	+ Месяц
+2. Where to?	2. Куда?
+3. Preview	3. Предпросмотр
+Leave blank for an automatic name	Оставьте пустым, имя подберётся само

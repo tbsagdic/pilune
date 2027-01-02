@@ -551,8 +551,6 @@ Entire standby list	Toute la liste d’attente
 Modified list	Liste des pages modifiées
 Exclude these apps	Exclure ces applis
 Folders to sort	Dossiers à trier
-Sorting rules	Règles de tri
-Rule presets	Règles prédéfinies
 Skip file patterns	Motifs de fichiers à ignorer
 Pilune download folder	Dossier de téléchargement de Pilune
 Use hyperdownload	Utiliser hyperdownload
@@ -2666,7 +2664,6 @@ Use {} for the search term	Utilisez {} pour le terme recherché
 Pinned folders	Dossiers épinglés
 Open in File Explorer	Ouvrir dans l’Explorateur de fichiers
 Add folder	Ajouter un dossier
-Folder containing repos	Dossier contenant les dépôts
 Leave blank to find projects from VS Code and T3 Code history.	Laissez vide pour rechercher les projets dans l’historique de VS Code et T3 Code.
 Press a shortcut	Appuyez sur un raccourci
 Record	Enregistrer
@@ -2736,7 +2733,6 @@ Claude Code permissions	Autorisations de Claude Code
 Claude may receive file contents.	Claude peut recevoir le contenu des fichiers.
 Claude can overwrite files without asking.	Claude peut écraser des fichiers sans demander votre accord.
 Commands have your full access, even with the switches above off.	Les commandes disposent de tous vos droits, même si les options ci-dessus sont désactivées.
-Blank for a temporary folder	Laissez vide pour utiliser un dossier temporaire
 The working folder does not limit access.	Le dossier de travail ne limite pas l’accès.
 Sign in with gh first	Connectez-vous d’abord avec gh
 Name and URL, e.g. api https://…	Nom et URL, par ex. api https://…
@@ -2772,7 +2768,6 @@ City or country, e.g. Paris, Germany	Ville ou pays, par ex. Paris, Allemagne
 Not found. Try a large city in the same zone or a country.	Aucun résultat. Essayez une grande ville du même fuseau ou un pays.
 Cache, temp files, old builds	Cache, fichiers temporaires, anciennes compilations
 Days without Git changes	Jours sans modification Git
-Full path	Chemin complet
 Always skip areas that may cause lag	Toujours ignorer les zones susceptibles de ralentir le PC
 Auto-clean	Nettoyage auto
 Areas	Zones
@@ -2894,12 +2889,8 @@ Auto-sort new files	Tri automatique des nouveaux fichiers
 Working…	Traitement…
 Skip this file	Ignorer ce fichier
 Make rule from file	Créer une règle à partir du fichier
-Top rules run first	Priorité aux règles du haut
 Presets	Préréglages
 By type	Par type
-Sort into 6 folders by type	Trier dans 6 dossiers par type
-One folder per month, e.g. 2026-12	Un dossier par mois, par ex. 2026-12
-Clear rules for this folder	Effacer les règles de ce dossier
 Exclude	Exclure
 E.g. *.bak	Ex. : *.bak
 Rule name	Nom de la règle
@@ -2907,14 +2898,11 @@ Match all	Toutes
 Match any	Au moins une
 Remove condition	Retirer la condition
 Open file	Ouvrir le fichier
-Change condition	Changer la condition
-Change operator	Changer l’opérateur
 Days	Jours
 Domain	Domaine
 Phrase	Expression
 Add condition	Ajouter une condition
 Destination	Destination
-Name or path	Nom ou chemin
 Pick folder	Choisir un dossier
 Delete rule	Supprimer la règle
 Choose a folder with +, then add a sorting rule.	Choisissez un dossier avec +, puis ajoutez une règle de tri.
@@ -4052,3 +4040,31 @@ Video folder	Dossier des vidéos
 Not enough free space to record	Espace insuffisant pour enregistrer
 Cannot write to the video folder	Impossible d’écrire dans le dossier des vidéos
 Record [screen]	Filmer
+Choose…	Choisir…
+Default: a temporary folder	Par défaut : un dossier temporaire
+How to sort	Mode de tri
+{n} files are waiting	{n} fichiers en attente
+You can undo it afterwards	Vous pourrez annuler ensuite
+Finished downloads go straight to the folders below	Les téléchargements terminés vont directement dans les dossiers ci-dessous
+One folder per month, e.g. {}	Un dossier par mois, p. ex. {}
+Your own rules	Vos propres règles
+Pick types, names or websites	Choisissez types, noms ou sites
+Edit rule {}	Modifier la règle {}
+Add rule	Ajouter une règle
+Rules at the top go first. Drag to reorder. Files that fit no rule stay where they are.	Les règles du haut passent d'abord. Glissez pour réordonner. Les fichiers sans règle restent en place.
+What goes where	Quoi va où
+Open rules file	Ouvrir le fichier des règles
+Remove {} from the list	Retirer {} de la liste
+All but these	Tous sauf ceux-ci
+Days, e.g. 30	Jours, p. ex. 30
+E.g. 10 MB	P. ex. 10 MB
+Website, e.g. github.com	Site web, p. ex. github.com
+E.g. invoice, report	P. ex. facture, rapport
+Edit rule	Modifier la règle
+1. Which files?	1. Quels fichiers ?
+Folder name, e.g. Invoices	Nom du dossier, p. ex. Invoices
++ Year	+ Année
++ Month	+ Mois
+2. Where to?	2. Vers où ?
+3. Preview	3. Aperçu
+Leave blank for an automatic name	Laissez vide pour un nom automatique

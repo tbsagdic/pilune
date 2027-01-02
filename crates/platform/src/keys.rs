@@ -2537,7 +2537,8 @@ mod tests {
         assert_eq!(recording.down(VIRTUAL_KEY(0x78)), block(Hot::Record));
 
         let sc_win = pilune_core::snap::parse_shortcut("Win+Shift+S").unwrap();
-        let mut with_win = Board::new(Want { snap: Some(sc_win), ..Want::default() });
+        // Win+S alone still opens search.
+        let mut with_win = Board::new(Want { snap: Some(sc_win), ..ALL });
         with_win.down(VK_LWIN);
         with_win.down(VK_LSHIFT);
         assert_eq!(with_win.down(s), Out { mask: Mask::Key, ..block(Hot::Snap) });

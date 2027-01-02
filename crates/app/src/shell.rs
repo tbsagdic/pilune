@@ -631,6 +631,11 @@ fn start(opt: Options) -> windows::core::Result<()> {
     });
     let first_open = files.config_created();
     first_run(&files, &mut config, !opt.check, first_open);
+    if !opt.check && !first_open && !pilune_core::update::reached(&saved.seen_version, "0.2.6") {
+        for (key, value) in config.screenshot.take_keys(pilune_platform::snap::print_screen_free()) {
+            files.edit(&Edit::Put("screenshot".into(), key.into(), value));
+        }
+    }
     apply_language(&config);
     apply_look_ui(&ui, &config);
     let screens = scale_screens(&raw_screens, &config);
@@ -1188,6 +1193,10 @@ fn first_run(files: &Files, config: &mut Config, write: bool, new: bool) {
         }
         config.clock.twelve_hour = twelve;
         config.calendar.week_start = week;
+        config.screenshot.print_screen = pilune_platform::snap::print_screen_free();
+        if write && !config.screenshot.print_screen {
+            files.edit(&Edit::Put("screenshot".into(), "print_screen".into(), Value::Bool(false)));
+        }
     }
     if config.apps.pinned.is_none() {
         let pins = apps::taskbar_pins();
@@ -1274,7 +1283,9 @@ fn keys_want(config: &Config, hidden: bool) -> Want {
         snap: pilune_snap
             .then(|| core_snap::parse_shortcut(&config.screenshot.shortcut))
             .flatten(),
-        record: core_snap::parse_shortcut(&config.record.shortcut),
+        record: pilune_snap
+            .then(|| core_snap::parse_shortcut(&config.record.shortcut))
+            .flatten(),
         terminal: config.terminal.hotkey(),
         workspaces: hidden && config.dock.workspaces
             && config.dock.workspace_source != WorkspaceSource::Glazewm
@@ -4472,7 +4483,7 @@ impl Shell {
                     | Effect::Save(_)
                     | Effect::EditConfig(_)
                     | Effect::ExploreFolder(_)
-                    | Effect::Settings(settings::Ask::Youtube(_))
+                    | Effect::Settings(settings::Ask::Youtube(_) | settings::Ask::PickFolder(..) | settings::Ask::OpenFolder(..))
                     | Effect::PickPhoto(_) | Effect::LoadPhoto(..)
                     | Effect::PickBarFolder
                     | Effect::ShelfAdd(_)
@@ -4940,6 +4951,17 @@ impl Shell {
                 self.aside("themes", move || {
                     pilune_platform::files::write_atomic_file(&path, toml.as_bytes())
                 });
+            }
+            Effect::Settings(settings::Ask::PickFolder(section, key)) => {
+                let emit = self.emit.clone();
+                worker::aside(move || {
+                    if let Some(path) = pilune_platform::folders::choose() {
+                        emit(Event::FolderPicked(section, key, path));
+                    }
+                });
+            }
+            Effect::Settings(settings::Ask::OpenFolder(section, folder)) => {
+                worker::aside(move || pilune_platform::folders::open(section, &folder));
             }
             Effect::Settings(settings::Ask::PickColor(slot)) => {
                 self.picking_for = Some(slot);

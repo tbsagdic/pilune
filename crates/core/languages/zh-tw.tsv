@@ -551,8 +551,6 @@ Entire standby list	整份待命清單
 Modified list	已修改清單
 Exclude these apps	排除這些應用程式
 Folders to sort	要整理的資料夾
-Sorting rules	整理規則
-Rule presets	預設規則
 Skip file patterns	略過的檔名模式
 Pilune download folder	Pilune 下載資料夾
 Use hyperdownload	使用 hyperdownload
@@ -2666,7 +2664,6 @@ Use {} for the search term	使用 {} 代表搜尋字詞
 Pinned folders	已釘選的資料夾
 Open in File Explorer	在檔案總管中開啟
 Add folder	新增資料夾
-Folder containing repos	包含存放庫的資料夾
 Leave blank to find projects from VS Code and T3 Code history.	留空即可從 VS Code 和 T3 Code 的歷程記錄尋找專案。
 Press a shortcut	請按下快速鍵
 Record	錄製
@@ -2736,7 +2733,6 @@ Claude Code permissions	Claude Code 權限
 Claude may receive file contents.	Claude 可能收到檔案內容。
 Claude can overwrite files without asking.	Claude 可以不經詢問直接覆寫檔案。
 Commands have your full access, even with the switches above off.	即使關閉上方選項，命令仍具有你的完整存取權。
-Blank for a temporary folder	留空則使用暫存資料夾
 The working folder does not limit access.	工作資料夾不會限制存取範圍。
 Sign in with gh first	請先透過 gh 登入
 Name and URL, e.g. api https://…	名稱和網址，例如 api https://…
@@ -2772,7 +2768,6 @@ City or country, e.g. Paris, Germany	城市或國家，例如巴黎、德國
 Not found. Try a large city in the same zone or a country.	找不到結果。請試試同時區的大城市或國家名稱。
 Cache, temp files, old builds	快取、暫存檔和舊版建置產物
 Days without Git changes	Git 未變更天數
-Full path	完整路徑
 Always skip areas that may cause lag	一律略過可能造成延遲的區域
 Auto-clean	自動清理
 Areas	範圍
@@ -2894,12 +2889,8 @@ Auto-sort new files	自動整理新檔案
 Working…	處理中…
 Skip this file	略過此檔案
 Make rule from file	依檔案建立規則
-Top rules run first	先執行上方的規則
 Presets	預設組合
 By type	依類型
-Sort into 6 folders by type	依類型整理至 6 個資料夾
-One folder per month, e.g. 2026-12	每月一個資料夾，例如 2026-12
-Clear rules for this folder	清除此資料夾的規則
 Exclude	排除
 E.g. *.bak	例如 *.bak
 Rule name	規則名稱
@@ -2907,14 +2898,11 @@ Match all	符合所有條件
 Match any	符合任一條件
 Remove condition	移除條件
 Open file	開啟檔案
-Change condition	變更條件
-Change operator	變更運算子
 Days	天數
 Domain	網域
 Phrase	片語
 Add condition	新增條件
 Destination	目的地
-Name or path	名稱或路徑
 Pick folder	選擇資料夾
 Delete rule	刪除規則
 Choose a folder with +, then add a sorting rule.	按 + 選擇資料夾，再新增整理規則。
@@ -4052,3 +4040,31 @@ Video folder	影片資料夾
 Not enough free space to record	可用空間不足，無法錄製
 Cannot write to the video folder	無法寫入影片資料夾
 Record [screen]	錄製
+Choose…	選擇…
+Default: a temporary folder	預設：暫存資料夾
+How to sort	整理方式
+{n} files are waiting	{n} 個檔案待整理
+You can undo it afterwards	之後可以復原
+Finished downloads go straight to the folders below	下載完成後直接進入下面的資料夾
+One folder per month, e.g. {}	每月一個資料夾，例如 {}
+Your own rules	自訂規則
+Pick types, names or websites	選擇類型、名稱或網站
+Edit rule {}	編輯規則 {}
+Add rule	新增規則
+Rules at the top go first. Drag to reorder. Files that fit no rule stay where they are.	上面的規則優先。拖曳可調整順序。不符合任何規則的檔案保持不動。
+What goes where	檔案去向
+Open rules file	開啟規則檔案
+Remove {} from the list	從清單移除 {}
+All but these	除這些以外
+Days, e.g. 30	天數，例如 30
+E.g. 10 MB	例如 10 MB
+Website, e.g. github.com	網站，例如 github.com
+E.g. invoice, report	例如 發票, 報告
+Edit rule	編輯規則
+1. Which files?	1. 哪些檔案？
+Folder name, e.g. Invoices	資料夾名稱，例如 Invoices
++ Year	+ 年
++ Month	+ 月
+2. Where to?	2. 移到哪裡？
+3. Preview	3. 預覽
+Leave blank for an automatic name	留空則自動命名

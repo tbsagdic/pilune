@@ -551,8 +551,6 @@ Entire standby list	Cała lista gotowości
 Modified list	Lista zmodyfikowanych
 Exclude these apps	Wyklucz te aplikacje
 Folders to sort	Foldery do porządkowania
-Sorting rules	Reguły porządkowania
-Rule presets	Gotowe reguły
 Skip file patterns	Pomijaj pliki według wzorca
 Pilune download folder	Folder pobierania Pilune
 Use hyperdownload	Używaj hyperdownload
@@ -2666,7 +2664,6 @@ Use {} for the search term	Użyj {} w miejscu szukanego hasła
 Pinned folders	Przypięte foldery
 Open in File Explorer	Otwórz w Eksploratorze plików
 Add folder	Dodaj folder
-Folder containing repos	Folder z repozytoriami
 Leave blank to find projects from VS Code and T3 Code history.	Zostaw puste, aby znaleźć projekty z historii VS Code i T3 Code.
 Press a shortcut	Naciśnij skrót
 Record	Nagraj
@@ -2736,7 +2733,6 @@ Claude Code permissions	Uprawnienia Claude Code
 Claude may receive file contents.	Claude może otrzymać zawartość plików.
 Claude can overwrite files without asking.	Claude może nadpisywać pliki bez pytania.
 Commands have your full access, even with the switches above off.	Polecenia mają Twój pełny dostęp, nawet gdy przełączniki powyżej są wyłączone.
-Blank for a temporary folder	Puste oznacza folder tymczasowy
 The working folder does not limit access.	Folder roboczy nie ogranicza dostępu.
 Sign in with gh first	Najpierw zaloguj się przez gh
 Name and URL, e.g. api https://…	Nazwa i adres, np. api https://…
@@ -2772,7 +2768,6 @@ City or country, e.g. Paris, Germany	Miasto lub kraj, np. Paryż, Niemcy
 Not found. Try a large city in the same zone or a country.	Nie znaleziono. Spróbuj dużego miasta w tej strefie lub kraju.
 Cache, temp files, old builds	Pamięć podręczna, pliki tymczasowe, stare kompilacje
 Days without Git changes	Dni bez zmian w Git
-Full path	Pełna ścieżka
 Always skip areas that may cause lag	Zawsze pomijaj obszary, które mogą spowalniać
 Auto-clean	Autoczyszczenie
 Areas	Obszary
@@ -2894,12 +2889,8 @@ Auto-sort new files	Automatycznie porządkuj nowe pliki
 Working…	Trwa praca…
 Skip this file	Pomiń ten plik
 Make rule from file	Utwórz regułę z pliku
-Top rules run first	Górne reguły działają pierwsze
 Presets	Gotowe zestawy
 By type	Według typu
-Sort into 6 folders by type	Podziel na 6 folderów według typu
-One folder per month, e.g. 2026-12	Jeden folder na miesiąc, np. 2026-12
-Clear rules for this folder	Wyczyść reguły tego folderu
 Exclude	Wyklucz
 E.g. *.bak	Np. *.bak
 Rule name	Nazwa reguły
@@ -2907,14 +2898,11 @@ Match all	Wszystkie
 Match any	Dowolny
 Remove condition	Usuń warunek
 Open file	Otwórz plik
-Change condition	Zmień warunek
-Change operator	Zmień operator
 Days	Dni
 Domain	Domena
 Phrase	Fraza
 Add condition	Dodaj warunek
 Destination	Miejsce docelowe
-Name or path	Nazwa lub ścieżka
 Pick folder	Wybierz folder
 Delete rule	Usuń regułę
 Choose a folder with +, then add a sorting rule.	Wybierz folder przyciskiem +, potem dodaj regułę.
@@ -4052,3 +4040,31 @@ Video folder	Folder nagrań
 Not enough free space to record	Za mało miejsca na nagranie
 Cannot write to the video folder	Nie można zapisać w folderze nagrań
 Record [screen]	Nagraj
+Choose…	Wybierz…
+Default: a temporary folder	Domyślnie: folder tymczasowy
+How to sort	Sposób porządkowania
+{n} files are waiting	Czekające pliki: {n}
+You can undo it afterwards	Potem można to cofnąć
+Finished downloads go straight to the folders below	Pobrane pliki trafiają od razu do folderów poniżej
+One folder per month, e.g. {}	Jeden folder na miesiąc, np. {}
+Your own rules	Własne reguły
+Pick types, names or websites	Wybierz typy, nazwy lub strony
+Edit rule {}	Edytuj regułę {}
+Add rule	Dodaj regułę
+Rules at the top go first. Drag to reorder. Files that fit no rule stay where they are.	Najpierw działają reguły u góry. Przeciągnij, aby zmienić kolejność. Pliki bez reguły zostają na miejscu.
+What goes where	Co trafia dokąd
+Open rules file	Otwórz plik reguł
+Remove {} from the list	Usuń {} z listy
+All but these	Wszystkie oprócz tych
+Days, e.g. 30	Dni, np. 30
+E.g. 10 MB	Np. 10 MB
+Website, e.g. github.com	Strona, np. github.com
+E.g. invoice, report	Np. faktura, raport
+Edit rule	Edytuj regułę
+1. Which files?	1. Które pliki?
+Folder name, e.g. Invoices	Nazwa folderu, np. Invoices
++ Year	+ Rok
++ Month	+ Miesiąc
+2. Where to?	2. Dokąd?
+3. Preview	3. Podgląd
+Leave blank for an automatic name	Zostaw puste, by nadać nazwę automatycznie

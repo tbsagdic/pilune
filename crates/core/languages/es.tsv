@@ -551,8 +551,6 @@ Entire standby list	Toda la lista de espera
 Modified list	Lista de páginas modificadas
 Exclude these apps	Excluir estas aplicaciones
 Folders to sort	Carpetas que organizar
-Sorting rules	Reglas de organización
-Rule presets	Reglas predefinidas
 Skip file patterns	Patrones de archivos que omitir
 Pilune download folder	Carpeta de descargas de Pilune
 Use hyperdownload	Usar hyperdownload
@@ -2666,7 +2664,6 @@ Use {} for the search term	Usa {} para el término de búsqueda
 Pinned folders	Carpetas ancladas
 Open in File Explorer	Abrir en el Explorador de archivos
 Add folder	Añadir carpeta
-Folder containing repos	Carpeta de repositorios
 Leave blank to find projects from VS Code and T3 Code history.	Déjalo vacío para buscar proyectos en el historial de VS Code y T3 Code.
 Press a shortcut	Pulsa una combinación de teclas
 Record	Grabar
@@ -2736,7 +2733,6 @@ Claude Code permissions	Permisos de Claude Code
 Claude may receive file contents.	Claude puede recibir el contenido de los archivos.
 Claude can overwrite files without asking.	Claude puede sobrescribir archivos sin pedir permiso.
 Commands have your full access, even with the switches above off.	Los comandos tienen todos tus permisos, incluso si desactivas las opciones anteriores.
-Blank for a temporary folder	Vacío para usar una carpeta temporal
 The working folder does not limit access.	La carpeta de trabajo no limita el acceso.
 Sign in with gh first	Primero inicia sesión con gh
 Name and URL, e.g. api https://…	Nombre y URL, p. ej., api https://…
@@ -2772,7 +2768,6 @@ City or country, e.g. Paris, Germany	Ciudad o país, p. ej., París, Alemania
 Not found. Try a large city in the same zone or a country.	Sin resultados. Prueba con una ciudad grande de la misma zona o un país.
 Cache, temp files, old builds	Caché, archivos temporales y compilaciones antiguas
 Days without Git changes	Días sin cambios en Git
-Full path	Ruta completa
 Always skip areas that may cause lag	Omitir siempre las áreas que puedan ralentizar el equipo
 Auto-clean	Limpieza automática
 Areas	Áreas
@@ -2894,12 +2889,8 @@ Auto-sort new files	Organizar archivos nuevos automáticamente
 Working…	Procesando…
 Skip this file	Omitir este archivo
 Make rule from file	Crear regla a partir del archivo
-Top rules run first	Se aplican primero las reglas de arriba
 Presets	Preajustes
 By type	Por tipo
-Sort into 6 folders by type	Organizar en 6 carpetas por tipo
-One folder per month, e.g. 2026-12	Una carpeta por mes, p. ej., 2026-12
-Clear rules for this folder	Borrar las reglas de esta carpeta
 Exclude	Excluir
 E.g. *.bak	P. ej., *.bak
 Rule name	Nombre de la regla
@@ -2907,14 +2898,11 @@ Match all	Cumplir todas
 Match any	Cumplir alguna
 Remove condition	Quitar condición
 Open file	Abrir archivo
-Change condition	Cambiar condición
-Change operator	Cambiar operador
 Days	Días
 Domain	Dominio
 Phrase	Frase
 Add condition	Añadir condición
 Destination	Destino
-Name or path	Nombre o ruta
 Pick folder	Elegir carpeta
 Delete rule	Eliminar regla
 Choose a folder with +, then add a sorting rule.	Elige una carpeta con + y añade una regla de organización.
@@ -4052,3 +4040,31 @@ Video folder	Carpeta de vídeos
 Not enough free space to record	No hay espacio suficiente para grabar
 Cannot write to the video folder	No se puede escribir en la carpeta de vídeos
 Record [screen]	Grabar
+Choose…	Elegir…
+Default: a temporary folder	Predeterminado: una carpeta temporal
+How to sort	Cómo ordenar
+{n} files are waiting	{n} archivos en espera
+You can undo it afterwards	Después se puede deshacer
+Finished downloads go straight to the folders below	Las descargas terminadas van directas a las carpetas de abajo
+One folder per month, e.g. {}	Una carpeta por mes, p. ej. {}
+Your own rules	Tus propias reglas
+Pick types, names or websites	Elige tipos, nombres o sitios web
+Edit rule {}	Editar la regla {}
+Add rule	Añadir regla
+Rules at the top go first. Drag to reorder. Files that fit no rule stay where they are.	Las reglas de arriba van primero. Arrastra para cambiar el orden. Los archivos sin regla se quedan donde están.
+What goes where	Qué va a dónde
+Open rules file	Abrir archivo de reglas
+Remove {} from the list	Quitar {} de la lista
+All but these	Todos menos estos
+Days, e.g. 30	Días, p. ej. 30
+E.g. 10 MB	P. ej. 10 MB
+Website, e.g. github.com	Sitio web, p. ej. github.com
+E.g. invoice, report	P. ej. factura, informe
+Edit rule	Editar regla
+1. Which files?	1. ¿Qué archivos?
+Folder name, e.g. Invoices	Nombre de carpeta, p. ej. Invoices
++ Year	+ Año
++ Month	+ Mes
+2. Where to?	2. ¿A dónde?
+3. Preview	3. Vista previa
+Leave blank for an automatic name	Déjalo vacío para un nombre automático

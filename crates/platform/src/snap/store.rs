@@ -31,7 +31,7 @@ use windows::Win32::System::DataExchange::{
 use windows::Win32::System::Memory::{GMEM_MOVEABLE, GlobalAlloc, GlobalLock, GlobalUnlock};
 use windows::Win32::System::Ole::CF_DIB;
 use windows::Win32::System::SystemInformation::GetLocalTime;
-use windows::Win32::UI::Shell::{FOLDERID_Pictures, KF_FLAG_DEFAULT, SHCreateMemStream, SHGetKnownFolderPath};
+use windows::Win32::UI::Shell::{FOLDERID_Pictures, FOLDERID_Videos, KF_FLAG_DEFAULT, SHCreateMemStream, SHGetKnownFolderPath};
 use windows::core::w;
 
 use crate::icons::ComGuard;
@@ -215,8 +215,13 @@ pub fn resolve_save_dir(custom: &str) -> PathBuf {
     save_dir(custom, &FOLDERID_Pictures, "Pictures")
 }
 
+/// The same for recordings.
+pub fn video_dir(custom: &str) -> PathBuf {
+    save_dir(custom, &FOLDERID_Videos, "Videos")
+}
+
 /// The chosen folder, or `Pilune` in this folder of the user.
-pub(super) fn save_dir(custom: &str, known: &windows::core::GUID, usual: &str) -> PathBuf {
+fn save_dir(custom: &str, known: &windows::core::GUID, usual: &str) -> PathBuf {
     let trimmed = custom.trim();
     if !trimmed.is_empty() {
         return PathBuf::from(trimmed);

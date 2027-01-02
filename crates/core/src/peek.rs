@@ -82,11 +82,11 @@ mod tests {
     }
 
     #[test]
-    fn it_ends_with_its_window_and_stays_off_by_default() {
+    fn it_ends_with_its_window_and_is_on_by_default() {
         let mut app = app();
         over(&mut app, 100, Some(1));
         app.on(500, Msg::Event(Event::Wake));
         assert_eq!(peeks(app.on(600, Msg::Event(Event::Apps(vec![])))), [None]);
-        assert!(!Config::default().dock.peek);
+        assert!(Config::default().dock.peek, "the taskbar of Windows does it too");
     }
 }
