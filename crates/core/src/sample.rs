@@ -124,6 +124,7 @@ pub fn app(pic: &dyn Fn(&str) -> Pic) -> App {
             uses: vec![],
             code: vec![],
             layouts: vec![],
+            emoji: Default::default(),
             widgets: Default::default(),
             notices_read: 0,
             notices_read_ids: vec![],

@@ -4507,7 +4507,7 @@ impl Shell {
                 let emit = self.emit.clone();
                 worker::aside(move || {
                     if !target.is_some_and(|t| pilune_platform::clips::type_text(t, &text)) {
-                        emit(Event::Say(t!("Không gõ được vào app này", "Could not type into this app").into()));
+                        emit(Event::Say(pilune_core::t!("Không gõ được vào app này", "Could not type into this app").into()));
                     }
                 });
             }
