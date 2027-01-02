@@ -362,6 +362,7 @@ pub(crate) fn digits(prefix: &str, s: &str, size: f32, weight: u32, color: Color
         .enumerate()
         .map(|(i, ch)| {
             let n = text(ch.to_string(), size, weight).color(color);
+            if ch == ' ' { return n.w(Len::Px(size * 0.25)); }
             if ch.is_ascii_digit() {
                 // Đánh chỉ số từ phải sang trái để hàng đơn vị giữ khoá khi số tăng/giảm chữ số.
                 n.key(Key::at(prefix, len - 1 - i), Motion::Roll)
