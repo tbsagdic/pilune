@@ -881,6 +881,7 @@ pub struct MusicConfig {
     pub video_preview: bool,
     /// Videos in a browser show on the pill like songs. The music tile always has them.
     pub videos_on_pill: bool,
+    pub ignore_browser_previews: bool,
     /// Hiện bìa album động từ Apple Music trong ô Nhạc.
     pub motion_cover: bool,
     #[serde(deserialize_with = "album_background")]
@@ -896,6 +897,7 @@ impl Default for MusicConfig {
             lyrics_script: LyricsScript::Both,
             video_preview: false,
             videos_on_pill: true,
+            ignore_browser_previews: false,
             motion_cover: true,
             album_background: AlbumBackground::WholePanel,
             cover_quality: CoverQuality::Medium,
@@ -2281,6 +2283,8 @@ lyrics = true
 lyrics_script = \"both\"
 # Show browser videos on the pill too. The music tile always has them.
 videos_on_pill = true
+# Hide likely silent browser previews until the window title matches or audio starts.
+ignore_browser_previews = false
 # Moving album covers from Apple Music in the Music tile.
 motion_cover = true
 # Album cover as background: \"off\", \"around_tile\" or \"whole_panel\".

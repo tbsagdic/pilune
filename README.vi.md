@@ -103,6 +103,7 @@ Mọi đoạn động dưới đây là giao diện do chính Pilune vẽ ra. G�
 <img src="docs/media/music.webp" width="100%" alt="Nhạc trong bảng chính, màu theo bìa">
 
 - Bìa, tên bài, tiến độ và nút điều khiển cho mọi app báo nhạc với Windows, kể cả trình duyệt.
+- Trong **Nhạc và lời bài hát**, bật **Bỏ qua video xem trước trong trình duyệt** để ẩn video im lặng khi tiêu đề không khớp với thẻ đang mở. Các thẻ khác có thể dùng chung phiên âm thanh.
 - Pill lấy màu theo bìa, kèm sóng nhạc chuyển động.
 - Lời đồng bộ từ Better Lyrics, dự phòng bằng LRCLIB, sáng từng chữ, trên pill hoặc cả trang. Bài chỉ có giờ theo dòng thì giờ từng chữ là ước lượng.
 - Khi bật lời bài hát, Pilune gửi tên bài, nghệ sĩ, album và thời lượng đến [Better Lyrics](https://docs.betterlyrics.org/) để tra trong bộ nhớ đệm. Nếu thiếu mốc từng từ hoặc cần đối chiếu xem có đúng bài không, Pilune gửi tên bài, nghệ sĩ và thời lượng đến LRCLIB. Pilune lưu thông tin bài hát và lời nếu có trong các tệp JSON không mã hóa tại `%LOCALAPPDATA%\Pilune\lyrics` (tối đa 32 MiB). Sau bảy ngày, Pilune ngừng dùng lời đã lưu. Kết quả trống chỉ được dùng trong 15 phút. Tệp vẫn còn cho đến khi bị ghi đè hoặc xóa.

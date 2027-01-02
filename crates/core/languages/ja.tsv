@@ -4088,3 +4088,5 @@ Open the Antigravity app to read usage	Antigravityアプリを開くと使用量
 When off, asks Claude, ChatGPT and Antigravity directly	オフのときはClaude、ChatGPT、Antigravityに直接確認します
 Asks the open Antigravity app, nothing leaves this PC	開いているAntigravityアプリに確認し、PCの外には何も送りません
 No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	AIアプリが見つかりません。Claude、ChatGPT、Antigravityのいずれかを入れてサインインすると、ここに使用量が表示されます。Claudeではアプリ内のCodeを一度開いてください。
+Ignore automatic browser previews	ブラウザーの自動プレビューを無視
+Hide silent videos when the title does not match the active tab	タイトルがアクティブなタブと一致しない無音の動画を非表示にする

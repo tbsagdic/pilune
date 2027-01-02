@@ -4091,6 +4091,12 @@ fn music(cx: &Cx, s: &Settings) -> Vec<N> {
             ),
             toggle(
                 cx,
+                t!("Bỏ qua video xem trước trong trình duyệt", "Ignore automatic browser previews"),
+                t!("Ẩn video im lặng khi tiêu đề không khớp với thẻ đang mở", "Hide silent videos when the title does not match the active tab"),
+                c.music.ignore_browser_previews, "music", "ignore_browser_previews",
+            ),
+            toggle(
+                cx,
                 (spec(45).title)(),
                 t!("Hiện lời theo nhạc trên pill. Tìm lời qua Better Lyrics và LRCLIB.", "Show synced lyrics on the pill using Better Lyrics and LRCLIB."),
                 c.music.lyrics,

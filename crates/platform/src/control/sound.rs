@@ -404,6 +404,16 @@ fn raw_sessions(m: &IAudioSessionManager2) -> Vec<RawSession> {
     raw
 }
 
+fn default_sessions() -> Result<Vec<RawSession>> {
+    // SAFETY: The caller initialized COM. All interfaces stay on this thread.
+    unsafe {
+        let devices: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
+        let device = devices.GetDefaultAudioEndpoint(eRender, eConsole)?;
+        let manager: IAudioSessionManager2 = device.Activate(CLSCTX_ALL, None)?;
+        Ok(raw_sessions(&manager))
+    }
+}
+
 /// Chỉ tra phiên khi lăn, không giữ bộ trộn mở. Trình duyệt có thể phát từ tiến trình con cùng tệp exe.
 pub fn wheel(windows: &[isize], delta: i32) -> Result<Option<u8>> {
     use windows::Win32::{Foundation::HWND, UI::WindowsAndMessaging::GetWindowThreadProcessId};
@@ -415,10 +425,7 @@ pub fn wheel(windows: &[isize], delta: i32) -> Result<Option<u8>> {
             GetWindowThreadProcessId(HWND(w as _), Some(&mut pid));
             process_info(pid).map(|(id, _)| id)
         }).collect();
-        let devices: IMMDeviceEnumerator = CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL)?;
-        let device = devices.GetDefaultAudioEndpoint(eRender, eConsole)?;
-        let manager: IAudioSessionManager2 = device.Activate(CLSCTX_ALL, None)?;
-        let sessions = raw_sessions(&manager);
+        let sessions = default_sessions()?;
         let Some(active) = sessions.iter().find(|s| {
             ids.contains(&s.id) && s.control.GetState().ok() == Some(AudioSessionStateActive)
         }) else { return Ok(None) };
@@ -429,6 +436,19 @@ pub fn wheel(windows: &[isize], delta: i32) -> Result<Option<u8>> {
             if next > 0 { s.volume.SetMute(false, null())?; }
         }
         Ok(Some(next))
+    }
+}
+
+/// Called on the media MTA only for unconfirmed browser playback. Include audio subprocesses.
+pub(crate) fn audible(pid: u32) -> Result<bool> {
+    let Some((id, _)) = process_info(pid) else { return Ok(false) };
+    // SAFETY: All session and endpoint interfaces stay on the calling COM thread.
+    unsafe {
+        Ok(default_sessions()?.iter().any(|s| {
+            s.id == id && s.control.GetState().ok() == Some(AudioSessionStateActive)
+                && s.volume.GetMute().is_ok_and(|m| !m.as_bool())
+                && s.control.cast::<IAudioMeterInformation>().and_then(|meter| meter.GetPeakValue()).is_ok_and(|v| v > 0.0001)
+        }))
     }
 }
 

@@ -4088,3 +4088,5 @@ Open the Antigravity app to read usage	Ouvrez l’app Antigravity pour lire l’
 When off, asks Claude, ChatGPT and Antigravity directly	Si désactivé, interroge directement Claude, ChatGPT et Antigravity
 Asks the open Antigravity app, nothing leaves this PC	Interroge l’app Antigravity ouverte, rien ne quitte ce PC
 No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	Aucune app d’IA trouvée. Installez Claude, ChatGPT ou Antigravity et connectez-vous pour voir l’utilisation ici. Dans Claude, ouvrez Code une fois.
+Ignore automatic browser previews	Ignorer les aperçus automatiques du navigateur
+Hide silent videos when the title does not match the active tab	Masquer les vidéos sans son si le titre ne correspond pas à l’onglet actif

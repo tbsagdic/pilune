@@ -4088,3 +4088,5 @@ Open the Antigravity app to read usage	開啟 Antigravity 應用程式以讀取�
 When off, asks Claude, ChatGPT and Antigravity directly	關閉時直接詢問 Claude、ChatGPT 和 Antigravity
 Asks the open Antigravity app, nothing leaves this PC	詢問已開啟的 Antigravity 應用程式，不會向外傳送任何內容
 No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	找不到 AI 應用程式。安裝 Claude、ChatGPT 或 Antigravity 並登入，即可在此查看用量。使用 Claude 時，請在應用程式中開啟一次 Code。
+Ignore automatic browser previews	忽略瀏覽器自動預覽
+Hide silent videos when the title does not match the active tab	標題與目前分頁不符時隱藏無聲影片

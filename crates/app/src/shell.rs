@@ -686,7 +686,7 @@ fn start(opt: Options) -> windows::core::Result<()> {
         ),
         apps: Apps::start(&worker, emit.clone()),
         landing: (!opt.check).then(Landing::start),
-        media: MediaSource::start(emit.clone(), pilune_ui::load_cover),
+        media: MediaSource::start(emit.clone(), pilune_ui::load_cover, config.music.ignore_browser_previews),
         notices: Notices::start(&worker, own_banners(&config, opt.check, hidden.is_some()), emit.clone()),
         machine: Machine::start(&worker, emit.clone()),
         procs: Procs::start(&worker, emit.clone()),
@@ -2405,6 +2405,9 @@ impl Shell {
         }
         self.src.apps.watch_bounds(c.bar.auto_hide.smart() || c.bar.round_window_corners || c.bar.solid_maximized);
         self.src.apps.configure(c);
+        if c.music.ignore_browser_previews != old.music.ignore_browser_previews {
+            self.src.media.ignore_previews(c.music.ignore_browser_previews);
+        }
         if external(c, self.app.workspace_rest) != self.src.glaze.is_some() {
             self.src.glaze = external(c, self.app.workspace_rest).then(|| Glaze::start(&self.worker, self.emit.clone()));
             self.app.workspaces = None;

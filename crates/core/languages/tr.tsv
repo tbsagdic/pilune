@@ -4088,3 +4088,5 @@ Open the Antigravity app to read usage	Kullanımı okumak için Antigravity uygu
 When off, asks Claude, ChatGPT and Antigravity directly	Kapalıyken Claude, ChatGPT ve Antigravity’ye doğrudan sorar
 Asks the open Antigravity app, nothing leaves this PC	Açık Antigravity uygulamasına sorar, hiçbir şey bu bilgisayardan çıkmaz
 No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	Yapay zekâ uygulaması bulunamadı. Kullanımı burada görmek için Claude, ChatGPT veya Antigravity kur ve oturum aç. Claude’da Code’u bir kez aç.
+Ignore automatic browser previews	Tarayıcıdaki otomatik önizlemeleri yok say
+Hide silent videos when the title does not match the active tab	Başlığı etkin sekmeyle eşleşmeyen sessiz videoları gizle

@@ -4088,3 +4088,5 @@ Open the Antigravity app to read usage	Откройте приложение Ant
 When off, asks Claude, ChatGPT and Antigravity directly	Если выключено, спрашивает Claude, ChatGPT и Antigravity напрямую
 Asks the open Antigravity app, nothing leaves this PC	Спрашивает открытое приложение Antigravity, ничего не покидает этот ПК
 No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	Приложения ИИ не найдены. Установите Claude, ChatGPT или Antigravity и войдите, чтобы видеть использование здесь. В Claude один раз откройте Code.
+Ignore automatic browser previews	Игнорировать автопросмотр в браузере
+Hide silent videos when the title does not match the active tab	Скрывать видео без звука, если заголовок не совпадает с активной вкладкой

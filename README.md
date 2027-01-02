@@ -103,6 +103,7 @@ Every animation below is Pilune drawing its own interface. Almost everything can
 <img src="docs/media/music.webp" width="100%" alt="Music in the main panel, with colors from the cover">
 
 - Cover, title, progress and controls for any app that reports to Windows media controls, including browsers.
+- In **Music and lyrics**, enable **Ignore automatic browser previews** to hide silent previews when the title does not match the foreground browser tab. Other tabs can share the same audio session.
 - The pill takes its colors from the cover, with an animated waveform.
 - Synced lyrics from Better Lyrics with LRCLIB fallback that light up word by word, on the pill or as a full page. When a song has only line timing, word timing is estimated.
 - With lyrics enabled, Pilune asks [Better Lyrics](https://docs.betterlyrics.org/) for cached lyrics by title, artist, album and duration. LRCLIB receives title, artist and duration if word timing is unavailable or the answer has to be checked against a second source. Pilune stores the track details and any lyrics in plain JSON in `%LOCALAPPDATA%\Pilune\lyrics` (up to 32 MiB). It stops using cached lyrics after seven days and empty results after 15 minutes. Files remain until overwritten or deleted.

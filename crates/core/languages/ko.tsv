@@ -4088,3 +4088,5 @@ Open the Antigravity app to read usage	Antigravity 앱을 열면 사용량을 �
 When off, asks Claude, ChatGPT and Antigravity directly	끄면 Claude, ChatGPT, Antigravity에 직접 물어봅니다
 Asks the open Antigravity app, nothing leaves this PC	열려 있는 Antigravity 앱에 물어보며 PC 밖으로 나가는 것은 없습니다
 No AI apps found. Install Claude, ChatGPT or Antigravity and sign in to see usage here. For Claude, open Code in the app once.	AI 앱을 찾지 못했습니다. Claude, ChatGPT 또는 Antigravity를 설치하고 로그인하면 여기에 사용량이 표시됩니다. Claude는 앱에서 Code를 한 번 여세요.
+Ignore automatic browser previews	브라우저 자동 미리보기 무시
+Hide silent videos when the title does not match the active tab	제목이 활성 탭과 일치하지 않는 무음 동영상 숨기기
