@@ -1199,9 +1199,9 @@ fn the_pill_can_sit_on_the_other_edge_from_the_bar() {
     app.config.pill.edge = PillEdge::Bar;
     assert!(view::settings::search_index_hits(&Cx::new(&app, 0, &ink), "Tự ẩn thanh")
         .contains(&(Tab::Bar, "Tự ẩn thanh".into())));
-    assert!(!says(&app, "Hiện pill khi phát nội dung"));
+    assert!(!says(&app, "Hiện pill khi phát nội dung: Luôn"));
     app.config.bar.auto_hide = pilune_core::config::AutoHide::Always;
-    assert!(says(&app, "Hiện pill khi phát nội dung"));
+    assert!(says(&app, "Hiện pill khi phát nội dung: Luôn"));
     let cx = Cx::new(&app, 0, &ink);
     let look = frames::settings(&cx, &Settings { tab: Tab::Pill, ..Settings::default() });
     save_if_ra("auto-hide-settings", &compose_frames(&ink, &[look], 900.0, 640.0, 1.0, BLACK));
