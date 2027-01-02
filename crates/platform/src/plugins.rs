@@ -59,6 +59,7 @@ macro_rules! bundled {
 
 /// Plugin kèm sẵn. Phần lớn cần khoá của người dùng, chưa điền thì không gửi gì ra mạng.
 pub const BUNDLED: &[(&str, &str)] = bundled![
+    "codeforces",
     "bluesky",
     "lastfm",
     "holidays",
@@ -1431,6 +1432,15 @@ fn fetch_json(req: &PreparedRequest) -> Result<Value, String> {
 
 fn fetch_with_timeout(req: &PreparedRequest, timeout: Duration) -> Result<Value, String> {
     let hdrs: Vec<(&str, &str)> = req.headers.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+    // Codeforces allows a single call every two seconds, including setup checks.
+    if req.url.starts_with("https://codeforces.com/api/") {
+        static LAST: Mutex<Option<Instant>> = Mutex::new(None);
+        let mut last = LAST.lock().unwrap();
+        if let Some(at) = *last {
+            thread::sleep(Duration::from_millis(2100).saturating_sub(at.elapsed()));
+        }
+        *last = Some(Instant::now());
+    }
     let redirects = if req.no_redirect { Redirects::Never } else if req.uses_secret { Redirects::SameHost } else { Redirects::Follow };
     let reply = http::send(
         &req.method,
@@ -1464,6 +1474,9 @@ fn fetch_with_timeout(req: &PreparedRequest, timeout: Duration) -> Result<Value,
         || req.url.starts_with("https://api.coingecko.com/") && v[0].is_null()
     {
         return Err(service_error(404, &v));
+    }
+    if req.url.starts_with("https://codeforces.com/api/") && v["status"] == "FAILED" {
+        return Err(service_error(if v["comment"].as_str().is_some_and(|s| s.contains("limit")) { 429 } else { 404 }, &v));
     }
     if req.url.starts_with("https://ws.audioscrobbler.com/") && let Some(code) = v["error"].as_u64() {
         return Err(service_error(match code { 6 => 404, 10 | 26 => 401, 29 => 429, _ => 503 }, &v));

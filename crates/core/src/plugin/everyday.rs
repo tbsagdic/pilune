@@ -78,6 +78,14 @@ fn matches_today(data: &Value, now: Now) -> Value {
 }
 
 pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, now: Now) {
+    if id == "codeforces" && let Some(all) = root.remove("contests") {
+        let next = items(&all["result"]).iter().filter(|v| v["phase"] == "BEFORE")
+            .filter_map(|v| Some((v["startTimeSeconds"].as_i64()?, v)))
+            .filter(|(ts, _)| *ts > now.unix).min_by_key(|(ts, _)| *ts);
+        if let Some((ts, v)) = next {
+            root.insert("contest".into(), json!({"name":v["name"], "left":fmt::until(now.unix, ts), "date":local_time(ts, now)}));
+        }
+    }
     if id == "bluesky" {
         let profile = root.get("profile").unwrap_or(&Value::Null);
         let feed = root.get("feed").unwrap_or(&Value::Null);
@@ -337,6 +345,14 @@ mod tests {
         assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == "842"), "{face:?}");
         assert!(matches!(&face.card[1], Block::Lines(rows) if rows.len() == 3));
         assert_eq!(clean_input("bluesky", "username", "@mintfox.test"), "mintfox.test");
+    }
+
+    #[test]
+    fn codeforces_fixture() {
+        let (spec, cfg, data, now) = fixture("codeforces");
+        let face = spec.render(data.as_object().unwrap(), &cfg, now);
+        assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == "1642"), "{face:?}");
+        assert!(matches!(&face.card[1], Block::Lines(rows) if rows[0].title == "Winter Round"));
     }
 
     #[test]

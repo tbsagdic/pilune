@@ -1,0 +1,38 @@
+name = "Codeforces"
+description = "Điểm cá nhân và kỳ thi tiếp theo"
+group = "Học tập"
+icon = "m-plugin-codeforces"
+interval = 1800
+guide = "https://codeforces.com/apiHelp/methods"
+
+[[step]]
+text = "Chép tên từ trang cá nhân Codeforces."
+link = "https://codeforces.com/apiHelp/methods"
+
+[[field]]
+key = "handle"
+label = "Tên trên Codeforces"
+placeholder = "mintfox"
+help = "Chỉ nhập tên sau /profile/."
+
+[[request]]
+name = "player"
+url = "https://codeforces.com/api/user.info?handles={field.handle}"
+
+[[request]]
+name = "contests"
+url = "https://codeforces.com/api/contest.list?gym=false"
+
+[bar]
+pieces = [{ number = "{player.result[0].rating}", when = "{player.result[0].rating}" }]
+
+[[card]]
+kind = "big_number"
+icon = "m-plugin-codeforces"
+value = "{player.result[0].rating}"
+unit = "{player.result[0].rank}"
+note = "{field.handle}"
+
+[[card]]
+kind = "rows"
+items = [{ title = "{contest.name}", subtitle = "{contest.date}", value = "{contest.left}", link = "https://codeforces.com/contests" }]

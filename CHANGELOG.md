@@ -22,6 +22,8 @@
 
 - See Bluesky follower counts and open recent posts.
 
+- Check your Codeforces rating and next contest.
+
 ## 0.2.5 (2027-01-02)
 
 - Headphones and other Bluetooth devices leave the battery list and the Control Center as soon as they disconnect. Windows could keep calling them connected, with their last battery level.
