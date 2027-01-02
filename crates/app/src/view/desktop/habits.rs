@@ -26,7 +26,20 @@ pub(super) fn body(cx: &Cx, header: N, size: Size, variant: u8) -> N {
     let (small, large) = (size == Size::Small, size == Size::Large);
     let accent = cx.theme().accent_light;
     let day = habits::today(app);
-    let data = &app.saved.widgets.habits;
+    let sample;
+    let data = if !app.saved.desktop.contains_key("habits") && app.saved.widgets.habits.items.is_empty() {
+        // The gallery shows what it will look like.
+        let names = [t!("Đọc", "Reading"), t!("Viết", "Writing"), t!("Tập trung", "Focus")];
+        sample = habits::Kept {
+            items: (0i64..).zip(names).map(|(i, name)| Habit {
+                id: i as u32, name: name.into(), days: 127, done: (day - 150..=day).filter(|d| (d * d + i * 3) % (5 + i) > 1).collect(),
+            }).collect(),
+            ..Default::default()
+        };
+        &sample
+    } else {
+        &app.saved.widgets.habits
+    };
     let (done, total) = data.count(day);
     let header = row([header.grow(), text(format!("{done}/{total}"), 14., 600).color(MUTED)]).gap(6.).h(Len::Px(22.));
     let frame = |content: N| {

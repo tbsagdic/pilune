@@ -3986,3 +3986,10 @@ Open your Toggl Track profile, scroll to the end and copy the API Token.	打开 
 Toggl API token	Toggl API 令牌
 Pilune only reads. It never starts or stops the timer.	Pilune 仅读取，不会启动或停止计时。
 hours today	今日小时
+YouTube video in the music tile	音乐磁贴中的 YouTube 视频
+Just the video, even behind other tabs. Needs a browser extension	只显示视频，被其他标签页遮住也行。需要浏览器扩展
+Set up	设置
+Waiting for a video on YouTube	正在等待 YouTube 视频
+Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	打开 chrome://extensions 或 edge://extensions，开启开发者模式，把 Pilune YouTube 文件夹拖进去，然后刷新 YouTube 标签页。
+Now remove the Pilune extension in the browser	现在请在浏览器中移除 Pilune 扩展
+Could not set up the YouTube extension	无法设置 YouTube 扩展

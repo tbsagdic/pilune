@@ -5,10 +5,11 @@ use pilune::{
     view::{self, Cluster, Cx},
 };
 use pilune_core::{
-    app::App,
+    app::{App, Open},
+    data::{Bitmap, Pic},
     desktop::Size,
     look::{Brightness, Material},
-    msg::{Action, Card, ControlPage, Msg, Place},
+    msg::{Action, Card, ControlPage, Msg, Page, Place},
     sample,
     settings::{Do, Tab},
     widget::sounds,
@@ -18,6 +19,7 @@ use pilune_ui::{
     node::{Kind, Node, col, row, stack},
     paint, sample_pic, save_png,
 };
+use std::sync::Arc;
 
 const MODES: [Brightness; 2] = [Brightness::Dark, Brightness::Light];
 
@@ -128,6 +130,9 @@ fn settings_offer_the_new_choices() {
         look(&mut app, mode);
         app.config.machine.only_high = true;
         app.config.dock.peek = true;
+        app.config.music.video_preview = true;
+        app.youtube.ready = mode == Brightness::Light;
+        let youtube = if app.youtube.ready { pilune_core::t!("Mở thư mục", "Open folder") } else { pilune_core::t!("Cài đặt", "Set up") };
         for (tab, name, wanted) in [
             (Tab::Bar, "bar", vec![pilune_core::t!("Hiện phần trăm trên thanh kéo", "Percentages on sliders")]),
             (Tab::Status, "status", vec![pilune_core::t!("Thứ tự trên thanh", "Order on the bar")]),
@@ -135,6 +140,7 @@ fn settings_offer_the_new_choices() {
             (Tab::Switch, "switch", vec![pilune_core::t!("Giữ mở khi thả Alt", "Keep open after releasing Alt")]),
             (Tab::Keys, "keys", vec![pilune_core::t!("Tìm kiếm bằng Alt+Space", "Search with Alt+Space")]),
             (Tab::Widgets, "machine", vec![pilune_core::t!("Chỉ hiện khi cao", "Show only when high")]),
+            (Tab::Music, "music", vec![pilune_core::t!("Video YouTube trong ô nhạc", "YouTube video in the music tile"), youtube]),
         ] {
             app.on(3, Msg::Do(0, Action::Settings(Do::Open(tab))));
             let s = app.settings.as_mut().unwrap();
@@ -147,5 +153,35 @@ fn settings_offer_the_new_choices() {
             node.fill = Some(f.fill);
             save(&ink, &node, &format!("page-{name}-{mode:?}"), f.rect.w, f.rect.h);
         }
+    }
+}
+
+#[test]
+fn the_music_tile_shows_the_video_the_browser_sends() {
+    let ink = Ink::new().unwrap();
+    for mode in MODES {
+        let mut app = sample::app(&|name| sample_pic(&ink, name));
+        look(&mut app, mode);
+        app.config.music.video_preview = true;
+        app.media.as_mut().unwrap().playing = true;
+        app.open = Some(Open { place: Place::Panel(Page::Home), monitor: 0, held: true });
+        let px = (0..360u32).flat_map(|y| (0..640u32).flat_map(move |x| [(x / 3) as u8, (y / 2) as u8, 190, 255])).collect();
+        let frame = Pic(Arc::new(Bitmap { w: 640, h: 360, px }));
+        app.youtube.frame = Some(frame.clone());
+        let f = frames::pill(&Cx::new(&app, 0, &ink), 1920.).pop().unwrap();
+        let mut seen = false;
+        pics(&f.content, &mut |p| seen |= Arc::ptr_eq(&p.0, &frame.0));
+        assert!(seen);
+        let mut node = f.content;
+        node.fill.get_or_insert(f.fill);
+        save(&ink, &node, &format!("youtube-{mode:?}"), f.rect.w, f.rect.h);
+    }
+}
+
+fn pics(n: &Node<Action>, each: &mut impl FnMut(&Pic)) {
+    match &n.kind {
+        Kind::Pic(p) => each(p),
+        Kind::Row(k) | Kind::Col(k) | Kind::Stack(k) => k.iter().for_each(|n| pics(n, each)),
+        _ => {}
     }
 }

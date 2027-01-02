@@ -111,6 +111,7 @@ Mọi đoạn động dưới đây là giao diện do chính Pilune vẽ ra. G�
 - Hiện chữ gốc, phiên âm hoặc cả hai. Lời tiếng Trung và tiếng Hàn chưa có phiên âm được phiên âm ngay trên máy, bằng thư viện có sẵn của Windows.
 - Có thể bật bìa động của Apple Music, ba mức chất lượng, lưu sẵn trên máy.
 - Có thể bật hình trực tiếp của cửa sổ đang phát video ngay trong ô nhạc. Không ghi lại và không gửi đi đâu.
+- Cài thêm [tiện ích YouTube](tools/youtube/README.md) cho Chrome và Edge thì ô nhạc chỉ hiện đúng video, kể cả khi thẻ bị che, và lời chạy khớp với video.
 - Nhạc đang phát vẫn giữ chỗ trên pill khi có video chạy ở nơi khác.
 
 #### Thông báo

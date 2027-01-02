@@ -111,6 +111,7 @@ Every animation below is Pilune drawing its own interface. Almost everything can
 - Show the original script, a romanization or both. Chinese and Korean lyrics without a romanization get one on your PC, using a library that ships with Windows.
 - Optional animated covers from Apple Music, with three quality levels and a local cache.
 - Optional live picture of the browser or player window while a video plays, in the music tile. Nothing is recorded or sent.
+- With the optional [YouTube extension](tools/youtube/README.md) for Chrome and Edge, the music tile shows just the video, even behind other tabs, and lyrics stay on time with it.
 - Playing music keeps the pill when a video starts elsewhere.
 
 #### Notifications

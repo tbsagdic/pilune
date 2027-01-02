@@ -3986,3 +3986,10 @@ Open your Toggl Track profile, scroll to the end and copy the API Token.	Toggl T
 Toggl API token	Toggl API jetonu
 Pilune only reads. It never starts or stops the timer.	Pilune yalnızca okur. Sayacı başlatmaz veya durdurmaz.
 hours today	saat bugün
+YouTube video in the music tile	Müzik kutucuğunda YouTube videosu
+Just the video, even behind other tabs. Needs a browser extension	Başka sekmelerin arkasında bile yalnızca video. Tarayıcı uzantısı gerekir
+Set up	Kur
+Waiting for a video on YouTube	YouTube’da bir video bekleniyor
+Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	chrome://extensions veya edge://extensions sayfasını açın, Geliştirici modunu açın ve Pilune YouTube klasörünü oraya bırakın. Ardından YouTube sekmesini yenileyin.
+Now remove the Pilune extension in the browser	Şimdi tarayıcıdaki Pilune uzantısını kaldırın
+Could not set up the YouTube extension	YouTube uzantısı kurulamadı

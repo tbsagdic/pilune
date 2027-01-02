@@ -3986,3 +3986,10 @@ Open your Toggl Track profile, scroll to the end and copy the API Token.	Öffne 
 Toggl API token	Toggl-API-Token
 Pilune only reads. It never starts or stops the timer.	Pilune liest nur und startet oder stoppt den Timer nie.
 hours today	Stunden heute
+YouTube video in the music tile	YouTube-Video in der Musikkachel
+Just the video, even behind other tabs. Needs a browser extension	Nur das Video, auch hinter anderen Tabs. Braucht eine Browsererweiterung
+Set up	Einrichten
+Waiting for a video on YouTube	Wartet auf ein Video bei YouTube
+Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	Öffne chrome://extensions oder edge://extensions, schalte den Entwicklermodus ein und zieh den Ordner „Pilune YouTube“ dorthin. Lade danach den YouTube-Tab neu.
+Now remove the Pilune extension in the browser	Entferne jetzt die Pilune-Erweiterung im Browser
+Could not set up the YouTube extension	Die YouTube-Erweiterung konnte nicht eingerichtet werden

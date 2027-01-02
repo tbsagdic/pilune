@@ -3986,3 +3986,10 @@ Open your Toggl Track profile, scroll to the end and copy the API Token.	Buka pr
 Toggl API token	Token API Toggl
 Pilune only reads. It never starts or stops the timer.	Pilune hanya membaca dan tidak pernah memulai atau menghentikan pengatur waktu.
 hours today	jam hari ini
+YouTube video in the music tile	Video YouTube di ubin musik
+Just the video, even behind other tabs. Needs a browser extension	Hanya videonya, meski di balik tab lain. Perlu ekstensi browser
+Set up	Siapkan
+Waiting for a video on YouTube	Menunggu video di YouTube
+Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	Buka chrome://extensions atau edge://extensions, aktifkan Mode developer, lalu seret folder Pilune YouTube ke sana. Setelah itu muat ulang tab YouTube.
+Now remove the Pilune extension in the browser	Sekarang hapus ekstensi Pilune di browser
+Could not set up the YouTube extension	Tidak dapat menyiapkan ekstensi YouTube

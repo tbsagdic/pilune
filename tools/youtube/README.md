@@ -1,22 +1,28 @@
 # YouTube in the music tile
 
-Use a build with the YouTube native host. From this directory, run
-`./register.ps1 -Pilune 'C:\path\to\pilune.exe'` in PowerShell. Run it again after upgrading.
-In chrome://extensions enable developer mode, choose **Load unpacked** and select this directory.
-Reload any already open YouTube tab. Enable **Live video** under Music and lyrics.
+An optional extension for Chrome, Edge and other Chromium browsers. It shows the YouTube video you are playing in the
+music tile of Pilune, even when its tab or window is hidden, and keeps lyrics on time with the video.
 
-Play a video at www.youtube.com/watch and change tabs or switch applications. Open the panel containing the music tile.
-A matching playing session supplies only its video in a 384 × 216 frame. Switching back to the YouTube tab is unnecessary.
-Windows players keep their existing live window view. YouTube Music keeps its audio controls.
-Paused, muted, protected, ad, live streams with no duration and suspended tabs may have no picture.
-This does not enable background playback when a site or the browser stops playing.
+## Set up
 
-The extension contacts a local native host for the playing title, artist, duration and time.
-While the matching panel is open it also sends video frames, with one request outstanding.
-When the panel is closed and lyrics are enabled, only timing and track metadata are used.
-No audio, cookies, URLs, browsing history or desktop captures are sent. No network service is started.
-Frames are ephemeral. If multiple tabs play the same title and duration, pause all but one.
-To disable, remove the extension and run `./register.ps1 -Remove` to unregister the user-local host.
+1. In Pilune, open **Settings → Pill and panel → Music and lyrics**, turn on **Video preview** and choose **Set up** under YouTube.
+2. Pilune opens a folder. In `chrome://extensions` or `edge://extensions`, turn on **Developer mode** and drop the
+   **Pilune YouTube** folder there.
+3. Reload any YouTube tab that is already open, play a video and open the pill.
 
-If a recording has a different intro, right-click the line being sung in Lyrics and select **Sync now**.
-The signed adjustment in the header resets it. Pilune stores up to 100 adjustments by track identifier in state.json.
+To take it away, choose **Remove** in the same place and remove the extension in the browser.
+
+## What it sends, and where
+
+- While a video plays, the extension tells Pilune its title, artist, length and position.
+- While the music tile is open, it also sends pictures of the video, up to 640 × 360.
+- Everything goes to Pilune on this PC, through a program the browser starts and a pipe only your Windows account can open.
+  Nothing is stored or sent over the network. There is no sound, address, cookie or browsing history in it.
+
+Ads, muted or paused videos, live streams and protected videos stay as they were. Incognito windows are left out.
+When two tabs play the same title with the same length, pause one.
+
+## For developers
+
+`manifest.json`, `player.js` and `worker.js` are built into Pilune, which writes them to
+`%LOCALAPPDATA%\Pilune\youtube` and updates them with itself. The other end is `crates/platform/src/youtube.rs`.

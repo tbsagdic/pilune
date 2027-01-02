@@ -3986,3 +3986,10 @@ Open your Toggl Track profile, scroll to the end and copy the API Token.	Toggl T
 Toggl API token	Toggl API 토큰
 Pilune only reads. It never starts or stops the timer.	Pilune은 읽기만 하며 타이머를 시작하거나 멈추지 않습니다.
 hours today	오늘 시간
+YouTube video in the music tile	음악 타일의 YouTube 동영상
+Just the video, even behind other tabs. Needs a browser extension	다른 탭 뒤에 있어도 동영상만 표시. 브라우저 확장 프로그램 필요
+Set up	설정하기
+Waiting for a video on YouTube	YouTube 동영상을 기다리는 중
+Open chrome://extensions or edge://extensions, turn on Developer mode and drop the Pilune YouTube folder there. Then reload the YouTube tab.	chrome://extensions 또는 edge://extensions를 열고 개발자 모드를 켠 뒤 Pilune YouTube 폴더를 끌어다 놓으세요. 그런 다음 YouTube 탭을 새로 고치세요.
+Now remove the Pilune extension in the browser	이제 브라우저에서 Pilune 확장 프로그램을 제거하세요
+Could not set up the YouTube extension	YouTube 확장 프로그램을 설정하지 못했습니다

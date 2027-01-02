@@ -1,6 +1,8 @@
 (() => {
   const W = 640, H = 360;
-  const canvas = new OffscreenCanvas(W, H);
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
   const ctx = canvas.getContext("2d", {alpha: false});
   let port, source, track;
   function release() {
@@ -12,7 +14,7 @@
     port = null;
     release();
   }
-  async function picture(video) {
+  function picture(video) {
     if (video.mediaKeys || !video.videoWidth || !video.videoHeight) return "";
     // Keep the playing video track live when the source tab is hidden.
     if (source !== video || track?.readyState === "ended") {
@@ -29,13 +31,8 @@
     ctx.fillStyle = "black";
     ctx.fillRect(0, 0, W, H);
     ctx.drawImage(video, (W - w) / 2, (H - h) / 2, w, h);
-    const blob = await canvas.convertToBlob({type: "image/jpeg", quality: 0.8});
-    const bytes = new Uint8Array(await blob.arrayBuffer());
-    if (bytes.toBase64) return bytes.toBase64();
-    let str = "";
-    for (let i = 0; i < bytes.length; i += 8192)
-      str += String.fromCharCode(...bytes.subarray(i, i + 8192));
-    return btoa(str);
+    // Browsers put off convertToBlob in a hidden tab. This one answers right away.
+    return canvas.toDataURL("image/jpeg", 0.8).split(",")[1];
   }
   function current() {
     const video = document.querySelector("#movie_player video.html5-main-video");
@@ -51,7 +48,7 @@
       void chrome.runtime.lastError;
       if (port === next) { port = null; release(); }
     });
-    next.onMessage.addListener(async mode => {
+    next.onMessage.addListener(mode => {
       if (port !== next) return;
       const video = current();
       if (!video) return close();
@@ -60,10 +57,10 @@
       const sample = {title: title || "", artist: meta?.artist || "",
         at: Math.round(video.currentTime * 1000), duration: Math.round(video.duration * 1000)};
       if (mode === 2 && video.readyState >= 2 && !video.seeking) {
-        try { sample.picture = await picture(video); }
+        try { sample.picture = picture(video); }
         catch { release(); canvas.width = W; }
       } else release();
-      if (port === next) next.postMessage(sample);
+      next.postMessage(sample);
     });
   }
   document.addEventListener("playing", start, true);

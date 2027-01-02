@@ -157,6 +157,8 @@ fn forward(user: &str, sample: Sample) -> u8 {
 }
 
 pub fn host() -> io::Result<()> {
+    // Started in its own folder, which then could not be removed.
+    let _ = std::env::set_current_dir(std::env::temp_dir());
     // SAFETY: Chrome supplies redirected pipes. This dedicated process owns both until exit.
     let (mut input, mut output) = unsafe {
         let stdin = GetStdHandle(STD_INPUT_HANDLE).map_err(io::Error::other)?;

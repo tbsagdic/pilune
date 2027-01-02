@@ -6,7 +6,7 @@ chrome.runtime.onConnect.addListener(page => {
   let timer, pictures;
   page.onMessage.addListener(sample => { pictures = !!sample.picture; host.postMessage(sample); });
   host.onMessage.addListener(mode => {
-    timer = setTimeout(() => page.postMessage(mode), mode !== 2 ? 450 : pictures ? 20 : 150);
+    timer = setTimeout(() => page.postMessage(mode), mode !== 2 ? 450 : pictures ? 28 : 150);
   });
   page.onDisconnect.addListener(() => { clearTimeout(timer); host.disconnect(); });
   host.onDisconnect.addListener(() => {
