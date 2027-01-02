@@ -79,6 +79,9 @@ pub struct Control {
     pub devices: Vec<BtDevice>,
     pub sound: Option<Sound>,
     pub displays: Option<Displays>,
+    pub sticks: Vec<crate::data::Stick>,
+    /// The drive Windows is letting go of.
+    pub ejecting: Option<String>,
     pub power: Power,
     pub plans: Vec<PowerPlan>,
     pub awake: Awake,
@@ -141,6 +144,10 @@ impl App {
                 self.awake_check(fx);
             }
             Action::Sys(what) => self.system(mon, what, fx),
+            Action::Eject(letter) => if self.control.ejecting.is_none() {
+                self.control.ejecting = Some(letter.clone());
+                fx.push(Effect::Eject(letter));
+            },
             _ => {}
         }
     }

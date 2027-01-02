@@ -82,6 +82,10 @@ pub enum Event {
     WheelResult(Result<String, i32>),
     ChargeTime(u64, Option<u32>),
     DesktopFront(bool),
+    /// Drives plugged in over USB or a card reader.
+    Sticks(Vec<crate::data::Stick>),
+    /// A drive was let go, or the name of the app that still uses it.
+    Ejected(String, Result<(), String>),
     BarWindows(Vec<(MonitorId, bool, Rect)>),
     Battery(Option<Battery>),
     Privacy(Privacy),
@@ -690,6 +694,8 @@ pub enum Action {
     AppVerb(String, Verb),
     RepoOpen(String, RepoIn),
     FileOpen(String),
+    /// Take out a USB drive safely, by letter.
+    Eject(String),
     FileReveal(String),
 
     /// Bấm vào thẻ cửa sổ trong Alt+Tab.
@@ -924,6 +930,9 @@ pub enum Effect {
     /// Tắt tiến trình đang giữ cổng, chỉ khi nó vẫn đúng là tiến trình này.
     KillPort(u16, u32),
     ContainerRun(String, bool),
+    Eject(String),
+    /// Type it into the window that was in front. The clipboard stays as it is.
+    TypeText(String),
     ClipCopy(u32),
     /// Chép (hoặc chữ trơn khi `plain`) rồi trả tiêu điểm và gửi `Ctrl+V` vào cửa sổ trước đó.
     ClipPaste { id: u32, plain: bool },

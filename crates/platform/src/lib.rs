@@ -72,6 +72,7 @@ pub mod tokens;
 pub mod tray;
 pub mod touchpad;
 pub mod update;
+pub mod usb;
 pub mod wallpaper;
 mod wallpaper_engine;
 pub mod walls;

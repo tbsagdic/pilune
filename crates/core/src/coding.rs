@@ -53,8 +53,9 @@ const CODE_APPS: [&str; 27] = [
 ];
 
 /// Thao tác trên trang Kho tạm.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum ClipDo {
+    Emoji(crate::emoji::Do),
     Query(String),
     ClearQuery,
     Filter(Filter),
@@ -98,6 +99,8 @@ pub struct ClipUi {
     pub scroll_turn: u32,
     pub undo: Option<ClipUndo>,
     pub preview: Option<ClipPreview>,
+    /// The emoji tab, only while it is open.
+    pub emoji: Option<Box<crate::emoji::State>>,
 }
 
 #[derive(Default)]
@@ -453,12 +456,15 @@ impl App {
 
     fn clip_do(&mut self, now: Ms, what: ClipDo, fx: &mut Vec<Effect>) {
         match what {
+            ClipDo::Emoji(what) => self.emoji_do(what, fx),
             ClipDo::Query(q) => {
                 self.coding.clip_ui.query = q;
+                crate::emoji::typed(&mut self.coding.clip_ui, &self.saved.emoji);
                 self.coding.sync_clip_selection();
             }
             ClipDo::ClearQuery => {
                 self.coding.clip_ui.query.clear();
+                crate::emoji::typed(&mut self.coding.clip_ui, &self.saved.emoji);
                 self.coding.clip_ui.query_turn = self.coding.clip_ui.query_turn.wrapping_add(1);
                 self.coding.sync_clip_selection();
             }
@@ -544,6 +550,7 @@ impl App {
     }
 
     fn clip_nav(&mut self, now: Ms, nav: Nav, fx: &mut Vec<Effect>) {
+        if self.coding.clip_ui.emoji.is_some() { return self.emoji_nav(nav, fx); }
         if let Some(preview_id) = self.coding.clip_ui.preview.as_ref().map(|p| p.id) {
             match nav {
                 Nav::Space => self.coding.clip_ui.preview = None,

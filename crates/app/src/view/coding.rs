@@ -266,6 +266,10 @@ pub(super) fn clips(cx: &Cx, max_h: f32) -> Node<Action> {
         return clip_preview_page(cx, preview, max_h);
     }
 
+    if let Some(state) = &cx.app.coding.clip_ui.emoji {
+        return emoji(cx, state, max_h);
+    }
+
     let list = &cx.app.coding.clips;
     let ui = &cx.app.coding.clip_ui;
     let recent = &cx.app.coding.recent_downloads;
@@ -282,7 +286,8 @@ pub(super) fn clips(cx: &Cx, max_h: f32) -> Node<Action> {
     let header = sub_header_with(t!("Kho tạm", "Clipboard"), clear);
 
     if list.is_empty() && recent.is_empty() && ui.undo.is_none() {
-        return sub_page("clips", header, vec![empty_state(t!("Chưa chép gì", "Nothing copied"))], 2.0, max_h);
+        let search = clip_search_bar(cx).pad(0., 2., 0., 8.);
+        return sub_page("clips", header, vec![search, empty_state(t!("Chưa chép gì", "Nothing copied"))], 2.0, max_h);
     }
 
     let mut top = vec![clip_search_bar(cx), clip_filter_bar(cx)];
@@ -353,10 +358,59 @@ fn download_row(done: &pilune_core::data::DownloadDone) -> Node<Action> {
     row([open, reveal]).gap(6.).pad(10., 0., 10., 0.).radius(10.).hover(WHITE.alpha(0.08))
 }
 
+use pilune_core::emoji;
+
+fn emoji(cx: &Cx, state: &emoji::State, max_h: f32) -> Node<Action> {
+    let act = |what| Action::Clip(ClipDo::Emoji(what));
+    let (ui, kept) = (&cx.app.coding.clip_ui, &cx.app.saved.emoji);
+    let accent = cx.theme().accent;
+    // One hand that steps through the six skin tones.
+    let hand = ["👋", "👋🏻", "👋🏼", "👋🏽", "👋🏾", "👋🏿"][usize::from(kept.tone.min(5))];
+    let tone = t!("Màu da", "Skin tone");
+    let tone = row([text(hand, 17., 500)]).size(32., 28.).center().radius(9.).hover(WHITE.alpha(0.1))
+        .button(tone, act(emoji::Do::Tone((kept.tone + 1) % 6))).tip(tone);
+    let header = sub_header_with("Emoji", Some(tone));
+    let searching = !ui.query.is_empty();
+    let groups: Vec<_> = emoji::GROUPS.iter().enumerate().map(|(i, &(sign, name))| {
+        let on = !searching && usize::from(state.group) == i;
+        row([text(sign, 16., 500)]).size(34., 30.).center().radius(9.)
+            .bg(if on { accent.alpha(0.45) } else { WHITE.alpha(0.) }).hover(WHITE.alpha(0.12))
+            .button(name, act(emoji::Do::Group(i as u8))).tip(name)
+    }).collect();
+    let top = col([clip_search_bar(cx), row(groups).justify(Align::Between)]).gap(8.).pad(18., 2., 18., 8.);
+    let cells: Vec<_> = state.shown.iter().enumerate().map(|(n, &i)| {
+        let (sign, name) = (state.text(i, kept.tone), state.get(i).name);
+        let cell = row([text(sign, 25., 400)]).size(45., 42.).center().radius(10.)
+            .key(Key::at("emoji", n), Motion::Jump)
+            .hover(WHITE.alpha(0.14)).button(name, act(emoji::Do::Pick(i, false))).tip(name);
+        if n == state.at { cell.bg(WHITE.alpha(0.16)) } else { cell }
+    }).collect();
+    let mut cells = cells.into_iter();
+    let mut rows = vec![];
+    while cells.len() > 0 {
+        rows.push(row(cells.by_ref().take(emoji::COLUMNS).collect::<Vec<_>>()).gap(2.));
+    }
+    if rows.is_empty() {
+        rows.push(empty_state(if searching { t!("Không có mục phù hợp", "No matches") } else { t!("Chưa dùng emoji nào", "No emoji used yet") }));
+    }
+    let mut body = col(rows).pad(18., 0., 18., 8.).gap(2.).h(Len::Px((max_h - 200.).clamp(120., 352.)))
+        .scroll().key(Key::at("panel-scroll", "emoji"), Motion::Slide);
+    if ui.scroll_turn > 0 {
+        body = body.reveal(Key::at("emoji", state.at), ui.scroll_turn, false);
+    }
+    let name = state.shown.get(state.at).map_or("", |&i| state.get(i).name);
+    let foot = col([
+        ellipsis(name, 13.5, 600).color(WHITE),
+        footer(t!("Enter gõ vào app · Ctrl+Enter chép", "Enter types it · Ctrl+Enter copies it")),
+    ]).gap(2.).pad(18., 8., 18., 14.);
+    col([header, top, body, foot]).w(Len::Px(PANEL_W))
+}
+
 fn clip_search_bar(cx: &Cx) -> Node<Action> {
     let ui = &cx.app.coding.clip_ui;
+    let emoji = ui.emoji.is_some();
     let field = Node::new(Kind::Input {
-        hint: t!("Tìm trong kho tạm", "Search clipboard").into(),
+        hint: if emoji { t!("Tìm emoji", "Search emoji") } else { t!("Tìm trong kho tạm", "Search clipboard") }.into(),
         style: TextStyle::new(14.0, 500),
         make: |s| Action::Clip(ClipDo::Query(s)),
         live: Some(Live {
@@ -383,12 +437,16 @@ fn clip_search_bar(cx: &Cx) -> Node<Action> {
                 .button(t!("Xoá ô tìm", "Clear search"), Action::Clip(ClipDo::ClearQuery)),
         );
     }
-    row(kids)
+    let bar = row(kids)
         .h(Len::Px(36.0))
         .gap(8.0)
         .pad(10.0, 0.0, 4.0, 0.0)
         .bg(WHITE.alpha(0.08))
-        .radius(11.0)
+        .radius(11.0).grow();
+    let (name, sign) = if emoji { (t!("Về kho tạm", "Back to clipboard"), icon("f-clipboard", 17.)) } else { ("Emoji", icon("f-emoji-sparkle", 18.)) };
+    let swap = row([sign.color(WHITE)]).size(36., 36.).center().radius(10.).bg(WHITE.alpha(0.08)).hover(WHITE.alpha(0.16))
+        .button(name, Action::Clip(ClipDo::Emoji(emoji::Do::Open(!emoji)))).tip(name);
+    row([bar, swap]).gap(6.)
 }
 
 fn clip_filter_bar(cx: &Cx) -> Node<Action> {

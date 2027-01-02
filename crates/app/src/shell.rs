@@ -216,6 +216,7 @@ fn admin_hint() -> &'static str {
 enum Item {
     Pad(isize, PadGesture),
     PadChanged,
+    DrivesChanged,
     Stage(pilune_platform::desks::stage::Update),
     StageClick(usize, stage::Click),
     PreparePage(MonitorId, usize),
@@ -589,6 +590,7 @@ fn start(opt: Options) -> windows::core::Result<()> {
     #[cfg(feature = "measure")]
     pilune_ui::measure::startup("Ui");
     HOST_QUEUE.set(Arc::downgrade(&queue));
+    queue.push(Item::DrivesChanged);
     let host = host_window()?;
     let raw_screens = match screens::screens() {
         Ok(screens) => screens,
@@ -1617,6 +1619,10 @@ impl Shell {
                     Item::PadChanged => {
                         self.app.touchpad = touchpad::connected().then(touchpad::windows_gestures);
                         self.cancel_pad(&mut effects);
+                    }
+                    Item::DrivesChanged => {
+                        let emit = self.emit.clone();
+                        worker::aside(move || emit(Event::Sticks(pilune_platform::usb::list())));
                     }
                     Item::Msg(msg) => self.feed(msg, &mut effects),
                     Item::PreparePage(i, page) => self.prepare_page(i, page),
@@ -4471,6 +4477,13 @@ impl Shell {
             }
             Effect::KillPort(port, pid) => self.src.dev.kill(port, pid),
             Effect::ContainerRun(id, on) => self.src.dev.container(&id, on),
+            Effect::Eject(letter) => {
+                let emit = self.emit.clone();
+                worker::aside(move || {
+                    let done = pilune_platform::usb::eject(&letter);
+                    emit(Event::Ejected(letter, done));
+                });
+            }
             Effect::ClipCopy(id) => {
                 if let Some(clips) = &self.src.clips {
                     clips.copy(id);
@@ -4485,6 +4498,18 @@ impl Shell {
                     let target = (!back.is_invalid() && !self.owns(back)).then_some(back.0 as isize);
                     clips.paste(id, plain, target);
                 }
+            }
+            Effect::TypeText(text) => {
+                // SAFETY: Only reads the window in front.
+                let front = unsafe { GetForegroundWindow() };
+                let back = if self.owns(front) { self.focus_back } else { front };
+                let target = (!back.is_invalid() && !self.owns(back)).then_some(back.0 as isize);
+                let emit = self.emit.clone();
+                worker::aside(move || {
+                    if !target.is_some_and(|t| pilune_platform::clips::type_text(t, &text)) {
+                        emit(Event::Say(t!("Không gõ được vào app này", "Could not type into this app").into()));
+                    }
+                });
             }
             Effect::ClipPin(id) => {
                 if let Some(clips) = &self.src.clips {
@@ -5859,6 +5884,13 @@ unsafe extern "system" fn host_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM
                 queue.push(Item::PadChanged);
             }
             LRESULT(0)
+        }
+        // A volume came or went: DBT_DEVICEARRIVAL and DBT_DEVICEREMOVECOMPLETE.
+        windows::Win32::UI::WindowsAndMessaging::WM_DEVICECHANGE if matches!(wp.0, 0x8000 | 0x8004) => {
+            if let Some(queue) = HOST_QUEUE.with_borrow(std::sync::Weak::upgrade) {
+                queue.push(Item::DrivesChanged);
+            }
+            LRESULT(1)
         }
         WM_OPEN_SETTINGS => {
             if let Some(queue) = HOST_QUEUE.with_borrow(std::sync::Weak::upgrade) {

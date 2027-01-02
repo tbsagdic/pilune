@@ -262,14 +262,33 @@ fn main(cx: &Cx) -> Vec<Node<Action>> {
     rows.push(volume(cx));
     rows.extend(power(cx));
     rows.push(actions(cx));
-    if let Some(sharing) = sharing(cx) {
-        rows.push(sharing);
-    }
+    rows.extend(sharing(cx));
+    rows.extend(sticks(cx));
     let mut out: Vec<Node<Action>> = Vec::with_capacity(rows.len());
     for (i, n) in rows.into_iter().enumerate() {
         out.push(if i == 0 { n } else { below(n, GAP) });
     }
     out
+}
+
+/// One row for every USB drive, only while one is plugged in.
+fn sticks(cx: &Cx) -> Option<Node<Action>> {
+    let c = &cx.app.control;
+    let rows: Vec<_> = c.sticks.iter().map(|s| {
+        let name = if s.name.is_empty() { format!("USB {}", s.letter) } else { format!("{} {}", s.name, s.letter) };
+        let out = if c.ejecting.as_deref() == Some(&s.letter) {
+            text(t!("Đang tháo…", "Ejecting…"), 13., 500).color(MUTED)
+        } else {
+            super::small_button(t!("Tháo", "Eject"), Action::Eject(s.letter.clone()))
+        };
+        let open = row([
+            row([icon("f-usb-stick", 20.)]).size(36., 36.).center(),
+            col([ellipsis(&name, 14., 600), subtitle(&fmt::bytes(s.total))]).grow(),
+        ]).gap(10.).h(Len::Px(44.)).radius(10.).hover(HOVER).grow()
+            .button(tf!("Mở {name}", "Open {name}"), Action::FileOpen(format!("{}\\", s.letter)));
+        row([open, out]).gap(8.)
+    }).collect();
+    (!rows.is_empty()).then(|| col(rows).pad(12., 8., 12., 8.).bg(TILE).radius(18.))
 }
 
 fn hotspot_status(state: Hotspot) -> String {

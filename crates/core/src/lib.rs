@@ -29,6 +29,7 @@ pub mod lang;
 pub mod discord;
 pub mod dock;
 pub mod drawer;
+pub mod emoji;
 pub mod fmt;
 pub mod focus;
 pub mod layout;

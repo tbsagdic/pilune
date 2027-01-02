@@ -795,6 +795,15 @@ pub struct Displays {
     pub dark: bool,
 }
 
+/// A drive plugged in over USB or a card reader.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Stick {
+    /// With the colon, such as `E:`.
+    pub letter: String,
+    pub name: String,
+    pub total: u64,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Display {
     pub monitor: MonitorId,
@@ -1185,6 +1194,7 @@ pub struct Saved {
     pub code: Vec<CodeDay>,
     pub layouts: Vec<crate::layout::Layout>,
     pub widgets: crate::widget::Kept,
+    pub emoji: crate::emoji::Kept,
     /// Thông báo đến từ mốc này trở về trước là đã đọc.
     pub notices_read: Unix,
     /// Các tin vẫn mới hơn `notices_read` nhưng người dùng đã đánh dấu đọc riêng.
@@ -1208,6 +1218,7 @@ impl Saved {
         for (id, widget) in old.desktop { self.desktop.entry(id).or_insert(widget); }
         self.disable_widget_drag |= old.disable_widget_drag;
         if self.desktop_look == Default::default() { self.desktop_look = old.desktop_look; }
+        if self.emoji == Default::default() { self.emoji = old.emoji; }
         // ID cấp từ kho rỗng có thể trùng với ID cũ.
         macro_rules! merge_ids {
             ($new:expr, $old:expr) => {{

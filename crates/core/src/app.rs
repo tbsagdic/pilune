@@ -2766,6 +2766,24 @@ impl App {
                     tm.on_data(now, data, fx);
                 }
             }
+            Event::Sticks(list) => {
+                if self.control.ejecting.as_ref().is_some_and(|l| !list.iter().any(|s| s.letter == *l)) {
+                    self.control.ejecting = None;
+                }
+                self.control.sticks = list;
+            }
+            Event::Ejected(letter, result) => {
+                self.control.ejecting = None;
+                let said = match result {
+                    Ok(()) => {
+                        self.control.sticks.retain(|s| s.letter != letter);
+                        crate::tf!("Rút được ổ {letter}", "Safe to remove {letter}")
+                    }
+                    Err(app) if !app.is_empty() => crate::tf!("{app} đang dùng ổ {letter}", "{app} is using {letter}"),
+                    Err(_) => crate::tf!("Ổ {letter} còn đang dùng", "{letter} is still in use"),
+                };
+                self.state.pill.show_said(now, said, ERROR_MS);
+            }
             Event::SleepFailed => {
                 self.state.pill.show_said(now, crate::t!("Không thể đưa máy vào chế độ ngủ", "Could not put this PC to sleep").into(), ERROR_MS);
             }
@@ -3769,7 +3787,7 @@ impl App {
                 self.set_open(None, fx);
                 fx.push(Effect::Snap(crate::snap::Ask::Reopen(path)));
             }
-            Action::Set(_) | Action::Awake(_) | Action::Sys(_) => self.control_do(mon, action, fx),
+            Action::Set(_) | Action::Awake(_) | Action::Sys(_) | Action::Eject(_) => self.control_do(mon, action, fx),
             Action::Bt(what) => self.bt_do(now, what, fx),
             Action::Wifi(what) => self.wifi_do(what, fx),
             Action::StatusClick => {
@@ -4285,6 +4303,7 @@ impl App {
         {
             self.reveal_hidden_pill();
         }
+        if !matches!(next, Some(Open { place: Place::Panel(Page::Clips), .. })) { self.coding.clip_ui.emoji = None; }
         self.shelf_ui.preview = None;
         if matches!(next, Some(Open { place: Place::Panel(Page::Notices), .. })) {
             self.state.pill_unseen.clear();

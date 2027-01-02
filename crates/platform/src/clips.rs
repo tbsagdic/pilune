@@ -47,7 +47,7 @@ use windows::{
         },
         UI::{
             Input::KeyboardAndMouse::{
-                GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP,
+                GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, KEYEVENTF_UNICODE,
                 SendInput, VIRTUAL_KEY, VK_CONTROL, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT, VK_V,
             },
             Shell::{DROPFILES, DragQueryFileW, HDROP, SHCreateMemStream},
@@ -855,10 +855,24 @@ fn same_clip(written: u32, current: u32) -> bool {
     written != 0 && written == current
 }
 
-fn send_ctrl_v(target: HWND, written: u32) -> bool {
+/// Type into a window that was in front before Pilune, without the clipboard. An app run as administrator refuses it.
+pub fn type_text(target: isize, text: &str) -> bool {
+    let target = HWND(target as *mut c_void);
+    if (is_window_elevated(target) && !is_self_elevated()) || !back_to(target) { return false; }
+    let keys: Vec<INPUT> = text.encode_utf16().flat_map(|unit| {
+        [KEYEVENTF_UNICODE, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP].map(|flags| INPUT {
+            r#type: INPUT_KEYBOARD,
+            Anonymous: INPUT_0 { ki: KEYBDINPUT { wScan: unit, dwFlags: flags, ..Default::default() } },
+        })
+    }).collect();
+    // SAFETY: The whole slice is valid for the call.
+    unsafe { SendInput(&keys, size_of::<INPUT>() as i32) == keys.len() as u32 }
+}
+
+fn back_to(target: HWND) -> bool {
     // Tay còn giữ Shift của `Shift+Enter` hay Win của `Win+V` thì `Ctrl+V` thành tổ hợp khác, nên đợi nhả hết mới gửi.
     // SAFETY: Trả tiêu điểm về cửa sổ đích nếu cần, còn lại chỉ đọc trạng thái phím.
-    let ready = unsafe {
+    unsafe {
         if GetForegroundWindow() != target {
             let _ = SetForegroundWindow(target);
         }
@@ -871,8 +885,11 @@ fn send_ctrl_v(target: HWND, written: u32) -> bool {
                     .iter()
                     .all(|k| GetAsyncKeyState(i32::from(k.0)) >= 0)
         })
-    };
-    if !ready {
+    }
+}
+
+fn send_ctrl_v(target: HWND, written: u32) -> bool {
+    if !back_to(target) {
         return false;
     }
     let key = |vk: VIRTUAL_KEY, flags| INPUT {
