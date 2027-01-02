@@ -78,6 +78,37 @@ fn matches_today(data: &Value, now: Now) -> Value {
 }
 
 pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, now: Now) {
+    if id == "chess" {
+        let user = root["field"]["user"].as_str().unwrap_or_default();
+        let chess = root.contains_key("stats");
+        let stats = root.get("stats").or(root.get("profile")).unwrap_or(&Value::Null);
+        let ratings: Value = ["blitz", "rapid", "bullet"].into_iter().filter_map(|kind| {
+            let score = if chess { &stats[format!("chess_{kind}")]["last"]["rating"] }
+                else { &stats["perfs"][kind]["rating"] };
+            Some(json!({"kind":kind, "score":score.as_u64()?}))
+        }).collect();
+        let games = root.get("games").unwrap_or(&Value::Null);
+        let mut recent = Vec::new();
+        if chess {
+            for g in items(&games["games"]).iter().rev().take(4) {
+                let white = g["white"]["username"].as_str().is_some_and(|n| n.eq_ignore_ascii_case(user));
+                let (me, them) = if white { ("white","black") } else { ("black","white") };
+                let result = if g[me]["result"] == "win" { "1–0" } else if g[them]["result"] == "win" { "0–1" } else { "½–½" };
+                recent.push(json!({"opponent":g[them]["username"],"result":result,"kind":g["time_class"]}));
+            }
+        } else {
+            for g in items(games) {
+                let players = &g["players"];
+                let white = players["white"]["user"]["name"].as_str().is_some_and(|n| n.eq_ignore_ascii_case(user));
+                let (me, them) = if white { ("white","black") } else { ("black","white") };
+                let result = if g["winner"] == me { "1–0" } else if g["winner"] == them { "0–1" } else { "½–½" };
+                recent.push(json!({"opponent":players[them]["user"]["name"],"result":result,"kind":g["speed"]}));
+            }
+        }
+        root.remove("games");
+        root.insert("ratings".into(), ratings);
+        root.insert("recent".into(), recent.into());
+    }
     if id == "anilist" {
         let lists = &root.get("watching").unwrap_or(&Value::Null)["data"]["MediaListCollection"]["lists"];
         let mut upcoming = BTreeMap::new();
@@ -197,6 +228,18 @@ mod tests {
         let face = spec.render(data.as_object().unwrap(), &cfg, now);
         assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == fmt::until(0, 32400)), "{face:?}");
         assert!(matches!(&face.card[1], Block::Lines(rows) if rows.len() == 3));
+    }
+
+    #[test]
+    fn chess_fixture() {
+        let (spec, cfg, data, now) = fixture("chess");
+        let face = spec.render(data.as_object().unwrap(), &cfg, now);
+        assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == "1675"), "{face:?}");
+        let alt = json!({"stats":{"chess_rapid":{"last":{"rating":1501}}},"games":{"games":[
+            {"white":{"username":"pine","result":"win"},"black":{"username":"mintrook","result":"resigned"}}]}});
+        let other = spec.render(alt.as_object().unwrap(), &cfg, now);
+        assert!(matches!(&other.card[0], Block::Hero(h) if h.value == "1501"));
+        assert!(matches!(other.card.last(), Some(Block::Lines(rows)) if rows[0].value == "0–1"));
     }
 
     #[test]

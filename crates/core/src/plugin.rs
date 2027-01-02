@@ -895,6 +895,13 @@ impl Spec {
             g.insert("token".into(), Value::String(tok.to_string()));
             root_map.insert("google".into(), Value::Object(g));
         }
+        if self.id == "chess" && let Some(url) = prev.get("archive")
+            .and_then(|a| a["archives"].as_array()).and_then(|a| a.last()).and_then(Value::as_str)
+            && let Some((year, month)) = url.rsplit_once('/')
+        {
+            root_map.insert("year".into(), year.rsplit('/').next().unwrap_or("").into());
+            root_map.insert("month".into(), month.into());
+        }
         if self.id == "football" {
             let choice = all_fields["team"].as_str().unwrap_or_default();
             let kind = if choice.bytes().all(|b| b.is_ascii_digit()) { "teams" } else { "competitions" };

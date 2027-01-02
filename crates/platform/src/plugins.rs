@@ -59,6 +59,7 @@ macro_rules! bundled {
 
 /// Plugin kèm sẵn. Phần lớn cần khoá của người dùng, chưa điền thì không gửi gì ra mạng.
 pub const BUNDLED: &[(&str, &str)] = bundled![
+    "chess",
     "anilist",
     "formula-one",
     "football",
@@ -200,7 +201,7 @@ struct Entry {
 
 impl Entry {
     fn due(&self, now: Instant, is_open: bool) -> bool {
-        let due_open = is_open
+        let due_open = is_open && self.id != "chess"
             && self.errors == 0
             && self.last_ok.is_none_or(|(at, _)| now.saturating_duration_since(at) >= OPEN_STALE)
             && self.last_attempt.is_none_or(|at| now.saturating_duration_since(at) >= OPEN_STALE);
@@ -1429,7 +1430,11 @@ fn fetch_with_timeout(req: &PreparedRequest, timeout: Duration) -> Result<Value,
         redirects,
     )
     .map_err(connection_error)?;
-    let parsed = serde_json::from_slice::<Value>(&reply.body);
+    let parsed = if req.url.starts_with("https://lichess.org/api/games/user/") && reply.status == 200 {
+        serde_json::Deserializer::from_slice(&reply.body).into_iter::<Value>().collect::<Result<Vec<_>, _>>().map(Value::Array)
+    } else {
+        serde_json::from_slice::<Value>(&reply.body)
+    };
     if !(200..300).contains(&reply.status) {
         return Err(service_error(reply.status, &parsed.unwrap_or_default()));
     }
@@ -1634,6 +1639,7 @@ fn collect_data(
         }
         data.insert(name, merged);
     }
+    if spec.id == "chess" && data.is_empty() { return Err(service_error(404, &Value::Null)); }
     if spec.id == "home-assistant" && !cfg.get("entities").is_some_and(|ids|
         ids.split(',').map(str::trim).any(|id| data["states"].as_array().is_some_and(|rows| rows.iter().any(|v| v["entity_id"] == id))))
     {

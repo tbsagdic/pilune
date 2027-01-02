@@ -47,6 +47,7 @@ The table covers the data this plugin reads. An account login to a dashboard alo
 | Football | Dedicated key and league code or team number | [Fixtures](https://docs.football-data.org/general/v4/team.html) for the next two weeks. [Free scores can be delayed](https://www.football-data.org/pricing). |
 | Formula 1 | Nothing | [Jolpica-F1](https://github.com/jolpica/jolpica-f1/blob/main/docs/README.md) next session and driver standings. Data under [CC BY-NC-SA 4.0](https://github.com/jolpica/jolpica-f1/blob/main/TERMS.md), non-commercial use only. |
 | Airing for AniList | Public username | [AniList](https://docs.anilist.co/guide/terms-of-use) airing companion. Reads current shows without storing a list. |
+| Chess | Site and public username | [Lichess](https://lichess.org/api) or [Chess.com](https://www.chess.com/news/view/published-data-api). Scores show your side first. Refreshes every 12 hours. |
 | CoinGecko | Coin IDs, currency, initially VND | Public [markets](https://docs.coingecko.com/reference/coins-markets) and [currencies](https://docs.coingecko.com/docs/fiat-currencies-support). |
 | crates.io | Crate name, initially serde | Public [crate record](https://crates.io/api/v1/crates/serde). |
 | npm | Package name, initially react | Public [registry](https://docs.npmjs.com/using-npm/registry/) and [downloads](https://api.npmjs.org/downloads/range/last-month/react). |
@@ -154,4 +155,4 @@ Except for the bundled Home Assistant private IP option, requests may only use H
 
 Bundled plugins are written in Vietnamese and translated by [`plugin-en.tsv`](../crates/core/src/plugin-en.tsv). Your own plugin can use any language.
 
-The [full reference](plugin-reference.md) covers every key and filter. The [33 bundled plugins](../crates/platform/plugin) are working examples.
+The [full reference](plugin-reference.md) covers every key and filter. The [34 bundled plugins](../crates/platform/plugin) are working examples.
