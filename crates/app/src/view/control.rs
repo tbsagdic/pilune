@@ -282,7 +282,7 @@ fn main(cx: &Cx) -> Vec<Node<Action>> {
     out
 }
 
-/// How long Do not disturb stays, only while it is on.
+/// How long quiet mode stays, only while it is on.
 fn quiet(cx: &Cx) -> Option<Node<Action>> {
     if cx.app.control.power.quiet != Some(true) { return None; }
     let until = cx.app.saved.quiet_until;
@@ -296,7 +296,7 @@ fn quiet(cx: &Cx) -> Option<Node<Action>> {
     });
     let end = until.map_or_else(String::new, |at| tf!("Tới {}", "Until {}", fmt::reset_time(&cx.app.clock, &cx.app.config.clock, at)));
     Some(tile(vec![
-        row([text(t!("Không làm phiền", "Do not disturb"), 13., 600).color(MUTED), space(), text(end, 13., 600).color(MUTED)]).h(Len::Px(16.25)),
+        row([text(t!("Yên lặng", "Quiet"), 13., 600).color(MUTED), space(), text(end, 13., 600).color(MUTED)]).h(Len::Px(16.25)),
         below(row(chips.collect::<Vec<_>>()).gap(5.), 9.),
     ]))
 }

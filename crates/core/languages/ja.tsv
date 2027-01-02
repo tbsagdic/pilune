@@ -3942,8 +3942,6 @@ Top right	右上
 Bottom left	左下
 Bottom right	右下
 This corner is unavailable	この隅は使えません
-Do not disturb is on	通知オフが有効
-Do not disturb	通知オフ
 This evening	今夜まで
 Delete selected items	選択した項目を削除
 Clear selection	選択を解除
@@ -3968,7 +3966,7 @@ When to show	表示する条件
 Stop {}	{}を停止
 Background sound volume	環境音の音量
 {n} min left	残り {n} 分
-Stop after	自動で停止
+Stop after (min)	自動で停止（分）
 Click to play	クリックで再生
 Playing	再生中
 No timer running	動作中のタイマーなし

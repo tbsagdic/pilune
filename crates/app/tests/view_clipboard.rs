@@ -93,6 +93,7 @@ fn rich_clips_app(ink: &Ink) -> App {
 fn emoji_grid_opens_from_an_empty_clipboard_and_releases_search_on_close() {
     use pilune_core::{emoji::{COLUMNS, Do}, msg::{Effect, Nav}};
     let ink = Ink::new().unwrap();
+    let _ = pilune_core::emoji::DRAWS.set(pilune_ui::text::draws_emoji);
     let mut app = rich_clips_app(&ink);
     app.on(11, Msg::Event(Event::Clips(vec![])));
     let (empty, laid) = check_and_save(&ink, &app, "store-empty");
@@ -226,7 +227,7 @@ fn renders_all_clip_states_and_checks_layout() {
 }
 
 #[test]
-fn only_image_rows_and_their_preview_start_a_png_drag() {
+fn image_and_file_rows_and_their_preview_can_be_dragged_out() {
     use pilune_core::msg::Effect;
     use pilune_ui::node::Gesture;
     let ink = Ink::new().unwrap();
@@ -244,13 +245,13 @@ fn only_image_rows_and_their_preview_start_a_png_drag() {
         });
         ids
     };
-    assert_eq!(drags(&app), [4, 1]);
+    assert_eq!(drags(&app), [4, 2, 1]);
     app.on(20, Msg::Do(0, Action::Clip(ClipDo::Preview(4))));
     app.on(30, Msg::Event(Event::ClipBody(4, Some(ClipBody::Image(sample_pic(&ink, "bierstadt-small"))))));
     assert_eq!(drags(&app), [4]);
-    for id in [4, 5, 999] {
+    for id in [4, 2, 5, 999] {
         let fx = app.on(40, Msg::Do(0, Action::Clip(ClipDo::Drag(id))));
-        assert_eq!(fx.contains(&Effect::ClipDrag(vec![id])), id == 4);
+        assert_eq!(fx.contains(&Effect::ClipDrag(vec![id])), id == 4 || id == 2);
     }
 }
 

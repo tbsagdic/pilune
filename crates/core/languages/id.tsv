@@ -3942,8 +3942,6 @@ Top right	Kanan atas
 Bottom left	Kiri bawah
 Bottom right	Kanan bawah
 This corner is unavailable	Sudut ini tidak tersedia
-Do not disturb is on	Jangan ganggu aktif
-Do not disturb	Jangan ganggu
 This evening	Malam ini
 Delete selected items	Hapus item yang dipilih
 Clear selection	Batalkan pilihan
@@ -3968,7 +3966,7 @@ When to show	Kapan ditampilkan
 Stop {}	Hentikan {}
 Background sound volume	Volume suara latar
 {n} min left	{n} mnt lagi
-Stop after	Berhenti setelah
+Stop after (min)	Berhenti setelah (mnt)
 Click to play	Klik untuk memutar
 Playing	Sedang diputar
 No timer running	Tidak ada pengatur waktu berjalan

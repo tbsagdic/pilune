@@ -3942,8 +3942,6 @@ Top right	Superior direito
 Bottom left	Inferior esquerdo
 Bottom right	Inferior direito
 This corner is unavailable	Este canto está indisponível
-Do not disturb is on	Não perturbe está ativado
-Do not disturb	Não perturbe
 This evening	Hoje à noite
 Delete selected items	Excluir itens selecionados
 Clear selection	Limpar seleção
@@ -3968,7 +3966,7 @@ When to show	Quando mostrar
 Stop {}	Parar {}
 Background sound volume	Volume dos sons de fundo
 {n} min left	faltam {n} min
-Stop after	Parar após
+Stop after (min)	Parar após (min)
 Click to play	Clique para tocar
 Playing	Tocando
 No timer running	Nenhum timer em andamento

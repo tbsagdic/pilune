@@ -3942,8 +3942,6 @@ Top right	En haut à droite
 Bottom left	En bas à gauche
 Bottom right	En bas à droite
 This corner is unavailable	Ce coin est indisponible
-Do not disturb is on	Ne pas déranger est activé
-Do not disturb	Ne pas déranger
 This evening	Ce soir
 Delete selected items	Supprimer les éléments sélectionnés
 Clear selection	Annuler la sélection
@@ -3968,7 +3966,7 @@ When to show	Quand afficher
 Stop {}	Arrêter {}
 Background sound volume	Volume des sons d’ambiance
 {n} min left	encore {n} min
-Stop after	Arrêter après
+Stop after (min)	Arrêter après (min)
 Click to play	Cliquez pour écouter
 Playing	En lecture
 No timer running	Aucun minuteur en cours

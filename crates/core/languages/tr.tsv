@@ -3942,8 +3942,6 @@ Top right	Sağ üst
 Bottom left	Sol alt
 Bottom right	Sağ alt
 This corner is unavailable	Bu köşe kullanılamıyor
-Do not disturb is on	Rahatsız etme açık
-Do not disturb	Rahatsız etme
 This evening	Bu akşam
 Delete selected items	Seçilen öğeleri sil
 Clear selection	Seçimi temizle
@@ -3968,7 +3966,7 @@ When to show	Ne zaman gösterilsin
 Stop {}	{} durdur
 Background sound volume	Arka plan sesi düzeyi
 {n} min left	{n} dk kaldı
-Stop after	Şu süre sonra dur
+Stop after (min)	Şu süre sonra dur (dk)
 Click to play	Çalmak için tıklayın
 Playing	Çalıyor
 No timer running	Çalışan sayaç yok

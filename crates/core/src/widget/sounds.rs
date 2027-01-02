@@ -52,7 +52,7 @@ impl Stop {
     pub fn name(self) -> String {
         match self {
             Self::Never => crate::t!("Không", "Off").into(),
-            Self::Minutes(n) => crate::tf!("{n} phút", "{n} min"),
+            Self::Minutes(n) => n.to_string(),
             Self::Focus => crate::t!("Tập trung", "Focus timer").into(),
         }
     }

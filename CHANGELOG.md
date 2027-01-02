@@ -30,14 +30,14 @@
 - Play rain, waves, wind or noise while you work or fall asleep, with its own volume and a time to stop.
 - See what you are tracking in Toggl Track and today's total.
 - Rest on a window preview to see the whole window in its own place. Turn this on in Settings.
-- Turn on Do not disturb for an hour, until this evening, until tomorrow morning or until you turn it off. The bell on the bar is crossed out meanwhile.
+- Turn on quiet mode for an hour, until this evening, until tomorrow morning or until you turn it off. The bell on the bar is crossed out meanwhile.
 - Put the status icons in the order you like.
 - CPU, GPU, memory and disk numbers can appear only while they are high.
 - Alt+Tab can stay open after you release Alt, and Alt+Space can open search.
 - Reverse the wheel or the touchpad for volume and brightness on the bar.
 - Show percentages on the volume and brightness sliders, and change the brightness of all displays with one slider.
 - Turn auto-hide on or off from the right-click menu of the bar.
-- Ctrl+click or Shift+click clipboard items to pick several, then paste or copy them together.
+- Ctrl+click or Shift+click clipboard items to pick several, then delete them or drag them out together. Copied files can be dragged out too.
 - A notification that arrives under a resting pointer waits until you move away.
 - Yearly calendar events written without a month no longer appear every month.
 - The 12 or 24 hour clock setting now applies to events, reminders, forecasts, world clocks and other times throughout Pilune.

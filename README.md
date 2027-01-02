@@ -121,7 +121,7 @@ Every animation below is Pilune drawing its own interface. Almost everything can
 - Open a notification to reply, choose an option or press the app's own buttons. Calls, alarms and reminders stay until you act.
 - List of recent notifications, with dismiss, clear all, muted apps and a display time from 3 to 15 seconds. Press and hold one to pick several, then mark them read or delete them.
 - Hold notifications while an app is fullscreen, then see one short summary when you leave. Off by default.
-- Turn on Do not disturb for an hour, until this evening, until tomorrow morning or until you turn it off. The bell on the bar is crossed out meanwhile.
+- Turn on quiet mode for an hour, until this evening, until tomorrow morning or until you turn it off. The bell on the bar is crossed out meanwhile.
 - Quiet mode, and a Messages widget for Zalo, Messenger, WhatsApp, Telegram and other chat apps, with the number of unread messages.
 
 #### Start
@@ -184,8 +184,8 @@ In **Settings → Start and search**, enable **Open Start from its taskbar butto
 
 - Win+V opens the last 30 items: text, code, commands, links, colors, images and files.
 - Use the emoji button by the search box or type `:` first to find an emoji. Enter types it without changing the clipboard. Ctrl+Enter copies the selected emoji or clipboard item without pasting.
-- Drag an image from its row or preview to another app or folder as a full-size PNG. A copied screenshot flies to the pill, where you can drag it straight away. Pilune screenshots are also draggable from screenshot history.
-- Search, filter by type, preview with Space, paste with 1–9. Ctrl+click or Shift+click picks several items to paste together. Up to 50 pinned text items are stored encrypted.
+- Drag copied files, or an image from its row or preview, to another app or folder. Images arrive as a full-size PNG. A copied screenshot flies to the pill, where you can drag it straight away. Pilune screenshots are also draggable from screenshot history.
+- Search, filter by type, preview with Space, paste with 1–9. Ctrl+click or Shift+click picks several items to delete or drag out together. Up to 50 pinned text items are stored encrypted.
 - Fix text before pasting: format or minify JSON, Base64, URL encoding, trim, change case, sort lines, remove duplicates.
 
 #### Screenshots and images

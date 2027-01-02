@@ -1485,6 +1485,13 @@ mod tests {
     use pilune_core::sample;
 
     #[test]
+    fn every_icon_can_be_found_and_drawn() {
+        let ink = Ink::new().unwrap();
+        for (name, ..) in icons::MONO { assert!(ink.mono_geometry(name).is_some(), "{name} is out of order or has a bad path"); }
+        assert!(icons::COLOR.is_sorted_by_key(|e| e.0), "the color icons are looked up by name");
+    }
+
+    #[test]
     fn a_shrunk_picture_is_copied_to_whole_pixels() {
         let ink = Ink::new().unwrap();
         let px = (0..48 * 48).flat_map(|i| if (i % 48 / 3 + i / 48 / 3) % 2 == 0 { [255; 4] } else { [0, 0, 0, 255] }).collect();

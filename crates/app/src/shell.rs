@@ -765,6 +765,7 @@ fn start(opt: Options) -> windows::core::Result<()> {
     switch.raw_input(src.shelf.shell_moves(switch.hwnd()));
     #[cfg(feature = "measure")]
     pilune_ui::measure::startup("cửa sổ phụ");
+    let _ = pilune_core::emoji::DRAWS.set(pilune_ui::text::draws_emoji);
     let mut app = App::new(config, saved);
     let folder_emit = emit.clone();
     worker::aside(move || {

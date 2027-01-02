@@ -1,11 +1,11 @@
 //! Background sounds: six tiles, one volume, and when it stops.
 use super::{Cx, control::{Slider, percent}, ellipsis, widget};
 use pilune_core::{
-    color::{Color, MUTED, WHITE},
+    color::{BLACK, Color, MUTED, WHITE},
     desktop::Size,
     msg::Action,
     t, tf,
-    widget::{Choice, sounds::{Do, Sound, Stop, action, minutes_left}},
+    widget::sounds::{Do, Sound, Stop, action, minutes_left},
 };
 use pilune_ui::node::{Align, Gesture, Key, Kind, Len, Motion, Node, col, icon, row, text};
 
@@ -62,10 +62,16 @@ fn volume(cx: &Cx, w: f32) -> N {
 /// When it stops by itself, and how long that still takes.
 fn stops(cx: &Cx, w: f32) -> N {
     let now = cx.app.saved.widgets.sounds.stop;
-    let list = Stop::ALL.map(|s| Choice { label: s.name(), on: s == now, action: action(Do::Stop(s)) });
+    let chips = Stop::ALL.map(|s| {
+        let on = s == now;
+        row([text(s.name(), 12.5, 600).color(if on { BLACK } else { WHITE })]).h(Len::Px(28.)).pad(10., 0., 10., 0.).center().radius(14.)
+            .bg(if on { cx.theme().accent } else { WHITE.alpha(0.08) })
+            .hover(WHITE.alpha(0.10))
+            .button(s.name(), action(Do::Stop(s)))
+    });
     let left = minutes_left(cx.app).map_or_else(String::new, |n| tf!("còn {n} phút", "{n} min left"));
-    let head = row([text(t!("Tự tắt", "Stop after"), 12.5, 600).color(MUTED).grow(), text(left, 12.5, 600).color(MUTED)]).w(Len::Px(w));
-    col([head, widget::choices(cx, "sound-stop", &list)]).gap(4.)
+    let head = row([text(t!("Tự tắt sau (phút)", "Stop after (min)"), 12.5, 600).color(MUTED).grow(), text(left, 12.5, 600).color(MUTED)]).w(Len::Px(w));
+    col([head, row(chips).gap(5.)]).gap(8.)
 }
 
 pub(super) fn card(cx: &Cx) -> N {

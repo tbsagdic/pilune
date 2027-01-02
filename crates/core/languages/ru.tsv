@@ -3942,8 +3942,6 @@ Top right	Справа вверху
 Bottom left	Слева внизу
 Bottom right	Справа внизу
 This corner is unavailable	Этот угол недоступен
-Do not disturb is on	Режим «Не беспокоить» включён
-Do not disturb	Не беспокоить
 This evening	До вечера
 Delete selected items	Удалить выбранное
 Clear selection	Снять выделение
@@ -3968,7 +3966,7 @@ When to show	Когда показывать
 Stop {}	Остановить: {}
 Background sound volume	Громкость фоновых звуков
 {n} min left	осталось {n} мин
-Stop after	Остановить через
+Stop after (min)	Остановить через (мин)
 Click to play	Нажмите, чтобы включить
 Playing	Играет
 No timer running	Таймер не запущен

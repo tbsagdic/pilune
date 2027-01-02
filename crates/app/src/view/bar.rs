@@ -1722,7 +1722,7 @@ fn tray_arrow(cx: &Cx, h: f32) -> Node<Action> {
 fn bell(cx: &Cx) -> Node<Action> {
     let unread = cx.app.unread();
     let quiet = cx.app.control.power.quiet == Some(true);
-    let label = if quiet && unread == 0 { t!("Đang không làm phiền", "Do not disturb is on").into() } else if unread > 0 { tf!("{unread} thông báo mới", "{unread} new notifications") } else { t!("Thông báo", "Notifications").into() };
+    let label = if quiet && unread == 0 { t!("Chế độ yên lặng", "Quiet mode").into() } else if unread > 0 { tf!("{unread} thông báo mới", "{unread} new notifications") } else { t!("Thông báo", "Notifications").into() };
     let mut layers = vec![row([icon(if quiet { "f-alert-off" } else { "f-alert" }, 17.0).color(if unread > 0 && !quiet { WHITE } else { MUTED })]).size(28.0, 28.0).center()];
     if unread > 0 {
         let count = if unread > 9 { "9+".into() } else { unread.to_string() };

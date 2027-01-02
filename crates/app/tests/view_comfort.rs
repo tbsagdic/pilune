@@ -10,7 +10,7 @@ use pilune_core::{
     look::{Brightness, Material},
     msg::{Action, Card, ControlPage, Msg, Place},
     sample,
-    settings::{Do, Settings, Tab},
+    settings::{Do, Tab},
     widget::sounds,
 };
 use pilune_ui::{
@@ -99,6 +99,28 @@ fn background_sounds_fit_the_card_and_every_desktop_size() {
 }
 
 #[test]
+fn picked_clipboard_items_offer_to_delete_them() {
+    use pilune_core::{coding::ClipDo, msg::Page};
+    let ink = Ink::new().unwrap();
+    for mode in MODES {
+        let mut app = sample::coding(&|name| sample_pic(&ink, name));
+        look(&mut app, mode);
+        app.on(3, Msg::Do(0, Action::Open(Place::Panel(Page::Clips))));
+        let ids: Vec<u32> = app.coding.shown_clips().iter().map(|c| c.id).collect();
+        app.on(4, Msg::Do(0, Action::Clip(ClipDo::Pick { id: ids[1], shift: false })));
+        app.on(5, Msg::Do(0, Action::Clip(ClipDo::Pick { id: ids[3], shift: true })));
+        let count = app.coding.clip_ui.picked.len();
+        assert_eq!(count, 3);
+        let cx = Cx::new(&app, 0, &ink);
+        let node = view::panel::panel(&cx, Page::Clips).bg(cx.theme().deep);
+        let mut text = String::new();
+        words(&node, &mut text);
+        assert!(text.contains(&pilune_core::tf!("Đã chọn {count}", "{count} selected")), "{text}");
+        save(&ink, &node, &format!("picked-{mode:?}"), 438., 900.);
+    }
+}
+
+#[test]
 fn settings_offer_the_new_choices() {
     let ink = Ink::new().unwrap();
     for mode in MODES {
@@ -106,7 +128,6 @@ fn settings_offer_the_new_choices() {
         look(&mut app, mode);
         app.config.machine.only_high = true;
         app.config.dock.peek = true;
-        let cx = Cx::new(&app, 0, &ink);
         for (tab, name, wanted) in [
             (Tab::Bar, "bar", vec![pilune_core::t!("Hiện phần trăm trên thanh kéo", "Percentages on sliders")]),
             (Tab::Status, "status", vec![pilune_core::t!("Thứ tự trên thanh", "Order on the bar")]),
@@ -115,8 +136,10 @@ fn settings_offer_the_new_choices() {
             (Tab::Keys, "keys", vec![pilune_core::t!("Tìm kiếm bằng Alt+Space", "Search with Alt+Space")]),
             (Tab::Widgets, "machine", vec![pilune_core::t!("Chỉ hiện khi cao", "Show only when high")]),
         ] {
-            let s = Settings { tab, picked: (tab == Tab::Widgets).then(|| "machine".into()), advanced: true, window: Some((1100., 2600.)), ..Settings::default() };
-            let f = frames::settings(&cx, &s);
+            app.on(3, Msg::Do(0, Action::Settings(Do::Open(tab))));
+            let s = app.settings.as_mut().unwrap();
+            (s.picked, s.advanced, s.window) = ((tab == Tab::Widgets).then_some("machine"), true, Some((1000., 2200.)));
+            let f = frames::settings(&Cx::new(&app, 0, &ink), app.settings.as_ref().unwrap());
             let mut text = String::new();
             words(&f.content, &mut text);
             for w in wanted { assert!(text.contains(w), "{tab:?}: {w}"); }

@@ -3942,8 +3942,6 @@ Top right	右上角
 Bottom left	左下角
 Bottom right	右下角
 This corner is unavailable	此角落不可用
-Do not disturb is on	勿扰模式已开启
-Do not disturb	勿扰
 This evening	今晚
 Delete selected items	删除所选项目
 Clear selection	取消选择
@@ -3968,7 +3966,7 @@ When to show	何时显示
 Stop {}	停止{}
 Background sound volume	背景声音音量
 {n} min left	剩余 {n} 分钟
-Stop after	定时停止
+Stop after (min)	定时停止（分钟）
 Click to play	点击播放
 Playing	正在播放
 No timer running	没有正在运行的计时

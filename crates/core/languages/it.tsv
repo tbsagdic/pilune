@@ -3942,8 +3942,6 @@ Top right	In alto a destra
 Bottom left	In basso a sinistra
 Bottom right	In basso a destra
 This corner is unavailable	Questo angolo non è disponibile
-Do not disturb is on	Non disturbare è attivo
-Do not disturb	Non disturbare
 This evening	Stasera
 Delete selected items	Elimina gli elementi selezionati
 Clear selection	Annulla selezione
@@ -3968,7 +3966,7 @@ When to show	Quando mostrare
 Stop {}	Ferma {}
 Background sound volume	Volume dei suoni di sottofondo
 {n} min left	ancora {n} min
-Stop after	Ferma dopo
+Stop after (min)	Ferma dopo (min)
 Click to play	Fai clic per riprodurre
 Playing	In riproduzione
 No timer running	Nessun timer attivo

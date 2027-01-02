@@ -3942,8 +3942,6 @@ Top right	Prawy górny
 Bottom left	Lewy dolny
 Bottom right	Prawy dolny
 This corner is unavailable	Ten róg jest niedostępny
-Do not disturb is on	Nie przeszkadzać jest włączone
-Do not disturb	Nie przeszkadzać
 This evening	Wieczorem
 Delete selected items	Usuń zaznaczone elementy
 Clear selection	Wyczyść zaznaczenie
@@ -3968,7 +3966,7 @@ When to show	Kiedy pokazywać
 Stop {}	Zatrzymaj: {}
 Background sound volume	Głośność dźwięków w tle
 {n} min left	zostało {n} min
-Stop after	Zatrzymaj po
+Stop after (min)	Zatrzymaj po (min)
 Click to play	Kliknij, aby odtworzyć
 Playing	Odtwarzanie
 No timer running	Żaden zegar nie działa

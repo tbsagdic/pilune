@@ -3942,8 +3942,6 @@ Top right	Arriba a la derecha
 Bottom left	Abajo a la izquierda
 Bottom right	Abajo a la derecha
 This corner is unavailable	Esta esquina no está disponible
-Do not disturb is on	No molestar está activado
-Do not disturb	No molestar
 This evening	Esta noche
 Delete selected items	Eliminar los elementos seleccionados
 Clear selection	Quitar la selección
@@ -3968,7 +3966,7 @@ When to show	Cuándo mostrar
 Stop {}	Detener {}
 Background sound volume	Volumen de los sonidos de fondo
 {n} min left	quedan {n} min
-Stop after	Detener tras
+Stop after (min)	Detener tras (min)
 Click to play	Haz clic para reproducir
 Playing	Sonando
 No timer running	Ningún temporizador en marcha

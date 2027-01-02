@@ -3942,8 +3942,6 @@ Top right	Oben rechts
 Bottom left	Unten links
 Bottom right	Unten rechts
 This corner is unavailable	Diese Ecke ist nicht verfügbar
-Do not disturb is on	„Nicht stören“ ist an
-Do not disturb	Nicht stören
 This evening	Heute Abend
 Delete selected items	Ausgewählte Einträge löschen
 Clear selection	Auswahl aufheben
@@ -3968,7 +3966,7 @@ When to show	Wann anzeigen
 Stop {}	{} stoppen
 Background sound volume	Lautstärke der Hintergrundklänge
 {n} min left	noch {n} Min.
-Stop after	Stoppen nach
+Stop after (min)	Stoppen nach (Min.)
 Click to play	Zum Abspielen klicken
 Playing	Läuft
 No timer running	Kein Timer läuft

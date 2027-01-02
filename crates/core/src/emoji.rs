@@ -11,6 +11,9 @@ const RECENT: usize = 32;
 /// A search shows its best matches only.
 const FOUND: usize = 96;
 
+/// Tells whether this Windows can draw an emoji. The app sets it once at the start.
+pub static DRAWS: std::sync::OnceLock<fn(&str) -> bool> = std::sync::OnceLock::new();
+
 /// The first tab is what was used last, the others are the groups of Unicode.
 pub const GROUPS: crate::lang::Table<(&'static str, &'static str)> = crate::lang::table!(label, [
     ("🕘", label("Dùng gần đây", "Recently used")),
@@ -103,7 +106,7 @@ impl State {
                 tones: row.next() == Some("1"),
                 words: crate::search::bare(&if code == "en" { english.into() } else { format!("{local}|{english}") }),
             }
-        }).collect();
+        }).filter(|e| DRAWS.get().is_none_or(|draws| draws(e.text))).collect();
         let mut state = Self { list, shown: vec![], group: u8::from(kept.recent.is_empty()), at: 0 };
         state.show("", kept);
         state

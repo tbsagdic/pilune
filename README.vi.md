@@ -121,7 +121,7 @@ Mọi đoạn động dưới đây là giao diện do chính Pilune vẽ ra. G�
 - Mở thông báo để trả lời, chọn mục hoặc bấm nút của chính app đó. Cuộc gọi, báo thức và lời nhắc ở lại tới khi bạn xử lý.
 - Danh sách thông báo gần đây, bỏ từng cái, xoá hết, chặn app, đặt thời gian hiện từ 3 tới 15 giây. Bấm giữ một thông báo để chọn nhiều cái, rồi đánh dấu đã đọc hoặc xoá.
 - Giữ thông báo khi có app toàn màn hình, thoát ra thì pill tóm tắt một lần. Mặc định tắt.
-- Bật Không làm phiền trong một giờ, tới tối nay, tới sáng mai hoặc tới khi bạn tắt. Trong lúc đó chuông trên thanh có gạch chéo.
+- Bật chế độ yên lặng trong một giờ, tới tối nay, tới sáng mai hoặc tới khi bạn tắt. Trong lúc đó chuông trên thanh có gạch chéo.
 - Chế độ yên lặng, và tiện ích Tin nhắn cho Zalo, Messenger, WhatsApp, Telegram cùng các app chat khác, kèm số tin chưa đọc.
 
 #### Start
@@ -184,8 +184,8 @@ Trong **Cài đặt → Start và tìm kiếm**, chọn **Mở Start từ nút t
 
 - Win+V mở 30 thứ vừa chép: chữ, mã, lệnh, liên kết, màu, ảnh và file.
 - Bấm nút emoji cạnh ô tìm kiếm hoặc gõ `:` trước để tìm emoji. Enter gõ thẳng vào app mà không đổi kho tạm. Ctrl+Enter chỉ chép emoji hoặc mục đang chọn.
-- Kéo ảnh từ danh sách hoặc phần xem trước sang ứng dụng khác hay thư mục dưới dạng PNG đúng kích thước gốc. Ảnh chụp vừa chép bay về pill, bạn có thể kéo ngay từ đó hoặc từ lịch sử ảnh chụp của Pilune.
-- Tìm, lọc theo loại, xem trước bằng phím cách, dán bằng phím 1–9. Ctrl+bấm hoặc Shift+bấm để chọn nhiều mục rồi dán cùng lúc. Tối đa 50 mục chữ đã ghim được lưu có mã hoá.
+- Kéo file đã chép, hoặc ảnh từ danh sách hay phần xem trước, sang ứng dụng khác hay thư mục. Ảnh ra dưới dạng PNG đúng kích thước gốc. Ảnh chụp vừa chép bay về pill, bạn có thể kéo ngay từ đó hoặc từ lịch sử ảnh chụp của Pilune.
+- Tìm, lọc theo loại, xem trước bằng phím cách, dán bằng phím 1–9. Ctrl+bấm hoặc Shift+bấm để chọn nhiều mục rồi xoá hoặc kéo ra cùng lúc. Tối đa 50 mục chữ đã ghim được lưu có mã hoá.
 - Sửa chữ trước khi dán: định dạng hoặc thu gọn JSON, Base64, mã hoá URL, bỏ khoảng trắng thừa, đổi hoa thường, sắp dòng, bỏ dòng trùng.
 
 #### Chụp màn hình và ảnh
