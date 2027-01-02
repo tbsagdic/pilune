@@ -1,0 +1,53 @@
+name = "Bóng đá"
+description = "Lịch đấu và tỉ số của đội hoặc giải"
+group = "Thể thao"
+icon = "f-calendar-ltr"
+interval = 600
+guide = "https://www.football-data.org/client/register"
+
+[[step]]
+text = "Đăng ký rồi chép khoá trong email."
+link = "https://www.football-data.org/client/register"
+
+[[step]]
+text = "Chọn mã giải hoặc số của đội. Gói miễn phí có thể chậm."
+
+[[field]]
+key = "key"
+label = "Khoá bóng đá"
+placeholder = "abc123…"
+help = "Dùng khoá riêng cho Pilune."
+secret = true
+
+[[field]]
+key = "team"
+label = "Đội hoặc giải"
+placeholder = "PL"
+help = "Ví dụ PL cho Ngoại hạng Anh hoặc 57 cho Arsenal."
+default = "PL"
+
+[[request]]
+name = "schedule"
+url = "https://api.football-data.org/v4/{kind}/{field.team}/matches?dateFrom={from}&dateTo={until}"
+headers = { X-Auth-Token = "{field.key}" }
+
+[bar]
+pieces = [{ text = "{games[0].live}", when = "{games[0].live}" }]
+
+[[card]]
+kind = "big_number"
+icon = "f-calendar-ltr"
+value = "{games[0].value}"
+note = "{games[0].title}"
+when = "{games[0].title}"
+
+[[card]]
+kind = "rows"
+repeat = "games"
+title = "{title}"
+subtitle = "{date}"
+value = "{value}"
+
+[[card]]
+kind = "note"
+text = "Football data provided by the Football-Data.org API"

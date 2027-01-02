@@ -59,6 +59,7 @@ macro_rules! bundled {
 
 /// Plugin kèm sẵn. Phần lớn cần khoá của người dùng, chưa điền thì không gửi gì ra mạng.
 pub const BUNDLED: &[(&str, &str)] = bundled![
+    "football",
     "home-assistant",
     "stocks",
     "coin",
@@ -799,7 +800,8 @@ fn run_loop(
                     e.history = history;
                     e.last_ok = Some((finished, finished_unix));
                     e.errors = 0;
-                    e.next_run = Some(finished + Duration::from_secs(e.spec.interval));
+                    let delay = if e.id == "football" && !e.face.chip.is_empty() { 60 } else { e.spec.interval };
+                    e.next_run = Some(finished + Duration::from_secs(delay));
                     e.state = if wanted { PluginState::Ok(finished_unix) } else { PluginState::Off };
                 }
                 Err(raw_reason) => {

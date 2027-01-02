@@ -895,6 +895,16 @@ impl Spec {
             g.insert("token".into(), Value::String(tok.to_string()));
             root_map.insert("google".into(), Value::Object(g));
         }
+        if self.id == "football" {
+            let choice = all_fields["team"].as_str().unwrap_or_default();
+            let kind = if choice.bytes().all(|b| b.is_ascii_digit()) { "teams" } else { "competitions" };
+            root_map.insert("kind".into(), kind.into());
+            let day = now.unix.div_euclid(86400);
+            for (key, delta) in [("from", -1), ("until", 15)] {
+                let (y, m, d) = time::date_of(day + delta);
+                root_map.insert(key.into(), format!("{y}-{m:02}-{d:02}").into());
+            }
+        }
         root_map.insert("field".into(), Value::Object(all_fields));
         root_map.insert("now".into(), Value::from(now.unix));
         root_map

@@ -45,7 +45,43 @@ fn home(root: &Map<String, Value>) -> Value {
     }).collect()
 }
 
-pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, _now: Now) {
+fn items(v: &Value) -> &[Value] {
+    v.as_array().map_or(&[], Vec::as_slice)
+}
+
+fn local_time(ts: Unix, now: Now) -> String {
+    let t = ts + now.tz;
+    let (_, m, d) = time::date_of(t.div_euclid(86400));
+    format!("{d:02}/{m:02}  {:02}:{:02}", t.div_euclid(3600).rem_euclid(24), t.div_euclid(60).rem_euclid(60))
+}
+
+fn matches_today(data: &Value, now: Now) -> Value {
+    let mut games = Vec::new();
+    for v in items(&data["matches"]) {
+        let Some(ts) = v["utcDate"].as_str().and_then(parse_iso_unix) else { continue };
+        let live = matches!(v["status"].as_str(), Some("IN_PLAY" | "PAUSED" | "LIVE"));
+        if !live && ((ts + now.tz).div_euclid(86400) < (now.unix + now.tz).div_euclid(86400)
+            || !matches!(v["status"].as_str(), Some("SCHEDULED" | "TIMED" | "FINISHED"))) { continue }
+        let team = |side: &str| v[side]["shortName"].as_str().or(v[side]["name"].as_str()).unwrap_or("?");
+        let title = format!("{} – {}", team("homeTeam"), team("awayTeam"));
+        let score = &v["score"]["fullTime"];
+        let result = match (score["home"].as_u64(), score["away"].as_u64()) {
+            (Some(a), Some(b)) => format!("{a}–{b}"),
+            _ => String::new(),
+        };
+        let date = local_time(ts, now);
+        let value = if result.is_empty() { &date[7..] } else { &result };
+        games.push((!live, ts, json!({"title":title, "date":date, "value":value, "live":live.then_some(result.clone())})));
+    }
+    games.sort_by_key(|g| (g.0, g.1));
+    games.into_iter().take(6).map(|g| g.2).collect()
+}
+
+pub(super) fn prepare(id: &str, root: &mut Map<String, Value>, now: Now) {
+    if id == "football" {
+        let games = matches_today(root.get("schedule").unwrap_or(&Value::Null), now);
+        root.insert("games".into(), games);
+    }
     if id == "home-assistant" {
         root.insert("home".into(), home(root));
         root.remove("states");
@@ -99,6 +135,27 @@ impl Spec {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn fixture(id: &str) -> (Spec, BTreeMap<String, String>, Value, Now) {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let toml = std::fs::read_to_string(dir.join(format!("../platform/plugin/{id}/plugin.toml"))).unwrap();
+        let sample = std::fs::read(dir.join(format!("../app/tests/plugin/{id}.json"))).unwrap();
+        let v: Value = serde_json::from_slice(&sample).unwrap();
+        let fields = serde_json::from_value(v["field"].clone()).unwrap();
+        (Spec::parse(id, &toml).unwrap(), fields, v["data"].clone(), Now { unix: 1_798_167_600, tz: 25200 })
+    }
+
+    #[test]
+    fn football_fixture() {
+        let (spec, cfg, data, now) = fixture("football");
+        let face = spec.render(data.as_object().unwrap(), &cfg, now);
+        assert!(matches!(face.card.first(), Some(Block::Hero(hero)) if hero.value == "2–1"), "{face:?}");
+        assert!(!face.chip.is_empty());
+        let read = spec.prepare_request(0, &Map::new(), &cfg, &BTreeMap::new(), now).unwrap().unwrap();
+        assert!(read.url.contains("/competitions/PL/matches?dateFrom=2026-12-24"));
+        let later = spec.render(data.as_object().unwrap(), &cfg, Now::utc(now.unix + 86400));
+        assert!(later.card.len() > 1);
+    }
 
     #[test]
     fn home_only_posts_selected_controls_to_the_configured_origin() {

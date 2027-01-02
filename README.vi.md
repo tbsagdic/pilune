@@ -16,7 +16,7 @@
 
 </div>
 
-<a href="docs/media/pilune.mp4"><img src="docs/media/pilune.avif" width="100%" alt="Phim ba phút về những gì Pilune làm được: pill, màu lấy từ hình nền, lời bài hát, trả lời tin nhắn, Start, Alt+Tab, bố cục cửa sổ, cử chỉ touchpad, Control Center, clipboard, chụp màn hình, tệp, tập trung, quản lý tác vụ, dọn máy, 49 widget, 30 plugin, chủ đề và cài đặt"></a>
+<a href="docs/media/pilune.mp4"><img src="docs/media/pilune.avif" width="100%" alt="Phim ba phút về những gì Pilune làm được: pill, màu lấy từ hình nền, lời bài hát, trả lời tin nhắn, Start, Alt+Tab, bố cục cửa sổ, cử chỉ touchpad, Control Center, clipboard, chụp màn hình, tệp, tập trung, quản lý tác vụ, dọn máy, 49 widget, 31 plugin, chủ đề và cài đặt"></a>
 
 <div align="center"><a href="docs/media/pilune.mp4">Xem phim có tiếng</a> (3:12)</div>
 
@@ -44,7 +44,7 @@ Mọi đoạn động dưới đây là giao diện do chính Pilune vẽ ra. G�
 | **Thời gian và kế hoạch** | [Tập trung và thời gian](#tập-trung-và-thời-gian) · [Lịch, thư và gói đăng ký](#lịch-thư-và-gói-đăng-ký) |
 | **Chăm sóc máy** | [Trình quản lý tác vụ](#trình-quản-lý-tác-vụ) · [Dọn máy](#dọn-máy) |
 | **Công cụ khác** | [Hỏi AI](#hỏi-ai) · [Terminal](#terminal) · [Lập trình](#lập-trình) |
-| **Tiện ích và plugin** | [Đủ 50 tiện ích](#đủ-50-tiện-ích) · [Đủ 30 plugin](#đủ-30-plugin) |
+| **Tiện ích và plugin** | [Đủ 50 tiện ích](#đủ-50-tiện-ích) · [Đủ 31 plugin](#đủ-31-plugin) |
 | **Phím tắt, riêng tư và khôi phục** | [Phím tắt](#phím-tắt) · [Riêng tư và khôi phục](#riêng-tư-và-khôi-phục) |
 
 ### Dùng hằng ngày
@@ -339,7 +339,7 @@ Trang trí tất cả như nhau hoặc từng cái một: kính mờ, kính lỏ
 | Công việc | Hình nền, Ứng dụng, Việc cần làm, Nhắc lời, Ghi chú, Kho tạm, Kệ file, Sắp xếp file, Ảnh chụp, Tải xuống, Đổi đơn vị, Mỗi ngày một câu, Nhạc đang phát*, Thông báo*, Bố cục*, Ảnh* |
 | Trực tuyến | Tỷ giá, Tin tức, Thư, Tin nhắn, Discord |
 
-#### Đủ 30 plugin
+#### Đủ 31 plugin
 
 [Plugin cục bộ](docs/plugins.md#local-plugins-in-this-build)
 
@@ -354,6 +354,7 @@ Trang trí tất cả như nhau hoặc từng cái một: kính mờ, kính lỏ
 | Loại | Plugin |
 |---|---|
 | Nhà ở | Home Assistant |
+| Thể thao | Bóng đá |
 | Thanh toán và bán hàng | Stripe, Paddle, Lemon Squeezy, Gumroad, Polar, Dodo Payments, Shopify |
 | Trang web và lượt truy cập | Google Analytics, Search Console, Plausible, DataFast, Dub |
 | Làm và chạy phần mềm | Vercel, Supabase, Sentry, Linear, Resend, Tình trạng dịch vụ |

@@ -437,3 +437,12 @@ Khoá dài hạn	Long-lived token
 Chỉ dùng khoá của máy chủ trên.	Only use a token for the server above.
 Mã thiết bị	Entity IDs
 Phân cách bằng dấu phẩy, tối đa tám thiết bị.	Separate up to eight IDs with commas.
+Bóng đá	Football
+Lịch đấu và tỉ số của đội hoặc giải	Fixtures and scores by team or league
+Thể thao	Sport
+Đăng ký rồi chép khoá trong email.	Register and copy the key from your email.
+Chọn mã giải hoặc số của đội. Gói miễn phí có thể chậm.	Enter a league code or team number. Free scores can be delayed.
+Khoá bóng đá	Football key
+Dùng khoá riêng cho Pilune.	Use a dedicated key for Pilune.
+Đội hoặc giải	Team or league
+Ví dụ PL cho Ngoại hạng Anh hoặc 57 cho Arsenal.	Try PL for the Premier League or 57 for Arsenal.

@@ -4,6 +4,8 @@
 
 - See Home Assistant devices and switch lights on or off from the card.
 
+- Follow football fixtures and see a live score when supplied by football-data.org.
+
 ## 0.2.5 (2027-01-02)
 
 - Headphones and other Bluetooth devices leave the battery list and the Control Center as soon as they disconnect. Windows could keep calling them connected, with their last battery level.
