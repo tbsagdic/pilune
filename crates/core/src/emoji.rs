@@ -129,7 +129,7 @@ impl State {
         } else if self.group == 0 {
             kept.recent.iter().filter_map(|r| {
                 let plain = untoned(r);
-                self.list.iter().position(|e| untoned(e.text) == plain).map(|i| i as u16)
+                self.list.iter().position(|e| e.text.chars().filter(|c| *c != '\u{fe0f}').eq(plain.chars())).map(|i| i as u16)
             }).collect()
         } else {
             all().filter(|(_, e)| e.group == self.group).map(|(i, _)| i as u16).collect()
@@ -150,7 +150,10 @@ pub(crate) fn typed(ui: &mut ClipUi, kept: &Kept) {
     if ui.emoji.is_none() && ui.query.starts_with(':') {
         ui.emoji = Some(Box::new(State::new(kept)));
     }
-    if let Some(state) = &mut ui.emoji { state.show(&ui.query, kept); }
+    if let Some(state) = &mut ui.emoji {
+        state.show(&ui.query, kept);
+        ui.scroll_turn = ui.scroll_turn.wrapping_add(1);
+    }
 }
 
 impl crate::app::App {
@@ -158,12 +161,14 @@ impl crate::app::App {
         let (ui, kept) = (&mut self.coding.clip_ui, &mut self.saved.emoji);
         match what {
             Do::Open(on) => {
+                ui.scroll_turn = ui.scroll_turn.wrapping_add(1);
                 ui.emoji = on.then(|| Box::new(State::new(kept)));
                 ui.query.clear();
                 ui.query_turn = ui.query_turn.wrapping_add(1);
                 if !on { self.coding.sync_clip_selection(); }
             }
             Do::Group(group) => if let Some(state) = &mut ui.emoji {
+                ui.scroll_turn = ui.scroll_turn.wrapping_add(1);
                 state.group = group;
                 ui.query.clear();
                 ui.query_turn = ui.query_turn.wrapping_add(1);

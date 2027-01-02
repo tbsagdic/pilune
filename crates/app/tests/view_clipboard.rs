@@ -90,6 +90,52 @@ fn rich_clips_app(ink: &Ink) -> App {
 }
 
 #[test]
+fn emoji_grid_opens_from_an_empty_clipboard_and_releases_search_on_close() {
+    use pilune_core::{emoji::{COLUMNS, Do}, msg::{Effect, Nav}};
+    let ink = Ink::new().unwrap();
+    let mut app = rich_clips_app(&ink);
+    app.on(11, Msg::Event(Event::Clips(vec![])));
+    let (empty, laid) = check_and_save(&ink, &app, "store-empty");
+    let mut button = None;
+    walk_laid(&empty, &laid, &mut |n, _| {
+        for (_, action) in &n.on {
+            if matches!(action, Action::Clip(ClipDo::Emoji(Do::Open(true)))) {
+                button = Some(action.clone());
+            }
+        }
+    });
+    let start = std::time::Instant::now();
+    app.on(12, Msg::Do(0, button.unwrap()));
+    let opened = start.elapsed();
+    let (grid, laid) = check_and_save(&ink, &app, "store-emoji");
+    eprintln!("Emoji index {opened:?}, through layout and optional PNG {:?}", start.elapsed());
+    let mut cells = vec![];
+    walk_laid(&grid, &laid, &mut |n, l| {
+        if n.on.iter().any(|(_, a)| matches!(a, Action::Clip(ClipDo::Emoji(Do::Pick(..))))) {
+            cells.push(l.rect);
+        }
+    });
+    assert!(cells.len() > COLUMNS);
+    assert_eq!(cells[0].y, cells[COLUMNS - 1].y);
+    assert!(cells[COLUMNS].y > cells[0].y);
+    let clip = |action| Msg::Do(0, Action::Clip(action));
+    for t in 13..23 { app.on(t, clip(ClipDo::Nav(Nav::Down))); }
+    assert_eq!(app.coding.clip_ui.emoji.as_ref().unwrap().at, 10 * COLUMNS);
+    let turn = app.coding.clip_ui.scroll_turn;
+    app.on(23, clip(ClipDo::Emoji(Do::Group(2))));
+    assert!(app.coding.clip_ui.scroll_turn > turn);
+    let fx = app.on(24, clip(ClipDo::Nav(Nav::Enter { ctrl: false, shift: false })));
+    assert!(fx.iter().any(|e| matches!(e, Effect::TypeText(_))));
+    assert!(!fx.iter().any(|e| matches!(e, Effect::Copy(_) | Effect::ClipCopy(_) | Effect::ClipPaste { .. })));
+    assert!(app.open.is_none() && app.coding.clip_ui.emoji.is_none());
+    app.on(25, Msg::Do(0, Action::Open(Place::Panel(Page::Clips))));
+    app.on(26, clip(ClipDo::Query(":pizza".into())));
+    assert!(!app.coding.clip_ui.emoji.as_ref().unwrap().shown.is_empty());
+    app.on(27, Msg::Do(0, Action::Open(Place::Start)));
+    assert!(app.coding.clip_ui.emoji.is_none());
+}
+
+#[test]
 fn renders_all_clip_states_and_checks_layout() {
     let ink = Ink::new().unwrap();
     let mut app = rich_clips_app(&ink);

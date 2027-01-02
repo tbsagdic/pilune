@@ -368,7 +368,7 @@ fn emoji(cx: &Cx, state: &emoji::State, max_h: f32) -> Node<Action> {
     let hand = ["👋", "👋🏻", "👋🏼", "👋🏽", "👋🏾", "👋🏿"][usize::from(kept.tone.min(5))];
     let tone = t!("Màu da", "Skin tone");
     let tone = row([text(hand, 17., 500)]).size(32., 28.).center().radius(9.).hover(WHITE.alpha(0.1))
-        .button(tone, act(emoji::Do::Tone((kept.tone + 1) % 6))).tip(tone);
+        .button(tone, act(emoji::Do::Tone((kept.tone.min(5) + 1) % 6))).tip(tone);
     let header = sub_header_with("Emoji", Some(tone));
     let searching = !ui.query.is_empty();
     let groups: Vec<_> = emoji::GROUPS.iter().enumerate().map(|(i, &(sign, name))| {
@@ -380,7 +380,7 @@ fn emoji(cx: &Cx, state: &emoji::State, max_h: f32) -> Node<Action> {
     let top = col([clip_search_bar(cx), row(groups).justify(Align::Between)]).gap(8.).pad(18., 2., 18., 8.);
     let cells: Vec<_> = state.shown.iter().enumerate().map(|(n, &i)| {
         let (sign, name) = (state.text(i, kept.tone), state.get(i).name);
-        let cell = row([text(sign, 25., 400)]).size(45., 42.).center().radius(10.)
+        let cell = row([text(sign, 25., 400)]).size(48., 42.).center().radius(10.)
             .key(Key::at("emoji", n), Motion::Jump)
             .hover(WHITE.alpha(0.14)).button(name, act(emoji::Do::Pick(i, false))).tip(name);
         if n == state.at { cell.bg(WHITE.alpha(0.16)) } else { cell }
